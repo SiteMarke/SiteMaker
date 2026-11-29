@@ -60,10 +60,11 @@ window.Store = (function () {
     d.items = arr(d.items).map(function (x, i) {
       x.id = x.id || ('i' + Date.now().toString(36) + i); x.name = x.name || ''; x.desc = x.desc || '';
       x.price = +x.price || 0; x.on = x.on !== false; x.img = x.img || '';
-      x.kind = x.kind || 'console'; x.size = x.size || ''; x.mat = x.mat || ''; x.color = x.color || '#e9e1d6';
+      x.kind = x.kind || 'console'; x.ig = x.ig || ''; x.size = x.size || ''; x.mat = x.mat || ''; x.color = x.color || '#e9e1d6';
       if (gid.indexOf(x.grp) < 0 && gid.length) x.grp = gid[0];
       return x;
     });
+    d.videos = arr(d.videos).filter(Boolean);
     d.reviews = arr(d.reviews).filter(function (r) { return r && r.text; });
     d.faq = arr(d.faq).filter(function (f) { return f && f.q; });
     d.rev = +d.rev || 1;
