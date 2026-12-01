@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1214'/%3E%3Cpath d='M32 14v34M18 22h28M18 22l-7 14h14zM46 22l-7 14h14zM24 50h16' fill='none' stroke='%23d4b06a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LegalService","name":"Юрист Меруерт Саматовна Койайдарова","description":"Гражданские, семейные, трудовые, банковские, жилищные споры, споры с застройщиками, административные дела. Представительство в судах всех инстанций.","telephone":"+77753937999","email":"almatyzhan@gmail.com","address":{"@type":"PostalAddress","streetAddress":"ул. Ходжанова, 81, блок 1","addressLocality":"Алматы","postalCode":"050060","addressCountry":"KZ"},"openingHours":"09:00-18:00","areaServed":"Казахстан","parentOrganization":{"@type":"LegalService","name":"Уразбахова и партнёры","url":"https://www.uiplaw.kz/"},"sameAs":["https://instagram.com/mika_kms"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LegalService","name":"Юрист Меруерт Саматовна Койайдарова","description":"Гражданские, семейные, трудовые, банковские, жилищные споры, споры с застройщиками, административные дела. Представительство в судах всех инстанций.","telephone":"+77753937999","email":"lawyer.kms.2006@gmail.com","address":{"@type":"PostalAddress","streetAddress":"ул. Ходжанова, 81, блок 1","addressLocality":"Алматы","postalCode":"050060","addressCountry":"KZ"},"openingHours":"09:00-18:00","areaServed":"Казахстан","parentOrganization":{"@type":"LegalService","name":"Уразбахова и партнёры","url":"https://www.uiplaw.kz/"},"sameAs":["https://instagram.com/mika_kms"]}</script>
 <style>
 :root{--ink:#0a1214;--ink2:#0f1b1e;--ink3:#152427;--ivory:#f5efe4;--ivory2:#ebe2d1;--gold:#d4b06a;--gold2:#ecd29b;--gold3:#a9874a;--txt:#efe8db;--mute:#9aa6a3;--mute2:#6c6457;--line:rgba(239,232,219,.12);--lineD:rgba(10,18,20,.12);--hf:'Cormorant Garamond',Georgia,serif;--bf:'Manrope',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -117,13 +117,24 @@ em{font-style:italic;color:var(--gold)}
 .tl b{display:block;font:600 27px/1.12 var(--hf);margin-top:9px}
 .tl p{color:var(--mute2);font-size:15px;margin-top:7px}
 /* firm */
-.team{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:14px;margin-top:clamp(48px,6vw,80px);height:min(760px,64vw)}
+.pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:600px;width:100%;margin-left:auto}
+.pf{position:relative;z-index:1;margin:0;aspect-ratio:3/4.6;border-radius:220px 220px 20px 20px;overflow:hidden;border:1px solid rgba(212,176,106,.55);box-shadow:0 40px 90px -40px rgba(0,0,0,.95);background:var(--ink2);animation:pfin 1.2s cubic-bezier(.2,.8,.2,1) both}
+.pf.b{margin-top:64px;animation-delay:.15s}
+.pf:before{content:'';position:absolute;inset:10px;border-radius:210px 210px 14px 14px;border:1px solid rgba(212,176,106,.35);z-index:2;pointer-events:none}
+.pf img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.pf:hover img{transform:scale(1.04)}
+.pf figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:70px 18px 18px;background:linear-gradient(180deg,transparent,rgba(10,18,20,.95))}
+.pf b{display:block;font:500 clamp(18px,1.9vw,24px)/1.1 var(--hf);color:var(--txt);margin-bottom:7px}
+.pf span{font:700 9.5px/1.3 var(--bf);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.glow2{position:absolute;inset:10% -8% -6%;border-radius:50%;background:radial-gradient(circle,rgba(212,176,106,.2),transparent 62%);filter:blur(20px);z-index:0}
+@keyframes pfin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media(max-width:920px){.pair{max-width:380px;margin:0 auto;order:-1;gap:12px}.pf.b{margin-top:40px}.pf figcaption{padding:50px 12px 12px}.pf span{font-size:8px;letter-spacing:.14em}}
+.team{display:grid;grid-template-columns:1fr 1.45fr;gap:14px;margin-top:clamp(48px,6vw,80px);height:min(620px,50vw)}
 .tm{position:relative;margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--ink2)}
-.tm.tall{grid-row:1/3}
 .tm img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .tm:hover img{transform:scale(1.045)}
 .tm:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(10,18,20,.55));pointer-events:none}
-@media(max-width:920px){.team{grid-template-columns:1fr;grid-template-rows:none;height:auto}.tm{aspect-ratio:3/2}.tm.tall{grid-row:auto;aspect-ratio:9/10}}
+@media(max-width:920px){.team{grid-template-columns:1fr;grid-template-rows:none;height:auto}.tm{aspect-ratio:3/2}.tm:first-child{aspect-ratio:9/10}}
 .firm{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(36px,6vw,90px);align-items:center}
 @media(max-width:920px){.firm{grid-template-columns:1fr}}
 .awards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -336,11 +347,10 @@ em{font-style:italic;color:var(--gold)}
    <p class="lead">Говорю прямо о <b>деньгах, судах и ошибках</b>, которые дорого обходятся. Знаю суд изнутри и защищаю клиентов во всех инстанциях.</p>
    <div class="acts"><a class="btn b-gold" href="#ask">Разобрать мою ситуацию</a><a class="btn b-line" href="https://wa.me/77753937999?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9C%D0%B5%D1%80%D1%83%D0%B5%D1%80%D1%82%20%D0%A1%D0%B0%D0%BC%D0%B0%D1%82%D0%BE%D0%B2%D0%BD%D0%B0!%20%D0%9D%D1%83%D0%B6%D0%BD%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%81%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%86%D0%B8%D1%8F." target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Написать в WhatsApp</a></div>
   </div>
-  <div class="art" aria-hidden="true">
-   <div class="glow"></div>
-   <svg class="ring" viewBox="0 0 400 400"><defs><path id="cp" d="M200,200 m-182,0 a182,182 0 1,1 364,0 a182,182 0 1,1 -364,0"/></defs><circle cx="200" cy="200" r="198" fill="none" stroke="rgba(212,176,106,.25)"/><circle cx="200" cy="200" r="165" fill="none" stroke="rgba(212,176,106,.12)"/><text><textPath href="#cp" textLength="1140" lengthAdjust="spacing">Заңгер ◆ Юрист ◆ Алматы ◆ 20+ лет практики ◆ Суды всех инстанций ◆</textPath></text></svg>
-   <svg class="scales" viewBox="0 0 200 200"><g fill="none" stroke="#d4b06a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="dr" d="M100 30v138M70 172h60M80 168h40"/><circle class="dr" cx="100" cy="26" r="6"/><g class="beam"><path class="dr" d="M38 52h124"/><path class="dr" d="M48 52l-22 52M48 52l22 52M152 52l-22 52M152 52l22 52"/><path class="dr" d="M20 104c0 14 56 14 56 0zM124 104c0 14 56 14 56 0z"/></g></g></svg>
-   <div class="photo hidden" id="phw"><img id="pimg" alt="Меруерт Саматовна, юрист в Алматы"></div>
+  <div class="pair">
+   <figure class="pf"><img src="photo.jpg" alt="Меруерт Саматовна, юрист в Алматы"><figcaption><b>Меруерт Саматовна</b><span>Юрист · партнёр</span></figcaption></figure>
+   <figure class="pf b"><img src="farhad.jpg" alt="Фархад"><figcaption><b>Фархад</b><span>Команда фирмы</span></figcaption></figure>
+   <div class="glow2"></div>
   </div>
  </div>
  <div class="trust">
@@ -393,9 +403,8 @@ em{font-style:italic;color:var(--gold)}
  <div class="clients"><div id="cli"></div></div>
  <p class="clap">Компании, которые рекомендуют фирму «Уразбахова и партнёры»</p>
  <div class="team rv-in">
-  <figure class="tm tall"><img decoding="async" src="team-arches.jpg" alt="Команда фирмы «Уразбахова и партнёры»" loading="lazy"></figure>
+  <figure class="tm"><img decoding="async" src="team-arches.jpg" alt="Команда фирмы «Уразбахова и партнёры»" loading="lazy"></figure>
   <figure class="tm"><img decoding="async" src="team-studio.jpg" alt="Команда фирмы «Уразбахова и партнёры»" loading="lazy"></figure>
-  <figure class="tm"><img decoding="async" src="team-columns.jpg" alt="Команда фирмы «Уразбахова и партнёры»" loading="lazy"></figure>
  </div>
  <p class="clap">Команда фирмы «Уразбахова и партнёры»</p>
 </div></section>
@@ -515,7 +524,7 @@ em{font-style:italic;color:var(--gold)}
    <a href="https://wa.me/77753937999" target="_blank" rel="noopener"><i><svg><use href="#wa"/></svg></i><span><small>WhatsApp</small><b>+7 775 393 79 99</b></span></a>
    <a href="tel:+77753937999"><i><svg><use href="#ph"/></svg></i><span><small>Позвонить</small><b>+7 775 393 79 99</b></span></a>
    <a href="tel:+77066251588"><i><svg><use href="#ph"/></svg></i><span><small>Офис фирмы</small><b>+7 706 625 15 88</b></span></a>
-   <a href="mailto:almatyzhan@gmail.com"><i><svg><use href="#mail"/></svg></i><span><small>Почта</small><b>almatyzhan@gmail.com</b></span></a>
+   <a href="mailto:lawyer.kms.2006@gmail.com"><i><svg><use href="#mail"/></svg></i><span><small>Почта</small><b>lawyer.kms.2006@gmail.com</b></span></a>
    <a href="https://instagram.com/mika_kms" target="_blank" rel="noopener"><i><svg><use href="#ig"/></svg></i><span><small>Instagram</small><b>@mika_kms</b></span></a>
    <div><i><svg><use href="#pin"/></svg></i><span><small>Приём</small><b>09:00–18:00 · қазақша · русский</b></span></div>
   </div>
@@ -559,8 +568,7 @@ function money(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' '
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2600)}
 function wa(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 
-/* photo: photo.jpg next to this file and it appears in the hero */
-var pi=$('pimg');pi.onload=function(){$('phw').classList.remove('hidden');document.querySelector('.scales').style.opacity=0};pi.src='photo.jpg';
+/* hero photos: photo.jpg + farhad.jpg */
 
 /* practice */
 var IC={
