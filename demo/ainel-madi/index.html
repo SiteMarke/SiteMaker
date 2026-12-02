@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Айнель Мади — элитная недвижимость Алматы, Дубая и Ташкента</title>
+<meta name="description" content="Риэлтор Айнель Мади: 25 лет в недвижимости. Дома и квартиры премиум-класса в Алматы, Дубае и Ташкенте. Покупка, продажа, аренда.">
+<meta name="theme-color" content="#0c0b09">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0b09;--bg2:#15130f;--gold:#c9a96e;--gold2:#e8d3a6;--ink:#efe8db;--mut:#9a9080;--line:rgba(201,169,110,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:300 16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{max-width:1180px;margin:0 auto;padding:0 24px}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+nav{position:fixed;inset:0 0 auto;z-index:20;transition:.3s}
+nav.s{background:rgba(12,11,9,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;justify-content:space-between;align-items:center;height:74px}
+.mono{font-family:'Cormorant Garamond';font-size:26px;letter-spacing:.06em}
+.mono b{font-weight:500;color:var(--gold)}
+.nl{display:flex;gap:30px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.nl a:hover{color:var(--gold)}
+.ghost{border:1px solid var(--gold);color:var(--gold);padding:11px 20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;transition:.25s}
+.ghost:hover{background:var(--gold);color:var(--bg)}
+.hero{min-height:100vh;display:grid;align-items:end;position:relative;overflow:hidden;padding-bottom:70px}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 75% 30%,rgba(201,169,110,.18),transparent 70%),linear-gradient(180deg,transparent 40%,var(--bg))}
+.skyline{position:absolute;left:0;right:0;bottom:22%;height:46%;opacity:.5}
+.big25{position:absolute;right:-2%;top:8%;font-family:'Cormorant Garamond';font-size:clamp(220px,34vw,460px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(201,169,110,.35);font-weight:500;pointer-events:none}
+.hero .w{position:relative}
+.kick{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);display:flex;gap:14px;align-items:center}
+.kick:before{content:"";width:46px;height:1px;background:var(--gold)}
+.hero h1{font-family:'Cormorant Garamond';font-weight:400;font-size:clamp(46px,7.4vw,104px);line-height:.98;margin:22px 0 26px;max-width:900px}
+.hero h1 i{color:var(--gold2)}
+.hero p{max-width:520px;color:var(--mut);font-size:17px}
+.cities{display:flex;gap:0;margin-top:40px;border-top:1px solid var(--line);max-width:620px}
+.cities div{flex:1;padding:18px 0 0}
+.cities b{display:block;font-family:'Cormorant Garamond';font-size:30px;font-weight:500;color:var(--gold2)}
+.cities span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+section{padding:120px 0}
+.lbl{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.h2{font-family:'Cormorant Garamond';font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.02}
+.h2 i{color:var(--gold2)}
+.manif{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end}
+.manif p{color:var(--mut);font-size:18px}
+.quote{font-family:'Cormorant Garamond';font-style:italic;font-size:28px;line-height:1.3;color:var(--ink);border-left:1px solid var(--gold);padding-left:26px;margin-top:30px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:44px 0 30px}
+.tab{background:none;border:1px solid var(--line);color:var(--mut);padding:11px 18px;font:400 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.tab.on,.tab:hover{border-color:var(--gold);color:var(--gold)}
+.coll{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lot{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:var(--bg2);transition:.4s}
+.lot .art{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.lot:hover .art{transform:scale(1.06)}
+.lot .cap{position:absolute;left:0;right:0;bottom:0;padding:24px;background:linear-gradient(transparent,rgba(12,11,9,.95))}
+.lot small{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.lot h3{font-family:'Cormorant Garamond';font-weight:500;font-size:30px;line-height:1.05;margin:6px 0}
+.lot p{font-size:13px;color:var(--mut)}
+.lot.hide{display:none}
+.svc{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rows{margin-top:50px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:90px 1fr 1.2fr;gap:30px;padding:30px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row .no{font-family:'Cormorant Garamond';font-size:22px;color:var(--gold)}
+.row h3{font-family:'Cormorant Garamond';font-weight:500;font-size:34px}
+.row p{color:var(--mut)}
+.priv{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+form{border:1px solid var(--line);padding:38px;background:linear-gradient(160deg,rgba(201,169,110,.06),transparent)}
+.f{margin-bottom:22px}
+.f label{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.f input,.f select{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:300 17px Inter,sans-serif;padding:10px 0;outline:none}
+.f select option{background:var(--bg)}
+.f input:focus,.f select:focus{border-color:var(--gold)}
+.sub{width:100%;background:var(--gold);color:var(--bg);border:0;padding:18px;font:500 12px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;margin-top:8px}
+.sub:hover{background:var(--gold2)}
+.small{font-size:12px;color:var(--mut);margin-top:14px}
+.facts li{list-style:none;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:16px 0;color:var(--mut)}
+.facts li b{font-weight:400;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:34px 0 40px;font-size:13px;color:var(--mut)}
+footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+footer a{color:var(--gold)}
+.rv{opacity:0;transform:translateY(30px);transition:1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:900px){
+ .nl{display:none}
+ .manif,.priv{grid-template-columns:1fr;gap:40px}
+ .coll{grid-template-columns:1fr 1fr}
+ .row{grid-template-columns:50px 1fr}
+ .row p{grid-column:2}
+ section{padding:84px 0}
+}
+@media(max-width:560px){.coll{grid-template-columns:1fr}.lot{aspect-ratio:4/3.4}.big25{top:14%;right:-8%}form{padding:26px}.cities b{font-size:24px}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+ <a class="mono" href="#">AINEL <b>MADI</b></a>
+ <div class="nl"><a href="#collection">Коллекция</a><a href="#services">Услуги</a><a href="#private">Консультация</a></div>
+ <a class="ghost" href="#private">Связаться</a>
+</div></nav>
+
+<header class="hero">
+ <svg class="skyline" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 300 L0 210 L140 120 L250 190 L380 60 L470 150 L560 90 L700 200 L820 110 L960 180 L1080 80 L1200 160 L1200 300Z" fill="rgba(201,169,110,.08)" stroke="rgba(201,169,110,.35)" stroke-width="1"/>
+  <g fill="rgba(201,169,110,.18)"><rect x="620" y="150" width="26" height="150"/><rect x="654" y="110" width="20" height="190"/><rect x="682" y="170" width="30" height="130"/><rect x="900" y="40" width="14" height="260"/><rect x="918" y="120" width="24" height="180"/><rect x="300" y="180" width="40" height="120"/><rect x="346" y="150" width="22" height="150"/></g>
+ </svg>
+ <div class="big25" aria-hidden="true">25</div>
+ <div class="w">
+  <p class="kick">Риэлтор · 25 лет в недвижимости</p>
+  <h1>Недвижимость, в которую <i>хочется возвращаться</i></h1>
+  <p>Покупка, продажа и аренда домов и квартир премиум-класса. Экономлю ваше время и деньги — от первого показа до ключей.</p>
+  <div class="cities">
+   <div><b>Алматы</b><span>Дома · ЖК</span></div>
+   <div><b>Дубай</b><span>Инвестиции</span></div>
+   <div><b>Ташкент</b><span>Новые проекты</span></div>
+  </div>
+ </div>
+</header>
+
+<section><div class="w manif">
+ <div class="rv"><p class="lbl">Подход</p><h2 class="h2">Четверть века <i>в одном деле</i></h2></div>
+ <div class="rv">
+  <p>За 25 лет я видела, как меняется Алматы, — и знаю, какие дома растут в цене, а какие только красиво выглядят на фото. Поэтому показываю не всё подряд, а то, что действительно подходит под вашу задачу.</p>
+  <p class="quote">«Помогу сэкономить время и деньги» — это не слоган, а то, как я работаю каждый день.</p>
+ </div>
+</div></section>
+
+<section id="collection" style="padding-top:0"><div class="w">
+ <p class="lbl rv">Коллекция</p>
+ <h2 class="h2 rv">Локации, с которыми <i>я работаю</i></h2>
+ <div class="tabs" id="tabs">
+  <button class="tab on" data-f="all">Все</button><button class="tab" data-f="dom">Дома</button><button class="tab" data-f="zhk">Жилые комплексы</button><button class="tab" data-f="abroad">За рубежом</button>
+ </div>
+ <div class="coll" id="coll"></div>
+</div></section>
+
+<section class="svc" id="services"><div class="w">
+ <p class="lbl rv">Услуги</p>
+ <h2 class="h2 rv">Что я <i>делаю для вас</i></h2>
+ <div class="rows">
+  <div class="row rv"><span class="no">01</span><h3>Покупка</h3><p>Подбор дома или квартиры под ваш образ жизни и бюджет, переговоры о цене, проверка документов.</p></div>
+  <div class="row rv"><span class="no">02</span><h3>Продажа</h3><p>Оценка, подготовка и подача объекта покупателям премиум-сегмента. Без лишних показов «для любопытных».</p></div>
+  <div class="row rv"><span class="no">03</span><h3>Аренда</h3><p>Дома и квартиры в аренду — для семьи, для бизнеса, на длительный срок.</p></div>
+  <div class="row rv"><span class="no">04</span><h3>Зарубеж</h3><p>Недвижимость в Дубае и Ташкенте: для жизни, ВНЖ-планов или как инвестиция.</p></div>
+ </div>
+</div></section>
+
+<section id="private"><div class="w priv">
+ <div class="rv">
+  <p class="lbl">Private consultation</p>
+  <h2 class="h2">Расскажите <i>о задаче</i></h2>
+  <p style="color:var(--mut);margin:20px 0 30px;max-width:460px">Заполните пару строк — текст скопируется, а в Instagram откроется чат со мной. Просто вставьте и отправьте.</p>
+  <ul class="facts">
+   <li>Опыт <b>25 лет</b></li><li>Города <b>Алматы · Дубай · Ташкент</b></li><li>Instagram <b>@ainel_madi · 8,3 тыс.</b></li><li>Направление <b>elite segment</b></li>
+  </ul>
+ </div>
+ <form id="frm" class="rv">
+  <div class="f"><label>Ваше имя</label><input id="nm" placeholder="Как к вам обращаться" required></div>
+  <div class="f"><label>Задача</label><select id="tk"><option>Купить</option><option>Продать</option><option>Арендовать</option><option>Инвестировать за рубежом</option></select></div>
+  <div class="f"><label>Где</label><select id="ct"><option>Алматы — дом</option><option>Алматы — квартира в ЖК</option><option>Дубай</option><option>Ташкент</option></select></div>
+  <div class="f"><label>Бюджет</label><select id="bd"><option>до 100 млн ₸</option><option>100–250 млн ₸</option><option>250–500 млн ₸</option><option>от 500 млн ₸</option><option>обсудим лично</option></select></div>
+  <button class="sub" type="submit">Отправить в Direct</button>
+  <p class="small">Конфиденциально. Ваши данные никуда не передаются.</p>
+ </form>
+</div></section>
+
+<footer><div class="w"><span>© 2026 Ainel Madi · Риэлтор · <a href="https://www.instagram.com/ainel_madi/" target="_blank" rel="noopener">@ainel_madi</a></span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div></footer>
+
+<script>
+const L=[
+ {f:'dom',c:'Алматы',t:'Дом Оспанова',d:'Частные дома в тихом районе у гор',h:[32,40]},
+ {f:'dom',c:'Алматы',t:'Blackberry Hills',d:'Загородная жизнь в 20 минутах от города',h:[20,32]},
+ {f:'dom',c:'Алматы',t:'Каргалы',d:'Дома у предгорий с видом на горы',h:[38,28]},
+ {f:'zhk',c:'Алматы',t:'ЖК Эдельвейс',d:'Квартиры в одном из знаковых комплексов',h:[200,35]},
+ {f:'zhk',c:'Алматы',t:'ЖК Lumiere',d:'Современный комплекс премиум-класса',h:[260,30]},
+ {f:'zhk',c:'Алматы',t:'Нур Алатау',d:'Престижный район для жизни семьёй',h:[150,26]},
+ {f:'abroad',c:'ОАЭ',t:'Дубай',d:'Квартиры для жизни и инвестиций',h:[190,45]},
+ {f:'abroad',c:'Узбекистан',t:'Ташкент',d:'Новые проекты растущего рынка',h:[12,38]},
+];
+const coll=document.getElementById('coll');
+coll.innerHTML=L.map((x,i)=>`<a class="lot rv" data-f="${x.f}" href="#private" data-loc="${x.t}"><div class="art" style="background:radial-gradient(120% 80% at ${30+i*8}% 20%,hsla(${x.h[0]},${x.h[1]}%,55%,.35),transparent 60%),linear-gradient(160deg,hsl(${x.h[0]},${x.h[1]}%,16%),#0c0b09)"><svg viewBox="0 0 300 400" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="rgba(232,211,166,.35)">${x.f==='dom'?'<path d="M40 330 L150 240 L260 330"/><rect x="70" y="318" width="160" height="82"/><rect x="135" y="350" width="30" height="50"/>':x.f==='zhk'?'<rect x="60" y="160" width="60" height="240"/><rect x="130" y="110" width="70" height="290"/><rect x="210" y="190" width="40" height="210"/>':'<path d="M150 70 L156 400 M144 400 L150 70"/><rect x="90" y="260" width="40" height="140"/><rect x="180" y="220" width="46" height="180"/>'}</g></svg></div><div class="cap"><small>${x.c}</small><h3>${x.t}</h3><p>${x.d}</p></div></a>`).join('');
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));coll.querySelectorAll('.lot').forEach(l=>l.classList.toggle('hide',b.dataset.f!=='all'&&l.dataset.f!==b.dataset.f));};
+coll.addEventListener('click',e=>{const l=e.target.closest('.lot');if(!l)return;const s=document.getElementById('ct');const loc=l.dataset.loc;[...s.options].forEach((o,i)=>{if((loc==='Дубай'&&o.text==='Дубай')||(loc==='Ташкент'&&o.text==='Ташкент'))s.selectedIndex=i;});if(l.dataset.f==='dom')s.selectedIndex=0;if(l.dataset.f==='zhk')s.selectedIndex=1;document.getElementById('nm').focus({preventScroll:true});});
+document.getElementById('frm').onsubmit=async e=>{e.preventDefault();const v=id=>document.getElementById(id).value;
+ const t=`Здравствуйте, Айнель! Меня зовут ${v('nm')}.\nЗадача: ${v('tk')}.\nЛокация: ${v('ct')}.\nБюджет: ${v('bd')}.`;
+ try{await navigator.clipboard.writeText(t)}catch(_){}
+ window.open('https://ig.me/m/ainel_madi','_blank','noopener');};
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>40));
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+</script>
+</body>
+</html>

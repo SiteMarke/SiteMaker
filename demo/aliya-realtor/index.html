@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Риэлтор Алия, Алматы — продаю по максимальной цене</title>
+<meta name="description" content="Риэлтор Алия в Алматы: продажа квартир, домов, участков и коммерции по максимальной цене. Безопасность и комфорт сделки. Меня рекомендуют друзьям.">
+<meta name="theme-color" content="#1d6b58">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d6b58;--g2:#2c8a73;--mint:#e4f2ec;--cream:#fbf8f2;--ink:#17231f;--mut:#5f6f69;--line:#dfe8e3;--gold:#c99a4b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.6 'Golos Text',system-ui,sans-serif;color:var(--ink);background:var(--cream)}
+a{color:inherit;text-decoration:none}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+h1,h2,h3.p{font-family:Prata,Georgia,serif;font-weight:400;line-height:1.12}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.brand{font-family:Prata;font-size:22px}
+.brand small{display:block;font-family:'Golos Text';font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.wa{display:inline-flex;align-items:center;gap:8px;background:var(--g);color:#fff;font-weight:600;padding:12px 18px;border-radius:12px}
+.wa svg{width:18px;height:18px;fill:currentColor}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 0 70px}
+.tag{display:inline-block;background:var(--mint);color:var(--g);font-weight:600;font-size:14px;padding:7px 13px;border-radius:99px}
+.hero h1{font-size:clamp(38px,5.6vw,66px);margin:18px 0}
+.hero h1 span{color:var(--g)}
+.hero p{font-size:18px;color:var(--mut);max-width:480px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px 'Golos Text',sans-serif;padding:16px 22px;border-radius:14px;border:0;cursor:pointer}
+.b1{background:var(--g);color:#fff}
+.b2{background:#fff;border:1.5px solid var(--line)}
+.price-card{background:#fff;border-radius:28px;padding:28px;box-shadow:0 30px 60px -36px rgba(23,35,31,.45);border:1px solid var(--line);position:relative}
+.price-card h3{font-family:Prata;font-size:20px;margin-bottom:18px}
+.bar{display:grid;grid-template-columns:120px 1fr 90px;gap:12px;align-items:center;margin:12px 0;font-size:14px}
+.bar i{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i:after{content:"";position:absolute;inset:0;width:var(--v);border-radius:6px;background:var(--c,#a9b8b2);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bar.best i:after{--c:var(--g)}
+.price-card:not(.in) .bar i:after{width:0}
+.bar b{text-align:right}
+.price-card p{font-size:13px;color:var(--mut);margin-top:14px}
+.stamp{position:absolute;right:-12px;top:-16px;background:var(--gold);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:8px 14px;transform:rotate(6deg)}
+section{padding:80px 0}
+.eye{color:var(--g);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.h2{font-size:clamp(30px,4vw,44px);max-width:700px}
+.lead{color:var(--mut);margin-top:12px;max-width:620px;font-size:17px}
+.why{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:34px;font-size:15px}
+th,td{padding:16px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+td:nth-child(3){background:var(--mint);font-weight:500}
+th:nth-child(3){background:var(--g);color:#fff;border-radius:12px 12px 0 0}
+.no{color:#b3533b}
+.yes{color:var(--g);font-weight:700}
+.check{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.ck{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px}
+.ck label{display:flex;gap:14px;align-items:flex-start;padding:13px 4px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:15px}
+.ck label:last-of-type{border:0}
+.ck input{width:22px;height:22px;accent-color:var(--g);flex:none;margin-top:1px}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:18px 0 10px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--g));transition:.4s}
+#verdict{font-weight:600}
+.zhk{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.zhk span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-family:Prata;font-size:18px}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+.ty{background:var(--g);color:#fff;border-radius:22px;padding:24px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.ty:nth-child(2){background:var(--g2)}.ty:nth-child(3){background:#3c9b83}.ty:nth-child(4){background:var(--ink)}
+.ty b{font-family:Prata;font-size:22px;font-weight:400}
+.ty span{opacity:.85;font-size:14px}
+.rec{background:var(--ink);color:#fff;border-radius:32px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.rec h2{font-family:Prata;font-size:clamp(28px,3.6vw,40px)}
+.rec p{color:#b8c7c1;margin-top:12px}
+.rec form{display:grid;gap:12px}
+.rec input,.rec select{width:100%;padding:15px 16px;border-radius:12px;border:1px solid #33433d;background:#22302b;color:#fff;font:16px 'Golos Text'}
+footer{padding:30px 0 100px;color:var(--mut);font-size:14px}
+footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--g);font-weight:600}
+.mbar{display:none}
+.rv{opacity:0;transform:translateY(16px);transition:.7s}
+.rv.in{opacity:1;transform:none}
+@media(max-width:860px){
+ .hero,.check,.rec{grid-template-columns:1fr}
+ .types{grid-template-columns:1fr 1fr}
+ .rec{padding:32px 22px;border-radius:24px}
+ table{font-size:14px}th,td{padding:12px 8px}
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30}
+ .mbar a{flex:1;justify-content:center}
+ header .wa span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="w">
+<header><div class="brand">Алия<small>Риэлтор · Алматы</small></div><a class="wa" href="https://wa.me/77007162023" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg><span>WhatsApp</span></a></header>
+
+<div class="hero">
+ <div>
+  <span class="tag">Меня рекомендуют друзьям</span>
+  <h1>Продаю вашу недвижимость <span>по максимальной цене</span></h1>
+  <p>Квартиры, дома, участки и коммерческие объекты в Алматы. Отвечаю за безопасность сделки и ваш комфорт на каждом шаге.</p>
+  <div class="acts"><a class="btn b1" href="#sell">Хочу продать</a><a class="btn b2" href="#check">Проверить готовность</a></div>
+ </div>
+ <div class="price-card rv" id="pc">
+  <span class="stamp">+ к цене</span>
+  <h3>Что влияет на итоговую цену</h3>
+  <div class="bar"><span>Продажа «как есть»</span><i style="--v:62%"></i><b>базовая</b></div>
+  <div class="bar"><span>+ правильная оценка</span><i style="--v:74%"></i><b>выше</b></div>
+  <div class="bar"><span>+ подготовка и фото</span><i style="--v:84%"></i><b>ещё выше</b></div>
+  <div class="bar best"><span>+ торг с риэлтором</span><i style="--v:96%"></i><b>максимум</b></div>
+  <p>Схема для наглядности: каждый шаг помогает не уступать в цене лишнего.</p>
+ </div>
+</div>
+</div>
+
+<section class="why"><div class="w">
+ <p class="eye">Зачем риэлтор?</p>
+ <h2 class="h2">Продавать самому или со мной</h2>
+ <table>
+  <tr><th></th><th>Сами</th><th>С Алией</th></tr>
+  <tr><td>Цена</td><td class="no">Ставят «на глаз», потом снижают</td><td>Оценка по реальным сделкам в районе</td></tr>
+  <tr><td>Звонки и показы</td><td class="no">Десятки звонков от «просто посмотреть»</td><td>Показываю только реальным покупателям</td></tr>
+  <tr><td>Торг</td><td class="no">Уступают, чтобы быстрее продать</td><td>Отстаиваю вашу цену</td></tr>
+  <tr><td>Документы</td><td class="no">Риск ошибок и затяжек</td><td>Проверка и сопровождение до нотариуса</td></tr>
+  <tr><td>Ваше время</td><td class="no">Уходит на объявления и переписки</td><td class="yes">Вы занимаетесь своими делами</td></tr>
+ </table>
+</div></section>
+
+<section id="check"><div class="w check">
+ <div>
+  <p class="eye">Чек-лист продавца</p>
+  <h2 class="h2">Готова ли ваша квартира к продаже?</h2>
+  <p class="lead">Отметьте, что уже сделано. В конце узнаете, сколько осталось до хорошей цены — и сможете отправить результат мне.</p>
+  <div class="meter"><i id="mt"></i></div>
+  <p id="verdict">Отметьте пункты справа</p>
+ </div>
+ <div class="ck" id="ck">
+  <label><input type="checkbox">Документы на руках: правоустанавливающие и техпаспорт</label>
+  <label><input type="checkbox">Нет долгов по коммунальным платежам</label>
+  <label><input type="checkbox">Все собственники согласны на продажу</label>
+  <label><input type="checkbox">Квартира прибрана, лишние вещи убраны</label>
+  <label><input type="checkbox">Мелкий ремонт сделан: краны, розетки, двери</label>
+  <label><input type="checkbox">Понимаю, за сколько продаются похожие квартиры рядом</label>
+  <button class="btn b1" style="margin-top:16px;width:100%;justify-content:center" id="ckSend">Отправить результат Алие</button>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+ <p class="eye">Объекты</p>
+ <h2 class="h2">Работаю со всеми видами недвижимости</h2>
+ <div class="types">
+  <div class="ty rv"><b>Квартиры</b><span>Новостройки и вторичный рынок</span></div>
+  <div class="ty rv"><b>Дома</b><span>Частный сектор и коттеджи</span></div>
+  <div class="ty rv"><b>Участки</b><span>Под строительство и инвестиции</span></div>
+  <div class="ty rv"><b>Коммерция</b><span>Помещения под бизнес</span></div>
+ </div>
+ <p class="lead" style="margin-top:44px">Жилые комплексы, где у меня есть предложения:</p>
+ <div class="zhk"><span>ЖК «4YOU»</span><span>ЖК Северный</span><span>Ile De France</span><span>ЖК Жайсан</span><span>и другие районы Алматы</span></div>
+</div></section>
+
+<section id="sell" style="padding-top:20px"><div class="w"><div class="rec">
+ <div><h2>Узнайте, за сколько можно продать вашу квартиру</h2><p>Заполните три поля — сообщение откроется в WhatsApp. Отвечу и подскажу реальную цену по рынку.</p></div>
+ <form id="f">
+  <select id="ft"><option>Квартира</option><option>Дом</option><option>Участок</option><option>Коммерческий объект</option></select>
+  <input id="fa" placeholder="Район или ЖК" required>
+  <input id="fr" placeholder="Комнат / площадь, м²">
+  <button class="btn b1" style="justify-content:center">Написать в WhatsApp</button>
+ </form>
+</div></div></section>
+
+<footer><div class="w"><span>© 2026 Алия · Риэлтор · Алматы · <a href="https://www.instagram.com/rieltor_aliyaa/" target="_blank" rel="noopener">@rieltor_aliyaa</a></span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div></footer>
+<div class="mbar"><a class="btn b1" href="https://wa.me/77007162023" target="_blank" rel="noopener">Написать Алие в WhatsApp</a></div>
+
+<script>
+const WA='77007162023',wa=t=>window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener');
+const boxes=[...document.querySelectorAll('#ck input')];
+function upd(){const n=boxes.filter(b=>b.checked).length,p=Math.round(n/boxes.length*100);document.getElementById('mt').style.width=p+'%';
+ document.getElementById('verdict').textContent=n===6?'Готово на 100% — можно выходить на рынок!':n>=4?`Готово на ${p}% — осталось чуть-чуть.`:n>0?`Готово на ${p}% — есть что подготовить, помогу.`:'Отметьте пункты справа';}
+boxes.forEach(b=>b.onchange=upd);
+document.getElementById('ckSend').onclick=()=>{const done=boxes.filter(b=>b.checked).map(b=>'✓ '+b.parentElement.textContent.trim()),left=boxes.filter(b=>!b.checked).map(b=>'— '+b.parentElement.textContent.trim());
+ wa(`Здравствуйте, Алия! Прошёл(ла) чек-лист продавца на сайте.\n${done.join('\n')}\n${left.length?'Ещё не сделано:\n'+left.join('\n'):''}\nПодскажите, с чего начать?`);};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value;wa(`Здравствуйте, Алия! Хочу продать: ${v('ft').toLowerCase()}.\nРайон/ЖК: ${v('fa')}\n${v('fr')?'Параметры: '+v('fr'):''}\nЗа сколько можно продать?`);};
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+</script>
+</body>
+</html>
