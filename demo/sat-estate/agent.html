@@ -161,7 +161,7 @@ const ph=String(a.phone).replace(/\D/g,''),tel='+'+ph.replace(/^(\d)(\d{3})(\d{3
 const mono=a.photo?`<img src="${a.photo}" alt="${esc(a.name)}">`:SAT.initials(a.name);
 const hello=SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с вашего сайта.');
 const objs=D.objects.filter(o=>o.agent===a.id&&o.status!=='sold').sort((x,y)=>(y.photos.length?1:0)-(x.photos.length?1:0));
-const cover=a.cover||(objs.find(o=>o.photos.length)||{photos:['img/headliner-2.jpg']}).photos[0];
+const cover=a.cover||(objs.find(o=>o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0];
 
 document.title=a.name+' — риэлтор в Астане · SAT';
 $('#tMono').innerHTML=mono;$('#tName').textContent=a.name;

@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v3';
+  const KEY = 'sat-estate-v4';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -15,8 +15,8 @@ window.SAT = (function () {
       ig: 'sat.estate', igFounder: 'altynai_seilhanova'
     },
     agents: [
-      { id: 'a1', name: 'Алтынай Сейлханова', role: 'Основатель SAT · эксперт по инвестициям в недвижимость', phone: '77056144585', district: 'Вся Астана', spec: 'Квартиры бизнес-класса в новых ЖК, коммерция, инвестиции', quote: 'Не навязываю покупку, а помогаю принять правильное решение', about: 'Основатель агентства SAT. Снимаю видео-обзор каждого объекта — их смотрят 143 тысячи человек в Instagram. Работаю с ЖК BI Group, NAK, Svoy Dom, Sensata и с коммерческой недвижимостью.', ig: 'altynai_seilhanova', igf: '143 тыс.', photo: '', cover: 'img/headliner-2.jpg', steps: [], services: [] },
-      { id: 'a2', name: 'Алишер', role: 'Риэлтор SAT', phone: '77055333925', district: 'Астана', spec: 'Квартиры в новых ЖК Астаны', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить квартиру в новом ЖК: подбор, видео-обзоры, показы, проверка документов и сделка.', ig: '', igf: '', photo: '', cover: 'img/qasteev47-1.jpg', steps: [], services: [] },
+      { id: 'a1', name: 'Алтынай Сейлханова', role: 'Основатель SAT · эксперт по инвестициям в недвижимость', phone: '77056144585', district: 'Вся Астана', spec: 'Квартиры бизнес-класса в новых ЖК, коммерция, инвестиции', quote: 'Не навязываю покупку, а помогаю принять правильное решение', about: 'Основатель агентства SAT. Снимаю видео-обзор каждого объекта — их смотрят 143 тысячи человек в Instagram. Работаю с ЖК BI Group, NAK, Svoy Dom, Sensata и с коммерческой недвижимостью.', ig: 'altynai_seilhanova', igf: '143 тыс.', photo: '', cover: 'img/sunset-1.jpg', steps: [], services: [] },
+      { id: 'a2', name: 'Алишер', role: 'Риэлтор SAT', phone: '77055333925', district: 'Астана', spec: 'Квартиры в новых ЖК Астаны', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить квартиру в новом ЖК: подбор, видео-обзоры, показы, проверка документов и сделка.', ig: '', igf: '', photo: '', cover: 'img/qasteev47-2.jpg', steps: [], services: [] },
       { id: 'a3', name: 'Милана', role: 'Риэлтор SAT', phone: '77715965143', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане.', ig: 'rieltor.sat.astana', igf: '1,6 тыс.', photo: '', cover: 'img/capital-1.jpg', steps: [], services: [] }
     ],
     services: [
@@ -39,13 +39,14 @@ window.SAT = (function () {
   "floor": "9/16",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 165000000,
   "hot": true,
   "tag": "Мой любимый ЖК",
   "photos": [
    "img/headliner-1.jpg",
    "img/headliner-2.jpg",
-   "img/headliner-3.jpg"
+   "img/headliner-3.jpg",
+   "img/headliner-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgcvECMIVPt/",
   "agent": "a1",
@@ -69,10 +70,13 @@ window.SAT = (function () {
   "hot": true,
   "tag": "Красота в каждой детали",
   "photos": [
-   "img/qasteev105b-1.jpg",
-   "img/qasteev105b-2.jpg",
-   "img/qasteev105b-3.jpg",
-   "img/qasteev105b-4.jpg"
+   "img/qasteev105-1.jpg",
+   "img/qasteev105-2.jpg",
+   "img/qasteev105-3.jpg",
+   "img/qasteev105-4.jpg",
+   "img/qasteev105-5.jpg",
+   "img/qasteev105-6.jpg",
+   "img/qasteev105-7.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfwnMcCxV0A/",
   "agent": "a1",
@@ -95,33 +99,13 @@ window.SAT = (function () {
   "price": 77000000,
   "hot": true,
   "tag": "В центре столицы, рядом LRT",
-  "photos": [],
-  "video": "https://www.instagram.com/reel/DgNUDdbxHvn/",
-  "agent": "a1",
-  "type": "Квартира",
-  "status": "sale",
-  "district": "",
-  "desc": ""
- },
- {
-  "id": "o4",
-  "title": "3-комнатная квартира",
-  "complex": "ЖК «Qasteev»",
-  "rooms": 3,
-  "studio": false,
-  "area": 105,
-  "ceil": "3 м",
-  "floor": "3/14",
-  "cls": "Бизнес",
-  "dev": "BI Group",
-  "price": 0,
-  "hot": false,
-  "tag": "Ремонт, который радует глаз",
   "photos": [
-   "img/qasteev105a-1.jpg",
-   "img/qasteev105a-2.jpg"
+   "img/pokolenie-1.jpg",
+   "img/pokolenie-2.jpg",
+   "img/pokolenie-3.jpg",
+   "img/pokolenie-4.jpg"
   ],
-  "video": "https://www.instagram.com/reel/Df12UZhR286/",
+  "video": "https://www.instagram.com/reel/DgNUDdbxHvn/",
   "agent": "a1",
   "type": "Квартира",
   "status": "sale",
@@ -139,11 +123,15 @@ window.SAT = (function () {
   "floor": "11/12",
   "cls": "Бизнес",
   "dev": "Sensata Group",
-  "price": 0,
+  "price": 190000000,
   "hot": false,
   "tag": "Вид — супер, ремонт — тоже",
   "photos": [
-   "img/sunset-1.jpg"
+   "img/sunset-1.jpg",
+   "img/sunset-2.jpg",
+   "img/sunset-3.jpg",
+   "img/sunset-4.jpg",
+   "img/sunset-5.jpg"
   ],
   "video": "https://www.instagram.com/reel/Dfo_TFPI-EZ/",
   "agent": "a1",
@@ -163,11 +151,14 @@ window.SAT = (function () {
   "floor": "12/14",
   "cls": "Бизнес",
   "dev": "Isma Invest",
-  "price": 0,
+  "price": 110000000,
   "hot": false,
   "tag": "ТОП ЖК, о котором мало кто знает",
   "photos": [
-   "img/isma-1.jpg"
+   "img/isma-1.jpg",
+   "img/isma-2.jpg",
+   "img/isma-3.jpg",
+   "img/isma-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfzZWsSI40U/",
   "agent": "a1",
@@ -187,11 +178,14 @@ window.SAT = (function () {
   "floor": "17/22",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 53500000,
   "hot": false,
   "tag": "Топ район и ЖК",
   "photos": [
-   "img/capital-1.jpg"
+   "img/capital-1.jpg",
+   "img/capital-2.jpg",
+   "img/capital-3.jpg",
+   "img/capital-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfrzoHWIxRP/",
   "agent": "a1",
@@ -211,11 +205,13 @@ window.SAT = (function () {
   "floor": "6/21",
   "cls": "Бизнес",
   "dev": "NAK",
-  "price": 0,
+  "price": 52000000,
   "hot": false,
   "tag": "",
   "photos": [
-   "img/arai-1.jpg"
+   "img/arai-1.jpg",
+   "img/arai-2.jpg",
+   "img/arai-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgF-KXJxTVE/",
   "agent": "a1",
@@ -235,11 +231,13 @@ window.SAT = (function () {
   "floor": "8/15",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 55000000,
   "hot": false,
   "tag": "Новый ЖК у Ботанического сада",
   "photos": [
-   "img/qasteev47-1.jpg"
+   "img/qasteev47-1.jpg",
+   "img/qasteev47-2.jpg",
+   "img/qasteev47-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgaJ4k4Iigv/",
   "agent": "a2",
@@ -259,11 +257,13 @@ window.SAT = (function () {
   "floor": "6/9",
   "cls": "Комфорт",
   "dev": "Svoy Dom",
-  "price": 0,
+  "price": 35500000,
   "hot": false,
   "tag": "Возле будущего Aspan Mall",
   "photos": [
-   "img/gauhartas-1.jpg"
+   "img/gauhartas-1.jpg",
+   "img/gauhartas-2.jpg",
+   "img/gauhartas-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgQMq9cIQQY/",
   "agent": "a1",
@@ -283,10 +283,15 @@ window.SAT = (function () {
   "floor": "12/12",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 95000000,
   "hot": false,
   "tag": "Хан Шатыр, 1-я линия Туран",
-  "photos": [],
+  "photos": [
+   "img/grandturan-1.jpg",
+   "img/grandturan-2.jpg",
+   "img/grandturan-3.jpg",
+   "img/grandturan-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/DgKgcQeIneM/",
   "agent": "a1",
   "type": "Квартира",
@@ -305,10 +310,15 @@ window.SAT = (function () {
   "floor": "9/12",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 111000000,
   "hot": false,
   "tag": "Спальный район левого берега",
-  "photos": [],
+  "photos": [
+   "img/modurban-1.jpg",
+   "img/modurban-2.jpg",
+   "img/modurban-3.jpg",
+   "img/modurban-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/DgIiSWcRI9t/",
   "agent": "a1",
   "type": "Квартира",
@@ -327,10 +337,15 @@ window.SAT = (function () {
   "floor": "8/12",
   "cls": "Комфорт",
   "dev": "BI Group",
-  "price": 0,
+  "price": 65000000,
   "hot": false,
   "tag": "Уютная и красивая",
-  "photos": [],
+  "photos": [
+   "img/abyroi-1.jpg",
+   "img/abyroi-2.jpg",
+   "img/abyroi-3.jpg",
+   "img/abyroi-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/DgXY23-IjbN/",
   "agent": "a1",
   "type": "Квартира",
@@ -349,10 +364,15 @@ window.SAT = (function () {
   "floor": "6/9",
   "cls": "Комфорт+",
   "dev": "BI Group",
-  "price": 0,
+  "price": 70500000,
   "hot": false,
   "tag": "Возле Барыс Арены",
-  "photos": [],
+  "photos": [
+   "img/arena-1.jpg",
+   "img/arena-2.jpg",
+   "img/arena-3.jpg",
+   "img/arena-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/Df4ssF3IMKQ/",
   "agent": "a1",
   "type": "Квартира",
@@ -371,10 +391,15 @@ window.SAT = (function () {
   "floor": "5/12",
   "cls": "Комфорт",
   "dev": "Svoy Dom",
-  "price": 0,
+  "price": 67000000,
   "hot": false,
   "tag": "Квартира по вкусной цене",
-  "photos": [],
+  "photos": [
+   "img/baidaulet-1.jpg",
+   "img/baidaulet-2.jpg",
+   "img/baidaulet-3.jpg",
+   "img/baidaulet-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/DfuW6auI5v1/",
   "agent": "a1",
   "type": "Квартира",
@@ -393,10 +418,15 @@ window.SAT = (function () {
   "floor": "9/9",
   "cls": "Бизнес",
   "dev": "NAK",
-  "price": 0,
+  "price": 63500000,
   "hot": false,
   "tag": "2-я линия Мангилик Ел",
-  "photos": [],
+  "photos": [
+   "img/asylym-1.jpg",
+   "img/asylym-2.jpg",
+   "img/asylym-3.jpg",
+   "img/asylym-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/DgR_bbUob0G/",
   "agent": "a1",
   "type": "Квартира",
@@ -415,10 +445,15 @@ window.SAT = (function () {
   "floor": "8/9",
   "cls": "Бизнес",
   "dev": "BI Group",
-  "price": 0,
+  "price": 57000000,
   "hot": false,
   "tag": "Ремонт: вживую ещё красивее",
-  "photos": [],
+  "photos": [
+   "img/greenline-1.jpg",
+   "img/greenline-2.jpg",
+   "img/greenline-3.jpg",
+   "img/greenline-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/Df7Kq1ko9cM/",
   "agent": "a1",
   "type": "Квартира",
@@ -429,29 +464,31 @@ window.SAT = (function () {
  {
   "id": "o18",
   "type": "Коммерция",
-  "title": "Помещение 400 м²",
+  "title": "Помещение 602 м²",
   "complex": "1-я линия пр. Республики",
   "rooms": 0,
   "studio": false,
-  "area": 400,
+  "area": 602,
   "ceil": "от 2,5 м",
   "floor": "",
   "cls": "Коммерция",
   "dev": "",
-  "price": 0,
+  "price": 275000000,
   "hot": false,
   "tag": "Отдельный склад, мощность 85 кВт",
   "photos": [
-   "img/comm400-1.jpg",
-   "img/comm400-2.jpg",
-   "img/comm400-3.jpg"
+   "img/comm602-1.jpg",
+   "img/comm602-2.jpg",
+   "img/comm602-3.jpg",
+   "img/comm602-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgVG1zvosWs/",
   "agent": "a1",
-  "deal": "Продажа",
+  "deal": "Продажа · аренда 400 м² — 1 500 000 ₸/мес",
   "status": "sale",
   "district": "",
-  "desc": ""
+  "desc": "Продажа всего помещения 602 м² — 275 000 000 ₸. Аренда 400 м² — 1 500 000 ₸ в месяц. Высота потолков от 2,5 м, выделенная мощность 85 кВт, отдельный склад. Подойдёт под шоурум, студию, школу танцев.",
+  "rent": ""
  },
  {
   "id": "o19",
@@ -465,7 +502,7 @@ window.SAT = (function () {
   "floor": "",
   "cls": "Коммерция",
   "dev": "",
-  "price": 0,
+  "price": 220000000,
   "hot": false,
   "tag": "Место под летник, разрешение есть",
   "photos": [
@@ -496,7 +533,12 @@ window.SAT = (function () {
   "rent": "4 500 ₸/м² с НДС",
   "hot": false,
   "tag": "Аренда · 2 ворот для погрузки",
-  "photos": [],
+  "photos": [
+   "img/sklad-1.jpg",
+   "img/sklad-2.jpg",
+   "img/sklad-3.jpg",
+   "img/sklad-4.jpg"
+  ],
   "video": "https://www.instagram.com/reel/Dfy8QTCsKoH/",
   "agent": "a1",
   "deal": "Аренда",

@@ -111,9 +111,9 @@
   <div class="acts"><a class="btn b-ink" href="#objects">Смотреть объекты</a><a class="btn b-line" href="#team">Выбрать риэлтора</a></div>
  </div>
  <div class="hv rv">
-  <div class="a"><img src="img/headliner-2.jpg" alt="Вид на вечернюю Астану из окна квартиры в ЖК Headliner Exclusive"></div>
-  <div class="b"><img src="img/qasteev105b-1.jpg" alt="Гостиная в квартире ЖК Qasteev"></div>
-  <div class="chipcard" data-oid="o1"><small>Любимый ЖК основателя</small><b>Headliner Exclusive · 106 м²</b></div>
+  <div class="a"><img src="img/headliner-1.jpg" alt="Кухня-гостиная в квартире ЖК Headliner Exclusive"></div>
+  <div class="b"><img src="img/qasteev105-1.jpg" alt="Гостиная в квартире ЖК Qasteev"></div>
+  <div class="chipcard" data-oid="o1"><small>Любимый ЖК основателя</small><b>Headliner Exclusive · 106 м² · 165 млн ₸</b></div>
  </div>
 </div></section>
 
@@ -132,7 +132,7 @@
 <section id="objects"><div class="w">
  <div class="shead"><div><p class="eye">Объекты</p><h2 class="h2">Квартиры, которые <i>мы показали</i></h2><p class="lead">Свежие объекты из наших видео-обзоров. Нажмите на карточку — подробности, видео и запись на показ.</p></div></div>
  <div class="flt" id="flt">
-  <button class="chip on" data-f="all">Все квартиры</button><button class="chip" data-f="2">2-комнатные</button><button class="chip" data-f="3">3-комнатные</button><button class="chip" data-f="4">4-комнатные</button><button class="chip" data-f="biz">Бизнес-класс</button><button class="chip" data-f="com">Комфорт</button><button class="chip" data-f="price">С ценой</button>
+  <button class="chip on" data-f="all">Все квартиры</button><button class="chip" data-f="2">2-комнатные</button><button class="chip" data-f="3">3-комнатные</button><button class="chip" data-f="4">4-комнатные</button><button class="chip" data-f="biz">Бизнес-класс</button><button class="chip" data-f="com">Комфорт</button><button class="chip" data-f="p1">до 60 млн</button><button class="chip" data-f="p2">60–100 млн</button><button class="chip" data-f="p3">от 100 млн</button>
  </div>
  <div class="grid" id="grid"></div>
  <div class="more"><button class="btn b-line" id="moreBtn">Показать ещё</button></div>
@@ -224,13 +224,13 @@ $('#trainBtn').href=SAT.wa(D.settings.waTraining,'Здравствуйте! Хо
 const flats=D.objects.filter(o=>o.type!=='Коммерция'&&o.status!=='sold').sort((a,b)=>(b.photos.length?1:0)-(a.photos.length?1:0)||(b.hot?1:0)-(a.hot?1:0));
 $('#sObj').textContent=D.objects.filter(o=>o.status!=='sold').length;
 let filt='all',limit=9;
-function draw(){const L=flats.filter(o=>filt==='all'||(filt==='biz'?o.cls==='Бизнес':filt==='com'?/Комфорт/.test(o.cls):filt==='price'?o.price>0:String(o.rooms)===filt));
+function draw(){const L=flats.filter(o=>filt==='all'||(filt==='biz'?o.cls==='Бизнес':filt==='com'?/Комфорт/.test(o.cls):filt==='p1'?(o.price>0&&o.price<60e6):filt==='p2'?(o.price>=60e6&&o.price<=100e6):filt==='p3'?o.price>100e6:String(o.rooms)===filt));
  $('#grid').innerHTML=L.slice(0,limit).map(SITE.card).join('')||'<p class="lead">Под этот фильтр сейчас нет объектов — оставьте заявку, подберём.</p>';
  $('#moreBtn').style.display=L.length>limit?'':'none';SITE.reveal($('#grid'));}
 $('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#flt .chip').forEach(x=>x.classList.toggle('on',x===b));filt=b.dataset.f;limit=9;draw();};
 $('#moreBtn').onclick=()=>{limit+=9;draw();};draw();
 $('#comGrid').innerHTML=D.objects.filter(o=>o.type==='Коммерция'&&o.status!=='sold').map(SITE.card).join('');
-$('#teamGrid').innerHTML=D.agents.map(a=>{const cv=a.cover||((D.objects.find(o=>o.agent===a.id&&o.photos.length)||{photos:['img/headliner-2.jpg']}).photos[0]);
+$('#teamGrid').innerHTML=D.agents.map(a=>{const cv=a.cover||((D.objects.find(o=>o.agent===a.id&&o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0]);
  return `<a class="ag rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${cv}" alt="" loading="lazy"></div><div class="bd"><div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><div class="inc"><span>Как работает</span><span>Цены</span><span>Отзывы</span></div><span class="go">Открыть сайт риэлтора</span></div></a>`;}).join('')+`<a class="ag join rv" href="#job"><div class="cv"><b>+</b></div><div class="bd"><h3 style="margin-top:20px">Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><span class="go">Подробнее</span></div></a>`;
 $('#svcList').innerHTML=D.services.map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
 $('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>{const ag=SAT.agent(r.agent);const who=ag?`<a class="who" href="agent.html?id=${ag.id}">Риэлтор: ${esc(ag.name)} →</a>`:'';
