@@ -4,52 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Риэлтор SAT Estate</title>
-<meta name="theme-color" content="#121722">
+<title>Риэлтор SAT — Центр недвижимости, Астана</title>
+<meta name="theme-color" content="#fbf9f6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <style>
-.prof{background:var(--ink);color:#fff}
-.prof .w{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;padding-top:56px;padding-bottom:56px}
-.prof .av{width:170px;height:170px;font-size:52px;margin:0;border:4px solid rgba(255,255,255,.15)}
-.prof h1{font-size:clamp(32px,4.6vw,52px);font-weight:900}
-.prof .role{color:var(--rose2);font-weight:600;margin:6px 0 12px}
-.prof p{color:#b8bfcc;max-width:620px}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.back{color:#b8bfcc;font-size:14px;display:inline-block;margin-bottom:16px}
-@media(max-width:700px){.prof .w{grid-template-columns:1fr;text-align:left}.prof .av{width:120px;height:120px;font-size:38px}}
+.prof{padding:60px 0 70px;border-bottom:1px solid var(--line)}
+.prof .w{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+.prof .mono{width:190px;height:190px;font-size:72px}
+.prof h1{font:600 clamp(44px,6vw,80px)/.95 'Cormorant Garamond',serif}
+.prof .role{color:var(--goldd);font-weight:600;margin:12px 0 14px}
+.prof p{color:var(--mut);max-width:620px;font-size:17px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.back{display:inline-block;color:var(--mut);font-size:14px;margin-bottom:18px}
+.svc .row{display:grid;grid-template-columns:60px 1fr auto;gap:24px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center}
+.svc .row .n{font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
+.svc .row b{font:600 24px 'Cormorant Garamond',serif}
+.svc .row small{display:block;color:var(--mut);font-size:14px}
+.svc .row .p{font-weight:700}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form textarea{font:16px Manrope,sans-serif;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#fff;width:100%}
+.form textarea{grid-column:1/-1;min-height:110px}
+.form .btn{grid-column:1/-1}
+@media(max-width:700px){.prof .w{grid-template-columns:1fr;gap:24px}.prof .mono{width:120px;height:120px;font-size:46px}.svc .row{grid-template-columns:36px 1fr}.svc .row .p{grid-column:2}.form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="hdr"><div class="w"><a class="logo" href="./"><b>S<i>A</i>T</b><small>Центр<br>недвижимости</small></a><a class="btn b-rose" href="./#lead">Оставить заявку</a></div></header>
-<section class="prof" style="padding:0"><div class="w" id="prof"></div></section>
-<section class="svc" style="margin-top:40px"><div class="w"><p class="eye">Услуги и цены</p><h2 class="h2" style="color:#fff" id="svcTitle">Услуги</h2><div id="svcList" style="margin-top:20px"></div></div></section>
-<section><div class="w"><div class="shead"><div><p class="eye">Объекты</p><h2 class="h2" id="objTitle">Объекты риэлтора</h2></div></div><div class="grid" id="grid"></div></div></section>
-<section style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Заявка</p><h2 class="h2" id="formTitle">Написать риэлтору</h2></div></div>
- <form class="form" id="leadForm"><input name="name" placeholder="Ваше имя" required><input name="phone" placeholder="Телефон" inputmode="tel" required><textarea name="need" placeholder="Что ищете или продаёте? Район, комнаты, бюджет"></textarea><button class="btn b-rose full">Отправить заявку</button></form>
+<header class="hdr"><div class="w"><a class="logo" href="./"><span class="mk">S<b>A</b>T</span><small>Центр<br>недвижимости</small></a><a class="btn b-ink" style="padding:12px 20px" href="./#objects">Все объекты</a></div></header>
+<section class="prof"><div class="w" id="prof"></div></section>
+<section class="svc" id="svc"><div class="w"><div class="shead"><div><p class="eye">Услуги и цены</p><h2 class="h2" id="svcTitle">Услуги</h2></div></div><div id="svcList"></div></div></section>
+<section style="padding-top:0"><div class="w"><div class="shead"><div><p class="eye">Объекты</p><h2 class="h2" id="objTitle">Объекты</h2></div></div><div class="grid" id="grid"></div></div></section>
+<section style="padding-top:0"><div class="w"><div class="shead"><div><p class="eye">Заявка</p><h2 class="h2" id="formTitle">Написать</h2></div></div>
+ <form class="form" id="leadForm"><input name="name" placeholder="Ваше имя" required><input name="phone" placeholder="Телефон" inputmode="tel" required><textarea name="need" placeholder="Что ищете или продаёте? ЖК, комнаты, бюджет"></textarea><button class="btn b-ink">Отправить заявку</button></form>
 </div></section>
-<footer><div class="w"><span>© 2026 SAT — Центр Недвижимости · Астана · <a href="./">На главную</a></span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div></footer>
+<footer><div class="w"><div><span style="font:700 34px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#fff">S<b style="color:var(--gold)">A</b>T</span></div><div></div><div><p>Кабанбай Батыра, 49, 2 этаж<br><a href="./">На главную</a></p></div><div class="bottom"><span>© 2026 SAT — Центр Недвижимости</span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div></div></footer>
 <div class="mbar"><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">Написать в WhatsApp</a></div>
-<div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont"></div></div></div>
+<div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont" style="display:contents"></div></div></div>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
 <script>
 const D=SAT.get(),esc=SAT.esc,$=s=>document.querySelector(s);
 const a=SAT.agent(new URLSearchParams(location.search).get('id'))||D.agents[0];
-document.title=a.name+' — риэлтор SAT Estate, Астана';
 const first=a.name.split(' ')[0];
-$('#prof').innerHTML=`<div class="av">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><div><a class="back" href="./#team">← Вся команда</a>${a.demo?' <span class="demo-tag">пример карточки</span>':''}<h1>${esc(a.name)}</h1><div class="role">${esc(a.role)} · 📍 ${esc(a.district||'Астана')}</div><p>${esc(a.about||'')}</p><div class="acts"><a class="btn b-wa" target="_blank" rel="noopener" href="${SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с сайта SAT Estate.')}">WhatsApp</a><a class="btn" style="background:rgba(255,255,255,.1);color:#fff" href="tel:+${String(a.phone).replace(/\D/g,'')}">Позвонить</a>${a.ig?`<a class="btn" style="background:rgba(255,255,255,.1);color:#fff" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(a.ig)}/">Instagram</a>`:''}</div></div>`;
-$('#waBar').href=SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с сайта SAT Estate.');
+document.title=a.name+' — риэлтор SAT, Астана';
+const hello=SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с сайта SAT.');
+$('#prof').innerHTML=`<div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><div><a class="back" href="./#team">← Вся команда</a><h1>${esc(a.name)}</h1><div class="role">${esc(a.role)}</div><p>${esc(a.about||'')}</p><div class="acts"><a class="btn b-wa" target="_blank" rel="noopener" href="${hello}">${SITE.ICON_WA}WhatsApp</a><a class="btn b-line" href="tel:+${String(a.phone).replace(/\D/g,'')}">Позвонить</a>${a.ig?`<a class="btn b-line" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(a.ig)}/">Instagram</a>`:''}</div></div>`;
+$('#waBar').href=hello;
 const svc=a.services&&a.services.length?a.services:D.services;
-$('#svcTitle').textContent='Услуги — '+first;
-$('#svcList').innerHTML=svc.map(s=>`<div class="srow"><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
-const objs=D.objects.filter(o=>o.agent===a.id&&o.status!=='sold');
-$('#objTitle').textContent='Объекты — '+first;
-$('#grid').innerHTML=objs.length?objs.map(SITE.card).join(''):'<p class="empty">Сейчас нет активных объектов — напишите, подберём.</p>';
-$('#formTitle').textContent='Написать — '+first;
+$('#svcTitle').innerHTML='Услуги — <i>'+esc(first)+'</i>';
+$('#svcList').innerHTML=svc.map((s,i)=>`<div class="row"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
+const objs=D.objects.filter(o=>o.agent===a.id&&o.status!=='sold').sort((x,y)=>(y.photos.length?1:0)-(x.photos.length?1:0));
+$('#objTitle').innerHTML='Объекты — <i>'+esc(first)+'</i>';
+$('#grid').innerHTML=objs.length?objs.map(SITE.card).join(''):'<p class="lead">Сейчас нет активных объектов — напишите, подберём.</p>';
+$('#formTitle').innerHTML='Написать <i>'+esc(first)+'</i>';
 $('#leadForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);SITE.lead({name:f.get('name'),phone:f.get('phone'),need:f.get('need')||'Заявка со страницы риэлтора',agent:a.id});e.target.reset();};
+SITE.reveal();
 </script>
 </body>
 </html>

@@ -96,7 +96,7 @@ dialog::backdrop{background:rgba(18,23,34,.55)}
  <div class="top"><div class="in"><div><b>S<i>A</i>T</b><small>CRM агентства</small></div><div style="display:flex;gap:8px"><a class="btn sm ghost" href="../" target="_blank">Открыть сайт</a><button class="btn sm ghost" id="out">Выйти</button></div></div>
   <nav class="tabs" id="tabs"><button data-t="leads" class="on">Заявки<span class="n" id="nNew"></span></button><button data-t="objects">Объекты</button><button data-t="team">Команда</button><button data-t="services">Услуги и цены</button><button data-t="reviews">Отзывы</button><button data-t="settings">Настройки</button></nav></div>
  <main>
-  <div class="demo">⚙ Каркас (демо): данные пока хранятся только в этом браузере. В рабочей версии всё будет на сервере — заявки увидят все сотрудники с любого телефона.</div>
+  <div class="demo">Демо-версия: изменения сохраняются в этом браузере. В рабочей версии данные будут на сервере — заявки увидят все сотрудники с любого телефона.</div>
   <div id="view"></div>
  </main>
 </div>
@@ -147,30 +147,35 @@ let delArmed=0;function confirmDel(){if(Date.now()-delArmed<3000)return true;del
 function objects(){
  const O=D().objects;
  $('#view').innerHTML=`<div class="bar"><h2>Объекты · ${O.length}</h2><button class="btn rose" id="addO">+ Добавить объект</button></div>
- <div class="list">${O.map(o=>`<div class="card orow" data-id="${o.id}"><div class="thumb">${o.photos&&o.photos[0]?`<img src="${o.photos[0]}" alt="">`:(o.rooms?o.rooms+'К':'К')}</div><div><h3>${esc(o.title)} ${o.hot?'🔥':''} ${o.demo?'<span style="font-size:11px;color:#8a5a00">(пример)</span>':''}</h3><div class="m">${SAT.mln(o.price)} · ${esc(o.district||'')} · ${esc((SAT.agent(o.agent)||{}).name||'')}</div></div><select data-k="status">${opt(SAT.STATUS_OBJ,o.status)}</select><div class="oa" style="display:flex;gap:6px"><button class="btn sm ghost" data-edit="${o.id}">Изменить</button><button class="btn sm del" data-del="${o.id}">Удалить</button></div></div>`).join('')||'<div class="empty">Объектов пока нет</div>'}</div>`;
+ <div class="list">${O.map(o=>`<div class="card orow" data-id="${o.id}"><div class="thumb">${o.photos&&o.photos[0]?`<img src="${o.photos[0]}" alt="">`:(o.rooms?o.rooms+'К':'К')}</div><div><h3>${esc(o.title)} ${o.hot?'🔥':''}</h3><div class="m">${esc(o.complex)} · ${o.price?SAT.mln(o.price):(o.rent||'цена по запросу')} · ${esc((SAT.agent(o.agent)||{}).name||'')}</div></div><select data-k="status">${opt(SAT.STATUS_OBJ,o.status)}</select><div class="oa" style="display:flex;gap:6px"><button class="btn sm ghost" data-edit="${o.id}">Изменить</button><button class="btn sm del" data-del="${o.id}">Удалить</button></div></div>`).join('')||'<div class="empty">Объектов пока нет</div>'}</div>`;
  $('#view').onchange=e=>{const c=e.target.closest('.orow');if(!c)return;D().objects.find(x=>x.id===c.dataset.id).status=e.target.value;save('Статус обновлён');};
  $('#view').onclick=e=>{const ed=e.target.dataset.edit,d=e.target.dataset.del;if(ed)objForm(D().objects.find(x=>x.id===ed));if(d&&confirmDel()){D().objects.splice(D().objects.findIndex(x=>x.id===d),1);save('Удалено');objects();}};
  $('#addO').onclick=()=>objForm();
 }
 function objForm(o){
- const n=!o;o=o?JSON.parse(JSON.stringify(o)):{id:SAT.uid('o'),title:'',type:'Квартира',rooms:2,area:'',floor:'',district:'',complex:'',price:'',agent:D().agents[0].id,status:'sale',hot:false,photos:[],desc:''};
+ const n=!o;o=o?JSON.parse(JSON.stringify(o)):{id:SAT.uid('o'),title:'',type:'Квартира',rooms:2,studio:false,area:'',floor:'',ceil:'3 м',cls:'Бизнес',dev:'',complex:'',price:'',agent:D().agents[0].id,status:'sale',hot:false,photos:[],desc:'',tag:'',video:''};
  let photos=o.photos.slice();
  const drawPh=()=>{$('#phs').innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rm="${i}">×</button></div>`).join('');};
  openDlg(n?'Новый объект':'Изменить объект',`<div class="fgrid">
   <div class="f full"><label>Название</label><input name="title" value="${esc(o.title)}" placeholder="2-комнатная квартира" required></div>
   <div class="f"><label>Тип</label><select name="type">${['Квартира','Коммерция','Дом'].map(t=>`<option ${t===o.type?'selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="f"><label>Цена, ₸</label><input name="price" type="number" value="${o.price}" required></div>
+  <div class="f"><label>Цена, ₸ (0 — «по запросу»)</label><input name="price" type="number" value="${o.price}" required></div>
   <div class="f"><label>Комнат</label><input name="rooms" type="number" value="${o.rooms}"></div>
   <div class="f"><label>Площадь, м²</label><input name="area" type="number" step="0.1" value="${o.area}"></div>
   <div class="f"><label>Этаж</label><input name="floor" value="${esc(o.floor)}" placeholder="5/12"></div>
-  <div class="f"><label>Район</label><input name="district" value="${esc(o.district)}" placeholder="Есильский район"></div>
-  <div class="f"><label>ЖК / адрес</label><input name="complex" value="${esc(o.complex)}"></div>
+  <div class="f"><label>ЖК / адрес</label><input name="complex" value="${esc(o.complex)}" placeholder="ЖК «Qasteev»" required></div>
+  <div class="f"><label>Класс</label><select name="cls">${['Бизнес','Комфорт+','Комфорт','Премиум','Коммерция'].map(t=>`<option ${t===o.cls?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="f"><label>Застройщик</label><input name="dev" value="${esc(o.dev||'')}" placeholder="BI Group"></div>
+  <div class="f"><label>Потолки</label><input name="ceil" value="${esc(o.ceil||'')}" placeholder="3 м"></div>
+  <div class="f"><label>Цена 0 = «по запросу»</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="studio" ${o.studio?'checked':''} style="width:auto"> Студийная планировка</label></div>
+  <div class="f full"><label>Короткая фраза на карточке</label><input name="tag" value="${esc(o.tag||'')}" placeholder="Возле Барыс Арены"></div>
+  <div class="f full"><label>Ссылка на видео-обзор (Instagram)</label><input name="video" value="${esc(o.video||'')}" placeholder="https://www.instagram.com/reel/..."></div>
   <div class="f"><label>Риэлтор</label><select name="agent">${agentOpts(o.agent)}</select></div>
   <div class="f"><label>Статус</label><select name="status">${opt(SAT.STATUS_OBJ,o.status)}</select></div>
   <div class="f"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="hot" ${o.hot?'checked':''} style="width:auto"> 🔥 Горячее предложение</label></div>
   <div class="f full"><label>Описание</label><textarea name="desc">${esc(o.desc)}</textarea></div>
   <div class="f full"><label>Фото (первое — главное)</label><div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple style="margin-top:8px;border:0;padding:0"></div></div>`,
- f=>{Object.assign(o,{title:f.title,type:f.type,price:+f.price,rooms:+f.rooms||0,area:+f.area||'',floor:f.floor,district:f.district,complex:f.complex,agent:f.agent,status:f.status,hot:!!f.hot,desc:f.desc,photos,demo:false});
+ f=>{Object.assign(o,{title:f.title,type:f.type,price:+f.price,rooms:+f.rooms||0,studio:!!f.studio,area:+f.area||'',floor:f.floor,ceil:f.ceil,cls:f.cls,dev:f.dev,complex:f.complex,tag:f.tag,video:f.video,agent:f.agent,status:f.status,hot:!!f.hot,desc:f.desc,photos});
   const O=D().objects,i=O.findIndex(x=>x.id===o.id);i<0?O.unshift(o):O[i]=o;save(n?'Объект добавлен':'Сохранено');objects();});
  drawPh();
  $('#phs').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){photos.splice(+i,1);drawPh();}};

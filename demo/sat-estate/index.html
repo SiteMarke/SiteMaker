@@ -4,169 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SAT Estate — центр недвижимости в Астане · квартиры, коммерция, инвестиции</title>
-<meta name="description" content="SAT — Центр Недвижимости в Астане. Основатель — риэлтор Алтынай Сейлханова. Покупка и продажа квартир, коммерция, ипотека, инвестиции в недвижимость.">
-<meta name="theme-color" content="#121722">
+<title>SAT — Центр недвижимости в Астане · квартиры в новых ЖК, коммерция, ипотека</title>
+<meta name="description" content="SAT — Центр Недвижимости в Астане. Основатель — риэлтор Алтынай Сейлханова. Квартиры в ЖК бизнес- и комфорт-класса, коммерческая недвижимость, ипотека, инвестиции. Офис: Кабанбай Батыра, 49.">
+<meta name="theme-color" content="#fbf9f6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <style>
-.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-10%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(226,70,107,.35),transparent 65%)}
-.hero .w{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:80px}
-.hero h1{font-size:clamp(38px,5.6vw,68px);font-weight:900}
-.hero h1 em{font-style:normal;color:var(--rose2)}
-.hero p{color:#b8bfcc;font-size:18px;margin:20px 0 26px;max-width:540px}
-.quote{border-left:3px solid var(--rose);padding-left:16px;color:#e6e9ef;font-style:italic;margin-bottom:28px}
-.find{background:#fff;color:var(--ink);border-radius:24px;padding:24px}
-.find h3{font-size:20px;margin-bottom:14px}
-.find .q{margin-bottom:14px}
-.find .q p{font-weight:600;font-size:14px;margin-bottom:8px;color:var(--mut)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-34px;position:relative;z-index:2}
-.st{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px}
-.st b{font:900 28px Montserrat,sans-serif;display:block}
-.st span{color:var(--mut);font-size:14px}
-@media(max-width:860px){.hero .w{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+.hero{padding:56px 0 90px}
+.hero .w{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font:600 clamp(48px,6.6vw,96px)/.95 'Cormorant Garamond',serif;letter-spacing:-.02em}
+.hero h1 i{color:var(--goldd);font-weight:500}
+.hero .lead{font-size:18px;max-width:520px}
+.quote{margin:30px 0 34px;padding-left:20px;border-left:1px solid var(--gold);font:italic 500 22px/1.35 'Cormorant Garamond',serif;color:var(--ink2);max-width:520px}
+.quote small{display:block;font:600 12px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:8px;font-style:normal}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.hv{position:relative;height:min(78vh,720px);min-height:520px}
+.hv .a{position:absolute;right:0;top:0;width:76%;height:88%;border-radius:200px 200px 26px 26px;overflow:hidden}
+.hv .b{position:absolute;left:0;bottom:0;width:44%;aspect-ratio:4/5;border-radius:24px;overflow:hidden;border:8px solid var(--bg);box-shadow:0 30px 60px -30px rgba(21,19,15,.45)}
+.hv img{width:100%;height:100%;object-fit:cover}
+.hv .chipcard{position:absolute;right:18px;bottom:16%;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:18px;padding:14px 18px;box-shadow:0 20px 40px -24px rgba(0,0,0,.5);cursor:pointer}
+.hv .chipcard small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd);font-weight:700}
+.hv .chipcard b{font:600 22px 'Cormorant Garamond',serif}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:30px 24px;border-right:1px solid var(--line)}
+.stats div:last-child{border:0}
+.stats b{font:600 46px/1 'Cormorant Garamond',serif;display:block}
+.stats span{color:var(--mut);font-size:14px}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink)}
+.why div{padding:30px 26px 0 0}
+.why .n{font:600 15px Manrope;color:var(--gold)}
+.why h3{font:600 26px/1.1 'Cormorant Garamond',serif;margin:12px 0 10px}
+.why p{color:var(--mut);font-size:15px}
+.dark{background:var(--deep);color:#efe7da}
+.dark .h2{color:#fff}.dark .lead{color:#a59d90}
+.dark .obj .ob h3{color:#fff}.dark .obj .m{color:#a59d90}.dark .obj .pr{color:#fff}.dark .obj .pr.q{color:var(--gold2)}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.ag{border:1px solid var(--line);border-radius:24px;padding:30px 24px;background:var(--paper);display:flex;flex-direction:column;gap:6px;transition:.25s}
+.ag:hover{border-color:var(--gold);transform:translateY(-3px)}
+.ag .mono{width:76px;height:76px;font-size:30px;margin-bottom:14px}
+.ag h3{font:600 28px/1.05 'Cormorant Garamond',serif}
+.ag p{color:var(--mut);font-size:14px}
+.ag.join{background:var(--blush);border-color:transparent}
+.svc .row{display:grid;grid-template-columns:60px 1fr auto;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);align-items:center}
+.svc .row .n{font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
+.svc .row b{font:600 26px 'Cormorant Garamond',serif}
+.svc .row small{display:block;color:var(--mut);font-size:14px}
+.svc .row .p{font-weight:700;text-align:right}
+.calc{display:grid;grid-template-columns:1.1fr .9fr;gap:0;border-radius:28px;overflow:hidden;border:1px solid var(--line)}
+.calc .in{padding:44px;background:var(--paper)}
+.rng{margin-bottom:26px}
+.rng label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:10px}
+.rng label span{color:var(--goldd)}
+.rng input{width:100%;accent-color:var(--gold)}
+.calc .res{background:var(--deep);color:#fff;padding:44px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.calc .res small{color:#a59d90}
+.calc .res b{font:600 64px/1 'Cormorant Garamond',serif;color:var(--gold2)}
+.rvw{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rvw .sh img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px}
+.slot{border:1px dashed #c9bfae;border-radius:20px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px;padding:20px}
+.job{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.job ul{list-style:none;margin:22px 0 30px}
+.job li{padding:14px 0;border-bottom:1px solid #2d2a24;display:flex;gap:14px}
+.job li:before{content:"✦";color:var(--gold)}
+.job .card{border:1px solid #2d2a24;border-radius:28px;padding:40px;background:linear-gradient(160deg,rgba(184,146,90,.16),transparent)}
+.office{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.office .info div{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:140px 1fr;gap:16px}
+.office .info small{color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form select,.form textarea{font:16px Manrope,sans-serif;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.form textarea{grid-column:1/-1;min-height:110px;resize:vertical}
+.form .btn{grid-column:1/-1}
+@media(max-width:1020px){.hero .w,.job,.office,.calc{grid-template-columns:minmax(0,1fr)}.job>*,.office>*{min-width:0}.hv{height:560px}.stats,.why{grid-template-columns:1fr 1fr}.why div{padding-bottom:26px}.team,.rvw{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.hv{height:460px;min-height:0}.stats div{padding:22px 16px}.stats b{font-size:36px}.team{grid-template-columns:1fr}.svc .row{grid-template-columns:36px 1fr}.svc .row .p{grid-column:2;text-align:left}.calc .in,.calc .res{padding:28px}.form{grid-template-columns:1fr}.office .info div{grid-template-columns:1fr;gap:4px}.job .card{padding:28px}}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="w">
- <a class="logo" href="#"><b>S<i>A</i>T</b><small>Центр<br>недвижимости</small></a>
- <nav class="nav"><a href="#catalog">Объекты</a><a href="#team">Команда</a><a href="#services">Услуги</a><a href="#mortgage">Ипотека</a><a href="#reviews">Отзывы</a><a href="#job">Работа в SAT</a></nav>
- <a class="btn b-rose hide-m" href="#lead">Оставить заявку</a>
+ <a class="logo" href="#"><span class="mk">S<b>A</b>T</span><small>Центр<br>недвижимости</small></a>
+ <nav class="nav"><a href="#objects">Объекты</a><a href="#commerce">Коммерция</a><a href="#team">Команда</a><a href="#services">Услуги</a><a href="#mortgage">Ипотека</a><a href="#job">Работа в SAT</a><a href="#office">Контакты</a></nav>
+ <div style="display:flex;align-items:center;gap:18px"><a class="tel" href="tel:+77056144585">+7 705 614 45 85</a><a class="btn b-ink" style="padding:12px 20px" href="#lead">Подобрать квартиру</a></div>
 </div></header>
 
-<section class="hero" style="padding:0"><div class="w">
+<section class="hero"><div class="w">
  <div>
-  <p class="eye" style="color:var(--rose2)">Агентство недвижимости · Астана</p>
-  <h1>Квартира, в которую <em>хочется вернуться</em></h1>
-  <p>Покупка и продажа квартир, коммерческая недвижимость, ипотека и инвестиции. Команда риэлторов SAT ведёт сделку от подбора до ключей.</p>
-  <div class="quote">«Не навязываю покупку, а помогаю принять правильное решение» — Алтынай Сейлханова, основатель SAT</div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn b-rose" href="#catalog">Смотреть объекты</a><a class="btn" style="background:rgba(255,255,255,.1);color:#fff" href="#team">Наша команда</a></div>
+  <p class="eye">SAT · Центр недвижимости · Астана</p>
+  <h1>Квартиры в лучших ЖК <i>Астаны</i></h1>
+  <p class="lead">Бизнес и комфорт-класс от BI Group, NAK, Svoy Dom, Sensata. Коммерческая недвижимость. Ипотека. Каждый объект — с видео-обзором, чтобы вы видели квартиру ещё до показа.</p>
+  <div class="quote">«Не навязываю покупку, а помогаю принять правильное решение»<small>Алтынай Сейлханова · основатель SAT</small></div>
+  <div class="acts"><a class="btn b-ink" href="#objects">Смотреть объекты</a><a class="btn b-line" href="#lead">Оставить заявку</a></div>
  </div>
- <div class="find">
-  <h3>Подобрать квартиру</h3>
-  <div class="q"><p>Комнат</p><div class="chips" id="fRooms"><button class="chip on" data-v="">Любая</button><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4+</button></div></div>
-  <div class="q"><p>Бюджет до</p><div class="chips" id="fBudget"><button class="chip on" data-v="">Любой</button><button class="chip" data-v="25000000">25 млн</button><button class="chip" data-v="35000000">35 млн</button><button class="chip" data-v="50000000">50 млн</button></div></div>
-  <a class="btn b-ink" style="width:100%" href="#catalog" id="findBtn">Показать варианты</a>
+ <div class="hv rv">
+  <div class="a"><img src="img/headliner-2.jpg" alt="Вид на вечернюю Астану из окна квартиры в ЖК Headliner Exclusive"></div>
+  <div class="b"><img src="img/qasteev105b-1.jpg" alt="Гостиная в квартире ЖК Qasteev"></div>
+  <div class="chipcard" data-oid="o1"><small>Любимый ЖК основателя</small><b>Headliner Exclusive · 106 м²</b></div>
  </div>
 </div></section>
 
 <div class="w"><div class="stats">
- <div class="st"><b>143K</b><span>подписчиков у основателя</span></div>
- <div class="st"><b id="sTeam">—</b><span>риэлторов в команде</span></div>
- <div class="st"><b id="sSale">—</b><span>объектов в продаже</span></div>
- <div class="st"><b id="sSold">—</b><span>объектов продано</span></div>
+ <div class="rv"><b>143K</b><span>подписчиков смотрят наши обзоры</span></div>
+ <div class="rv"><b id="sObj">20</b><span>объектов в продаже и аренде</span></div>
+ <div class="rv"><b>3 м+</b><span>потолки почти во всех ЖК</span></div>
+ <div class="rv"><b>1</b><span>офис в центре — Кабанбай Батыра, 49</span></div>
 </div></div>
 
-<section id="hot" style="padding-bottom:20px"><div class="w">
- <div class="shead"><div><p class="eye">Горячие предложения</p><h2 class="h2">Успейте, пока <em>не забрали</em></h2></div></div>
- <div class="grid" id="hotGrid"></div>
-</div></section>
-
-<section id="catalog"><div class="w">
- <div class="shead"><div><p class="eye">Каталог</p><h2 class="h2">Все объекты SAT</h2></div><span class="lead" id="cnt" style="margin:0"></span></div>
- <div class="flt">
-  <select id="cType"><option value="">Все типы</option><option>Квартира</option><option>Коммерция</option><option>Дом</option></select>
-  <select id="cRooms"><option value="">Любое кол-во комнат</option><option value="1">1 комната</option><option value="2">2 комнаты</option><option value="3">3 комнаты</option><option value="4">4+ комнаты</option></select>
-  <select id="cDistrict"><option value="">Все районы</option></select>
-  <select id="cPrice"><option value="">Любая цена</option><option value="25000000">до 25 млн</option><option value="35000000">до 35 млн</option><option value="50000000">до 50 млн</option><option value="80000000">до 80 млн</option></select>
-  <select id="cStatus"><option value="active">В продаже и бронь</option><option value="">Все, включая проданные</option><option value="sold">Только проданные</option></select>
+<section id="objects"><div class="w">
+ <div class="shead"><div><p class="eye">Объекты</p><h2 class="h2">Квартиры, которые <i>мы показали</i></h2><p class="lead">Свежие объекты из наших видео-обзоров. Нажмите на карточку — подробности, видео и запись на показ.</p></div></div>
+ <div class="flt" id="flt">
+  <button class="chip on" data-f="all">Все квартиры</button><button class="chip" data-f="2">2-комнатные</button><button class="chip" data-f="3">3-комнатные</button><button class="chip" data-f="4">4-комнатные</button><button class="chip" data-f="biz">Бизнес-класс</button><button class="chip" data-f="com">Комфорт</button><button class="chip" data-f="price">С ценой</button>
  </div>
  <div class="grid" id="grid"></div>
+ <div class="more"><button class="btn b-line" id="moreBtn">Показать ещё</button></div>
 </div></section>
 
-<section id="team" style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Команда</p><h2 class="h2">Риэлторы <em>SAT</em></h2><p class="lead">У каждого риэлтора своя страница: о себе, район, услуги и объекты.</p></div></div>
+<section style="padding-top:0"><div class="w">
+ <div class="why">
+  <div class="rv"><span class="n">01</span><h3>Видео каждого объекта</h3><p>Смотрите квартиру из дома — на показ едете только к тем, что понравились.</p></div>
+  <div class="rv"><span class="n">02</span><h3>Не навязываем</h3><p>Покажем плюсы и минусы честно. Решение — за вами.</p></div>
+  <div class="rv"><span class="n">03</span><h3>Проверка документов</h3><p>Юридическую чистоту объекта проверяем до задатка.</p></div>
+  <div class="rv"><span class="n">04</span><h3>Ипотека под ключ</h3><p>Подберём программу и квартиру, которая по ней проходит.</p></div>
+ </div>
+</div></section>
+
+<section class="dark" id="commerce"><div class="w">
+ <div class="shead"><div><p class="eye">Коммерческая недвижимость</p><h2 class="h2">Для бизнеса: <i>первая линия</i></h2><p class="lead">Помещения на главных улицах Астаны и склады — продажа и аренда.</p></div></div>
+ <div class="grid" id="comGrid"></div>
+</div></section>
+
+<section id="team"><div class="w">
+ <div class="shead"><div><p class="eye">Команда</p><h2 class="h2">Риэлторы <i>SAT</i></h2><p class="lead">У каждого риэлтора своя страница: о себе, услуги и цены, объекты.</p></div></div>
  <div class="team" id="teamGrid"></div>
 </div></section>
 
-<section class="svc" id="services"><div class="w">
- <p class="eye">Услуги и цены</p>
- <h2 class="h2" style="color:#fff">Чем мы помогаем</h2>
- <p class="lead">Условия обсуждаем заранее, без скрытых платежей.</p>
- <div id="svcList" style="margin-top:20px"></div>
+<section class="svc" id="services" style="padding-top:0"><div class="w">
+ <div class="shead"><div><p class="eye">Услуги и цены</p><h2 class="h2">Чем <i>помогаем</i></h2></div><p class="lead" style="max-width:380px">Условия обсуждаем заранее — без скрытых платежей.</p></div>
+ <div id="svcList"></div>
 </div></section>
 
-<section id="mortgage"><div class="w">
- <div class="shead"><div><p class="eye">Ипотека</p><h2 class="h2">Сколько платить <em>в месяц?</em></h2><p class="lead">Примерный расчёт. Точные условия зависят от банка и программы — поможем подобрать.</p></div></div>
- <div class="calc">
-  <div>
-   <div class="rng"><label>Стоимость квартиры <span id="vP"></span></label><input type="range" id="iP" min="10000000" max="100000000" step="500000" value="30000000"></div>
+<section id="mortgage" style="padding-top:0"><div class="w">
+ <div class="shead"><div><p class="eye">Ипотека</p><h2 class="h2">Сколько платить <i>в месяц?</i></h2><p class="lead">Примерный расчёт. Точные условия зависят от банка и программы — поможем подобрать.</p></div></div>
+ <div class="calc rv">
+  <div class="in">
+   <div class="rng"><label>Стоимость квартиры <span id="vP"></span></label><input type="range" id="iP" min="15000000" max="150000000" step="1000000" value="45000000"></div>
    <div class="rng"><label>Первоначальный взнос <span id="vD"></span></label><input type="range" id="iD" min="10" max="70" step="5" value="20"></div>
    <div class="rng"><label>Срок <span id="vY"></span></label><input type="range" id="iY" min="1" max="25" step="1" value="15"></div>
    <div class="rng"><label>Ставка, годовых <span id="vR"></span></label><input type="range" id="iR" min="2" max="25" step="0.5" value="16"></div>
   </div>
-  <div class="res"><small>Ежемесячный платёж</small><b id="pay">—</b><small id="credit"></small><a class="btn b-rose" id="mortBtn" style="margin-top:12px">Подобрать квартиру под этот платёж</a></div>
+  <div class="res"><small>Ежемесячный платёж</small><b id="pay">—</b><small id="credit"></small><a class="btn b-gold" id="mortBtn" target="_blank" rel="noopener" style="margin-top:18px">Подобрать квартиру под платёж</a></div>
  </div>
 </div></section>
 
 <section id="reviews" style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <em>клиенты</em></h2><p class="lead">Только настоящие отзывы — скриншоты из Instagram и WhatsApp.</p></div></div>
+ <div class="shead"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <i>клиенты</i></h2><p class="lead">Только настоящие отзывы — скриншоты из Instagram и WhatsApp.</p></div><a class="btn b-line" href="https://www.instagram.com/altynai_seilhanova/" target="_blank" rel="noopener">Все отзывы в Instagram</a></div>
  <div class="rvw" id="rvw"></div>
 </div></section>
 
-<section id="job" style="padding-top:0"><div class="w"><div class="train">
- <div><p class="eye" style="color:#fff;opacity:.85">Работа в SAT</p><h2 class="h2">Бесплатное обучение риэлторов</h2><p>Хотите в профессию? Агентство SAT обучает с нуля и берёт лучших в команду.</p></div>
- <a class="btn" style="background:#fff;color:var(--ink)" id="trainBtn" target="_blank" rel="noopener">Записаться на обучение</a>
-</div></div></section>
+<section class="dark" id="job"><div class="w job">
+ <div><p class="eye">Работа в SAT</p><h2 class="h2">Станьте риэлтором <i>с нуля</i></h2><p class="lead">SAT бесплатно обучает новичков и берёт лучших в команду. Мы набираем новых сотрудников.</p></div>
+ <div class="card rv"><b style="font:600 26px 'Cormorant Garamond',serif;color:#fff">Кого мы ищем</b>
+  <ul><li>Возраст от 18 до 40 лет (не студенты)</li><li>Опыт в продажах — желательно</li><li>Легко находите общий язык с людьми</li><li>Хотите зарабатывать на недвижимости</li></ul>
+  <a class="btn b-gold" id="trainBtn" target="_blank" rel="noopener">Записаться на бесплатное обучение</a></div>
+</div></section>
+
+<section id="office"><div class="w office">
+ <div><p class="eye">Офис</p><h2 class="h2">Приходите <i>в гости</i></h2><p class="lead">Покажем объекты, посчитаем ипотеку, ответим на вопросы. Лучше записаться заранее.</p>
+  <div class="acts" style="margin-top:28px"><a class="btn b-ink" target="_blank" rel="noopener" href="https://2gis.kz/astana/search/%D0%9A%D0%B0%D0%B1%D0%B0%D0%BD%D0%B1%D0%B0%D0%B9%20%D0%91%D0%B0%D1%82%D1%8B%D1%80%D0%B0%2049">Открыть в 2ГИС</a><a class="btn b-wa" id="waOffice" target="_blank" rel="noopener">Записаться на встречу</a></div></div>
+ <div class="info">
+  <div><small>Адрес</small><span>Астана, ул. Кабанбай Батыра, 49<br>2 этаж, вход с Espresso Day</span></div>
+  <div><small>Покупка</small><a href="tel:+77056144585">+7 705 614 45 85 · Алтынай</a></div>
+  <div><small>Офис</small><a href="tel:+77026175965">+7 702 617 59 65</a></div>
+  <div><small>Instagram</small><span><a href="https://www.instagram.com/altynai_seilhanova/" target="_blank" rel="noopener">@altynai_seilhanova</a> · <a href="https://www.instagram.com/sat.estate/" target="_blank" rel="noopener">@sat.estate</a></span></div>
+ </div>
+</div></section>
 
 <section id="lead" style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Заявка</p><h2 class="h2">Расскажите, <em>что ищете</em></h2><p class="lead">Заявка попадёт в CRM агентства и откроется в WhatsApp выбранного риэлтора.</p></div></div>
+ <div class="shead"><div><p class="eye">Заявка</p><h2 class="h2">Расскажите, <i>что ищете</i></h2><p class="lead">Подберём варианты и пришлём видео-обзоры. Заявка уйдёт выбранному риэлтору в WhatsApp.</p></div></div>
  <form class="form" id="leadForm">
   <input name="name" placeholder="Ваше имя" required>
   <input name="phone" placeholder="Телефон" inputmode="tel" required>
   <select name="goal"><option>Купить квартиру</option><option>Продать квартиру</option><option>Купить в ипотеку</option><option>Коммерческая недвижимость</option><option>Инвестиции</option><option>Консультация</option></select>
   <select name="agent" id="leadAgent"></select>
-  <textarea name="need" placeholder="Район, комнаты, бюджет (необязательно)"></textarea>
-  <button class="btn b-rose full">Отправить заявку</button>
+  <textarea name="need" placeholder="ЖК или район, комнаты, бюджет (необязательно)"></textarea>
+  <button class="btn b-ink">Отправить заявку</button>
  </form>
 </div></section>
 
-<footer><div class="w"><span>© 2026 SAT — Центр Недвижимости · Астана · <a href="https://www.instagram.com/sat.estate/" target="_blank" rel="noopener">@sat.estate</a> · <a href="crm/">Вход для сотрудников</a></span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div></footer>
-<div class="mbar"><a class="btn b-rose" href="#lead">Оставить заявку</a><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">WhatsApp</a></div>
-
-<div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont"></div></div></div>
+<footer><div class="w">
+ <div><span style="font:700 34px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#fff">S<b style="color:var(--gold)">A</b>T</span><p style="margin-top:10px;max-width:340px">Центр недвижимости в Астане. Основатель — Алтынай Сейлханова.</p></div>
+ <div><h4>Разделы</h4><p><a href="#objects">Объекты</a><br><a href="#commerce">Коммерция</a><br><a href="#team">Команда</a><br><a href="#job">Работа в SAT</a></p></div>
+ <div><h4>Контакты</h4><p>Кабанбай Батыра, 49, 2 этаж<br><a href="tel:+77056144585">+7 705 614 45 85</a><br><a href="crm/">Вход для сотрудников</a></p></div>
+ <div class="bottom"><span>© 2026 SAT — Центр Недвижимости</span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div>
+</div></footer>
+<div class="mbar"><a class="btn b-ink" href="#lead">Подобрать</a><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont" style="display:contents"></div></div></div>
 
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
 <script>
 const D=SAT.get(),$=s=>document.querySelector(s),esc=SAT.esc;
-document.getElementById('waBar').href=SAT.wa(D.settings.wa,'Здравствуйте! Пишу с сайта SAT Estate.');
-document.getElementById('trainBtn').href=SAT.wa(D.settings.waTraining,'Здравствуйте! Хочу записаться на бесплатное обучение риэлторов в SAT.');
-// stats
-$('#sTeam').textContent=D.agents.length;
-$('#sSale').textContent=D.objects.filter(o=>o.status!=='sold').length;
-$('#sSold').textContent=D.objects.filter(o=>o.status==='sold').length;
-// hot
-const hot=D.objects.filter(o=>o.hot&&o.status==='sale');
-$('#hotGrid').innerHTML=hot.length?hot.slice(0,3).map(SITE.card).join(''):'<p class="empty">Горячие предложения появятся здесь</p>';
-// districts
-[...new Set(D.objects.map(o=>o.district).filter(Boolean))].sort().forEach(d=>$('#cDistrict').insertAdjacentHTML('beforeend',`<option>${esc(d)}</option>`));
-function draw(){
- const t=$('#cType').value,r=$('#cRooms').value,d=$('#cDistrict').value,p=+$('#cPrice').value,s=$('#cStatus').value;
- const list=D.objects.filter(o=>(!t||o.type===t)&&(!r||(r==='4'?o.rooms>=4:o.rooms==r))&&(!d||o.district===d)&&(!p||o.price<=p)&&(s==='active'?o.status!=='sold':!s||o.status===s));
- $('#grid').innerHTML=list.length?list.map(SITE.card).join(''):'<p class="empty">Под такие условия сейчас нет объектов — оставьте заявку, подберём.</p>';
- $('#cnt').textContent='Найдено: '+list.length;
-}
-['#cType','#cRooms','#cDistrict','#cPrice','#cStatus'].forEach(s=>$(s).onchange=draw);draw();
-// hero quick finder
-document.querySelectorAll('.find .chips').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));});
-$('#findBtn').onclick=()=>{$('#cRooms').value=$('#fRooms .on').dataset.v;$('#cPrice').value=$('#fBudget .on').dataset.v;draw();};
-// team
-$('#teamGrid').innerHTML=D.agents.map(a=>`<a class="ag" href="agent.html?id=${a.id}"><div class="av">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.role)}</p><p>📍 ${esc(a.district||'Астана')}</p>${a.demo?'<span class="demo-tag" style="margin-top:8px">пример</span>':''}</a>`).join('');
-// services
-$('#svcList').innerHTML=D.services.map(s=>`<div class="srow"><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
-// reviews
-$('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>`<div class="sh"><img src="${r.img}" alt="Отзыв" loading="lazy">${r.caption?`<p>${esc(r.caption)}</p>`:''}</div>`).join(''):[1,2,3,4].map(()=>'<div class="slot">Здесь будет скриншот настоящего отзыва<br>(добавляется в CRM)</div>').join('');
-// lead form
+$('#waBar').href=SAT.wa(D.settings.wa,'Здравствуйте! Пишу с сайта SAT.');
+$('#waOffice').href=SAT.wa(D.settings.waTraining,'Здравствуйте! Хочу записаться на встречу в офисе SAT.');
+$('#trainBtn').href=SAT.wa(D.settings.waTraining,'Здравствуйте! Хочу записаться на бесплатное обучение риэлторов в SAT.');
+const flats=D.objects.filter(o=>o.type!=='Коммерция'&&o.status!=='sold').sort((a,b)=>(b.photos.length?1:0)-(a.photos.length?1:0)||(b.hot?1:0)-(a.hot?1:0));
+$('#sObj').textContent=D.objects.filter(o=>o.status!=='sold').length;
+let filt='all',limit=9;
+function draw(){const L=flats.filter(o=>filt==='all'||(filt==='biz'?o.cls==='Бизнес':filt==='com'?/Комфорт/.test(o.cls):filt==='price'?o.price>0:String(o.rooms)===filt));
+ $('#grid').innerHTML=L.slice(0,limit).map(SITE.card).join('')||'<p class="lead">Под этот фильтр сейчас нет объектов — оставьте заявку, подберём.</p>';
+ $('#moreBtn').style.display=L.length>limit?'':'none';SITE.reveal($('#grid'));}
+$('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#flt .chip').forEach(x=>x.classList.toggle('on',x===b));filt=b.dataset.f;limit=9;draw();};
+$('#moreBtn').onclick=()=>{limit+=9;draw();};draw();
+$('#comGrid').innerHTML=D.objects.filter(o=>o.type==='Коммерция'&&o.status!=='sold').map(SITE.card).join('');
+$('#teamGrid').innerHTML=D.agents.map(a=>`<a class="ag rv" href="agent.html?id=${a.id}"><div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.role)}</p><p style="margin-top:auto;padding-top:12px;color:var(--goldd);font-weight:600">Страница риэлтора →</p></a>`).join('')+`<a class="ag join rv" href="#job"><div class="mono" style="background:var(--gold);color:#fff">+</div><h3>Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><p style="margin-top:auto;padding-top:12px;color:var(--goldd);font-weight:600">Подробнее →</p></a>`;
+$('#svcList').innerHTML=D.services.map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
+$('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy"></div>`).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
 $('#leadAgent').innerHTML='<option value="">Любой риэлтор</option>'+D.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
 $('#leadForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);SITE.lead({name:f.get('name'),phone:f.get('phone'),need:f.get('goal')+(f.get('need')?': '+f.get('need'):''),agent:f.get('agent')||D.agents[0].id});e.target.reset();};
-// mortgage
-function calc(){const P=+$('#iP').value,dp=+$('#iD').value,Y=+$('#iY').value,R=+$('#iR').value;const L=P*(1-dp/100),i=R/1200,n=Y*12,m=i?L*i/(1-Math.pow(1+i,-n)):L/n;
- $('#vP').textContent=SAT.mln(P);$('#vD').textContent=dp+'% · '+SAT.mln(P*dp/100);$('#vY').textContent=Y+' лет';$('#vR').textContent=R+'%';$('#pay').textContent=SAT.money(Math.round(m/100)*100);$('#credit').textContent='Сумма кредита: '+SAT.mln(L);
- $('#mortBtn').href=SAT.wa(D.settings.wa,`Здравствуйте! Посчитал(а) ипотеку на сайте SAT: квартира ${SAT.mln(P)}, взнос ${dp}%, ${Y} лет, платёж около ${SAT.money(Math.round(m/100)*100)} в месяц. Подберите варианты.`);$('#mortBtn').target='_blank';}
+function calc(){const P=+$('#iP').value,dp=+$('#iD').value,Y=+$('#iY').value,R=+$('#iR').value,L=P*(1-dp/100),i=R/1200,n=Y*12,m=i?L*i/(1-Math.pow(1+i,-n)):L/n,M=Math.round(m/100)*100;
+ $('#vP').textContent=SAT.mln(P);$('#vD').textContent=dp+'% · '+SAT.mln(P*dp/100);$('#vY').textContent=Y+' лет';$('#vR').textContent=R+'%';$('#pay').textContent=SAT.money(M);$('#credit').textContent='Сумма кредита: '+SAT.mln(L);
+ $('#mortBtn').href=SAT.wa(D.settings.wa,`Здравствуйте! Посчитал(а) ипотеку на сайте SAT: квартира ${SAT.mln(P)}, взнос ${dp}%, ${Y} лет, платёж около ${SAT.money(M)} в месяц. Подберите варианты.`);}
 ['#iP','#iD','#iY','#iR'].forEach(s=>$(s).oninput=calc);calc();
+SITE.reveal();
 </script>
 </body>
 </html>
