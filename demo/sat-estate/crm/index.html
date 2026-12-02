@@ -190,8 +190,8 @@ function team(){
  $('#addA').onclick=()=>agentForm();
 }
 function agentForm(a){
- const n=!a;a=a?JSON.parse(JSON.stringify(a)):{id:SAT.uid('a'),name:'',role:'Риэлтор',phone:'',district:'',about:'',ig:'',photo:'',services:[]};
- let photo=a.photo;
+ const n=!a;a=a?JSON.parse(JSON.stringify(a)):{id:SAT.uid('a'),name:'',role:'Риэлтор SAT',phone:'',district:'Астана',spec:'',quote:'',about:'',ig:'',igf:'',photo:'',cover:'',steps:[],services:[]};
+ let photo=a.photo,cover=a.cover||'';
  openDlg(n?'Новый риэлтор':'Изменить риэлтора',`<div class="fgrid">
   <div class="f full" style="display:flex;gap:14px;align-items:center"><div class="av" id="avp" style="margin:0">${photo?`<img src="${photo}" alt="">`:SAT.initials(a.name)}</div><input type="file" id="avIn" accept="image/*" style="border:0;padding:0"></div>
   <div class="f"><label>Имя</label><input name="name" value="${esc(a.name)}" required></div>
@@ -199,11 +199,19 @@ function agentForm(a){
   <div class="f"><label>WhatsApp (7XXXXXXXXXX)</label><input name="phone" value="${esc(a.phone)}" required></div>
   <div class="f"><label>Район</label><input name="district" value="${esc(a.district)}"></div>
   <div class="f"><label>Instagram (без @)</label><input name="ig" value="${esc(a.ig)}"></div>
-  <div class="f full"><label>О себе (пара строк)</label><textarea name="about">${esc(a.about)}</textarea></div>
-  <div class="f full"><label>Свои цены (если отличаются от общих). Каждая строка: Услуга — цена</label><textarea name="svc" placeholder="Подбор квартиры — 1,5% от стоимости">${a.services.map(s=>s.name+' — '+s.price).join('\n')}</textarea></div></div>`,
- f=>{Object.assign(a,{name:f.name,role:f.role,phone:f.phone.replace(/\D/g,''),district:f.district,ig:f.ig.replace('@',''),about:f.about,photo,demo:false,services:f.svc.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [nm,...p]=x.split(/\s+[—-]\s+/);return{name:nm,price:p.join(' — ')||'по договорённости',note:''};})});
+  <div class="f"><label>Подписчиков в Instagram</label><input name="igf" value="${esc(a.igf||'')}" placeholder="например 12 тыс."></div>
+  <div class="f full"><label>Специализация (одна строка на сайте риэлтора)</label><input name="spec" value="${esc(a.spec||'')}" placeholder="Квартиры в новых ЖК, ипотека"></div>
+  <div class="f full"><label>Цитата / девиз (необязательно)</label><input name="quote" value="${esc(a.quote||'')}"></div>
+  <div class="f full"><label>О себе</label><textarea name="about">${esc(a.about)}</textarea></div>
+  <div class="f full"><label>Как я работаю — каждая строка: Шаг — описание (пусто = стандартные 5 шагов)</label><textarea name="steps" rows="5" placeholder="${esc(SAT.STEPS.map(x=>x.t+' — '+x.d).join('\n'))}">${(a.steps||[]).map(x=>x.t+' — '+x.d).join('\n')}</textarea></div>
+  <div class="f full"><label>Свои цены (если отличаются от общих). Каждая строка: Услуга — цена</label><textarea name="svc" placeholder="Подбор квартиры — 1,5% от стоимости">${a.services.map(s=>s.name+' — '+s.price).join('\n')}</textarea></div>
+  <div class="f full"><label>Обложка сайта риэлтора (фото интерьера или портрет)</label><div style="display:flex;gap:12px;align-items:center"><div id="cvp" style="width:90px;height:68px;border-radius:10px;overflow:hidden;background:#eee;flex:none">${cover?`<img src="${cover}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div><input type="file" id="cvIn" accept="image/*" style="border:0;padding:0"></div></div></div>`,
+ f=>{const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  Object.assign(a,{name:f.name,role:f.role,phone:f.phone.replace(/\D/g,''),district:f.district,ig:f.ig.replace('@',''),igf:f.igf,spec:f.spec,quote:f.quote,about:f.about,photo,cover,demo:false,
+  steps:lines(f.steps).map(x=>{const [t,...d]=x.split(/\s+[—-]\s+/);return{t,d:d.join(' — ')};}),services:f.svc.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [nm,...p]=x.split(/\s+[—-]\s+/);return{name:nm,price:p.join(' — ')||'по договорённости',note:''};})});
   const A=D().agents,i=A.findIndex(x=>x.id===a.id);i<0?A.push(a):A[i]=a;save(n?'Риэлтор добавлен':'Сохранено');team();});
  $('#avIn').onchange=async e=>{if(e.target.files[0]){photo=await SAT.shrink(e.target.files[0],500,.8);$('#avp').innerHTML=`<img src="${photo}" alt="">`;}};
+ $('#cvIn').onchange=async e=>{if(e.target.files[0]){cover=await SAT.shrink(e.target.files[0],1100,.8);$('#cvp').innerHTML=`<img src="${cover}" style="width:100%;height:100%;object-fit:cover" alt="">`;}};
 }
 
 /* ---------- услуги ---------- */
@@ -221,11 +229,13 @@ function services(){
 /* ---------- отзывы ---------- */
 function reviews(){
  const R=D().reviews;
- $('#view').innerHTML=`<div class="bar"><h2>Отзывы · ${R.length}</h2><label class="btn rose">+ Загрузить скриншот<input type="file" id="rvIn" accept="image/*" multiple hidden></label></div>
- <p style="color:var(--mut);margin-bottom:12px">Только настоящие отзывы: скриншоты из Instagram или WhatsApp. Они сразу появятся на сайте.</p>
- <div class="rg">${R.map(r=>`<div><img src="${r.img}" alt=""><input data-cap="${r.id}" value="${esc(r.caption||'')}" placeholder="Подпись (необязательно)" style="width:100%;margin-top:6px;padding:8px;border-radius:9px;border:1.5px solid var(--line)"><button class="btn sm del" data-del="${r.id}" style="width:100%;margin-top:6px">Удалить</button></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Отзывов пока нет</div>'}</div>`;
- $('#rvIn').onchange=async e=>{for(const f of e.target.files)R.push({id:SAT.uid('r'),img:await SAT.shrink(f,900,.8),caption:''});save('Отзыв добавлен');reviews();};
- $('#view').onchange=e=>{const c=e.target.dataset.cap;if(c){R.find(x=>x.id===c).caption=e.target.value;save();}};
+ const st='width:100%;margin-top:6px;padding:8px;border-radius:9px;border:1.5px solid var(--line);font:inherit';
+ $('#view').innerHTML=`<div class="bar"><h2>Отзывы · ${R.length}</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="addTx">+ Текстовый отзыв</button><label class="btn rose">+ Скриншот<input type="file" id="rvIn" accept="image/*" multiple hidden></label></div></div>
+ <p style="color:var(--mut);margin-bottom:12px">Только настоящие отзывы: скриншоты из Instagram/WhatsApp или текст клиента. Выберите риэлтора — отзыв появится на его сайте и на главной.</p>
+ <div class="rg">${R.map(r=>`<div>${r.img?`<img src="${r.img}" alt="">`:`<div style="border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:14px">«${esc(r.text)}»<br><b>${esc(r.name||'Клиент')}</b></div>`}<select data-ag="${r.id}" style="${st}"><option value="">Риэлтор: не указан</option>${agentOpts(r.agent)}</select>${r.img?`<input data-cap="${r.id}" value="${esc(r.caption||'')}" placeholder="Подпись (необязательно)" style="${st}">`:''}<button class="btn sm del" data-del="${r.id}" style="width:100%;margin-top:6px">Удалить</button></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Отзывов пока нет</div>'}</div>`;
+ $('#rvIn').onchange=async e=>{for(const f of e.target.files)R.push({id:SAT.uid('r'),img:await SAT.shrink(f,900,.8),caption:'',agent:''});save('Отзыв добавлен — выберите риэлтора');reviews();};
+ $('#addTx').onclick=()=>openDlg('Текстовый отзыв',`<div class="fgrid"><div class="f"><label>Имя клиента</label><input name="name" required></div><div class="f"><label>Риэлтор</label><select name="agent">${agentOpts()}</select></div><div class="f full"><label>Текст отзыва (как написал клиент)</label><textarea name="text" required></textarea></div></div>`,f=>{R.push({id:SAT.uid('r'),name:f.name,text:f.text,agent:f.agent});save('Отзыв добавлен');reviews();});
+ $('#view').onchange=e=>{const c=e.target.dataset.cap,g=e.target.dataset.ag;if(c){R.find(x=>x.id===c).caption=e.target.value;save();}if(g){R.find(x=>x.id===g).agent=e.target.value;save();}};
  $('#view').onclick=e=>{const d=e.target.dataset.del;if(d&&confirmDel()){R.splice(R.findIndex(x=>x.id===d),1);save('Удалено');reviews();}};
 }
 

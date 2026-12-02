@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v2';
+  const KEY = 'sat-estate-v3';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -15,9 +15,9 @@ window.SAT = (function () {
       ig: 'sat.estate', igFounder: 'altynai_seilhanova'
     },
     agents: [
-      { id: 'a1', name: 'Алтынай Сейлханова', role: 'Основатель SAT · эксперт по инвестициям в недвижимость', phone: '77056144585', district: 'Вся Астана', about: 'Не навязываю покупку, а помогаю принять правильное решение. Снимаю видео-обзор каждого объекта — 143 тыс. человек смотрят их в Instagram.', ig: 'altynai_seilhanova', photo: '', services: [] },
-      { id: 'a2', name: 'Алишер', role: 'Риэлтор SAT', phone: '77055333925', district: 'Астана', about: 'Покупка и продажа квартир в новых ЖК Астаны.', ig: '', photo: '', services: [] },
-      { id: 'a3', name: 'Милана', role: 'Риэлтор SAT', phone: '77715965143', district: 'Астана', about: 'Покупка и продажа квартир в Астане.', ig: 'rieltor.sat.astana', photo: '', services: [] }
+      { id: 'a1', name: 'Алтынай Сейлханова', role: 'Основатель SAT · эксперт по инвестициям в недвижимость', phone: '77056144585', district: 'Вся Астана', spec: 'Квартиры бизнес-класса в новых ЖК, коммерция, инвестиции', quote: 'Не навязываю покупку, а помогаю принять правильное решение', about: 'Основатель агентства SAT. Снимаю видео-обзор каждого объекта — их смотрят 143 тысячи человек в Instagram. Работаю с ЖК BI Group, NAK, Svoy Dom, Sensata и с коммерческой недвижимостью.', ig: 'altynai_seilhanova', igf: '143 тыс.', photo: '', cover: 'img/headliner-2.jpg', steps: [], services: [] },
+      { id: 'a2', name: 'Алишер', role: 'Риэлтор SAT', phone: '77055333925', district: 'Астана', spec: 'Квартиры в новых ЖК Астаны', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить квартиру в новом ЖК: подбор, видео-обзоры, показы, проверка документов и сделка.', ig: '', igf: '', photo: '', cover: 'img/qasteev47-1.jpg', steps: [], services: [] },
+      { id: 'a3', name: 'Милана', role: 'Риэлтор SAT', phone: '77715965143', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане.', ig: 'rieltor.sat.astana', igf: '1,6 тыс.', photo: '', cover: 'img/capital-1.jpg', steps: [], services: [] }
     ],
     services: [
       { id: 's1', name: 'Подбор и покупка квартиры', price: 'по договорённости', note: 'Подбор, видео-обзор, показ, проверка документов, сделка' },
@@ -25,7 +25,7 @@ window.SAT = (function () {
       { id: 's3', name: 'Покупка в ипотеку', price: 'по договорённости', note: 'Подбор программы и объекта под ипотеку' },
       { id: 's4', name: 'Коммерческая недвижимость', price: 'по договорённости', note: 'Помещения и склады — продажа и аренда' },
       { id: 's5', name: 'Инвестиции в недвижимость', price: 'по договорённости', note: 'Объекты под аренду и перепродажу' },
-      { id: 's6', name: 'Консультация', price: 'бесплатно', note: 'Разберём задачу и бюджет' }
+      { id: 's6', name: 'Консультация', price: 'по договорённости', note: 'Разберём задачу и бюджет' }
     ],
     objects: [
  {
@@ -523,11 +523,21 @@ window.SAT = (function () {
   }
   load();
 
+  const STEPS = [
+    { t: 'Знакомство', d: 'Созваниваемся или встречаемся в офисе: обсуждаем задачу, бюджет, район и сроки.' },
+    { t: 'Подбор и видео-обзоры', d: 'Подбираю варианты и присылаю видео-обзоры — вы смотрите квартиры не выходя из дома.' },
+    { t: 'Показы', d: 'Едем только на те квартиры, которые понравились по видео.' },
+    { t: 'Проверка документов', d: 'Проверяю юридическую чистоту объекта до задатка.' },
+    { t: 'Сделка и ключи', d: 'Торг, задаток, ипотека, нотариус — сопровождаю до передачи ключей.' }
+  ];
   const STATUS_LEAD = [['new', 'Новая'], ['work', 'В работе'], ['show', 'Показ'], ['deposit', 'Задаток'], ['deal', 'Сделка'], ['lost', 'Отказ']];
   const STATUS_OBJ = [['sale', 'В продаже'], ['reserved', 'Бронь'], ['sold', 'Продано']];
 
   return {
-    uid, STATUS_LEAD, STATUS_OBJ,
+    uid, STATUS_LEAD, STATUS_OBJ, STEPS,
+    steps: (a) => (a && a.steps && a.steps.length ? a.steps : STEPS),
+    prices: (a) => (a && a.services && a.services.length ? a.services : db.services),
+    reviewsOf: (id) => db.reviews.filter((r) => !id || r.agent === id),
     get: () => db,
     save,
     reset() { db = JSON.parse(JSON.stringify(SEED)); save(); },

@@ -40,12 +40,25 @@
 .dark .h2{color:#fff}.dark .lead{color:#a59d90}
 .dark .obj .ob h3{color:#fff}.dark .obj .m{color:#a59d90}.dark .obj .pr{color:#fff}.dark .obj .pr.q{color:var(--gold2)}
 .team{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.ag{border:1px solid var(--line);border-radius:24px;padding:30px 24px;background:var(--paper);display:flex;flex-direction:column;gap:6px;transition:.25s}
-.ag:hover{border-color:var(--gold);transform:translateY(-3px)}
-.ag .mono{width:76px;height:76px;font-size:30px;margin-bottom:14px}
+.ag{border:1px solid var(--line);border-radius:26px;background:var(--paper);display:flex;flex-direction:column;transition:.3s;overflow:hidden}
+.ag:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 30px 50px -34px rgba(21,19,15,.45)}
+.ag .cv{position:relative;aspect-ratio:4/3;background:var(--deep);overflow:hidden}
+.ag .cv img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ag:hover .cv img{transform:scale(1.05)}
+.ag .cv:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(15,13,10,.55))}
+.ag .bd{padding:0 24px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ag .mono{width:76px;height:76px;font-size:30px;margin:-38px 0 10px;position:relative;z-index:2;border:4px solid var(--paper)}
 .ag h3{font:600 28px/1.05 'Cormorant Garamond',serif}
 .ag p{color:var(--mut);font-size:14px}
+.ag .inc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ag .inc span{font-size:11px;font-weight:700;letter-spacing:.04em;padding:6px 10px;border-radius:99px;background:var(--blush);color:var(--goldd)}
+.ag .go{margin-top:auto;padding-top:16px;color:var(--ink);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.ag .go:after{content:"→";width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:.25s}
+.ag:hover .go:after{background:var(--gold)}
 .ag.join{background:var(--blush);border-color:transparent}
+.ag.join .cv{background:linear-gradient(160deg,#2a241b,#15130f);display:grid;place-items:center}
+.ag.join .cv:after{display:none}
+.ag.join .cv b{font:600 60px 'Cormorant Garamond',serif;color:var(--gold2);position:relative;z-index:1}
 .svc .row{display:grid;grid-template-columns:60px 1fr auto;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);align-items:center}
 .svc .row .n{font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
 .svc .row b{font:600 26px 'Cormorant Garamond',serif}
@@ -62,6 +75,9 @@
 .calc .res b{font:600 64px/1 'Cormorant Garamond',serif;color:var(--gold2)}
 .rvw{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .rvw .sh img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px}
+.rvw .who{display:block;font-size:13px;font-weight:600;color:var(--goldd);margin-top:8px}
+.rtx{border:1px solid var(--line);border-radius:20px;padding:24px;background:var(--paper);display:flex;flex-direction:column;gap:12px}
+.rtx p{font:500 20px/1.4 'Cormorant Garamond',serif}
 .slot{border:1px dashed #c9bfae;border-radius:20px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px;padding:20px}
 .job{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .job ul{list-style:none;margin:22px 0 30px}
@@ -82,7 +98,7 @@
 <body>
 <header class="hdr"><div class="w">
  <a class="logo" href="#"><span class="mk">S<b>A</b>T</span><small>Центр<br>недвижимости</small></a>
- <nav class="nav"><a href="#objects">Объекты</a><a href="#commerce">Коммерция</a><a href="#team">Команда</a><a href="#services">Услуги</a><a href="#mortgage">Ипотека</a><a href="#job">Работа в SAT</a><a href="#office">Контакты</a></nav>
+ <nav class="nav"><a href="#objects">Объекты</a><a href="#commerce">Коммерция</a><a href="#team">Риэлторы</a><a href="#services">Услуги</a><a href="#mortgage">Ипотека</a><a href="#job">Работа в SAT</a><a href="#office">Контакты</a></nav>
  <div style="display:flex;align-items:center;gap:18px"><a class="tel" href="tel:+77056144585">+7 705 614 45 85</a><a class="btn b-ink" style="padding:12px 20px" href="#lead">Подобрать квартиру</a></div>
 </div></header>
 
@@ -92,7 +108,7 @@
   <h1>Квартиры в лучших ЖК <i>Астаны</i></h1>
   <p class="lead">Бизнес и комфорт-класс от BI Group, NAK, Svoy Dom, Sensata. Коммерческая недвижимость. Ипотека. Каждый объект — с видео-обзором, чтобы вы видели квартиру ещё до показа.</p>
   <div class="quote">«Не навязываю покупку, а помогаю принять правильное решение»<small>Алтынай Сейлханова · основатель SAT</small></div>
-  <div class="acts"><a class="btn b-ink" href="#objects">Смотреть объекты</a><a class="btn b-line" href="#lead">Оставить заявку</a></div>
+  <div class="acts"><a class="btn b-ink" href="#objects">Смотреть объекты</a><a class="btn b-line" href="#team">Выбрать риэлтора</a></div>
  </div>
  <div class="hv rv">
   <div class="a"><img src="img/headliner-2.jpg" alt="Вид на вечернюю Астану из окна квартиры в ЖК Headliner Exclusive"></div>
@@ -107,6 +123,11 @@
  <div class="rv"><b>3 м+</b><span>потолки почти во всех ЖК</span></div>
  <div class="rv"><b>1</b><span>офис в центре — Кабанбай Батыра, 49</span></div>
 </div></div>
+
+<section id="team" style="padding-bottom:40px"><div class="w">
+ <div class="shead"><div><p class="eye">Команда SAT</p><h2 class="h2">Выберите <i>своего риэлтора</i></h2><p class="lead">У каждого риэлтора свой сайт: как он работает, сколько стоят услуги, отзывы клиентов и его объекты.</p></div></div>
+ <div class="team" id="teamGrid"></div>
+</div></section>
 
 <section id="objects"><div class="w">
  <div class="shead"><div><p class="eye">Объекты</p><h2 class="h2">Квартиры, которые <i>мы показали</i></h2><p class="lead">Свежие объекты из наших видео-обзоров. Нажмите на карточку — подробности, видео и запись на показ.</p></div></div>
@@ -129,11 +150,6 @@
 <section class="dark" id="commerce"><div class="w">
  <div class="shead"><div><p class="eye">Коммерческая недвижимость</p><h2 class="h2">Для бизнеса: <i>первая линия</i></h2><p class="lead">Помещения на главных улицах Астаны и склады — продажа и аренда.</p></div></div>
  <div class="grid" id="comGrid"></div>
-</div></section>
-
-<section id="team"><div class="w">
- <div class="shead"><div><p class="eye">Команда</p><h2 class="h2">Риэлторы <i>SAT</i></h2><p class="lead">У каждого риэлтора своя страница: о себе, услуги и цены, объекты.</p></div></div>
- <div class="team" id="teamGrid"></div>
 </div></section>
 
 <section class="svc" id="services" style="padding-top:0"><div class="w">
@@ -191,7 +207,7 @@
 
 <footer><div class="w">
  <div><span style="font:700 34px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#fff">S<b style="color:var(--gold)">A</b>T</span><p style="margin-top:10px;max-width:340px">Центр недвижимости в Астане. Основатель — Алтынай Сейлханова.</p></div>
- <div><h4>Разделы</h4><p><a href="#objects">Объекты</a><br><a href="#commerce">Коммерция</a><br><a href="#team">Команда</a><br><a href="#job">Работа в SAT</a></p></div>
+ <div><h4>Разделы</h4><p><a href="#objects">Объекты</a><br><a href="#commerce">Коммерция</a><br><a href="#team">Риэлторы</a><br><a href="#job">Работа в SAT</a></p></div>
  <div><h4>Контакты</h4><p>Кабанбай Батыра, 49, 2 этаж<br><a href="tel:+77056144585">+7 705 614 45 85</a><br><a href="crm/">Вход для сотрудников</a></p></div>
  <div class="bottom"><span>© 2026 SAT — Центр Недвижимости</span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div>
 </div></footer>
@@ -214,9 +230,11 @@ function draw(){const L=flats.filter(o=>filt==='all'||(filt==='biz'?o.cls==='Б�
 $('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#flt .chip').forEach(x=>x.classList.toggle('on',x===b));filt=b.dataset.f;limit=9;draw();};
 $('#moreBtn').onclick=()=>{limit+=9;draw();};draw();
 $('#comGrid').innerHTML=D.objects.filter(o=>o.type==='Коммерция'&&o.status!=='sold').map(SITE.card).join('');
-$('#teamGrid').innerHTML=D.agents.map(a=>`<a class="ag rv" href="agent.html?id=${a.id}"><div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.role)}</p><p style="margin-top:auto;padding-top:12px;color:var(--goldd);font-weight:600">Страница риэлтора →</p></a>`).join('')+`<a class="ag join rv" href="#job"><div class="mono" style="background:var(--gold);color:#fff">+</div><h3>Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><p style="margin-top:auto;padding-top:12px;color:var(--goldd);font-weight:600">Подробнее →</p></a>`;
+$('#teamGrid').innerHTML=D.agents.map(a=>{const cv=a.cover||((D.objects.find(o=>o.agent===a.id&&o.photos.length)||{photos:['img/headliner-2.jpg']}).photos[0]);
+ return `<a class="ag rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${cv}" alt="" loading="lazy"></div><div class="bd"><div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><div class="inc"><span>Как работает</span><span>Цены</span><span>Отзывы</span></div><span class="go">Открыть сайт риэлтора</span></div></a>`;}).join('')+`<a class="ag join rv" href="#job"><div class="cv"><b>+</b></div><div class="bd"><h3 style="margin-top:20px">Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><span class="go">Подробнее</span></div></a>`;
 $('#svcList').innerHTML=D.services.map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
-$('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy"></div>`).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
+$('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>{const ag=SAT.agent(r.agent);const who=ag?`<a class="who" href="agent.html?id=${ag.id}">Риэлтор: ${esc(ag.name)} →</a>`:'';
+ return r.img?`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${who}</div>`:`<div class="rtx rv"><span style="color:var(--gold);letter-spacing:3px">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${who}</div>`;}).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
 $('#leadAgent').innerHTML='<option value="">Любой риэлтор</option>'+D.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
 $('#leadForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);SITE.lead({name:f.get('name'),phone:f.get('phone'),need:f.get('goal')+(f.get('need')?': '+f.get('need'):''),agent:f.get('agent')||D.agents[0].id});e.target.reset();};
 function calc(){const P=+$('#iP').value,dp=+$('#iD').value,Y=+$('#iY').value,R=+$('#iR').value,L=P*(1-dp/100),i=R/1200,n=Y*12,m=i?L*i/(1-Math.pow(1+i,-n)):L/n,M=Math.round(m/100)*100;
