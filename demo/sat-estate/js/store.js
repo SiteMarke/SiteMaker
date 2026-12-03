@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v9';
+  const KEY = 'sat-estate-v10';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -35,6 +35,79 @@ window.SAT = (function () {
       { id: 's6', name: 'Консультация', price: 'по договорённости', note: 'Разберём задачу и бюджет' }
     ],
     objects: [
+{
+ "id": "o26",
+ "title": "Квартира 88 м²",
+ "complex": "ЖК «Турсын Астана»",
+ "rooms": 0,
+ "studio": false,
+ "area": 88,
+ "ceil": "",
+ "floor": "10/12",
+ "cls": "",
+ "dev": "",
+ "price": 45000000,
+ "hot": false,
+ "tag": "Новое · с ремонтом и мебелью",
+ "photos": [
+  "img/tursyn-1.jpg",
+  "img/tursyn-2.jpg",
+  "img/tursyn-3.jpg",
+  "img/tursyn-4.jpg",
+  "img/tursyn-5.jpg",
+  "img/tursyn-6.jpg"
+ ],
+ "video": "img/video/tursyn.mp4",
+ "agent": "",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
+{
+ "id": "o27",
+ "title": "4-комнатная квартира",
+ "complex": "ЖК «Manar»",
+ "rooms": 4,
+ "studio": false,
+ "area": 117,
+ "ceil": "3 м",
+ "floor": "7/9",
+ "cls": "Комфорт",
+ "dev": "Sensata Group",
+ "price": 115000000,
+ "hot": false,
+ "tag": "Новое",
+ "photos": [],
+ "video": "",
+ "agent": "",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
+{
+ "id": "o28",
+ "title": "4-комнатная студийная",
+ "complex": "ЖК «HAYAT»",
+ "rooms": 4,
+ "studio": true,
+ "area": 110,
+ "ceil": "4,4 м",
+ "floor": "7/7",
+ "cls": "Бизнес",
+ "dev": "Sensata Group",
+ "price": 138000000,
+ "hot": false,
+ "tag": "Новое · потолки 4,4 м",
+ "photos": [],
+ "video": "",
+ "agent": "",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
 {
  "id": "o25",
  "title": "2-комнатная квартира",
@@ -200,13 +273,8 @@ window.SAT = (function () {
   "dev": "BI Group",
   "price": 165000000,
   "hot": true,
-  "tag": "Мой любимый ЖК",
-  "photos": [
-   "img/headliner-1.jpg",
-   "img/headliner-2.jpg",
-   "img/headliner-3.jpg",
-   "img/headliner-4.jpg"
-  ],
+  "tag": "Дизайнерский ремонт · вид на город",
+  "photos": ["img/headliner-1.jpg", "img/headliner-2.jpg", "img/headliner-3.jpg", "img/headliner-4.jpg", "img/headliner-5.jpg", "img/headliner-6.jpg", "img/headliner-7.jpg", "img/headliner-8.jpg", "img/headliner-9.jpg"],
   "video": "https://www.instagram.com/reel/DgcvECMIVPt/",
   "agent": "",
   "type": "Квартира",
@@ -451,7 +519,7 @@ window.SAT = (function () {
    "img/grandturan-3.jpg",
    "img/grandturan-4.jpg"
   ],
-  "video": "https://www.instagram.com/reel/DgKgcQeIneM/",
+  "video": "img/video/grandturan.mp4",
   "agent": "",
   "type": "Квартира",
   "status": "sale",
