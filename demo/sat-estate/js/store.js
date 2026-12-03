@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v7';
+  const KEY = 'sat-estate-v8';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -35,6 +35,37 @@ window.SAT = (function () {
       { id: 's6', name: 'Консультация', price: 'по договорённости', note: 'Разберём задачу и бюджет' }
     ],
     objects: [
+{
+ "id": "o25",
+ "title": "2-комнатная квартира",
+ "complex": "ЖК «Garden View»",
+ "rooms": 2,
+ "studio": false,
+ "area": 80,
+ "ceil": "3 м",
+ "floor": "",
+ "cls": "",
+ "dev": "",
+ "price": 0,
+ "hot": true,
+ "tag": "Горящая цена 🔥",
+ "photos": [
+  "img/gardenview-1.jpg",
+  "img/gardenview-2.jpg",
+  "img/gardenview-3.jpg",
+  "img/gardenview-4.jpg",
+  "img/gardenview-5.jpg",
+  "img/gardenview-6.jpg",
+  "img/gardenview-7.jpg",
+  "img/gardenview-8.jpg"
+ ],
+ "video": "",
+ "agent": "a1",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
 {
  "id": "o21",
  "title": "4-комнатная квартира",
