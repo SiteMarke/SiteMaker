@@ -151,8 +151,8 @@
 <div class="mbar"><a class="btn b-ink" id="callBar">Позвонить</a><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">WhatsApp</a></div>
 <div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont" style="display:contents"></div></div></div>
 
-<script src="js/store.js?v=6"></script>
-<script src="js/site.js?v=5"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/site.js?v=7"></script>
 <script>
 const D=SAT.get(),esc=SAT.esc,$=s=>document.querySelector(s);
 const a=SAT.agent(new URLSearchParams(location.search).get('id'))||D.agents[0];
@@ -189,7 +189,7 @@ $('#pBtn').href=SAT.wa(a.phone,'Здравствуйте, '+first+'! Сколь�
 const R=SAT.reviewsOf(a.id);
 $('#rvT').innerHTML='Что говорят <i>клиенты</i>';
 if(a.ig)$('#rvIg').innerHTML=`<a class="btn b-line" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(a.ig)}/">Ещё в Instagram</a>`;
-$('#rvw').innerHTML=R.length?R.map(r=>r.img?`<div class="rs rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${r.caption?`<small>${esc(r.caption)}</small>`:''}</div>`:`<div class="rt rv"><span class="stars">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b></div>`).join('')
+$('#rvw').innerHTML=R.length?R.map(r=>r.img?`<div class="rs rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${r.caption?`<small>${esc(r.caption)}</small>`:''}</div>`:`<div class="rt rv"><span class="stars">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${r.src?`<small style="color:var(--mut);font-size:12px">${esc(r.src)}${r.date?' · '+esc(r.date):''}</small>`:''}</div>`).join('')
  :[1,2,3].map(()=>`<div class="slot rv">Здесь будет настоящий отзыв клиента ${esc(first)} — текст или скриншот, добавляется в CRM за минуту</div>`).join('');
 
 $('#objT').innerHTML='Мои <i>объекты</i>';

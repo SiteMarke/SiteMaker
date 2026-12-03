@@ -186,7 +186,7 @@
 </div></section>
 
 <section id="reviews" style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <i>клиенты</i></h2><p class="lead">Только настоящие отзывы — скриншоты из Instagram и WhatsApp.</p></div><a class="btn b-line" href="https://www.instagram.com/altynai_seilhanova/" target="_blank" rel="noopener">Все отзывы в Instagram</a></div>
+ <div class="shead"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <i>клиенты</i></h2><p class="lead">Настоящие отзывы клиентов из 2ГИС: рейтинг 5,0.</p></div><a class="btn b-line" href="https://2gis.kz/astana/firm/70000001118016079/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС</a></div>
  <div class="rvw" id="rvw"></div>
 </div></section>
 
@@ -229,8 +229,8 @@
 <div class="mbar"><a class="btn b-ink" href="#lead">Подобрать</a><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">WhatsApp</a></div>
 <div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont" style="display:contents"></div></div></div>
 
-<script src="js/store.js?v=6"></script>
-<script src="js/site.js?v=5"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/site.js?v=7"></script>
 <script>
 const D=SAT.get(),$=s=>document.querySelector(s),esc=SAT.esc;
 $('#waBar').href=SAT.wa(D.settings.wa,'Здравствуйте! Пишу с сайта SAT.');
@@ -250,7 +250,7 @@ $('#teamGrid').innerHTML=D.agents.map(a=>{const cv=a.cover||((D.objects.find(o=>
  return `<a class="ag rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${cv}" alt="" loading="lazy"></div><div class="bd"><div class="mono">${SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><div class="inc"><span>Как работает</span><span>Цены</span><span>Отзывы</span></div><span class="go">Открыть сайт риэлтора</span></div></a>`;}).join('')+`<a class="ag join wide rv" href="#job"><div class="cv"><b>+</b></div><div class="bd"><h3>Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><span class="go">Подробнее</span></div></a>`;
 $('#svcList').innerHTML=D.services.map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
 $('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>{const ag=SAT.agent(r.agent);const who=ag?`<a class="who" href="agent.html?id=${ag.id}">Риэлтор: ${esc(ag.name)} →</a>`:'';
- return r.img?`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${who}</div>`:`<div class="rtx rv"><span style="color:var(--gold);letter-spacing:3px">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${who}</div>`;}).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
+ return r.img?`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${who}</div>`:`<div class="rtx rv"><span style="color:var(--gold);letter-spacing:3px">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${r.src?`<small style="color:var(--mut);font-size:12px">${esc(r.src)}${r.date?' · '+esc(r.date):''}</small>`:''}${who}</div>`;}).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
 $('#leadAgent').innerHTML='<option value="">Любой риэлтор</option>'+D.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
 $('#leadForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);SITE.lead({name:f.get('name'),phone:f.get('phone'),need:f.get('goal')+(f.get('need')?': '+f.get('need'):''),agent:f.get('agent')||D.agents[0].id});e.target.reset();};
 function calc(){const P=+$('#iP').value,dp=+$('#iD').value,Y=+$('#iY').value,R=+$('#iR').value,L=P*(1-dp/100),i=R/1200,n=Y*12,m=i?L*i/(1-Math.pow(1+i,-n)):L/n,M=Math.round(m/100)*100;

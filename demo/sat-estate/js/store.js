@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v6';
+  const KEY = 'sat-estate-v7';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -23,7 +23,8 @@ window.SAT = (function () {
       { id: 'a6', name: 'Перизат Абдыкадырова', role: 'Риэлтор SAT', phone: '77012556969', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/perizat.jpg', cover: '', steps: [], services: [] },
       { id: 'a7', name: 'Жанара Мухтарова', role: 'Риэлтор SAT', phone: '77714898508', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/zhanara.jpg', cover: '', steps: [], services: [] },
       { id: 'a8', name: 'Асем Куниязова', role: 'Риэлтор SAT', phone: '77777497788', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/asem.jpg', cover: '', steps: [], services: [] },
-      { id: 'a9', name: 'Айгуль Амиргалиева', role: 'Риэлтор SAT', phone: '77757440911', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/aigul.jpg', cover: '', steps: [], services: [] }
+      { id: 'a9', name: 'Айгуль Амиргалиева', role: 'Риэлтор SAT', phone: '77757440911', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/aigul.jpg', cover: '', steps: [], services: [] },
+      { id: 'a10', name: 'Айжан Шакирова', role: 'Риэлтор SAT', phone: '77751486000', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/aizhan.jpg', cover: '', steps: [], services: [] }
     ],
     services: [
       { id: 's1', name: 'Продажа недвижимости до 50 млн ₸', price: '500 000 ₸', note: 'Комиссия агентства. Работаем на основании договора.' },
@@ -34,6 +35,127 @@ window.SAT = (function () {
       { id: 's6', name: 'Консультация', price: 'по договорённости', note: 'Разберём задачу и бюджет' }
     ],
     objects: [
+{
+ "id": "o21",
+ "title": "4-комнатная квартира",
+ "complex": "ЖК «Evolution»",
+ "rooms": 4,
+ "studio": false,
+ "area": 115,
+ "ceil": "",
+ "floor": "13/18",
+ "cls": "",
+ "dev": "",
+ "price": 116000000,
+ "hot": true,
+ "tag": "Новое",
+ "photos": [
+  "img/evolution-1.jpg",
+  "img/evolution-2.jpg",
+  "img/evolution-3.jpg",
+  "img/evolution-4.jpg",
+  "img/evolution-5.jpg",
+  "img/evolution-6.jpg",
+  "img/evolution-7.jpg",
+  "img/evolution-8.jpg"
+ ],
+ "video": "",
+ "agent": "a1",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
+{
+ "id": "o22",
+ "title": "3-комнатная квартира",
+ "complex": "ЖК «Nexpo Trend»",
+ "rooms": 3,
+ "studio": false,
+ "area": 0,
+ "ceil": "3 м",
+ "floor": "12/22",
+ "cls": "Бизнес",
+ "dev": "BI Group",
+ "price": 133000000,
+ "hot": true,
+ "tag": "Новое · вид на EXPO",
+ "photos": [
+  "img/nexpo-1.jpg",
+  "img/nexpo-2.jpg",
+  "img/nexpo-3.jpg",
+  "img/nexpo-4.jpg",
+  "img/nexpo-5.jpg",
+  "img/nexpo-6.jpg",
+  "img/nexpo-7.jpg",
+  "img/nexpo-8.jpg"
+ ],
+ "video": "",
+ "agent": "a1",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
+{
+ "id": "o23",
+ "title": "3-комнатная квартира",
+ "complex": "ЖК «Алматау»",
+ "rooms": 3,
+ "studio": false,
+ "area": 101.9,
+ "ceil": "",
+ "floor": "11/21",
+ "cls": "",
+ "dev": "",
+ "price": 64000000,
+ "hot": true,
+ "tag": "Новое",
+ "photos": [
+  "img/almatau-1.jpg",
+  "img/almatau-2.jpg",
+  "img/almatau-3.jpg",
+  "img/almatau-4.jpg",
+  "img/almatau-5.jpg",
+  "img/almatau-6.jpg",
+  "img/almatau-7.jpg",
+  "img/almatau-8.jpg"
+ ],
+ "video": "",
+ "agent": "a1",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "Нура",
+ "desc": ""
+},
+{
+ "id": "o24",
+ "title": "2-комнатная студия",
+ "complex": "ЖК «Manar»",
+ "rooms": 2,
+ "studio": true,
+ "area": 42,
+ "ceil": "3 м",
+ "floor": "3/9",
+ "cls": "Комфорт",
+ "dev": "Sensata Group",
+ "price": 36700000,
+ "hot": true,
+ "tag": "Новое",
+ "photos": [
+  "img/manar-1.jpg",
+  "img/manar-2.jpg",
+  "img/manar-3.jpg",
+  "img/manar-4.jpg",
+  "img/manar-5.jpg"
+ ],
+ "video": "",
+ "agent": "a1",
+ "type": "Квартира",
+ "status": "sale",
+ "district": "",
+ "desc": ""
+},
  {
   "id": "o1",
   "title": "3-комнатная квартира",
@@ -554,7 +676,16 @@ window.SAT = (function () {
   "desc": ""
  }
 ],
-    reviews: [],
+    reviews: [
+{"id": "r1", "agent": "a2", "name": "Аслан Исмов", "text": "Огромная благодарность агентству SAT за профессионализм и внимательное отношение! Отдельное спасибо риэлтору Жибек — настоящий профессионал: всегда на связи, подробно отвечала на все вопросы и помогала на каждом этапе. Однозначно рекомендую!", "src": "2ГИС", "date": "19 октября 2026"},
+{"id": "r2", "agent": "a1", "name": "Алия Омарова", "text": "Не раз продавали квартиры с Алтынай, профессионал своего дела! Всё чётко, быстро и легко. Рекомендую 🔥", "src": "2ГИС", "date": "19 октября 2026"},
+{"id": "r3", "agent": "a2", "name": "Анна Ефимова", "text": "Покупали квартиру через риэлтора Жибек — супер специалист, лучшая в своём деле! Советуем всем своим знакомым!", "src": "2ГИС", "date": "19 октября 2026"},
+{"id": "r4", "agent": "", "name": "Арайлым Уаисова", "text": "Самые лучшие 🫶 Не первый раз продаю квартиру через них. Всё чётко.", "src": "2ГИС", "date": "20 октября 2026"},
+{"id": "r5", "agent": "", "name": "Даулет", "text": "В этом агентстве ТОП специалисты! Смело обращайтесь! 👍🏻", "src": "2ГИС", "date": "29 сентября 2026"},
+{"id": "r6", "agent": "", "name": "Айгуль Рахимова", "text": "Сильные риелторы, рекомендую.", "src": "2ГИС", "date": "19 октября 2026"},
+{"id": "r7", "agent": "", "name": "Максат Айтказин", "text": "Команда опытных профессионалов, рекомендую.", "src": "2ГИС", "date": "19 октября 2026"},
+{"id": "r8", "agent": "", "name": "Аминат Жакаева", "text": "Самый лучший центр недвижимости 👍", "src": "2ГИС", "date": "19 октября 2026"}
+    ],
     leads: []
   };
 
