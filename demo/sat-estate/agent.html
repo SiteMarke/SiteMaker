@@ -80,7 +80,7 @@
 </head>
 <body>
 <header class="top"><div class="w">
- <a class="me" href="#"><span class="mono" id="tMono"></span><span><b id="tName"></b><small>Риэлтор · SAT Астана</small></span></a>
+ <a class="me" href="#"><span class="mono" id="tMono"></span><span><b id="tName"></b><small id="tRole">Риэлтор · SAT Астана</small></span></a>
  <nav class="nav"><a href="#about">Обо мне</a><a href="#how">Как работаю</a><a href="#price">Стоимость</a><a href="#reviews">Отзывы</a><a href="#objects">Объекты</a><a href="#contact">Контакты</a></nav>
  <a class="btn b-wa" id="waTop" target="_blank" rel="noopener">WhatsApp</a>
 </div></header>
@@ -161,20 +161,20 @@ const ph=String(a.phone).replace(/\D/g,''),tel='+'+ph.replace(/^(\d)(\d{3})(\d{3
 const mono=a.photo?`<img src="${a.photo}" alt="${esc(a.name)}">`:SAT.initials(a.name);
 const hello=SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с вашего сайта.');
 const objs=D.objects.filter(o=>o.agent===a.id&&o.status!=='sold').sort((x,y)=>(y.photos.length?1:0)-(x.photos.length?1:0));
-const cover=a.cover||(objs.find(o=>o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0];
+const cover=a.photo||a.cover||(objs.find(o=>o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0];
 
 document.title=a.name+' — риэлтор в Астане · SAT';
-$('#tMono').innerHTML=mono;$('#tName').textContent=a.name;
+$('#tMono').innerHTML=mono;$('#tName').textContent=a.name;$('#tRole').textContent=(a.role||'Риэлтор SAT')+' · Астана';
 $('#waTop').href=$('#waBar').href=hello;$('#callBar').href='tel:'+ph.replace(/^/,'+');
 $('#h1').innerHTML=esc(first)+(rest?`<i>${esc(rest)}</i>`:'');
 $('#eye').textContent=a.role||'Риэлтор агентства SAT';
 $('#spec').textContent=a.spec?a.spec+'.':'Покупка и продажа квартир в Астане.';
 if(a.quote){$('#quote').hidden=false;$('#quote').textContent='«'+a.quote+'»';}
 $('#acts').innerHTML=`<a class="btn b-wa" target="_blank" rel="noopener" href="${hello}">${SITE.ICON_WA}Написать</a><a class="btn b-line" href="tel:+${ph}">Позвонить</a>${a.ig?`<a class="btn b-line" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(a.ig)}/">Instagram</a>`:''}`;
-const facts=[[objs.length,'объектов сейчас'],a.igf?[a.igf,'подписчиков в Instagram']:null,[SAT.steps(a).length,'шагов до ключей'],!a.igf?['SAT','Центр недвижимости']:null].filter(Boolean).slice(0,3);
+const facts=[objs.length?[objs.length,'объектов сейчас']:null,a.igf?[a.igf,'подписчиков в Instagram']:null,[SAT.steps(a).length,'шагов до ключей'],[D.agents.length,'специалистов в команде SAT'],['SAT','Центр недвижимости']].filter(Boolean).slice(0,3);
 $('#facts').innerHTML=facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
-$('#cover').src=cover;$('#cover').alt='Объект риэлтора '+a.name;
-$('#badge').innerHTML=`<span class="mono">${mono}</span><span><b>${esc(a.name)}</b><small>${esc(a.district||'Астана')} · риэлтор SAT</small></span>`;
+$('#cover').src=cover;$('#cover').alt=a.photo?a.name+' — '+(a.role||'риэлтор SAT'):'Объект риэлтора '+a.name;if(a.photo)$('#cover').style.objectPosition='50% 22%';
+$('#badge').innerHTML=`<span class="mono"${a.photo?' style="background:#fff;border:1px solid var(--line)"':''}>${a.photo?'<img src="img/logo-mark.png" alt="SAT" style="object-fit:contain;padding:9px">':mono}</span><span><b>${esc(a.name)}</b><small>${esc(a.role||'Риэлтор SAT')} · Астана</small></span>`;
 
 $('#aboutT').innerHTML='Привет, я <i>'+esc(first)+'</i>';
 $('#aboutTx').textContent=a.about||'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане.';
@@ -183,7 +183,7 @@ $('#aboutDist').textContent=(a.district?'Работаю: '+a.district+'. ':'')+'
 $('#steps').innerHTML=SAT.steps(a).map((s,i)=>`<div class="st rv"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(s.t)}</h3><p>${esc(s.d||'')}</p></div>`).join('');
 
 $('#pList').innerHTML=SAT.prices(a).map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
-$('#pNote').textContent='Точную стоимость назову после знакомства — она зависит от задачи и объекта и фиксируется в договоре до начала работы.';
+$('#pNote').textContent='Работаем на основании договора: стоимость фиксируется в нём до начала работы.';
 $('#pBtn').href=SAT.wa(a.phone,'Здравствуйте, '+first+'! Сколько будут стоить ваши услуги для моей задачи? ');
 
 const R=SAT.reviewsOf(a.id);

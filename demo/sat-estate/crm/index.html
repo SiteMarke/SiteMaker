@@ -105,6 +105,7 @@ dialog::backdrop{background:rgba(18,23,34,.55)}
 <div class="toast" id="toast"></div>
 
 <script src="../js/store.js"></script>
+<script>const U=p=>p&&!/^(data:|blob:|https?:|\/)/.test(p)?'../'+p:p;</script>
 <script>
 const $=s=>document.querySelector(s),esc=SAT.esc,D=()=>SAT.get();
 const SL=Object.fromEntries(SAT.STATUS_LEAD),SO=Object.fromEntries(SAT.STATUS_OBJ);
@@ -147,7 +148,7 @@ let delArmed=0;function confirmDel(){if(Date.now()-delArmed<3000)return true;del
 function objects(){
  const O=D().objects;
  $('#view').innerHTML=`<div class="bar"><h2>Объекты · ${O.length}</h2><button class="btn rose" id="addO">+ Добавить объект</button></div>
- <div class="list">${O.map(o=>`<div class="card orow" data-id="${o.id}"><div class="thumb">${o.photos&&o.photos[0]?`<img src="${o.photos[0]}" alt="">`:(o.rooms?o.rooms+'К':'К')}</div><div><h3>${esc(o.title)} ${o.hot?'🔥':''}</h3><div class="m">${esc(o.complex)} · ${o.price?SAT.mln(o.price):(o.rent||'цена по запросу')} · ${esc((SAT.agent(o.agent)||{}).name||'')}</div></div><select data-k="status">${opt(SAT.STATUS_OBJ,o.status)}</select><div class="oa" style="display:flex;gap:6px"><button class="btn sm ghost" data-edit="${o.id}">Изменить</button><button class="btn sm del" data-del="${o.id}">Удалить</button></div></div>`).join('')||'<div class="empty">Объектов пока нет</div>'}</div>`;
+ <div class="list">${O.map(o=>`<div class="card orow" data-id="${o.id}"><div class="thumb">${o.photos&&o.photos[0]?`<img src="${U(o.photos[0])}" alt="">`:(o.rooms?o.rooms+'К':'К')}</div><div><h3>${esc(o.title)} ${o.hot?'🔥':''}</h3><div class="m">${esc(o.complex)} · ${o.price?SAT.mln(o.price):(o.rent||'цена по запросу')} · ${esc((SAT.agent(o.agent)||{}).name||'')}</div></div><select data-k="status">${opt(SAT.STATUS_OBJ,o.status)}</select><div class="oa" style="display:flex;gap:6px"><button class="btn sm ghost" data-edit="${o.id}">Изменить</button><button class="btn sm del" data-del="${o.id}">Удалить</button></div></div>`).join('')||'<div class="empty">Объектов пока нет</div>'}</div>`;
  $('#view').onchange=e=>{const c=e.target.closest('.orow');if(!c)return;D().objects.find(x=>x.id===c.dataset.id).status=e.target.value;save('Статус обновлён');};
  $('#view').onclick=e=>{const ed=e.target.dataset.edit,d=e.target.dataset.del;if(ed)objForm(D().objects.find(x=>x.id===ed));if(d&&confirmDel()){D().objects.splice(D().objects.findIndex(x=>x.id===d),1);save('Удалено');objects();}};
  $('#addO').onclick=()=>objForm();
@@ -155,7 +156,7 @@ function objects(){
 function objForm(o){
  const n=!o;o=o?JSON.parse(JSON.stringify(o)):{id:SAT.uid('o'),title:'',type:'Квартира',rooms:2,studio:false,area:'',floor:'',ceil:'3 м',cls:'Бизнес',dev:'',complex:'',price:'',agent:D().agents[0].id,status:'sale',hot:false,photos:[],desc:'',tag:'',video:''};
  let photos=o.photos.slice();
- const drawPh=()=>{$('#phs').innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rm="${i}">×</button></div>`).join('');};
+ const drawPh=()=>{$('#phs').innerHTML=photos.map((p,i)=>`<div><img src="${U(p)}" alt=""><button type="button" data-rm="${i}">×</button></div>`).join('');};
  openDlg(n?'Новый объект':'Изменить объект',`<div class="fgrid">
   <div class="f full"><label>Название</label><input name="title" value="${esc(o.title)}" placeholder="2-комнатная квартира" required></div>
   <div class="f"><label>Тип</label><select name="type">${['Квартира','Коммерция','Дом'].map(t=>`<option ${t===o.type?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -185,7 +186,7 @@ function objForm(o){
 /* ---------- команда ---------- */
 function team(){
  $('#view').innerHTML=`<div class="bar"><h2>Команда · ${D().agents.length}</h2><button class="btn rose" id="addA">+ Добавить риэлтора</button></div>
- <div class="tg">${D().agents.map(a=>`<div class="card agc"><div class="av">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><div style="color:var(--mut);font-size:13px">${esc(a.role)}<br>+${esc(a.phone)}</div>${a.demo?'<div style="font-size:11px;color:#8a5a00;margin-top:4px">пример карточки</div>':''}<div style="display:flex;gap:6px;justify-content:center;margin-top:12px"><button class="btn sm ghost" data-edit="${a.id}">Изменить</button><a class="btn sm ghost" href="../agent.html?id=${a.id}" target="_blank">Страница</a><button class="btn sm del" data-del="${a.id}">×</button></div></div>`).join('')}</div>`;
+ <div class="tg">${D().agents.map(a=>`<div class="card agc"><div class="av">${a.photo?`<img src="${U(a.photo)}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><div style="color:var(--mut);font-size:13px">${esc(a.role)}<br>+${esc(a.phone)}</div>${a.demo?'<div style="font-size:11px;color:#8a5a00;margin-top:4px">пример карточки</div>':''}<div style="display:flex;gap:6px;justify-content:center;margin-top:12px"><button class="btn sm ghost" data-edit="${a.id}">Изменить</button><a class="btn sm ghost" href="../agent.html?id=${a.id}" target="_blank">Страница</a><button class="btn sm del" data-del="${a.id}">×</button></div></div>`).join('')}</div>`;
  $('#view').onclick=e=>{const ed=e.target.dataset.edit,d=e.target.dataset.del;if(ed)agentForm(SAT.agent(ed));if(d&&confirmDel()){if(D().agents.length<2)return toast('Должен остаться хотя бы один');D().agents.splice(D().agents.findIndex(x=>x.id===d),1);save('Удалено');team();}};
  $('#addA').onclick=()=>agentForm();
 }
@@ -193,7 +194,7 @@ function agentForm(a){
  const n=!a;a=a?JSON.parse(JSON.stringify(a)):{id:SAT.uid('a'),name:'',role:'Риэлтор SAT',phone:'',district:'Астана',spec:'',quote:'',about:'',ig:'',igf:'',photo:'',cover:'',steps:[],services:[]};
  let photo=a.photo,cover=a.cover||'';
  openDlg(n?'Новый риэлтор':'Изменить риэлтора',`<div class="fgrid">
-  <div class="f full" style="display:flex;gap:14px;align-items:center"><div class="av" id="avp" style="margin:0">${photo?`<img src="${photo}" alt="">`:SAT.initials(a.name)}</div><input type="file" id="avIn" accept="image/*" style="border:0;padding:0"></div>
+  <div class="f full" style="display:flex;gap:14px;align-items:center"><div class="av" id="avp" style="margin:0">${photo?`<img src="${U(photo)}" alt="">`:SAT.initials(a.name)}</div><input type="file" id="avIn" accept="image/*" style="border:0;padding:0"></div>
   <div class="f"><label>Имя</label><input name="name" value="${esc(a.name)}" required></div>
   <div class="f"><label>Должность</label><input name="role" value="${esc(a.role)}"></div>
   <div class="f"><label>WhatsApp (7XXXXXXXXXX)</label><input name="phone" value="${esc(a.phone)}" required></div>
@@ -205,13 +206,13 @@ function agentForm(a){
   <div class="f full"><label>О себе</label><textarea name="about">${esc(a.about)}</textarea></div>
   <div class="f full"><label>Как я работаю — каждая строка: Шаг — описание (пусто = стандартные 5 шагов)</label><textarea name="steps" rows="5" placeholder="${esc(SAT.STEPS.map(x=>x.t+' — '+x.d).join('\n'))}">${(a.steps||[]).map(x=>x.t+' — '+x.d).join('\n')}</textarea></div>
   <div class="f full"><label>Свои цены (если отличаются от общих). Каждая строка: Услуга — цена</label><textarea name="svc" placeholder="Подбор квартиры — 1,5% от стоимости">${a.services.map(s=>s.name+' — '+s.price).join('\n')}</textarea></div>
-  <div class="f full"><label>Обложка сайта риэлтора (фото интерьера или портрет)</label><div style="display:flex;gap:12px;align-items:center"><div id="cvp" style="width:90px;height:68px;border-radius:10px;overflow:hidden;background:#eee;flex:none">${cover?`<img src="${cover}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div><input type="file" id="cvIn" accept="image/*" style="border:0;padding:0"></div></div></div>`,
+  <div class="f full"><label>Обложка сайта риэлтора (фото интерьера или портрет)</label><div style="display:flex;gap:12px;align-items:center"><div id="cvp" style="width:90px;height:68px;border-radius:10px;overflow:hidden;background:#eee;flex:none">${cover?`<img src="${U(cover)}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div><input type="file" id="cvIn" accept="image/*" style="border:0;padding:0"></div></div></div>`,
  f=>{const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
   Object.assign(a,{name:f.name,role:f.role,phone:f.phone.replace(/\D/g,''),district:f.district,ig:f.ig.replace('@',''),igf:f.igf,spec:f.spec,quote:f.quote,about:f.about,photo,cover,demo:false,
   steps:lines(f.steps).map(x=>{const [t,...d]=x.split(/\s+[—-]\s+/);return{t,d:d.join(' — ')};}),services:f.svc.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [nm,...p]=x.split(/\s+[—-]\s+/);return{name:nm,price:p.join(' — ')||'по договорённости',note:''};})});
   const A=D().agents,i=A.findIndex(x=>x.id===a.id);i<0?A.push(a):A[i]=a;save(n?'Риэлтор добавлен':'Сохранено');team();});
- $('#avIn').onchange=async e=>{if(e.target.files[0]){photo=await SAT.shrink(e.target.files[0],500,.8);$('#avp').innerHTML=`<img src="${photo}" alt="">`;}};
- $('#cvIn').onchange=async e=>{if(e.target.files[0]){cover=await SAT.shrink(e.target.files[0],1100,.8);$('#cvp').innerHTML=`<img src="${cover}" style="width:100%;height:100%;object-fit:cover" alt="">`;}};
+ $('#avIn').onchange=async e=>{if(e.target.files[0]){photo=await SAT.shrink(e.target.files[0],500,.8);$('#avp').innerHTML=`<img src="${U(photo)}" alt="">`;}};
+ $('#cvIn').onchange=async e=>{if(e.target.files[0]){cover=await SAT.shrink(e.target.files[0],1100,.8);$('#cvp').innerHTML=`<img src="${U(cover)}" style="width:100%;height:100%;object-fit:cover" alt="">`;}};
 }
 
 /* ---------- услуги ---------- */
@@ -232,7 +233,7 @@ function reviews(){
  const st='width:100%;margin-top:6px;padding:8px;border-radius:9px;border:1.5px solid var(--line);font:inherit';
  $('#view').innerHTML=`<div class="bar"><h2>Отзывы · ${R.length}</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="addTx">+ Текстовый отзыв</button><label class="btn rose">+ Скриншот<input type="file" id="rvIn" accept="image/*" multiple hidden></label></div></div>
  <p style="color:var(--mut);margin-bottom:12px">Только настоящие отзывы: скриншоты из Instagram/WhatsApp или текст клиента. Выберите риэлтора — отзыв появится на его сайте и на главной.</p>
- <div class="rg">${R.map(r=>`<div>${r.img?`<img src="${r.img}" alt="">`:`<div style="border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:14px">«${esc(r.text)}»<br><b>${esc(r.name||'Клиент')}</b></div>`}<select data-ag="${r.id}" style="${st}"><option value="">Риэлтор: не указан</option>${agentOpts(r.agent)}</select>${r.img?`<input data-cap="${r.id}" value="${esc(r.caption||'')}" placeholder="Подпись (необязательно)" style="${st}">`:''}<button class="btn sm del" data-del="${r.id}" style="width:100%;margin-top:6px">Удалить</button></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Отзывов пока нет</div>'}</div>`;
+ <div class="rg">${R.map(r=>`<div>${r.img?`<img src="${U(r.img)}" alt="">`:`<div style="border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:14px">«${esc(r.text)}»<br><b>${esc(r.name||'Клиент')}</b></div>`}<select data-ag="${r.id}" style="${st}"><option value="">Риэлтор: не указан</option>${agentOpts(r.agent)}</select>${r.img?`<input data-cap="${r.id}" value="${esc(r.caption||'')}" placeholder="Подпись (необязательно)" style="${st}">`:''}<button class="btn sm del" data-del="${r.id}" style="width:100%;margin-top:6px">Удалить</button></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Отзывов пока нет</div>'}</div>`;
  $('#rvIn').onchange=async e=>{for(const f of e.target.files)R.push({id:SAT.uid('r'),img:await SAT.shrink(f,900,.8),caption:'',agent:''});save('Отзыв добавлен — выберите риэлтора');reviews();};
  $('#addTx').onclick=()=>openDlg('Текстовый отзыв',`<div class="fgrid"><div class="f"><label>Имя клиента</label><input name="name" required></div><div class="f"><label>Риэлтор</label><select name="agent">${agentOpts()}</select></div><div class="f full"><label>Текст отзыва (как написал клиент)</label><textarea name="text" required></textarea></div></div>`,f=>{R.push({id:SAT.uid('r'),name:f.name,text:f.text,agent:f.agent});save('Отзыв добавлен');reviews();});
  $('#view').onchange=e=>{const c=e.target.dataset.cap,g=e.target.dataset.ag;if(c){R.find(x=>x.id===c).caption=e.target.value;save();}if(g){R.find(x=>x.id===g).agent=e.target.value;save();}};

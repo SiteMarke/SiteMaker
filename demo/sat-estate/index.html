@@ -55,6 +55,17 @@
 .ag .go{margin-top:auto;padding-top:16px;color:var(--ink);font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .ag .go:after{content:"→";width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:.25s}
 .ag:hover .go:after{background:var(--gold)}
+.ag.pt .cv{aspect-ratio:4/5;flex:none}
+.ag.pt .cv img{object-position:50% 20%}
+.ag.pt .cv:after{background:linear-gradient(180deg,transparent 70%,rgba(15,13,10,.35))}
+.ag .rl{position:absolute;left:14px;top:14px;z-index:2;background:rgba(255,255,255,.92);color:var(--goldd);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-radius:99px}
+.ag.pt .bd{padding:20px 22px 22px;flex:1 0 auto}
+.ag.pt h3{font-size:26px}
+.ag.join.wide{grid-column:1/-1;flex-direction:row;align-items:stretch}
+.ag.join.wide .cv{aspect-ratio:auto;width:180px;flex:none}
+.ag.join.wide .bd{padding:26px 28px;justify-content:center}
+.ag.join.wide .go{margin-top:8px;padding-top:6px;justify-content:flex-start;gap:14px}
+.logo .lg{height:40px;width:auto;display:block}
 .ag.join{background:var(--blush);border-color:transparent}
 .ag.join .cv{background:linear-gradient(160deg,#2a241b,#15130f);display:grid;place-items:center}
 .ag.join .cv:after{display:none}
@@ -93,11 +104,12 @@
 .form .btn{grid-column:1/-1}
 @media(max-width:1020px){.hero .w,.job,.office,.calc{grid-template-columns:minmax(0,1fr)}.job>*,.office>*{min-width:0}.hv{height:560px}.stats,.why{grid-template-columns:1fr 1fr}.why div{padding-bottom:26px}.team,.rvw{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.hv{height:460px;min-height:0}.stats div{padding:22px 16px}.stats b{font-size:36px}.team{grid-template-columns:1fr}.svc .row{grid-template-columns:36px 1fr}.svc .row .p{grid-column:2;text-align:left}.calc .in,.calc .res{padding:28px}.form{grid-template-columns:1fr}.office .info div{grid-template-columns:1fr;gap:4px}.job .card{padding:28px}}
+@media(max-width:640px){.team{grid-template-columns:1fr 1fr;gap:12px}.ag{border-radius:18px}.ag.pt .bd{padding:12px 12px 14px;gap:4px}.ag.pt h3{font-size:19px}.ag.pt p{font-size:12px;line-height:1.35}.ag .rl{font-size:9px;padding:5px 8px;left:8px;top:8px}.ag.pt .go{padding-top:8px;font-size:0;justify-content:flex-end}.ag.pt .go:after{width:30px;height:30px;font-size:15px}.ag.join.wide .cv{width:84px}.ag.join.wide .bd{padding:16px}.logo .lg{height:34px}}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="w">
- <a class="logo" href="#"><span class="mk">S<b>A</b>T</span><small>Центр<br>недвижимости</small></a>
+ <a class="logo" href="#"><img class="lg" src="img/logo-mark.png" alt="SAT — Центр недвижимости" width="104" height="43"></a>
  <nav class="nav"><a href="#objects">Объекты</a><a href="#commerce">Коммерция</a><a href="#team">Риэлторы</a><a href="#services">Услуги</a><a href="#mortgage">Ипотека</a><a href="#job">Работа в SAT</a><a href="#office">Контакты</a></nav>
  <div style="display:flex;align-items:center;gap:18px"><a class="tel" href="tel:+77056144585">+7 705 614 45 85</a><a class="btn b-ink" style="padding:12px 20px" href="#lead">Подобрать квартиру</a></div>
 </div></header>
@@ -153,7 +165,7 @@
 </div></section>
 
 <section class="svc" id="services" style="padding-top:0"><div class="w">
- <div class="shead"><div><p class="eye">Услуги и цены</p><h2 class="h2">Чем <i>помогаем</i></h2></div><p class="lead" style="max-width:380px">Условия обсуждаем заранее — без скрытых платежей.</p></div>
+ <div class="shead"><div><p class="eye">Услуги и цены</p><h2 class="h2">Чем <i>помогаем</i></h2></div><p class="lead" style="max-width:380px">Работаем на основании договора. Условия — заранее и без скрытых платежей.</p></div>
  <div id="svcList"></div>
 </div></section>
 
@@ -206,7 +218,7 @@
 </div></section>
 
 <footer><div class="w">
- <div><span style="font:700 34px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#fff">S<b style="color:var(--gold)">A</b>T</span><p style="margin-top:10px;max-width:340px">Центр недвижимости в Астане. Основатель — Алтынай Сейлханова.</p></div>
+ <div><img src="img/logo-full.png" alt="SAT — Центр недвижимости" width="190" height="112" style="display:block"><p style="margin-top:14px;max-width:340px">Центр недвижимости в Астане. Директор — Алтынай Сейлханова.</p></div>
  <div><h4>Разделы</h4><p><a href="#objects">Объекты</a><br><a href="#commerce">Коммерция</a><br><a href="#team">Риэлторы</a><br><a href="#job">Работа в SAT</a></p></div>
  <div><h4>Контакты</h4><p>Кабанбай Батыра, 49, 2 этаж<br><a href="tel:+77056144585">+7 705 614 45 85</a><br><a href="crm/">Вход для сотрудников</a></p></div>
  <div class="bottom"><span>© 2026 SAT — Центр Недвижимости</span><span>Сайт сделан в <a href="https://sitemakerkz.com" target="_blank" rel="noopener">SiteMaker</a></span></div>
@@ -231,7 +243,8 @@ $('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.qu
 $('#moreBtn').onclick=()=>{limit+=9;draw();};draw();
 $('#comGrid').innerHTML=D.objects.filter(o=>o.type==='Коммерция'&&o.status!=='sold').map(SITE.card).join('');
 $('#teamGrid').innerHTML=D.agents.map(a=>{const cv=a.cover||((D.objects.find(o=>o.agent===a.id&&o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0]);
- return `<a class="ag rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${cv}" alt="" loading="lazy"></div><div class="bd"><div class="mono">${a.photo?`<img src="${a.photo}" alt="">`:SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><div class="inc"><span>Как работает</span><span>Цены</span><span>Отзывы</span></div><span class="go">Открыть сайт риэлтора</span></div></a>`;}).join('')+`<a class="ag join rv" href="#job"><div class="cv"><b>+</b></div><div class="bd"><h3 style="margin-top:20px">Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><span class="go">Подробнее</span></div></a>`;
+ if(a.photo) return `<a class="ag pt rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${a.photo}" alt="${esc(a.name)}" loading="lazy"><span class="rl">${esc(a.role&&a.role!=='Риэлтор SAT'?a.role.split(' · ')[0].replace(/ SAT$/,''):'Риэлтор')}</span></div><div class="bd"><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><span class="go">Открыть страницу</span></div></a>`;
+ return `<a class="ag rv" href="agent.html?id=${a.id}"><div class="cv"><img src="${cv}" alt="" loading="lazy"></div><div class="bd"><div class="mono">${SAT.initials(a.name)}</div><h3>${esc(a.name)}</h3><p>${esc(a.spec||a.role)}</p><div class="inc"><span>Как работает</span><span>Цены</span><span>Отзывы</span></div><span class="go">Открыть сайт риэлтора</span></div></a>`;}).join('')+`<a class="ag join wide rv" href="#job"><div class="cv"><b>+</b></div><div class="bd"><h3>Здесь можете быть вы</h3><p>Бесплатное обучение и место в команде SAT.</p><span class="go">Подробнее</span></div></a>`;
 $('#svcList').innerHTML=D.services.map((s,i)=>`<div class="row rv"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(s.name)}</b><small>${esc(s.note||'')}</small></div><span class="p">${esc(s.price)}</span></div>`).join('');
 $('#rvw').innerHTML=D.reviews.length?D.reviews.map(r=>{const ag=SAT.agent(r.agent);const who=ag?`<a class="who" href="agent.html?id=${ag.id}">Риэлтор: ${esc(ag.name)} →</a>`:'';
  return r.img?`<div class="sh rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${who}</div>`:`<div class="rtx rv"><span style="color:var(--gold);letter-spacing:3px">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${who}</div>`;}).join(''):[1,2,3,4].map(()=>'<div class="slot rv">Здесь будет скриншот настоящего отзыва — добавляется в CRM за минуту</div>').join('');
