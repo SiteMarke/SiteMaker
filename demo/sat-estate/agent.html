@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/ui.css?v=1">
-<script src="js/ui.js?v=2"></script>
+<script src="js/ui.js?v=3"></script>
 <style>
 /* мини-сайт риэлтора */
 .top{position:sticky;top:0;z-index:40;background:rgba(251,249,246,.9);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
@@ -153,8 +153,8 @@
 <div class="mbar"><a class="btn b-ink" id="callBar">Позвонить</a><a class="btn b-wa" id="waBar" target="_blank" rel="noopener">WhatsApp</a></div>
 <div class="modal" id="mObj"><div class="mbox"><button class="mx" aria-label="Закрыть">×</button><div class="mcont" style="display:contents"></div></div></div>
 
-<script src="js/store.js?v=8"></script>
-<script src="js/site.js?v=7"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/site.js?v=9"></script>
 <script>
 const D=SAT.get(),esc=SAT.esc,$=s=>document.querySelector(s);
 const a=SAT.agent(new URLSearchParams(location.search).get('id'))||D.agents[0];
@@ -162,7 +162,8 @@ const parts=a.name.trim().split(/\s+/),first=parts[0],rest=parts.slice(1).join('
 const ph=String(a.phone).replace(/\D/g,''),tel='+'+ph.replace(/^(\d)(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4 $5');
 const mono=a.photo?`<img src="${a.photo}" alt="${esc(a.name)}">`:SAT.initials(a.name);
 const hello=SAT.wa(a.phone,'Здравствуйте, '+first+'! Пишу с вашего сайта.');
-const objs=D.objects.filter(o=>o.agent===a.id&&o.status!=='sold').sort((x,y)=>(y.photos.length?1:0)-(x.photos.length?1:0));
+window.SAT_PAGE_AGENT=a.id;
+const objs=D.objects.filter(o=>(o.agent===a.id||!o.agent)&&o.status!=='sold').sort((x,y)=>(y.photos.length?1:0)-(x.photos.length?1:0));
 const cover=a.photo||a.cover||(objs.find(o=>o.photos.length)||{photos:['img/headliner-1.jpg']}).photos[0];
 
 document.title=a.name+' — риэлтор в Астане · SAT';
@@ -173,7 +174,7 @@ $('#eye').textContent=a.role||'Риэлтор агентства SAT';
 $('#spec').textContent=a.spec?a.spec+'.':'Покупка и продажа квартир в Астане.';
 if(a.quote){$('#quote').hidden=false;$('#quote').textContent='«'+a.quote+'»';}
 $('#acts').innerHTML=`<a class="btn b-wa" target="_blank" rel="noopener" href="${hello}">${SITE.ICON_WA}Написать</a><a class="btn b-line" href="tel:+${ph}">Позвонить</a>${a.ig?`<a class="btn b-line" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(a.ig)}/">Instagram</a>`:''}`;
-const facts=[objs.length?[objs.length,'объектов сейчас']:null,a.igf?[a.igf,'подписчиков в Instagram']:null,[SAT.steps(a).length,'шагов до ключей'],[D.agents.length,'специалистов в команде SAT'],['SAT','Центр недвижимости']].filter(Boolean).slice(0,3);
+const facts=[objs.length?[objs.length,'объектов в работе']:null,a.igf?[a.igf,'подписчиков в Instagram']:null,[SAT.steps(a).length,'шагов до ключей'],[D.agents.length,'специалистов в команде SAT'],['SAT','Центр недвижимости']].filter(Boolean).slice(0,3);
 $('#facts').innerHTML=facts.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
 $('#cover').src=cover;$('#cover').alt=a.photo?a.name+' — '+(a.role||'риэлтор SAT'):'Объект риэлтора '+a.name;if(a.photo)$('#cover').style.objectPosition='50% 22%';
 $('#badge').innerHTML=`<span class="mono"${a.photo?' style="background:#fff;border:1px solid var(--line)"':''}>${a.photo?'<img src="img/logo-mark.png" alt="SAT" style="object-fit:contain;padding:9px">':mono}</span><span><b>${esc(a.name)}</b><small>${esc(a.role||'Риэлтор SAT')} · Астана</small></span>`;
@@ -194,7 +195,7 @@ if(a.ig)$('#rvIg').innerHTML=`<a class="btn b-line" target="_blank" rel="noopene
 $('#rvw').innerHTML=R.length?R.map(r=>r.img?`<div class="rs rv"><img src="${r.img}" alt="Отзыв клиента" loading="lazy">${r.caption?`<small>${esc(r.caption)}</small>`:''}</div>`:`<div class="rt rv"><span class="stars">★★★★★</span><p>«${esc(r.text)}»</p><b>${esc(r.name||'Клиент')}</b>${r.src?`<small style="color:var(--mut);font-size:12px">${esc(r.src)}${r.date?' · '+esc(r.date):''}</small>`:''}</div>`).join('')
  :[1,2,3].map(()=>`<div class="slot rv">Здесь будет настоящий отзыв клиента ${esc(first)} — текст или скриншот, добавляется в CRM за минуту</div>`).join('');
 
-$('#objT').innerHTML='Мои <i>объекты</i>';
+$('#objT').innerHTML='Объекты <i>в работе</i>';
 let lim=6;function drawO(){$('#grid').innerHTML=objs.length?objs.slice(0,lim).map(SITE.card).join(''):'<p class="lead">Сейчас подбираю объекты под клиентов — напишите, что ищете, и я пришлю варианты.</p>';$('#moreO').style.display=objs.length>lim?'':'none';SITE.reveal($('#grid'));}
 $('#moreO').onclick=()=>{lim+=6;drawO();};drawO();
 

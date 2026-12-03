@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v8';
+  const KEY = 'sat-estate-v9';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -60,7 +60,7 @@ window.SAT = (function () {
   "img/gardenview-8.jpg"
  ],
  "video": "",
- "agent": "a1",
+ "agent": "",
  "type": "Квартира",
  "status": "sale",
  "district": "",
@@ -91,7 +91,7 @@ window.SAT = (function () {
   "img/evolution-8.jpg"
  ],
  "video": "",
- "agent": "a1",
+ "agent": "",
  "type": "Квартира",
  "status": "sale",
  "district": "",
@@ -122,7 +122,7 @@ window.SAT = (function () {
   "img/nexpo-8.jpg"
  ],
  "video": "",
- "agent": "a1",
+ "agent": "",
  "type": "Квартира",
  "status": "sale",
  "district": "",
@@ -153,7 +153,7 @@ window.SAT = (function () {
   "img/almatau-8.jpg"
  ],
  "video": "",
- "agent": "a1",
+ "agent": "",
  "type": "Квартира",
  "status": "sale",
  "district": "Нура",
@@ -181,7 +181,7 @@ window.SAT = (function () {
   "img/manar-5.jpg"
  ],
  "video": "",
- "agent": "a1",
+ "agent": "",
  "type": "Квартира",
  "status": "sale",
  "district": "",
@@ -208,7 +208,7 @@ window.SAT = (function () {
    "img/headliner-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgcvECMIVPt/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -238,7 +238,7 @@ window.SAT = (function () {
    "img/qasteev105-7.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfwnMcCxV0A/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -265,7 +265,7 @@ window.SAT = (function () {
    "img/pokolenie-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgNUDdbxHvn/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -293,7 +293,7 @@ window.SAT = (function () {
    "img/sunset-5.jpg"
   ],
   "video": "https://www.instagram.com/reel/Dfo_TFPI-EZ/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -320,7 +320,7 @@ window.SAT = (function () {
    "img/isma-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfzZWsSI40U/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -347,7 +347,7 @@ window.SAT = (function () {
    "img/capital-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfrzoHWIxRP/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -373,7 +373,7 @@ window.SAT = (function () {
    "img/arai-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgF-KXJxTVE/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -399,7 +399,7 @@ window.SAT = (function () {
    "img/qasteev47-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgaJ4k4Iigv/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -425,7 +425,7 @@ window.SAT = (function () {
    "img/gauhartas-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgQMq9cIQQY/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -452,7 +452,7 @@ window.SAT = (function () {
    "img/grandturan-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgKgcQeIneM/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -479,7 +479,7 @@ window.SAT = (function () {
    "img/modurban-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgIiSWcRI9t/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -506,7 +506,7 @@ window.SAT = (function () {
    "img/abyroi-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgXY23-IjbN/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -533,7 +533,7 @@ window.SAT = (function () {
    "img/arena-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/Df4ssF3IMKQ/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -560,7 +560,7 @@ window.SAT = (function () {
    "img/baidaulet-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DfuW6auI5v1/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -587,7 +587,7 @@ window.SAT = (function () {
    "img/asylym-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgR_bbUob0G/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -614,7 +614,7 @@ window.SAT = (function () {
    "img/greenline-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/Df7Kq1ko9cM/",
-  "agent": "a1",
+  "agent": "",
   "type": "Квартира",
   "status": "sale",
   "district": "",
@@ -642,7 +642,7 @@ window.SAT = (function () {
    "img/comm602-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/DgVG1zvosWs/",
-  "agent": "a1",
+  "agent": "",
   "deal": "Продажа · аренда 400 м² — 1 500 000 ₸/мес",
   "status": "sale",
   "district": "",
@@ -670,7 +670,7 @@ window.SAT = (function () {
    "img/lounge236-3.jpg"
   ],
   "video": "https://www.instagram.com/reel/Df-FqwVoxlP/",
-  "agent": "a1",
+  "agent": "",
   "deal": "Продажа",
   "status": "sale",
   "district": "",
@@ -699,7 +699,7 @@ window.SAT = (function () {
    "img/sklad-4.jpg"
   ],
   "video": "https://www.instagram.com/reel/Dfy8QTCsKoH/",
-  "agent": "a1",
+  "agent": "",
   "deal": "Аренда",
   "phone": "77026175965",
   "status": "sale",

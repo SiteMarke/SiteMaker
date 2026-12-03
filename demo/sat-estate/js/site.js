@@ -23,8 +23,9 @@
 
   function openObj(id) {
     const o = D.objects.find((x) => x.id === id); if (!o) return;
-    const a = SAT.agent(o.agent) || D.agents[0];
-    const phone = o.phone || a.phone;
+    const pa = window.SAT_PAGE_AGENT ? SAT.agent(window.SAT_PAGE_AGENT) : null;
+    const a = SAT.agent(o.agent) || pa || { id: '', name: 'SAT — Центр недвижимости', role: 'Покажет любой риэлтор агентства', phone: D.settings.wa, logo: true };
+    const phone = o.phone || a.phone || D.settings.wa;
     const pics = o.photos && o.photos.length ? o.photos.map((p) => `<img src="${p}" alt="">`) : [typo(o)];
     const ask = `Здравствуйте! Интересует ${o.title}, ${o.complex}${o.area ? ', ' + o.area + ' м²' : ''}${o.floor ? ', этаж ' + o.floor : ''}. ${o.price ? 'Хочу посмотреть.' : 'Подскажите цену?'}`;
     $('#mObj .mcont').innerHTML = `<div class="gal"><div class="track">${pics.join('')}</div>${pics.length > 1 ? `<div class="dots">${pics.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>
@@ -36,7 +37,7 @@
         <div class="specs"><div><small>Площадь</small><b>${o.area ? o.area + ' м²' : 'уточняйте'}</b></div><div><small>${o.type === 'Коммерция' ? 'Тип' : 'Комнат'}</small><b>${o.type === 'Коммерция' ? esc(o.deal || '—') : o.rooms + (o.studio ? ' студ.' : '')}</b></div><div><small>Потолки</small><b>${esc(o.ceil || '—')}</b></div>
           <div><small>Этаж</small><b>${esc(o.floor || '—')}</b></div><div><small>Класс</small><b>${esc(o.cls || '—')}</b></div><div><small>Застройщик</small><b>${esc(o.dev || '—')}</b></div></div>
         ${o.desc ? `<p>${esc(o.desc)}</p>` : ''}
-        <div class="agent-row"><div class="mono">${a.photo ? `<img src="${a.photo}" alt="">` : SAT.initials(a.name)}</div><div style="flex:1"><b>${esc(a.name)}</b><div class="fine">${esc(a.role)}</div></div><a class="btn b-wa" style="padding:11px 16px" target="_blank" rel="noopener" href="${SAT.wa(phone, ask)}">${ICON_WA}WhatsApp</a></div>
+        <div class="agent-row"><div class="mono"${a.logo ? ' style="background:#fff;border:1px solid var(--line)"' : ''}>${a.logo ? '<img src="img/logo-mark.png" alt="SAT" style="object-fit:contain;padding:8px">' : a.photo ? `<img src="${a.photo}" alt="">` : SAT.initials(a.name)}</div><div style="flex:1"><b>${esc(a.name)}</b><div class="fine">${esc(a.role)}</div></div><a class="btn b-wa" style="padding:11px 16px" target="_blank" rel="noopener" href="${SAT.wa(phone, ask)}">${ICON_WA}WhatsApp</a></div>
         ${o.video ? `<a class="btn b-line" target="_blank" rel="noopener" href="${o.video}">▶ Смотреть видео-обзор</a>` : ''}
         <form class="mform" id="objForm"><input name="name" placeholder="Ваше имя" required><input name="phone" placeholder="Телефон" inputmode="tel" required><button class="btn b-ink">${o.status === 'sold' ? 'Подобрать похожий' : o.price ? 'Записаться на показ' : 'Узнать цену и записаться на показ'}</button></form>
         <p class="fine">Заявка уйдёт риэлтору в WhatsApp. Перезвоним и ответим на вопросы.</p>
