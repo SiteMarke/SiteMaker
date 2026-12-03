@@ -4,7 +4,7 @@
 window.SAT_CONFIG = { api: '', passHash: '8074fe7e403275736764693025fb8e121f0e330f65b1118d4f81329143369a02' };
 
 window.SAT = (function () {
-  const KEY = 'sat-estate-v5';
+  const KEY = 'sat-estate-v6';
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const SEED = {
@@ -22,7 +22,8 @@ window.SAT = (function () {
       { id: 'a5', name: 'Ержан Базарбай', role: 'Риэлтор SAT', phone: '77001982404', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/erzhan.jpg', cover: '', steps: [], services: [] },
       { id: 'a6', name: 'Перизат Абдыкадырова', role: 'Риэлтор SAT', phone: '77012556969', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/perizat.jpg', cover: '', steps: [], services: [] },
       { id: 'a7', name: 'Жанара Мухтарова', role: 'Риэлтор SAT', phone: '77714898508', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/zhanara.jpg', cover: '', steps: [], services: [] },
-      { id: 'a8', name: 'Асем Куниязова', role: 'Риэлтор SAT', phone: '77777497788', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/asem.jpg', cover: '', steps: [], services: [] }
+      { id: 'a8', name: 'Асем Куниязова', role: 'Риэлтор SAT', phone: '77777497788', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/asem.jpg', cover: '', steps: [], services: [] },
+      { id: 'a9', name: 'Айгуль Амиргалиева', role: 'Риэлтор SAT', phone: '77757440911', district: 'Астана', spec: 'Покупка и продажа квартир', quote: '', about: 'Риэлтор агентства SAT. Помогаю купить и продать квартиру в Астане: подбор, показы, проверка документов и сопровождение сделки.', ig: '', igf: '', photo: 'img/team/aigul.jpg', cover: '', steps: [], services: [] }
     ],
     services: [
       { id: 's1', name: 'Продажа недвижимости до 50 млн ₸', price: '500 000 ₸', note: 'Комиссия агентства. Работаем на основании договора.' },
