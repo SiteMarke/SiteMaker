@@ -183,7 +183,7 @@ var OPT = {
 function optName(k, id) { var o = OPT[k].filter(function (x) { return x.id === id; })[0]; return o ? o.n : id; }
 function botType() { return TYPES().filter(function (x) { return x.id === 'bot'; })[0] || TYPES().filter(function (x) { return x.noPages && x.noAdmin; })[0]; }
 function isBot(t) { return !!(t && t.noPages && t.noAdmin); }
-function designIn(t) { return t.id === 'prem'; }
+function designIn(t) { return t.id === 'prem' || t.id === 'team'; }
 function cardIn(t) { return t.id === 'shop' || t.id === 'prem'; }
 function botPkg() { var b = botType(); if (!b) return { price: 0, full: 0 }; return { price: Math.round(b.price * (1 - ext().botPct / 100) / 100) * 100, full: b.price }; }
 function gift() { return !!(D.settings.offer && D.settings.offer.on); }

@@ -190,6 +190,14 @@ window.Store = (function () {
       if (d.calc && d.calc.ext) { if (+d.calc.ext.hostMonth === 1000) d.calc.ext.hostMonth = 500; }
       d.pv = 11;
     }
+    // 06.12.2026: новый тариф «сайт для всей компании» (как у SAT) — от 50 000 ₸
+    if ((+d.pv || 0) < 13) {
+      if (!d.types.some(function (x) { return x.id === 'team'; })) {
+        var at13 = d.types.length; d.types.forEach(function (x, i) { if (x.id === 'prem') at13 = i + 1; });
+        d.types.splice(at13, 0, {"id": "team", "name": "сайт для всей компании", "price": 50000, "days": "2–3 дня", "desc": "Как у SAT: сайт компании и личная страница каждого сотрудника — о себе, отзывы, услуги и цены. Заявки идут нужному специалисту, админ-панель и свой дизайн входят.", "from": true, "adminIn": true, "q": "Зачем это компании?", "why": ["У каждого сотрудника своя страница и своя ссылка — её удобно ставить в Instagram и WhatsApp и отправлять клиентам.", "Клиент сам выбирает специалиста по отзывам, услугам и ценам, а заявка сразу приходит нужному человеку.", "Компания выглядит солидно: вся команда, услуги и контакты на одном сайте под одним брендом.", "Новых сотрудников и их страницы добавляете сами в админ-панели. CRM для всей команды подключается отдельно (+10 000 ₸).", "Пример — сайт SAT, центра недвижимости в Астане: sat-estate.com."], "fit": ["агентства недвижимости", "юридические фирмы", "клиники", "салоны с мастерами", "автошколы и курсы"]});
+      }
+      d.pv = 13;
+    }
     d.rev = +d.rev || 1;
     return d;
   }
@@ -210,7 +218,7 @@ window.Store = (function () {
       });
     });
     d.cats.forEach(function (c) { c.works.forEach(function (w) { if (w.id === 'kovaleva' && w.url === 'https://sitemakerkz.com/demo/dr-kovaleva/') w.url = 'https://sitemakerkz.com/dr-kovaleva/'; }); });
-    d.pv = 12;
+    d.pv = Math.max(+d.pv || 0, 12);
   }
 
   var cache = null;
@@ -219,8 +227,9 @@ window.Store = (function () {
     return req('/menu').then(function (r) {
       var d = r && r.data;
       if (d && d.settings) {
+        var need12 = (+d.pv || 0) < 12;
         d = normalize(d);
-        if ((+d.pv || 0) < 12) return fromFile().then(function (f) { merge12(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        if (need12) return fromFile().then(function (f) { merge12(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
         ls(LS_DATA, d); return d;
       }
       return fromFile().then(normalize);
