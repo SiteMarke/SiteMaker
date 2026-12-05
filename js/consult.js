@@ -1,15 +1,12 @@
 /* sitemaker — консультант (виджет в углу экрана).
-   Сейчас работает на готовых сценариях: подбор типа сайта, цены из калькулятора, сроки, админка, домен, оплата.
-   Это не нейросеть и он так и представляется клиенту.
-
-   ▶ Подключение настоящего AI (по желанию, нужен платный API):
-     1. На Cloudflare Worker сделайте маршрут POST /consult, который принимает {messages:[{role,text}], lang, page}
-        и возвращает {reply:"текст"}. Ключ API храните в секретах Worker (wrangler secret put ...), НЕ в этом файле.
-     2. Впишите адрес маршрута в CFG.api ниже. Если сервер не ответит — консультант вернётся к сценариям. */
+   Свободные вопросы отвечает AI (Google Gemini) через Cloudflare Worker «sitemaker-ai» (POST /consult).
+   Ключ Gemini хранится только в секрете Worker (GEMINI_KEY), в этом файле его нет.
+   Знания AI берёт из /llms.txt — при смене цен обновляйте llms.txt.
+   Кнопки быстрых вопросов работают на готовых сценариях; если AI недоступен — консультант тоже отвечает сценариями. */
 (function () {
   'use strict';
   if (window.__smConsult) return; window.__smConsult = 1;
-  var CFG = { api: '', wa: '77476128411', tg: 'Gg124255', dataApi: 'https://sites-api.tamerlankajrolla2.workers.dev/menu?site=sitemaker' };
+  var CFG = { api: 'https://sitemaker-ai.tamerlankajrolla2.workers.dev/consult', wa: '77476128411', tg: 'Gg124255', dataApi: 'https://sites-api.tamerlankajrolla2.workers.dev/menu?site=sitemaker' };
   var KK = /^kk/.test(document.documentElement.lang || '');
   function L(ru, kk) { return KK ? kk : ru; }
   var HOME = KK ? '/kz/' : '/';
@@ -61,16 +58,16 @@
   function open() {
     if (box) { box.hidden = false; input.focus({ preventScroll: true }); return; }
     box = document.createElement('div'); box.className = 'smc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L('Консультант sitemaker', 'sitemaker кеңесшісі'));
-    box.innerHTML = '<div class="smc-h"><span class="av"><img src="/favicon.svg" alt="" width="22" height="22"></span><div><b>' + L('Помощник sitemaker', 'sitemaker көмекшісі') + '</b><small>' + L('автоответы · живой ответ — в WhatsApp', 'автожауаптар · тірі жауап — WhatsApp-та') + '</small></div><button class="smc-x" type="button" aria-label="' + L('Закрыть', 'Жабу') + '">×</button></div>' +
+    box.innerHTML = '<div class="smc-h"><span class="av"><img src="/favicon.svg" alt="" width="22" height="22"></span><div><b>' + L('Помощник sitemaker', 'sitemaker көмекшісі') + '</b><small class="smc-s">' + L('автоответы · живой ответ — в WhatsApp', 'автожауаптар · тірі жауап — WhatsApp-та') + '</small></div><button class="smc-x" type="button" aria-label="' + L('Закрыть', 'Жабу') + '">×</button></div>' +
       '<div class="smc-m" aria-live="polite"></div><div class="smc-q"></div>' +
-      '<form class="smc-f"><input maxlength="300" autocomplete="off" placeholder="' + L('Напишите вопрос…', 'Сұрағыңызды жазыңыз…') + '" aria-label="' + L('Ваш вопрос', 'Сіздің сұрағыңыз') + '"><button type="submit" aria-label="' + L('Отправить', 'Жіберу') + '"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>';
+      '<form class="smc-f"><input maxlength="500" autocomplete="off" placeholder="' + L('Напишите вопрос…', 'Сұрағыңызды жазыңыз…') + '" aria-label="' + L('Ваш вопрос', 'Сіздің сұрағыңыз') + '"><button type="submit" aria-label="' + L('Отправить', 'Жіберу') + '"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>';
     document.body.appendChild(box);
     msgs = box.querySelector('.smc-m'); quick = box.querySelector('.smc-q'); input = box.querySelector('input');
     box.querySelector('.smc-x').onclick = close;
     box.querySelector('form').onsubmit = function (e) { e.preventDefault(); var v = input.value.trim(); if (!v) return; input.value = ''; user(v); answerText(v); };
     quick.addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; user(b.textContent); go(b.dataset.a, b.dataset.v); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && box && !box.hidden) close(); });
-    go('start');
+    aiReady().then(function (ok) { if (ok) box.querySelector('.smc-s').textContent = L('AI-помощник · живой ответ — в WhatsApp', 'AI-көмекші · тірі жауап — WhatsApp-та'); go('start'); });
     track('consult_open', { page: location.pathname });
   }
   function close() { if (box) box.hidden = true; btn.focus(); }
@@ -128,6 +125,7 @@
   }
   function go(a, v) {
     getData().then(function (d) {
+      if (a === 'start' && AI) return bot(L('Здравствуйте! Я AI-помощник sitemaker 🤖\nОтвечу на любой вопрос о сайтах: подберу тип сайта под ваш бизнес, подскажу цену и сроки. Напишите вопрос своими словами или выберите ниже.', 'Сәлеметсіз бе! Мен sitemaker-дің AI-көмекшісімін 🤖\nСайттар туралы кез келген сұраққа жауап беремін: бизнесіңізге сай сайт түрін таңдап, бағасы мен мерзімін айтамын. Сұрағыңызды өз сөзіңізбен жазыңыз немесе төменнен таңдаңыз.'), MENU());
       if (a === 'start') return bot(L('Здравствуйте! Я помощник sitemaker — отвечаю автоматически, но по делу 🙂\nПодберу тип сайта, подскажу цену и сроки. Что вас интересует?', 'Сәлеметсіз бе! Мен sitemaker көмекшісімін — автоматты түрде, бірақ нақты жауап беремін 🙂\nСайт түрін таңдап, бағасы мен мерзімін айтамын. Сізді не қызықтырады?'), MENU());
       if (a === 'menu') return bot(L('Что ещё подсказать?', 'Тағы не айтайын?'), MENU());
       if (a === 'pick') { ctx = {}; return bot(L('Чем занимается ваш бизнес?', 'Бизнесіңіз немен айналысады?'), BIZ.map(function (x) { return { a: 'biz', v: x[0], t: x[1] }; })); }
@@ -161,13 +159,35 @@
     ['lang', /казах|қазақ|язык|тіл|kz версия/i], ['seo', /seo|сео|google|гугл|яндекс|поиск|топ|іздеу/i], ['works', /пример|портфолио|работ[ыа]|кейс|жұмыс|үлгі/i],
     ['lead', /заказ|заявк|связ|позвон|созвон|менеджер|тапсырыс|өтінім|хабарлас/i], ['pick', /какой сайт|что выбрать|лендинг или|магазин или|подобрать|посовет|не знаю|қандай сайт|таңда/i]
   ];
+  /* ---------- AI (Gemini через Worker) ---------- */
+  var AI = null, aiP = null;
+  function aiReady() {
+    if (!CFG.api) return Promise.resolve(AI = false);
+    if (AI !== null) return Promise.resolve(AI);
+    if (!aiP) aiP = fetch(CFG.api.replace(/\/consult$/, '/health'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return (AI = !!(j && j.ai)); }).catch(function () { return (AI = false); });
+    return Promise.race([aiP, new Promise(function (r) { setTimeout(function () { r(!!AI); }, 1800); })]);
+  }
+  function md(t) {
+    var s = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\n)\s*[*•-]\s+/g, '$1• ').replace(/\*/g, '');
+    s = s.replace(/(https?:\/\/[^\s<]+|\bsitemakerkz\.com[^\s<]*|\bwa\.me\/[^\s<]+|\bt\.me\/[^\s<]+)/g, function (u) {
+      var m = u.match(/[.,;:!?)»]+$/), tail = m ? m[0] : ''; u = u.slice(0, u.length - tail.length);
+      return '<a href="' + (/^http/.test(u) ? u : 'https://' + u) + '" target="_blank" rel="noopener">' + u + '</a>' + tail;
+    });
+    return s.replace(/\+7[\s-]?747[\s-]?612[\s-]?84[\s-]?11/g, function (p) { return '<a href="https://wa.me/' + CFG.wa + '" target="_blank" rel="noopener">' + p + '</a>'; });
+  }
+  function aiChips(v) {
+    return [{ href: waLink(L('Мой вопрос: ', 'Сұрағым: ') + v), ext: 1, t: L('Написать в WhatsApp', 'WhatsApp-қа жазу'), cls: 'w' },
+      { href: HOME + '#calc', t: L('Калькулятор цены', 'Баға калькуляторы') }, { a: 'menu', t: L('Быстрые вопросы', 'Жылдам сұрақтар') }];
+  }
   function answerText(v) {
-    if (CFG.api) {
-      fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), lang: KK ? 'kk' : 'ru', page: location.pathname }) })
-        .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.reply) throw 0; bot(esc(j.reply), MENU()); }).catch(function () { local(v); });
-      return;
-    }
-    local(v);
+    if (!CFG.api || AI === false) return local(v);
+    var d = document.createElement('div'); d.className = 'b'; d.innerHTML = '<span class="smc-t"><i></i><i></i><i></i></span>'; msgs.appendChild(d); scroll(); quick.innerHTML = '';
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+    fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ messages: history.slice(-12), lang: KK ? 'kk' : 'ru', page: location.pathname }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(to); if (!j || !j.reply) throw 0; d.innerHTML = md(j.reply); history.push({ role: 'bot', text: j.reply }); setChips(aiChips(v)); scroll(); track('consult_ai', { page: location.pathname }); })
+      .catch(function () { clearTimeout(to); d.remove(); local(v); });
   }
   function local(v) {
     var digits = v.replace(/\D/g, '');
