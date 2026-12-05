@@ -5,7 +5,7 @@
 
 const ORIGINS = ['https://sitemakerkz.com', 'https://www.sitemakerkz.com', 'https://sitemarke.github.io'];
 // модель + уровень «размышлений» (меньше = быстрее ответ). Если уровень не поддерживается — пробуем без него.
-const MODELS = [['gemini-3.6-flash', 'minimal'], ['gemini-3.5-flash-lite', 'minimal'], ['gemini-flash-latest', 'low'], ['gemini-flash-lite-latest', '']];
+const MODELS = [['gemini-3.5-flash-lite', 'minimal'], ['gemini-flash-lite-latest', ''], ['gemini-3.6-flash', 'minimal'], ['gemini-flash-latest', 'low']];
 const KB_URL = 'https://sitemakerkz.com/llms.txt';
 
 const EXTRA = `
@@ -78,7 +78,7 @@ const json = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, he
 
 async function call(env, model, body, level) {
   const b = level ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: level } } } : body;
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
   try {
     return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(b),
