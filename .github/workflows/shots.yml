@@ -1,0 +1,23 @@
+name: portfolio-shots
+on:
+  push:
+    paths: ['_tools/shots.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: shots
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python _tools/shots.py
+      - run: |
+          git config user.name "sitemaker-bot"
+          git config user.email "bot@sitemakerkz.com"
+          git add img/w
+          git diff --cached --quiet || (git commit -m "Портфолио: скриншоты работ" && git pull --rebase && git push)
