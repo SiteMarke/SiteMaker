@@ -173,6 +173,15 @@ window.Store = (function () {
       moved9.forEach(function (m) { dc.works.push(m); });
       d.pv = 9;
     }
+    // 05.12: премиум — 35 000 ₸; CRM — отдельная добавка +10 000 ₸, не входит ни в один тариф
+    if ((+d.pv || 0) < 10) {
+      d.types.forEach(function (x) {
+        if (x.id !== 'prem') return;
+        if (x.price === 30000) x.price = 35000;
+        if (Array.isArray(x.why)) x.why = x.why.map(function (w) { return w === 'Интеграции: CRM, онлайн-оплата, рассылки, чат-бот — заявки и клиенты в одной системе.' ? 'Интеграции: онлайн-оплата, рассылки, чат-бот. CRM подключается отдельно (+10 000 ₸).' : w; });
+      });
+      d.pv = 10;
+    }
     d.rev = +d.rev || 1;
     return d;
   }
