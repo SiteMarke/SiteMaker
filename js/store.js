@@ -194,12 +194,35 @@ window.Store = (function () {
     return d;
   }
 
+  // 06.12.2026: в портфолио добавлены все примеры и новые работы (SAT, Catering by Diana).
+  // Один раз для данных на сервере: недостающие работы берутся из data/site.json.
+  var NEW12 = ["satestate", "diana", "arkenon", "bekkozha-partners", "family-estate", "azhar-zhihazy", "advocate-shymkent", "sulu-sharlar", "2sisters-krg", "4-brata", "advocat-qlab", "advokat-arystanbekova", "advokat-bolenbaev", "advokat-burzhumbaev", "advokat-elnura", "advokat-isenov", "advokat-ismagulova", "advokat-kabylzhanova", "advokat-kairbek", "advokat-kaliev", "advokat-karaganda", "advokat-kassymzhanov", "advokat-kulikova", "advokat-nurpeisov", "advokat-nurtugan", "advokat-sagatbek", "advokat-satimirov", "advokat-shiranova", "advokat-tleuzhan", "advokat-ubaidullina", "advokat-yurist-krg", "advokat-zhanna", "afsona", "ainel-madi", "ainur-massage", "alatau-krg", "aliya-realtor", "amanova-advokat", "aq-anyz", "aqiqat-shymkent", "aray-fitness", "as-dental", "asatu-astana", "ashim-barbershop", "astika", "bali-pilates", "baoli-astana", "barber-style-krg", "batyr-barber", "blade-house", "bolatova-beauty", "bonaparte", "clean-expert", "clean-office", "consultant-prava", "danara-realtor", "danzzzo-detailing", "dental-tyutebaev", "diamond-kokshetau", "dinara-zhakip", "dr-assiya", "durys-auto", "el-shipa", "enjoy-studio", "esma-shchuchinsk", "estet", "experience-fitness", "fetisov-krg", "fitnation-astana", "fortuna-astana", "gaziza-imasheva", "global-mind", "gulnur-realtor", "halyq-zangeri", "hochu-kofe-puri", "husn-astana", "ipoteka-plus-pvl", "jam-beauty-spa", "jasmin-flowers", "jt-service", "k3-beauty", "kalmykova-realtor", "kluch-ukg", "komek-clinic", "konyrat-burabay", "korean-town", "ks-dynasty", "kunsulu-realtor", "la-manicur", "legenda-almaty", "lnails-krg", "loft-hotel", "lotos-himchistka", "lumeya", "lumine-astana", "luxe-kosshy", "madina-realtor", "manikuroff", "maqan", "margarita-realty", "mika-kms", "myasnaya-villa", "myata-vyshka", "myatyi-element", "naryn-almaty", "nogti-mania", "old-money", "olga-aktau-realtor", "olimp", "papaha", "patron-servis", "podologia", "prana-pilates", "prestige-ukg", "pro-pravo", "proauto", "prodom-astana", "proshin", "qarapayim-detailing", "ravat-astana", "realtor-shymkent", "renessans-almaty", "rielt-almaty", "saadyan-studio", "sabai-spa", "saduakassov", "salon-stil", "saq-esthetic", "saryarqa-production", "saya-kukola", "shchetka", "sunrise-inn", "tau-park", "tk-servise", "topcar-astana", "toqtamys", "torettos-garage", "torty-ot-madinki", "umai-astana", "urbanfit-astana", "ush-tandyr", "vet-adil", "viva-beauty", "wm-beauty", "yerzhan-mediator", "yurist-astana", "yurist-nurgaliev", "zanqor-aktobe", "zengir", "zhanar-realtor", "zolushka-krg"];
+  function merge12(d, f) {
+    var has = {}, want = {};
+    NEW12.forEach(function (id) { want[id] = 1; });
+    d.cats.forEach(function (c) { c.works.forEach(function (w) { has[w.id] = 1; }); });
+    arr(f && f.cats).forEach(function (fc) {
+      var dc = d.cats.filter(function (c) { return c.id === fc.id; })[0];
+      arr(fc.works).forEach(function (w) {
+        if (!want[w.id] || has[w.id]) return;
+        if (!dc) { dc = { id: fc.id, title: str(fc.title), desc: str(fc.desc), works: [] }; d.cats.push(dc); }
+        has[w.id] = 1; w.tags = arr(w.tags); dc.works.push(w);
+      });
+    });
+    d.cats.forEach(function (c) { c.works.forEach(function (w) { if (w.id === 'kovaleva' && w.url === 'https://sitemakerkz.com/demo/dr-kovaleva/') w.url = 'https://sitemakerkz.com/dr-kovaleva/'; }); });
+    d.pv = 12;
+  }
+
   var cache = null;
   function load(force) {
     if (cache && !force) return Promise.resolve(cache);
     return req('/menu').then(function (r) {
       var d = r && r.data;
-      if (d && d.settings) { ls(LS_DATA, d); return normalize(d); }
+      if (d && d.settings) {
+        d = normalize(d);
+        if ((+d.pv || 0) < 12) return fromFile().then(function (f) { merge12(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        ls(LS_DATA, d); return d;
+      }
       return fromFile().then(normalize);
     }).catch(function () {
       var local = ls(LS_DATA);
