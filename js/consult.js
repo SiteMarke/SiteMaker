@@ -168,7 +168,7 @@
     return Promise.race([aiP, new Promise(function (r) { setTimeout(function () { r(!!AI); }, 1800); })]);
   }
   function md(t) {
-    var s = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\n)\s*[*•-]\s+/g, '$1• ').replace(/\*/g, '');
+    var s = esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 $2').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\n)\s*[*•-]\s+/g, '$1• ').replace(/\*/g, '');
     s = s.replace(/(https?:\/\/[^\s<]+|\bsitemakerkz\.com[^\s<]*|\bwa\.me\/[^\s<]+|\bt\.me\/[^\s<]+)/g, function (u) {
       var m = u.match(/[.,;:!?)»]+$/), tail = m ? m[0] : ''; u = u.slice(0, u.length - tail.length);
       return '<a href="' + (/^http/.test(u) ? u : 'https://' + u) + '" target="_blank" rel="noopener">' + u + '</a>' + tail;
