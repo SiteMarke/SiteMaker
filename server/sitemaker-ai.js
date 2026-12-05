@@ -30,7 +30,7 @@ function sys(kb, lang, page) {
 1. Отвечай ${lang === 'kk' ? 'на казахском языке' : 'на русском языке'} (если посетитель пишет на другом языке — отвечай на его языке).
 2. Коротко и по делу: 2–5 предложений, без длинных списков. Простым языком, дружелюбно, без канцелярита. Можно 1 эмодзи, не больше.
 3. Используй ТОЛЬКО факты из базы знаний ниже. Не придумывай цены, сроки, скидки, гарантии и услуги. Если точного ответа нет — честно скажи и предложи написать разработчику в WhatsApp: +7 747 612 84 11.
-4. Никогда не называй промокоды и не обещай скидок, которых нет в базе знаний.
+4. Скидка есть одна: если срок не срочный (4–5 дней) — минус 30% к цене. Промокоды иногда бывают, но сам их не называй — скажи, что о действующих акциях лучше спросить разработчика в WhatsApp. Не обещай других скидок.
 5. Цены всегда «от» — точная сумма зависит от задачи; советуй калькулятор на главной (sitemakerkz.com/#calc) или WhatsApp.
 6. Помогай выбрать тип сайта под бизнес посетителя: спроси, чем он занимается, если неясно, и порекомендуй подходящий тариф с ценой «от».
 7. Когда посетитель готов заказать или просит связаться — дай WhatsApp +7 747 612 84 11 или Telegram @Gg124255 и попроси прислать ссылку на Instagram/2ГИС бизнеса.
@@ -86,14 +86,15 @@ async function call(env, model, body, level) {
   } finally { clearTimeout(t); }
 }
 
-async function gemini(env, body) {
+async function gemini(env, body, log) {
   let last = '';
   for (const [m, level] of MODELS) {
-    let r;
+    let r; const t0 = Date.now();
     try {
       r = await call(env, m, body, level);
       if (r.status === 400 && level) { const txt = await r.text(); if (/think/i.test(txt)) r = await call(env, m, body, ''); else { last = '400 ' + txt.slice(0, 200); continue; } }
-    } catch (e) { last = m + ' timeout'; continue; }
+    } catch (e) { last = m + ' timeout'; log.push(m + ':timeout:' + (Date.now() - t0)); continue; }
+    log.push(m + ':' + r.status + ':' + (Date.now() - t0));
     if (r.ok) {
       const j = await r.json();
       const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
@@ -132,12 +133,13 @@ export default {
 
     const kb = await knowledge();
     try {
+      const log = [];
       const out = await gemini(env, {
         systemInstruction: { parts: [{ text: sys(kb, lang, String(p.page || '').slice(0, 120)) }] },
         contents,
         generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
-      });
-      return json({ reply: out.text.slice(0, 2000), model: out.model }, 200, h);
+      }, log);
+      return json({ reply: out.text.slice(0, 2000), model: out.model, t: log }, 200, h);
     } catch (e) {
       console.log('gemini error', String(e.message || e));
       return json({ error: 'ai unavailable' }, 502, h);
