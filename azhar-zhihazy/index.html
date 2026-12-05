@@ -358,8 +358,8 @@ function fill(){
  draw_grid();
  $('#faqL').innerHTML=(D.faq||[]).map(function(f){return '<details class="fq rv"><summary>'+esc(f.q)+'<i>+</i></summary><p>'+esc(f.a)+'</p></details>'}).join('');
  var names=(D.items||[]).filter(function(x){return x.on!==false}).map(function(x){return x.name});var t=names.concat(['Рифлёные фасады','Золотая фурнитура','Отправка по Казахстану']).map(function(n){return '<span>'+esc(n)+'</span><i>✦</i>'}).join('');$('#mq').innerHTML=t+t;
- var dr=(D.items||[]).filter(function(x){return x.kind==='dresser'})[0];$('#ctDresser').insertAdjacentHTML('afterbegin',draw('dresser',(dr&&dr.color)||'#e6d8c6'));$('#ctDresser').classList.remove('flute');$('#ctDresser').style.background='#efe7dc';
- $('#ctBig').insertAdjacentHTML('afterbegin',draw('kitchen','#e2d3c1'));
+ if(!fill.done){fill.done=1;var dr=(D.items||[]).filter(function(x){return x.kind==='dresser'})[0];$('#ctDresser').insertAdjacentHTML('afterbegin',draw('dresser',(dr&&dr.color)||'#e6d8c6'));$('#ctDresser').classList.remove('flute');$('#ctDresser').style.background='#efe7dc';
+ $('#ctBig').insertAdjacentHTML('afterbegin',draw('kitchen','#e2d3c1'));}
  kinds();reveal();
 }
 // catalog interactions
@@ -405,7 +405,8 @@ function setT(t){document.documentElement.classList.toggle('dk',t==='dk');$$('#t
 setT(ls('az_t')||'lt');$('#thm').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setT(b.dataset.t)});
 addEventListener('keydown',function(e){if(e.key==='Escape'){$('#modal').classList.remove('on');$('#sheet').classList.remove('on')}});
 reveal();
-Store.load().then(function(d){D=d;fill()}).catch(function(){toast('Не удалось загрузить каталог — напишите нам в WhatsApp')});
+var c0=ls('az_data');if(c0&&c0.items&&c0.items.length){D=c0;fill()}else{fetch('data/site.json').then(function(r){return r.json()}).then(function(d){if(!D){D=d;fill()}}).catch(function(){})}
+Store.load().then(function(d){D=d;fill()}).catch(function(){if(!D)toast('Не удалось загрузить каталог — напишите нам в WhatsApp')});
 })();
 </script>
 </body>
