@@ -182,6 +182,14 @@ window.Store = (function () {
       });
       d.pv = 10;
     }
+    // 05.12: хостинг — 1 месяц в подарок, дальше 500 ₸/мес или 350 ₸/мес при оплате за год
+    if ((+d.pv || 0) < 11) {
+      var so = d.settings && d.settings.offer;
+      if (so && typeof so.text === 'string') so.text = so.text.replace('хостинг 3 месяца в подарок', 'хостинг 1 месяц в подарок');
+      d.faq.forEach(function (f) { if (f && typeof f.a === 'string') f.a = f.a.replace('Хостинг 24/7 на первые 3 месяца — в подарок. Потом его можно продлить или перенести сайт.', 'Хостинг 24/7 на первый месяц — в подарок. Дальше 500 ₸ в месяц или 350 ₸ в месяц при оплате сразу за год. Можно и перенести сайт на свой хостинг.'); });
+      if (d.calc && d.calc.ext) { if (+d.calc.ext.hostMonth === 1000) d.calc.ext.hostMonth = 500; }
+      d.pv = 11;
+    }
     d.rev = +d.rev || 1;
     return d;
   }
