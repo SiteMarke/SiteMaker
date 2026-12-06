@@ -51,6 +51,11 @@
     o.spKk = e(sp.kk); o.spH2 = h2(sp); o.spLead = e(sp.lead);
     o.spec = arr(sp.items).map(function (x, i) { return '<button class="sp rv" data-t="' + e(x.t) + '"><b>' + (i < 9 ? '0' : '') + (i + 1) + '.</b><span><strong>' + e(x.t) + '</strong><small>' + e(x.s) + '</small></span>' + ic('arrow', 'ar') + '</button>'; }).join('');
     o.opts = arr(sp.items).map(function (x) { return '<option>' + e(x.t) + '</option>'; }).join('') + '<option>Другое</option>';
+    var bz = D.biz || {};
+    o.bzKk = e(bz.kk); o.bzH2 = h2(bz); o.bzLead = e(bz.lead);
+    o.bzList = arr(bz.items).map(function (x) { return '<li>' + ic('check') + '<span>' + e(x) + '</span></li>'; }).join('');
+    o.bzPrice = (bz.price ? '<div><b>' + e(bz.price) + '</b><span>' + e(bz.priceNote) + '</span></div>' : '') + (bz.price2 ? '<div><b>' + e(bz.price2) + '</b><span>' + e(bz.price2Note) + '</span></div>' : '');
+    o.bzBtn = e(bz.btn || 'Обсудить сопровождение') + ' ' + ic('arrow');
     var pr = D.prices || {};
     o.prKk = e(pr.kk); o.prH2 = h2(pr); o.pnote = e(pr.note); o.pbiz = e(pr.biz);
     o.ptabs = arr(pr.cats).map(function (c, i) { return '<button class="pt' + (i ? '' : ' on') + '" data-i="' + i + '" role="tab">' + e(c.t) + '</button>'; }).join('');
@@ -95,7 +100,7 @@
       img: { hero: (D.hero || {}).bg || 'img/hero.webp', ab1: (D.about || {}).img1 || 'img/themis-clock.webp', ab2: (D.about || {}).img2 || 'img/gavel-sign.webp', why: (D.why || {}).img || 'img/office.webp' }
     };
   }
-  var SECS = ['spec', 'prices', 'why', 'steps', 'reviews', 'faq'];
+  var SECS = ['spec', 'biz', 'prices', 'why', 'steps', 'reviews', 'faq'];
 
   /* браузер: применить данные к готовой странице */
   function apply(D) {
