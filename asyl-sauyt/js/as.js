@@ -112,7 +112,7 @@
     var mp = document.querySelector('.map iframe'); if (mp && mp.getAttribute('src') !== a.map) mp.src = a.map;
     SECS.forEach(function (k) { var el = document.querySelector('[data-sec="' + k + '"]'); if (el) el.style.display = (D[k] && D[k].on === false) ? 'none' : ''; });
     [].forEach.call(document.querySelectorAll('[data-sec]'), function (el) { var k = el.getAttribute('data-sec'); [].forEach.call(document.querySelectorAll('a[href="#' + el.id + '"]'), function (l) { l.style.display = el.style.display; }); });
-    if (D.seo && D.seo.title) document.title = D.seo.title;
+    if (D.seo && D.seo.title && document.body.hasAttribute('data-home')) document.title = D.seo.title;
     window.AS_DATA = D;
     if (window.AS_BIND) window.AS_BIND();
   }
@@ -126,5 +126,22 @@
     });
     return d;
   }
-  return { API: API, slots: slots, attrs: attrs, apply: apply, merge: merge, dg: dg, fmt: fmt, esc: e };
+  /* форма заявки: в CRM + в WhatsApp (общая для главной и страниц услуг) */
+  function bindForm(getD) {
+    var f = document.getElementById('frm'); if (!f) return;
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var q = function (id) { return document.getElementById(id); }, N = q('fN'), P = q('fP'), ok = true, D = getD() || {}, S = D.settings || {};
+      [N, P].forEach(function (x) { x.classList.remove('err'); });
+      if (!N.value.trim()) { N.classList.add('err'); ok = false; }
+      if (P.value.replace(/\D/g, '').length < 10) { P.classList.add('err'); ok = false; }
+      if (!ok) return;
+      var L = { name: N.value.trim(), phone: P.value.trim(), topic: q('fT').value, message: (q('fM') ? q('fM').value.trim() : ''), source: f.getAttribute('data-src') || 'Сайт: форма заявки', hp: q('fH') ? q('fH').value : '' };
+      var t = 'Здравствуйте! Заявка с сайта Asyl Sauyt.\nИмя: ' + L.name + '\nТелефон: ' + L.phone + '\nВопрос: ' + L.topic + (L.message ? '\nСитуация: ' + L.message : '') + '\nХочу записаться на бесплатную консультацию.';
+      window.open('https://wa.me/' + dg(S.wa || S.phone) + '?text=' + encodeURIComponent(t), '_blank');
+      try { fetch(API + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(L), keepalive: true }).catch(function () {}); } catch (e) {}
+      var b = f.querySelector('button[type=submit]'), h = b.innerHTML; b.innerHTML = '✓ Заявка отправлена'; setTimeout(function () { b.innerHTML = h; }, 5000);
+    });
+  }
+  return { API: API, bindForm: bindForm, slots: slots, attrs: attrs, apply: apply, merge: merge, dg: dg, fmt: fmt, esc: e };
 });
