@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+<link rel="canonical" id="canon" href="https://advocate-bekkozha.com/">
 <title>Специалист — Bekkozha&amp;Partners</title>
 <meta name="description" content="Опыт, специализация и судебная практика специалиста конторы адвокатов Bekkozha&amp;Partners. Запись на консультацию.">
 <meta name="theme-color" content="#11151c">
@@ -312,7 +312,7 @@ function first(n){return String(n||'').split(/\s+/)[0]}
 function waNum(){return (M&&M.wa)||S.wa||'77474693753'}
 function render(d){S=d.settings||{};var t=d.team.filter(function(m){return m.on});M=t.filter(function(m){return m.id===id})[0]||d.team.filter(function(m){return m.id===id})[0];
  if(!M){location.replace('./#team');return}
- document.title=M.name+' — '+M.role+' · Bekkozha&Partners';
+ document.title=M.name+' — '+M.role+' · Bekkozha&Partners';var cn=document.getElementById('canon');if(cn)cn.href='https://advocate-bekkozha.com/lawyer.html?m='+encodeURIComponent(M.id);
  $('#crName').textContent=M.name;$('#lRole').textContent=M.role;$('#lName').textContent=M.name;$('#lShort').textContent=M.short;$('#lTag').textContent=M.role.split('·')[0].trim();
  $('#lImg').innerHTML=M.photo?'<img src="'+e(M.photo)+'" alt="'+e(M.name)+'">':'<span class="mono2">'+e(BK.initials(M.name))+'</span>';
  var st=[];if(M.exp)st.push('<div><b>'+e(M.exp)+'</b><span>опыт</span></div>');if(M.cases.length){var n=M.cases.length,w=(n%10===1&&n%100!==11)?'дело':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дела':'дел';st.push('<div><b>'+n+'</b><span>'+w+' в судебной практике</span></div>')}st.push('<div><b>Костанай · Астана</b><span>консультации онлайн по всему Казахстану</span></div>');$('#lStats').innerHTML=st.join('');
