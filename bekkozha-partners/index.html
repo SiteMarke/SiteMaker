@@ -387,7 +387,7 @@ const setT=t=>{document.documentElement.classList.toggle('dk',t==='dk');$$('#thm
 let t0='lt';try{t0=localStorage.getItem('bp_t')||'lt'}catch(_){}setT(t0);$('#thm').onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)};
 })();
 </script>
-<script src="js/bk.js?v=1"></script>
+<script src="js/bk.js?v=2"></script>
 <script>
 (function(){var D=document.getElementById('dossier');if(!D||!window.BK)return;var R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],W=['','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять','Одиннадцать','Двенадцать'],e=BK.esc;
 function card(m,i){var img=m.photo?'<img src="'+e(m.photo)+'" alt="'+e(m.name)+'" loading="lazy">':'<span class="dmono">'+e(BK.initials(m.name))+'</span>';

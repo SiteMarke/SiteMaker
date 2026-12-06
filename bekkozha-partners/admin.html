@@ -214,7 +214,7 @@ $('#tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;$$(
 
 /* ---------- data ---------- */
 var D=null;
-function loadData(){return req('/data').then(function(j){if(j&&j.data)return j.data;return fetch('data/site.json?v='+Date.now()).then(function(r){return r.json()})}).then(function(d){
+function loadData(){var F=fetch('data/site.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return {}});return req('/data').then(function(j){return F.then(function(f){if(!(j&&j.data))return f;var d=j.data,by={};(f.team||[]).forEach(function(m){by[m.id]=m});(d.team||[]).forEach(function(m){if(!m.photo&&by[m.id]&&by[m.id].photo)m.photo=by[m.id].photo});if(!d.teamPhoto&&f.teamPhoto)d.teamPhoto=f.teamPhoto;return d})}).then(function(d){
  d=d||{};d.settings=d.settings||{};d.team=Array.isArray(d.team)?d.team:[];d.team.forEach(function(m){m.spec=m.spec||[];m.cases=m.cases||[];m.services=m.services||[];if(m.on===undefined)m.on=true});D=d;return d})}
 function saveData(){return req('/data',{method:'PUT',body:JSON.stringify(D)})}
 

@@ -24,6 +24,15 @@ window.BK = (function () {
     });
     return d;
   }
+  // фото из data/site.json подставляются, если в админке фото ещё не задано
+  function fill(d) {
+    return fromFile().then(function (f) {
+      var by = {}; arr(f && f.team).forEach(function (m) { if (m && m.id) by[m.id] = m; });
+      arr(d.team).forEach(function (m) { if (m && !m.photo && by[m.id] && by[m.id].photo) m.photo = by[m.id].photo; });
+      if (!d.teamPhoto && f && f.teamPhoto) d.teamPhoto = f.teamPhoto;
+      return d;
+    }).catch(function () { return d; });
+  }
   var mem = null;
   function load() {
     if (mem) return Promise.resolve(mem);
@@ -31,7 +40,8 @@ window.BK = (function () {
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
     return fetch(API + '/data', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
-      .then(function (j) { clearTimeout(to); if (!j || !j.data) throw 0; ls(LS, j.data); return j.data; })
+      .then(function (j) { clearTimeout(to); if (!j || !j.data) throw 0; return fill(j.data); })
+      .then(function (d) { ls(LS, d); return d; })
       .catch(function () { clearTimeout(to); return fromFile().catch(function () { return ls(LS) || {}; }); })
       .then(function (d) { mem = norm(d); return mem; });
   }
