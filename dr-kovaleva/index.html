@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dr.Kovaleva — студия косметологии в Караганде | Чистка лица, лечение акне, ботокс</title>
-<meta name="description" content="Студия косметологии Dr.Kovaleva в Караганде: чистка лица, лечение акне и постакне, купероз, пигментация, ботокс, губы, контурная пластика, массаж лица. Косметолог с медицинским образованием. Рейтинг 5.0 в 2ГИС. Ул. Московская, 4.">
+<title>Dr.Kovaleva — студия косметологии в Караганде | Чистка лица, лечение акне, обучение косметологов</title>
+<meta name="description" content="Студия косметологии Dr.Kovaleva в Караганде: обучение косметологов с нуля и повышение квалификации, чистка лица, лечение акне и постакне, купероз, пигментация, ботокс, губы, контурная пластика, массаж лица. Косметолог с медицинским образованием. Рейтинг 5.0 в 2ГИС. Ул. Московская, 4.">
 <meta name="theme-color" content="#f6efe8">
 <meta property="og:title" content="Dr.Kovaleva — студия косметологии, Караганда">
 <meta property="og:description" content="Индивидуальный подход, медицинское образование, рейтинг 5.0. Запись по WhatsApp +7 778 696 88 23.">
@@ -253,6 +253,34 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}h1 .ln>span{transform:none}}
 
+/* education */
+#edu{background:var(--bg2)}
+.eg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.ec{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;transition:transform .3s,border-color .3s}
+.ec:hover{transform:translateY(-4px);border-color:var(--acc)}
+.ec .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ec .num{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:54px;line-height:1;color:var(--acc)}
+.ec .lv{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--acc2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.ec h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:32px;line-height:1.05;margin:16px 0 8px}
+.ec>p{color:var(--mut);font-size:15px}
+.ec ul{list-style:none;margin:18px 0 26px;display:grid;gap:9px;flex:1;align-content:start}
+.ec li{position:relative;padding-left:24px;font-size:15px;line-height:1.45}
+.ec li:before{content:"✦";position:absolute;left:0;top:0;color:var(--gold)}
+.ec .btn{align-self:flex-start}
+.ec.hot{background:var(--dk);color:#f3e4d8;border-color:var(--dk)}
+.ec.hot>p{color:#c8b2a3}.ec.hot .num{color:var(--gold)}.ec.hot .lv{color:var(--gold);border-color:rgba(255,255,255,.18)}
+html.dark .ec.hot{border-color:var(--line)}
+.enote{margin-top:22px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 24px}
+.enote div{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:15px;max-width:640px}
+.enote b{color:var(--ink)}
+.hedu{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-weight:600;font-size:14.5px;color:var(--acc2);border-bottom:1px solid color-mix(in srgb,currentColor 40%,transparent);padding-bottom:2px}
+.hedu:hover{border-color:currentColor}
+@media (max-width:1180px){nav.mn{gap:18px;font-size:14px}}
+@media (max-width:640px){
+ .eg{grid-template-columns:1fr}
+ .ec{padding:24px}.ec h3{font-size:28px}.ec .num{font-size:46px}
+ .ec .btn,.enote .btn{width:100%}
+}
 @media (max-width:1000px){
  nav.mn,.hd .btn.book,.setb{display:none!important}.burger{display:grid}.hd{gap:10px}.hd .ib:first-of-type{margin-left:auto}
  .hg,.ab,.bk,.ctg{grid-template-columns:1fr}
@@ -291,7 +319,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <header id="hd"><div class="wrap hd">
  <a href="#top" class="logo" aria-label="Dr.Kovaleva"><span>K</span><div>Dr.Kovaleva<small>студия косметологии</small></div></a>
  <nav class="mn">
-  <a href="#about">О докторе</a><a href="#services">Услуги</a><a href="#results">Результаты</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a>
+  <a href="#about">О докторе</a><a href="#services">Услуги</a><a href="#edu">Обучение</a><a href="#results">Результаты</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a>
  </nav>
  <a href="#book" class="btn pr sm book">Записаться</a>
  <button class="ib" id="thBtn" aria-label="Тема">◐</button>
@@ -309,6 +337,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
    <a href="#book" class="btn pr">Записаться на консультацию →</a>
    <a class="btn wa waLink" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
   </div>
+  <a href="#edu" class="hedu rv d2">🎓 Обучение косметологов — от нуля до эксперта →</a>
   <div class="hstats rv d3">
    <div><b data-count="5.0">5.0</b><small>рейтинг 2ГИС</small></div>
    <div><b data-count="46">46</b><small>отзывов клиентов</small></div>
@@ -363,6 +392,43 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   <div class="st rv d2"><b>Процедура</b><p>Проводится то, что подходит именно вам, — с заботой о комфорте.</p></div>
   <div class="st rv d3"><b>Уход и связь</b><p>Рекомендации по домашнему уходу и обратная связь после процедуры.</p></div>
  </div>
+</div></section>
+
+<section id="edu"><div class="wrap">
+ <span class="eyebrow rv">Обучение</span>
+ <h2 class="h2 rv">Обучение <i>косметологии</i> —<br>от нуля до эксперта</h2>
+ <p class="lead rv">Галина Александровна — практикующий косметолог с медицинским образованием. На обучении делится тем, что сама применяет в работе каждый день. Выберите свой уровень:</p>
+ <div class="eg">
+  <article class="ec hot rv">
+   <div class="top"><span class="num">01</span><span class="lv">Для новичков</span></div>
+   <h3>Косметолог-эстетист с нуля</h3>
+   <p>Для тех, кто хочет освоить новую профессию и начать работать с клиентами.</p>
+   <ul><li>Строение и типы кожи</li><li>Чистки, пилинги, массаж лица</li><li>Уходовые процедуры и подбор косметики</li><li>Консультация и работа с клиентом</li></ul>
+   <a class="btn lt sm eduLink" data-c="Косметолог-эстетист с нуля" href="#" target="_blank" rel="noopener">Записаться на обучение →</a>
+  </article>
+  <article class="ec rv d1">
+   <div class="top"><span class="num">02</span><span class="lv">Продвинутый</span></div>
+   <h3>Продвинутый уровень</h3>
+   <p>Для тех, кто уже освоил базу и хочет браться за более сложные задачи.</p>
+   <ul><li>Работа с проблемной и возрастной кожей</li><li>Сложные пилинги и комбинированные протоколы</li><li>Составление курсов процедур и домашнего ухода</li></ul>
+   <a class="btn pr sm eduLink" data-c="Продвинутый уровень" href="#" target="_blank" rel="noopener">Узнать подробнее →</a>
+  </article>
+  <article class="ec rv">
+   <div class="top"><span class="num">03</span><span class="lv">Для практикующих</span></div>
+   <h3>Повышение квалификации</h3>
+   <p>Для действующих косметологов, которые хотят расти в профессии и уверенно работать со сложными случаями.</p>
+   <ul><li>Новые техники и протоколы</li><li>Медицинский взгляд на кожу: акне, постакне, купероз, пигментация</li><li>Разбор сложных случаев из практики</li></ul>
+   <a class="btn pr sm eduLink" data-c="Повышение квалификации" href="#" target="_blank" rel="noopener">Узнать подробнее →</a>
+  </article>
+  <article class="ec rv d1">
+   <div class="top"><span class="num">04</span><span class="lv">Интенсив</span></div>
+   <h3>Мастер-классы и обучения</h3>
+   <p>Короткий формат по одной теме: осваиваете конкретную процедуру и сразу добавляете её в свою работу.</p>
+   <ul><li>Одна тема — максимум практики</li><li>Подходит и новичкам, и опытным мастерам</li><li>Темы и даты ближайших мастер-классов — в WhatsApp</li></ul>
+   <a class="btn pr sm eduLink" data-c="Мастер-классы" href="#" target="_blank" rel="noopener">Узнать подробнее →</a>
+  </article>
+ </div>
+ <div class="enote rv"><div><span style="font-size:24px">🎓</span><span><b>Не знаете, какой уровень выбрать?</b> Напишите — Галина Александровна подберёт программу под ваш опыт и расскажет о ближайших датах и стоимости.</span></div><a class="btn wa sm eduLink" data-c="" href="#" target="_blank" rel="noopener">💬 Подобрать обучение</a></div>
 </div></section>
 
 <section id="results"><div class="wrap">
@@ -449,7 +515,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <div class="ov" id="ov"></div>
 <aside class="sheet" id="sheet" aria-label="Меню и настройки">
  <div style="display:flex;align-items:center"><h3 class="serif" style="font-size:30px;font-weight:600">Меню</h3><button class="x" id="shX" aria-label="Закрыть">✕</button></div>
- <div class="mlinks"><a href="#about">О докторе</a><a href="#services">Услуги</a><a href="#results">Результаты</a><a href="#reviews">Отзывы</a><a href="#book">Записаться</a><a href="#contacts">Контакты</a></div>
+ <div class="mlinks"><a href="#about">О докторе</a><a href="#services">Услуги</a><a href="#edu">Обучение</a><a href="#results">Результаты</a><a href="#reviews">Отзывы</a><a href="#book">Записаться</a><a href="#contacts">Контакты</a></div>
  <h3 class="serif" style="font-size:24px;font-weight:600;margin-top:8px">Настройки</h3>
  <div class="srow">Тёмная тема<button class="sw" id="swDark" aria-label="Тёмная тема"></button></div>
  <div class="srow">Анимации<button class="sw on" id="swAnim" aria-label="Анимации"></button></div>
@@ -512,6 +578,7 @@ var FAQ=[
  ['Консультация платная?','Да, консультация платная. На ней доктор осматривает кожу, выясняет противопоказания и составляет программу процедур и домашнего ухода.'],
  ['Как записаться?','Оставьте заявку в форме на сайте — она откроется в WhatsApp. Или напишите/позвоните по номеру +7 778 696 88 23. Приём ведётся по предварительной записи ежедневно с 08:00 до 23:00.'],
  ['Есть ли выезд на дом?','Да, возможен выезд на дом. Выберите «Выезд на дом» в форме записи и укажите адрес в комментарии.'],
+ ['Проводите ли вы обучение?','Да. Галина Александровна обучает косметологии: курс «Косметолог-эстетист с нуля», продвинутый уровень, повышение квалификации для действующих косметологов, а также мастер-классы. Программу, даты и стоимость можно уточнить в WhatsApp.'],
  ['Как оплатить?','Наличными, переводом через банк или по QR-коду.'],
  ['Где находится студия?','Караганда, ул. Московская, 4 (м-н Михайловка), 1 этаж, кабинет 8. Ближайшая остановка — «Чкалова», 3 минуты пешком. Рядом есть парковка.']
 ];
@@ -519,6 +586,7 @@ var FAQ=[
 /* links */
 $$('.waLink').forEach(function(a){a.href=wa('Здравствуйте! Хочу записаться на консультацию к Dr.Kovaleva.');});
 $$('.igLink').forEach(function(a){a.href=IG;});
+$$('.eduLink').forEach(function(a){var c=a.getAttribute('data-c');a.href=wa(c?'Здравствуйте! Интересует обучение: «'+c+'». Расскажите, пожалуйста, подробнее о программе, датах и стоимости.':'Здравствуйте! Хочу пройти обучение косметологии. Помогите, пожалуйста, подобрать уровень.');});
 $('#yr').textContent=new Date().getFullYear();
 
 /* marquee */
@@ -550,7 +618,7 @@ $('#faqL').innerHTML=FAQ.map(function(q){return '<div class="qa rv"><button type
 $('#faqL').addEventListener('click',function(e){var b=e.target.closest('button');if(b)b.parentNode.classList.toggle('op');});
 
 /* form */
-$('#fSvc').innerHTML='<option value="Консультация">Консультация (подбор процедур)</option>'+Object.keys(CATS).map(function(k){return '<optgroup label="'+CATS[k]+'">'+S.filter(function(s){return s.c===k;}).map(function(s){return '<option>'+esc(s.t)+'</option>';}).join('')+'</optgroup>';}).join('');
+$('#fSvc').innerHTML='<option value="Консультация">Консультация (подбор процедур)</option>'+Object.keys(CATS).map(function(k){return '<optgroup label="'+CATS[k]+'">'+S.filter(function(s){return s.c===k;}).map(function(s){return '<option>'+esc(s.t)+'</option>';}).join('')+'</optgroup>';}).join('')+'<optgroup label="Обучение"><option>Обучение: косметолог-эстетист с нуля</option><option>Обучение: продвинутый уровень</option><option>Обучение: повышение квалификации</option><option>Мастер-класс</option></optgroup>';
 var T=['Утро 08–12','День 12–17','Вечер 17–23','Любое'];
 $('#fTime').innerHTML=T.map(function(t,i){return '<button type="button" class="chip'+(i===3?' on':'')+'" data-v="'+t+'">'+t+'</button>';}).join('');
 $$('#fTime,#fPlace').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;$$('.chip',g).forEach(function(c){c.classList.toggle('on',c===b);});});});
