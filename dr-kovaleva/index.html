@@ -341,7 +341,7 @@ html.dark .ec.hot{border-color:var(--line)}
   <div class="hstats rv d3">
    <div><b data-count="5.0">5.0</b><small>рейтинг 2ГИС</small></div>
    <div><b data-count="46">46</b><small>отзывов клиентов</small></div>
-   <div><b data-count="17">17</b><small>видов процедур</small></div>
+   <div><b data-count="20">20</b><small>видов процедур</small></div>
   </div>
  </div>
  <div class="hvis rv d1">
@@ -375,12 +375,12 @@ html.dark .ec.hot{border-color:var(--line)}
 
 <section id="services"><div class="wrap">
  <div class="shd">
-  <div><span class="eyebrow rv">Услуги</span><h2 class="h2 rv">17 направлений <i>для лица,</i><br>тела и волос</h2></div>
+  <div><span class="eyebrow rv">Услуги</span><h2 class="h2 rv">20 направлений <i>для лица,</i><br>тела и волос</h2></div>
   <a href="#book" class="btn gh sm rv">Не знаете, что выбрать? Консультация →</a>
  </div>
  <div class="tabs rv" id="tabs"></div>
  <div class="sg" id="sg"></div>
- <div class="note rv"><span style="font-size:22px">☝️</span><div><b>Стоимость рассчитывается индивидуально.</b> Все процедуры подбираются только после осмотра и консультации — так вы платите за то, что действительно нужно вашей коже. Уточнить цену можно в WhatsApp.</div></div>
+ <div class="note rv"><span style="font-size:22px">☝️</span><div><b>Цены указаны «от».</b> Точная стоимость зависит от состояния кожи, зоны и препарата — доктор назовёт её после осмотра. <b>Консультация — 6 000 ₸.</b> Уточнить цену можно в WhatsApp.</div></div>
 </div></section>
 
 <section id="how"><div class="wrap">
@@ -535,7 +535,9 @@ function wa(t){return 'https://wa.me/'+PHONE+(t?'?text='+encodeURIComponent(t):'
 
 var CATS={skin:'Уход и лечение кожи',inj:'Инъекции',more:'Массаж, руки, волосы'};
 var S=[
- {c:'skin',t:'Чистка лица',d:'Все виды: ультразвуковая, мануальная, лечебная, комбинированная, возрастная и мужская.',i:'photo-1713085085470-fba013d67e65'},
+ {c:'skin',t:'Чистка лица',p:'от 18 000 ₸',d:'Все виды: ультразвуковая, мануальная, лечебная, комбинированная, возрастная и мужская.',i:'photo-1713085085470-fba013d67e65'},
+ {c:'skin',t:'Пилинги',p:'от 15 000 ₸',d:'Обновление кожи, выравнивание тона и рельефа. Вид пилинга подбирается под тип кожи.',i:'photo-1616394584738-fc6e612e71b9'},
+ {c:'skin',t:'Уходовые процедуры',p:'от 15 000 ₸',d:'Увлажнение, питание и восстановление кожи с учётом её типа и состояния.',i:'photo-1761718209835-c8586b7dcac0'},
  {c:'skin',t:'Лечение акне',d:'Комплексная работа с высыпаниями: процедуры в студии и подобранный домашний уход.',i:'photo-1552693673-1bf958298935'},
  {c:'skin',t:'Работа с постакне',d:'Выравнивание рельефа и тона кожи после высыпаний.',i:'photo-1643684391140-c5056cfd3436'},
  {c:'skin',t:'Лечение купероза',d:'Уход за чувствительной кожей с сосудистой сеточкой и покраснениями.',i:'photo-1761718209708-9ab9ba1c7252'},
@@ -543,8 +545,9 @@ var S=[
  {c:'skin',t:'Восстановление сухой кожи',d:'Увлажнение и восстановление сухой, обезвоженной кожи.',i:'photo-1765859904394-73fd39f97c41'},
  {c:'skin',t:'Омоложение возрастной кожи',d:'Программы для упругости, тонуса и свежего вида кожи.',i:'photo-1733685372498-3fddab342bf3'},
  {c:'skin',t:'Сепарация',d:'Процедура и её протокол подбираются после осмотра кожи.',i:'photo-1679394270597-e90694d70350'},
- {c:'inj',t:'Ботокс',d:'Коррекция мимических морщин — лоб, межбровье, «гусиные лапки».',i:'photo-1746708810803-722593e53772'},
- {c:'inj',t:'Губы',d:'Деликатное увеличение и коррекция формы губ.',i:'photo-1598300188904-6287d52746ad'},
+ {c:'inj',t:'Ботокс',p:'от 15 000 ₸ за зону',d:'Ботулинотерапия: коррекция мимических морщин — лоб, межбровье, «гусиные лапки».',i:'photo-1746708810803-722593e53772'},
+ {c:'inj',t:'Губы',p:'от 40 000 ₸',d:'Деликатное увеличение и коррекция формы губ.',i:'photo-1598300188904-6287d52746ad'},
+ {c:'inj',t:'Биоревитализация',p:'от 22 000 ₸',d:'Глубокое увлажнение и сияние кожи. Цена зависит от препарата.',i:'photo-1731514771613-991a02407132'},
  {c:'inj',t:'Контурная пластика лица',d:'Коррекция контуров и объёмов лица.',i:'photo-1737215398603-2ef701df8036'},
  {c:'inj',t:'Жидкие нити',d:'Инъекционная методика для поддержки тонуса кожи.',i:'photo-1733685373260-bcd3f81f57c8'},
  {c:'inj',t:'Коллагеностимуляция',d:'Стимуляция выработки собственного коллагена кожи.',i:'photo-1674867373999-6ba05e654684'},
@@ -574,8 +577,8 @@ var RES=[
  {t:'Массаж лица',s:'тонус и лимфодренаж',i:'photo-1731514771613-991a02407132'}
 ];
 var FAQ=[
- ['Сколько стоят процедуры?','Стоимость рассчитывается индивидуально: процедуры подбираются только после осмотра и консультации. Точную цену доктор назовёт после консультации — также можно написать в WhatsApp.'],
- ['Консультация платная?','Да, консультация платная. На ней доктор осматривает кожу, выясняет противопоказания и составляет программу процедур и домашнего ухода.'],
+ ['Сколько стоят процедуры?','Ориентировочные цены: чистка лица — от 18 000 ₸, пилинги и уходовые процедуры — от 15 000 ₸, ботулинотерапия — от 15 000 ₸ за зону, биоревитализация — от 22 000 ₸ (зависит от препарата), губы — от 40 000 ₸. Точная стоимость определяется после осмотра.'],
+ ['Сколько стоит консультация?','Консультация стоит 6 000 ₸. На ней доктор осматривает кожу, выясняет противопоказания и составляет программу процедур и домашнего ухода.'],
  ['Как записаться?','Оставьте заявку в форме на сайте — она откроется в WhatsApp. Или напишите/позвоните по номеру +7 778 696 88 23. Приём ведётся по предварительной записи ежедневно с 08:00 до 23:00.'],
  ['Есть ли выезд на дом?','Да, возможен выезд на дом. Выберите «Выезд на дом» в форме записи и укажите адрес в комментарии.'],
  ['Проводите ли вы обучение?','Да. Галина Александровна обучает косметологии: курс «Косметолог-эстетист с нуля», продвинутый уровень, повышение квалификации для действующих косметологов, а также мастер-классы. Программу, даты и стоимость можно уточнить в WhatsApp.'],
@@ -598,7 +601,7 @@ function tabs(){var h='<button class="tab'+(cur==='all'?' on':'')+'" data-c="all
  Object.keys(CATS).forEach(function(k){var n=S.filter(function(s){return s.c===k;}).length;h+='<button class="tab'+(cur===k?' on':'')+'" data-c="'+k+'">'+CATS[k]+'<sup>'+n+'</sup></button>';});
  $('#tabs').innerHTML=h;}
 function svc(){var L=S.filter(function(s){return cur==='all'||s.c===cur;});
- $('#sg').innerHTML=L.map(function(s,i){return '<article class="sv" style="animation-delay:'+(i*0.04)+'s"><div class="im"><img loading="lazy" src="'+U(s.i,640,440)+'" alt="'+esc(s.t)+'"><span class="ct">'+CATS[s.c]+'</span></div><div class="bd"><h3>'+esc(s.t)+'</h3><p>'+esc(s.d)+'</p><div class="ft2"><div class="pr">Стоимость<b>после консультации</b></div><button class="go" data-svc="'+esc(s.t)+'">Записаться</button></div></div></article>';}).join('');}
+ $('#sg').innerHTML=L.map(function(s,i){return '<article class="sv" style="animation-delay:'+(i*0.04)+'s"><div class="im"><img loading="lazy" src="'+U(s.i,640,440)+'" alt="'+esc(s.t)+'"><span class="ct">'+CATS[s.c]+'</span></div><div class="bd"><h3>'+esc(s.t)+'</h3><p>'+esc(s.d)+'</p><div class="ft2"><div class="pr">Стоимость<b>'+(s.p?esc(s.p):'после консультации')+'</b></div><button class="go" data-svc="'+esc(s.t)+'">Записаться</button></div></div></article>';}).join('');}
 tabs();svc();
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;cur=b.dataset.c;tabs();svc();});
 $('#sg').addEventListener('click',function(e){var b=e.target.closest('[data-svc]');if(!b)return;$('#fSvc').value=b.dataset.svc;location.hash='';document.getElementById('book').scrollIntoView({behavior:'smooth'});setTimeout(function(){$('#fName').focus({preventScroll:true});},700);});
@@ -618,7 +621,7 @@ $('#faqL').innerHTML=FAQ.map(function(q){return '<div class="qa rv"><button type
 $('#faqL').addEventListener('click',function(e){var b=e.target.closest('button');if(b)b.parentNode.classList.toggle('op');});
 
 /* form */
-$('#fSvc').innerHTML='<option value="Консультация">Консультация (подбор процедур)</option>'+Object.keys(CATS).map(function(k){return '<optgroup label="'+CATS[k]+'">'+S.filter(function(s){return s.c===k;}).map(function(s){return '<option>'+esc(s.t)+'</option>';}).join('')+'</optgroup>';}).join('')+'<optgroup label="Обучение"><option>Обучение: косметолог-эстетист с нуля</option><option>Обучение: продвинутый уровень</option><option>Обучение: повышение квалификации</option><option>Мастер-класс</option></optgroup>';
+$('#fSvc').innerHTML='<option value="Консультация">Консультация — 6 000 ₸</option>'+Object.keys(CATS).map(function(k){return '<optgroup label="'+CATS[k]+'">'+S.filter(function(s){return s.c===k;}).map(function(s){return '<option>'+esc(s.t)+'</option>';}).join('')+'</optgroup>';}).join('')+'<optgroup label="Обучение"><option>Обучение: косметолог-эстетист с нуля</option><option>Обучение: продвинутый уровень</option><option>Обучение: повышение квалификации</option><option>Мастер-класс</option></optgroup>';
 var T=['Утро 08–12','День 12–17','Вечер 17–23','Любое'];
 $('#fTime').innerHTML=T.map(function(t,i){return '<button type="button" class="chip'+(i===3?' on':'')+'" data-v="'+t+'">'+t+'</button>';}).join('');
 $$('#fTime,#fPlace').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;$$('.chip',g).forEach(function(c){c.classList.toggle('on',c===b);});});});
