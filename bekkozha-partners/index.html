@@ -202,6 +202,25 @@ footer .brand b{color:#e9e2d4}footer .bt{grid-column:1/-1;border-top:1px solid #
 footer .w{grid-template-columns:1fr}.fab{display:none}
 .mbar{display:flex;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50}.mbar .btn{flex:1;padding:16px 10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* team cards with photos */
+.dossier .dc{padding:0;display:flex;flex-direction:column;color:inherit;text-decoration:none;overflow:hidden}
+.dph{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--navy)}
+.dph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:transform .7s cubic-bezier(.2,.7,.2,1);display:block}
+.dossier .dc:hover .dph img{transform:scale(1.045)}
+.dph::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(180deg,transparent,rgba(17,21,28,.35));pointer-events:none}
+.dph .dn{position:absolute;left:16px;top:16px;z-index:1;font:400 14px var(--F);color:#fff;letter-spacing:.12em;background:rgba(17,21,28,.55);padding:6px 11px;backdrop-filter:blur(6px)}
+.dmono{position:absolute;inset:0;display:grid;place-items:center;font:400 54px var(--F);color:var(--brass2);letter-spacing:.06em}
+.db{padding:24px 26px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
+.drole{font:600 11px 'Golos Text';letter-spacing:.2em;text-transform:uppercase;color:var(--wine);font-style:normal}
+html.dk .drole,html.dk .dmore{color:var(--brass2)}
+.db h3{font:400 27px/1.08 var(--F);text-transform:uppercase;letter-spacing:.01em}
+.db .bg{color:var(--ink2);font-weight:600;font-size:14.5px}
+.dtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dtags span{font-size:12px;line-height:1.3;padding:5px 10px;border:1px solid var(--line);color:var(--mut)}
+.dmore{margin-top:auto;padding-top:16px;font:600 13.5px 'Golos Text';color:var(--wine);display:flex;gap:8px;align-items:center}
+.dossier .dc:hover .dmore svg{transform:translateX(4px)}.dmore svg{transition:.3s}
+@media(max-width:640px){.db{padding:18px 18px 20px}.db h3{font-size:23px}.dph{aspect-ratio:1/1}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LegalService","name":"Bekkozha&Partners","description":"Контора адвокатов: уголовные и гражданские дела, защита бизнеса","image":"https://i6.photo.2gis.com/photo-gallery/2a97e825-bc4c-48cc-abb8-338383bdd16f_1280x.jpg","telephone":"+77474693753","priceRange":"от 15 000 ₸","address":{"@type":"PostalAddress","streetAddress":"ул. Каирбекова, 24, офис 14","addressLocality":"Костанай","addressCountry":"KZ"},"geo":{"@type":"GeoCoordinates","latitude":53.2063048,"longitude":63.6378255},"openingHours":"Mo-Fr 09:00-18:30","aggregateRating":{"@type":"AggregateRating","ratingValue":"5","reviewCount":"23"},"founder":{"@type":"Person","name":"Бибигуль Беккожа"},"sameAs":["https://instagram.com/advocate_bekkozha","https://taplink.cc/advocate_bekkozha"]}</script>
 </head>
@@ -255,12 +274,12 @@ footer .w{grid-template-columns:1fr}.fab{display:none}
 
 <section id="team"><div class="w">
  <div class="thead">
-  <div class="tph rv"><img src="https://i6.photo.2gis.com/photo-gallery/2a97e825-bc4c-48cc-abb8-338383bdd16f_1280x.jpg" alt="Команда Bekkozha&amp;Partners" loading="lazy"></div>
-  <div><p class="kk">Команда</p><h2 class="h2">Шесть специалистов — <em>одна защита</em></h2>
+  <div class="tph rv"><img id="teamPh" src="img/team/team.jpg" alt="Команда Bekkozha&amp;Partners" loading="lazy"></div>
+  <div><p class="kk">Команда</p><h2 class="h2"><span id="tWord">Шесть</span> специалистов — <em>одна защита</em></h2>
    <p class="lead">Квалифицированные юристы с опытом от 7 до 20 лет в правоохранительных органах — следствие и прокуратура. Мы знаем, как работает система, потому что работали в ней.</p>
-   <div class="tstat"><div><b>6</b><span>специалистов</span></div><div><b>2</b><span>города: Костанай, Астана</span></div><div><b>96%</b><span>выигранных дел у основателя</span></div></div></div>
+   <div class="tstat"><div><b id="tCount">6</b><span>специалистов</span></div><div><b>2</b><span>города: Костанай, Астана</span></div><div><b>96%</b><span>выигранных дел у основателя</span></div></div></div>
  </div>
- <div class="dossier"><article class="dc rv"><div class="dt"><span>I</span><i>Основатель</i></div><div class="dm">ББ</div><h3>Бибигуль Беккожа</h3><p class="bg">10 лет старшим следователем полиции</p><p>Дела против личности и собственности. Личная статистика — 96 выигранных дел из 100.</p></article><article class="dc rv"><div class="dt"><span>II</span><i>Партнёр</i></div><div class="dm">ТБ</div><h3>Темирлан Беккожа</h3><p class="bg">Около 10 лет следователем</p><p>Знает работу органов внутренних дел изнутри — дела всех категорий.</p></article><article class="dc rv"><div class="dt"><span>III</span><i>Адвокат</i></div><div class="dm">АБ</div><h3>Азель Болат</h3><p class="bg">Бывший прокурор</p><p>Экономические преступления, преступления против собственности и личности.</p></article><article class="dc rv"><div class="dt"><span>IV</span><i>Адвокат</i></div><div class="dm">АК</div><h3>Александра Кузнецова</h3><p class="bg">11 лет адвокатской практики</p><p>Уголовные дела, бракоразводные процессы, раздел имущества, защита прав детей.</p></article><article class="dc rv"><div class="dt"><span>V</span><i>Юрист</i></div><div class="dm">СД</div><h3>Сюзанна Дубина</h3><p class="bg">Работа с юридическими лицами</p><p>Сопровождение сделок, проверка контрагентов, корпоративные споры, взыскание долгов.</p></article><article class="dc rv"><div class="dt"><span>VI</span><i>Помощник юриста</i></div><div class="dm">ПС</div><h3>Полина Сюрук</h3><p class="bg">Досудебная работа</p><p>Досудебное урегулирование споров и исполнительное производство.</p></article></div>
+ <div class="dossier" id="dossier"><a class="dc rv" href="lawyer.html?m=bibigul-bekkozha"><div class="dph"><span class="dmono">ББ</span><span class="dn">I</span></div><div class="db"><i class="drole">Основатель · управляющий партнёр</i><h3>Бибигуль Беккожа</h3><p class="bg">10 лет старшим следователем полиции</p><div class="dtags"><span>Уголовные дела</span><span>Защита на следствии</span><span>Преступления против личности</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a><a class="dc rv" href="lawyer.html?m=temirlan-bekkozha"><div class="dph"><img src="img/team/photo-6.jpg" alt="Темирлан Беккожа" loading="lazy"><span class="dn">II</span></div><div class="db"><i class="drole">Партнёр</i><h3>Темирлан Беккожа</h3><p class="bg">Около 10 лет следователем</p><div class="dtags"><span>Уголовные дела всех категорий</span><span>Защита на следствии</span><span>Работа с ОВД</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a><a class="dc rv" href="lawyer.html?m=azel-bolat"><div class="dph"><span class="dmono">АБ</span><span class="dn">III</span></div><div class="db"><i class="drole">Адвокат</i><h3>Азель Болат</h3><p class="bg">Бывший прокурор</p><div class="dtags"><span>Экономические преступления</span><span>Преступления против собственности</span><span>Преступления против личности</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a><a class="dc rv" href="lawyer.html?m=aleksandra-kuznetsova"><div class="dph"><span class="dmono">АК</span><span class="dn">IV</span></div><div class="db"><i class="drole">Адвокат</i><h3>Александра Кузнецова</h3><p class="bg">11 лет адвокатской практики</p><div class="dtags"><span>Уголовные дела</span><span>Бракоразводные процессы</span><span>Раздел имущества</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a><a class="dc rv" href="lawyer.html?m=syuzanna-dubina"><div class="dph"><span class="dmono">СД</span><span class="dn">V</span></div><div class="db"><i class="drole">Юрист</i><h3>Сюзанна Дубина</h3><p class="bg">Работа с юридическими лицами</p><div class="dtags"><span>Сопровождение сделок</span><span>Проверка контрагентов</span><span>Корпоративные споры</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a><a class="dc rv" href="lawyer.html?m=polina-syuruk"><div class="dph"><span class="dmono">ПС</span><span class="dn">VI</span></div><div class="db"><i class="drole">Помощник юриста</i><h3>Полина Сюрук</h3><p class="bg">Досудебная работа</p><div class="dtags"><span>Досудебное урегулирование</span><span>Исполнительное производство</span></div><span class="dmore">Опыт и судебная практика <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a></div>
 </div></section>
 
 <section id="formats" style="padding-top:0"><div class="w">
@@ -361,12 +380,20 @@ $$('.chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('.chip');if(!b)re
 $$('[data-f]').forEach(a=>a.addEventListener('click',()=>{$$('#cF .chip').forEach(x=>x.classList.toggle('on',x.textContent===a.dataset.f))}));
 $$('.st').forEach(b=>b.addEventListener('click',()=>{const t=b.querySelector('b').textContent;$$('#cS .chip').forEach(x=>x.classList.toggle('on',x.textContent===t))}));
 const on=id=>(($(id+' .chip.on')||{}).textContent||'');
-$('#frm').onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const t=['Здравствуйте! Заявка с сайта Bekkozha&Partners.','Ситуация: '+on('#cS'),'Нужно: '+on('#cF'),'Формат: '+on('#cW'),'Имя: '+F.get('n'),'Телефон: '+F.get('p'),F.get('d')?'Коротко: '+F.get('d'):''].filter(Boolean).join('\n');window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank')};
+$('#frm').onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const t=['Здравствуйте! Заявка с сайта Bekkozha&Partners.','Ситуация: '+on('#cS'),'Нужно: '+on('#cF'),'Формат: '+on('#cW'),'Имя: '+F.get('n'),'Телефон: '+F.get('p'),F.get('d')?'Коротко: '+F.get('d'):''].filter(Boolean).join('\n');try{BK.lead({name:F.get('n'),phone:F.get('p'),topic:[on('#cS'),on('#cF'),on('#cW')].join(' · '),message:F.get('d')||'',source:'Главная страница'})}catch(_){}window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank')};
 // settings
 const sh=$('#sheet');$('#gear').onclick=()=>sh.classList.add('on');$('#shX').onclick=()=>sh.classList.remove('on');sh.onclick=e=>{if(e.target===sh)sh.classList.remove('on')};
 const setT=t=>{document.documentElement.classList.toggle('dk',t==='dk');$$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('bp_t',t)}catch(_){}};
 let t0='lt';try{t0=localStorage.getItem('bp_t')||'lt'}catch(_){}setT(t0);$('#thm').onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)};
 })();
+</script>
+<script src="js/bk.js?v=1"></script>
+<script>
+(function(){var D=document.getElementById('dossier');if(!D||!window.BK)return;var R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],W=['','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять','Одиннадцать','Двенадцать'],e=BK.esc;
+function card(m,i){var img=m.photo?'<img src="'+e(m.photo)+'" alt="'+e(m.name)+'" loading="lazy">':'<span class="dmono">'+e(BK.initials(m.name))+'</span>';
+return '<a class="dc rv in" href="lawyer.html?m='+encodeURIComponent(m.id)+'"><div class="dph">'+img+'<span class="dn">'+(R[i]||i+1)+'</span></div><div class="db"><i class="drole">'+e(m.role)+'</i><h3>'+e(m.name)+'</h3><p class="bg">'+e(m.short)+'</p><div class="dtags">'+m.spec.slice(0,3).map(function(t){return '<span>'+e(t)+'</span>'}).join('')+'</div><span class="dmore">Опыт и судебная практика '+'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>'+'</span></div></a>'}
+function render(d){var t=d.team.filter(function(m){return m.on});if(!t.length)return;D.innerHTML=t.map(card).join('');var c=document.getElementById('tCount');if(c)c.textContent=t.length;var w=document.getElementById('tWord');if(w&&W[t.length])w.textContent=W[t.length];var p=document.getElementById('teamPh');if(p&&d.teamPhoto&&p.getAttribute('src')!==d.teamPhoto)p.src=d.teamPhoto}
+var c=BK.cached();if(c)render(c);BK.load().then(render)})();
 </script>
 </body>
 </html>
