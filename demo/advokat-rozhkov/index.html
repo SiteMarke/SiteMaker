@@ -61,7 +61,7 @@ section{padding:110px 0}.dark{background:var(--dk);color:#f1ede6}.dark .lead{col
 .ph{position:relative;border-radius:2px;overflow:hidden;aspect-ratio:4/4.6;background:var(--dk)}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.6))}
-.ph .cap{position:absolute;left:22px;right:22px;bottom:20px;z-index:1;color:#fff}
+.ph .cap{position:absolute;left:22px;right:auto;max-width:54%;bottom:20px;z-index:1;color:#fff}
 .ph .cap b{display:block;font:500 calc(24px*var(--fs)) var(--F)}.ph .cap small{opacity:.8;font-size:13.5px}
 .rcard{position:absolute;left:-34px;top:34px;z-index:2;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:18px 20px;box-shadow:0 24px 60px -20px rgba(0,0,0,.35);width:230px}
 .rcard .rt{display:flex;align-items:baseline;gap:10px}.rcard .rt b{font:600 calc(42px*var(--fs)) var(--F);line-height:1}
@@ -190,7 +190,7 @@ footer .brand b{color:#fff}
 .pg,.tg,.sps,.rsg,.gal{grid-template-columns:1fr}.rs+.rs{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.12)}.gal{grid-auto-rows:220px}.gi0{grid-row:auto}
 .spn{padding:26px;min-height:0}.two{grid-template-columns:1fr}.inf .row{grid-template-columns:1fr;gap:2px}footer .w{grid-template-columns:1fr}
 .fab{display:none}.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.mbar .btn{flex:1;padding:14px}
-.rcard{position:relative;left:0;top:0;width:auto;margin:-60px 14px 0}.qcard{position:relative;right:0;bottom:0;margin:12px 14px 0;max-width:none}.ph{aspect-ratio:4/4}
+.ph .cap{max-width:none;right:22px}.rcard{position:relative;left:0;top:0;width:auto;margin:-60px 14px 0}.qcard{position:relative;right:0;bottom:0;margin:12px 14px 0;max-width:none}.ph{aspect-ratio:4/4}
 .fq p{padding:0 0 22px 54px}.board{padding:26px}.board .big{font-size:calc(76px*var(--fs))}}
 </style>
 <script>try{if(localStorage.getItem('advokat-rozhkov_t')==='dk')document.documentElement.classList.add('dk')}catch(_){}</script>
