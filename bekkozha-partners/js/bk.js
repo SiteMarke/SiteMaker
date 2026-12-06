@@ -24,13 +24,27 @@ window.BK = (function () {
     });
     return d;
   }
+  // новые разделы, которых ещё нет на сервере, берутся из data/site.json
+  function defaults(d, f) {
+    if (!f) return d;
+    // данные старой версии: контакты в админке раньше не редактировались — берём актуальные из файла
+    if ((+d.v || 0) < (+f.v || 0)) { d.settings = Object.assign({}, d.settings || {}, f.settings || {}); d.v = f.v; }
+    Object.keys(f).forEach(function (k) {
+      if (k === 'team' || k === 'v') return;
+      var a = f[k];
+      if (d[k] === undefined || d[k] === null) d[k] = a;
+      else if (a && typeof a === 'object' && !Array.isArray(a) && typeof d[k] === 'object' && !Array.isArray(d[k]))
+        Object.keys(a).forEach(function (j) { if (d[k][j] === undefined) d[k][j] = a[j]; });
+    });
+    return d;
+  }
   // фото из data/site.json подставляются, если в админке фото ещё не задано
   function fill(d) {
     return fromFile().then(function (f) {
       var by = {}; arr(f && f.team).forEach(function (m) { if (m && m.id) by[m.id] = m; });
       arr(d.team).forEach(function (m) { if (m && !m.photo && by[m.id] && by[m.id].photo) m.photo = by[m.id].photo; });
       if (!d.teamPhoto && f && f.teamPhoto) d.teamPhoto = f.teamPhoto;
-      return d;
+      return defaults(d, f);
     }).catch(function () { return d; });
   }
   var mem = null;
@@ -53,5 +67,5 @@ window.BK = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function initials(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function paras(t) { return String(t || '').split(/\n+/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join(''); }
-  return { API: API, load: load, cached: cached, lead: lead, esc: esc, initials: initials, paras: paras, norm: norm };
+  return { API: API, defaults: defaults, fromFile: fromFile, load: load, cached: cached, lead: lead, esc: esc, initials: initials, paras: paras, norm: norm };
 })();

@@ -111,6 +111,28 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}.toast.bad{background:#2a1a1d;border-color:var(--wine2);color:#ffd2d8}
 @media(max-width:900px){.kpi{grid-template-columns:repeat(3,1fr)}.ld{grid-template-columns:1fr}}
 @media(max-width:600px){.top .br small{display:none}.top .w{height:auto;padding-top:10px;padding-bottom:8px;flex-wrap:wrap}.tabs{width:100%;order:3}.kpi{grid-template-columns:repeat(2,1fr)}.kpi div:first-child{grid-column:1/-1}.g2{grid-template-columns:1fr}.mc{grid-template-columns:52px 1fr}.av{width:52px;height:52px}.mc .ac{grid-column:1/-1;justify-content:flex-start}.ctl{grid-template-columns:1fr}.tool select{flex:1}h2.t{font-size:25px}}
+/* content editor */
+.cpane .grp{max-width:860px;padding:0}
+.cpane .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:18px 20px}
+.cpane .grp>summary::-webkit-details-marker,.ci>summary::-webkit-details-marker{display:none}
+.cpane .grp>summary h4{margin:0;flex:1}
+.cpane .grp>summary::after{content:"+";font:400 24px var(--F);color:var(--brass2);transition:.2s}
+.cpane .grp[open]>summary::after{transform:rotate(45deg)}
+.cpane .gb{padding:0 20px 20px}
+.pill{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--wine);color:#fff;letter-spacing:.04em}
+.lsth{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+.ci{padding:0}
+.ci>summary{list-style:none;cursor:pointer;padding:13px 120px 13px 14px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci>summary b{color:var(--brass2);font-weight:600}
+.ci .cb{padding:0 14px 14px}
+.ci .cb>label.f:first-child{margin-top:0}
+.ci .x{top:7px}
+.ci .phbox .pv{width:150px;height:110px}
+#savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,17,23,.96);border-top:1px solid var(--brass);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;gap:14px;justify-content:center}
+#savebar.on{display:flex}
+#savebar span{color:var(--mut);font-size:14px}
+.cpane{padding-bottom:90px}
+.cpane .intro{max-width:860px;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -124,7 +146,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
 <div id="app">
  <div class="top"><div class="w">
   <a class="br" href="./" target="_blank" rel="noopener"><span class="mono" style="font-size:22px">B&amp;P</span><span><b>BEKKOZHA&amp;PARTNERS</b><small>админка и CRM</small></span></a>
-  <div class="tabs" id="tabs"><button data-p="crm" class="on">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="team">Команда</button><button data-p="set">Настройки</button></div>
+  <div class="tabs" id="tabs"><button data-p="crm" class="on">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="team">Команда</button><button data-p="home">Главная</button><button data-p="sec">Разделы</button><button data-p="cont">Контакты</button><button data-p="set">Настройки</button></div>
  </div></div>
 
  <div class="w">
@@ -146,12 +168,26 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
    <div class="tm" id="tm"></div>
   </div>
 
+  <!-- CONTENT -->
+  <div class="pane cpane" id="p-home">
+   <div class="hd"><div><h2 class="t">Главная страница</h2><p class="mut" style="font-size:14px">Главный экран, шапка раздела «Команда» и то, как сайт выглядит в Google. Нажмите на блок, чтобы открыть.</p></div><a class="btn sm ghost" href="./" target="_blank" rel="noopener">Открыть сайт</a></div>
+   <div id="c-home"><div class="empty">Загрузка…</div></div>
+  </div>
+  <div class="pane cpane" id="p-sec">
+   <div class="hd"><div><h2 class="t">Разделы сайта</h2><p class="mut" style="font-size:14px">Ситуации, практика, цены, отзывы, вопросы. Любой раздел можно скрыть с сайта, добавить или удалить пункты, поменять порядок стрелками.</p></div><a class="btn sm ghost" href="./" target="_blank" rel="noopener">Открыть сайт</a></div>
+   <div id="c-sec"><div class="empty">Загрузка…</div></div>
+  </div>
+  <div class="pane cpane" id="p-cont">
+   <div class="hd"><div><h2 class="t">Контакты</h2><p class="mut" style="font-size:14px">Телефоны, WhatsApp, адрес, часы работы, карта и соцсети — меняются на всём сайте сразу.</p></div><a class="btn sm ghost" href="./#contacts" target="_blank" rel="noopener">Открыть сайт</a></div>
+   <div id="c-cont"><div class="empty">Загрузка…</div></div>
+  </div>
+
   <!-- SETTINGS -->
   <div class="pane" id="p-set">
    <div class="hd"><h2 class="t">Настройки</h2></div>
    <div class="card"><h4>Пароль</h4><p class="mut" style="font-size:13.5px">Смените пароль, который вам выдали, на свой. После смены вход на других устройствах нужно будет выполнить заново.</p>
     <label class="f">Новый пароль (минимум 6 символов)</label><input type="password" id="np" autocomplete="new-password"><button class="btn pr sm" style="margin-top:12px" id="npb">Сменить пароль</button></div>
-   <div class="card"><h4>Сайт</h4><p class="mut" style="font-size:13.5px">Изменения в команде появляются на сайте сразу после сохранения (иногда нужно обновить страницу).</p>
+   <div class="card"><h4>Сайт</h4><p class="mut" style="font-size:13.5px">Все изменения — команда, тексты, цены, отзывы, контакты — появляются на сайте сразу после сохранения (иногда нужно обновить страницу).</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn sm" href="./" target="_blank" rel="noopener">Открыть сайт</a><a class="btn sm" href="./#team" target="_blank" rel="noopener">Раздел «Команда»</a></div></div>
    <div class="card"><h4>Выход</h4><p class="mut" style="font-size:13.5px">Выйти из админки на этом устройстве.</p><button class="btn sm wn" style="margin-top:12px" id="out">Выйти</button></div>
   </div>
@@ -185,6 +221,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
  </div>
  <div class="edf"><button class="btn pr" id="eSave">Сохранить</button><a class="btn" id="eOpen" target="_blank" rel="noopener">Страница</a><button class="btn wn" id="eDel">Удалить</button></div>
 </div></div>
+<div id="savebar"><span>Есть несохранённые изменения</span><button class="btn pr" id="saveAll">Сохранить изменения</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -213,8 +250,9 @@ $('#out').onclick=logout;
 $('#tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});$$('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p)});window.scrollTo(0,0)};
 
 /* ---------- data ---------- */
-var D=null;
-function loadData(){var F=fetch('data/site.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return {}});return req('/data').then(function(j){return F.then(function(f){if(!(j&&j.data))return f;var d=j.data,by={};(f.team||[]).forEach(function(m){by[m.id]=m});(d.team||[]).forEach(function(m){if(!m.photo&&by[m.id]&&by[m.id].photo)m.photo=by[m.id].photo});if(!d.teamPhoto&&f.teamPhoto)d.teamPhoto=f.teamPhoto;return d})}).then(function(d){
+var D=null,dataCbs=[];
+function defaults(d,f){if(!f)return d;if((+d.v||0)<(+f.v||0)){d.settings=Object.assign({},d.settings||{},f.settings||{});d.v=f.v}Object.keys(f).forEach(function(k){if(k==='team'||k==='v')return;var a=f[k];if(d[k]===undefined||d[k]===null)d[k]=a;else if(a&&typeof a==='object'&&!Array.isArray(a)&&typeof d[k]==='object'&&!Array.isArray(d[k]))Object.keys(a).forEach(function(j){if(d[k][j]===undefined)d[k][j]=a[j]})});return d}
+function loadData(){var F=fetch('data/site.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return {}});return req('/data').then(function(j){return F.then(function(f){if(!(j&&j.data))return f;var d=j.data,by={};(f.team||[]).forEach(function(m){by[m.id]=m});(d.team||[]).forEach(function(m){if(!m.photo&&by[m.id]&&by[m.id].photo)m.photo=by[m.id].photo});if(!d.teamPhoto&&f.teamPhoto)d.teamPhoto=f.teamPhoto;return defaults(d,f)})}).then(function(d){
  d=d||{};d.settings=d.settings||{};d.team=Array.isArray(d.team)?d.team:[];d.team.forEach(function(m){m.spec=m.spec||[];m.cases=m.cases||[];m.services=m.services||[];if(m.on===undefined)m.on=true});D=d;return d})}
 function saveData(){return req('/data',{method:'PUT',body:JSON.stringify(D)})}
 
@@ -311,9 +349,11 @@ $('#npb').onclick=function(){var p=$('#np').value;if(p.length<6){toast('Мини
 
 /* ---------- start ---------- */
 function start(){$('#login').style.display='none';$('#app').style.display='block';
- loadData().then(function(){renderTeam();return loadLeads()}).catch(function(e){toast('Ошибка загрузки: '+e.message,1)})}
+ loadData().then(function(){renderTeam();dataCbs.forEach(function(f){try{f()}catch(e){console.error(e)}});return loadLeads()}).catch(function(e){toast('Ошибка загрузки: '+e.message,1)})}
+window.ADM={get D(){return D},esc:esc,toast:toast,upload:upload,saveData:saveData,onData:function(f){dataCbs.push(f);if(D)f()}};
 if(authed())start();
 })();
 </script>
+<script src="js/admin-content.js?v=1"></script>
 </body>
 </html>
