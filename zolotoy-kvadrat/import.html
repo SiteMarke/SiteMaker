@@ -24,5 +24,7 @@ window.runImport=async function(dump){
   }
   log('КОНЕЦ: '+done+' ок, '+fail+' ошибок');
 };
+addEventListener('message',function(e){if(e.origin==='https://www.instagram.com'&&e.data&&e.data.zk){document.getElementById('dump').value=JSON.stringify(e.data.zk);log('Получены данные: '+Object.keys(e.data.zk).length+' квартир')}});
+if(window.opener){try{window.opener.postMessage('zk-ready','https://www.instagram.com')}catch(e){}}
 document.getElementById('go').onclick=function(){var d;try{d=JSON.parse(document.getElementById('dump').value)}catch(e){alert('Не JSON');return}runImport(d)};
 </script></body></html>
