@@ -365,7 +365,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')o.hidden=tru
 var WA='77716721202';
 function wa(t){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener')}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-wa]');if(a){e.preventDefault();wa(a.dataset.wa)}});
-var mn=document.getElementById('mnav');document.getElementById('bg').onclick=function(){mn.classList.toggle('on')};mn.onclick=function(){mn.classList.remove('on')};
+var mn=document.getElementById('mnav');document.getElementById('bg').onclick=function(){mn.style.top=document.querySelector('.hd').getBoundingClientRect().bottom+'px';mn.classList.toggle('on')};mn.onclick=function(){mn.classList.remove('on')};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
 document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
 var tabs=document.querySelectorAll('.tab'),ws=[].slice.call(document.querySelectorAll('.wk'));
