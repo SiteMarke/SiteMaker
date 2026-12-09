@@ -233,7 +233,7 @@ window.Store = (function () {
   var NEW15 = ["asyl-sauyt", "zolotoy-kvadrat", "riza-design", "advokat-kosybaev", "mebel-rombik", "hygge-furniture", "dream-sofa", "mebel-sofy", "plotnikova-realtor", "liliya-estate", "otarbaev-realtor", "anton-deli-realtor", "aidana-kussatayeva", "diyara-zakirova", "advokat-kazhieva", "adal-aktobe", "advokat-abdraimov", "advokat-abdualiev", "advokat-abuova", "advokat-akimzhanov", "advokat-asmitullaeva", "advokat-azanov", "advokat-batyrbaev", "advokat-bekzhanov", "advokat-bikenova", "advokat-dlya-vas", "advokat-esenbulatov", "advokat-ibraeva", "advokat-izbasarov", "advokat-kaliev-kokshetau", "advokat-karim-bakhtiyar", "advokat-kurmangaliyev", "advokat-kushenova", "advokat-kydyrbay", "advokat-mederbekov", "advokat-nurkeshev", "advokat-rozhkov", "advokat-sabirova", "advokat-sultanbek", "advokat-zhanarbayev", "advokaty-iskander", "aesthetic-denta", "aigul-catering", "aimaer", "air-kostanay", "al-ras-home", "almaty-povar", "art-mebel-almaty", "atlant-estate", "atyraudom", "blanche-almaty", "bm-law-group", "center-ipoteki", "cliq", "ddhome", "designer-mebel-kz", "dizain-group-astana", "dizdeco-kst", "dzola", "femida-temirtau", "garbar-group", "house-kz-atyrau", "inzhir", "ipotekapro", "irina-mebel-kst", "kontakt-uralsk", "kuhni-ot-barno", "lubimchik", "mebel-ayaulym", "mebel-style-astana", "mebel-v-dom-kst", "metrix-pvl", "miami-lux", "murat-ketebayev-realtor", "muslima-kafe", "nomad-24", "nurgul-realty", "nysan-taraz", "ofis-advokatov-pvl", "oxford-centre", "perspektiva24-kst", "potolok-as", "povar-arai", "povar-zhadyra", "povar-zhanat", "pro-dom-uralsk", "pro-nedvizhimost-krg", "progress-mebel-kst", "qalqan-law", "qilt-astana", "realty-shymkent", "renaissance-realty", "saf-detailing", "shanyraq-pvl", "shymhouse", "stomax", "svoy-ugol-pvl", "torty-astana", "verstak-kst", "viktrans", "vita-decor", "welcome-hotel", "yurist-gaukhar-auken", "za-studio-almaty", "zevs-aktobe", "zhanna-mebel-astana"];
   var MOVE15 = ["kovaleva", "bekkozha-partners", "sulu-sharlar"];
   var FIX15 = ["emirat", "zhb"];
-  function merge15(d, f) {
+  function merge15(d, f, NEW, MOVE, FIX, pv) {
     var fw = {}, fc = {};
     arr(f && f.cats).forEach(function (c) { arr(c.works).forEach(function (w) { fw[w.id] = w; fc[w.id] = c; }); });
     function catOf(id) {
@@ -244,13 +244,15 @@ window.Store = (function () {
     }
     function drop(id) { d.cats.forEach(function (c) { c.works = c.works.filter(function (w) { return w.id !== id; }); }); }
     function has(id) { return d.cats.some(function (c) { return c.works.some(function (w) { return w.id === id; }); }); }
-    MOVE15.forEach(function (id) { var w = fw[id], c = catOf(id); if (!w || !c) return; drop(id); w.tags = arr(w.tags); c.works.unshift(w); });
-    FIX15.forEach(function (id) { var w = fw[id]; if (!w) return; d.cats.forEach(function (c) { c.works.forEach(function (x) { if (x.id === id) x.url = w.url; }); }); });
+    MOVE.forEach(function (id) { var w = fw[id], c = catOf(id); if (!w || !c) return; drop(id); w.tags = arr(w.tags); c.works.unshift(w); });
+    FIX.forEach(function (id) { var w = fw[id]; if (!w) return; d.cats.forEach(function (c) { c.works.forEach(function (x) { if (x.id === id) x.url = w.url; }); }); });
     var add = {};
-    NEW15.forEach(function (id) { var w = fw[id], c = catOf(id); if (!w || !c || has(id)) return; (add[c.id] = add[c.id] || { c: c, list: [] }).list.push(w); });
+    NEW.forEach(function (id) { var w = fw[id], c = catOf(id); if (!w || !c || has(id)) return; (add[c.id] = add[c.id] || { c: c, list: [] }).list.push(w); });
     Object.keys(add).forEach(function (k) { var a = add[k]; a.list.forEach(function (w) { w.tags = arr(w.tags); }); a.c.works = a.list.concat(a.c.works); });
-    d.pv = Math.max(+d.pv || 0, 15);
+    d.pv = Math.max(+d.pv || 0, pv);
   }
+  // 09.12.2026 (вечер): 10 новых примеров
+  var NEW16 = ["mebel-line-astana", "alimebel-aktobe", "modern-house-ukg", "gold-company-pvl", "ave-mebel-petro", "asyl-mebel-krg", "alisher-realtor", "dinara-khen", "aziza-mukasheva", "advokat-izimova"];
 
   var cache = null;
   function load(force) {
@@ -258,9 +260,9 @@ window.Store = (function () {
     return req('/menu').then(function (r) {
       var d = r && r.data;
       if (d && d.settings) {
-        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15;
+        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16;
         d = normalize(d);
-        if (need12 || need15) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        if (need12 || need15 || need16) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
         ls(LS_DATA, d); return d;
       }
       return fromFile().then(normalize);
