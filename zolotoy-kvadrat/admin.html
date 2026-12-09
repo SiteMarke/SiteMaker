@@ -213,7 +213,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;
 <div class="ov" id="objOv"><div class="md" id="objMd"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="texts.js?v=3"></script>
+<script src="texts.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -383,8 +383,8 @@ $('#pSave').onclick=function(){api('/admin/pass',{json:{old:$('#pOld').value,new
 
 /* ================= Тексты сайта ================= */
 var D=window.ZK_T||{ru:{},kz:{}},SAVED={ru:{},kz:{},cfg:{}},WORK={ru:{},kz:{},cfg:{}},SL='ru',siteLoaded=false;
-var SKIP={n_mort:1,k_mort:1,h_mort:1,p_mort:1,c_price:1,c_down:1,c_term:1,c_rate:1,c_month:1,c_loan:1,c_over:1,c_note:1,c_btn:1,broker:1,broker_p:1,mort_from:1,mort_calc:1,years:1,year1:1,year2:1,mat:1,dist:1,days:1,dfull:1,kd_deal:1};
-var GROUPS={num_years:'Цифры',rv1:'Отзывы клиентов',tagline:'Шапка и меню',h1:'Главный экран',k_cat:'Каталог квартир',room_t:'Карточка квартиры',k_sell:'Продать квартиру',k_srv:'Услуги и этапы работы',k_rev:'Отзывы и «О нас»',k_cont:'Контакты, график и вопросы',k_lead:'Заявка',addr_full:'Прочее',tick:'Бегущая строка'};
+var SKIP={n_mort:1,k_mort:1,h_mort:1,p_mort:1,c_price:1,c_down:1,c_term:1,c_rate:1,c_month:1,c_loan:1,c_over:1,c_note:1,c_btn:1,broker:1,broker_p:1,mort_from:1,mort_calc:1,years:1,year1:1,year2:1,mat:1,dist:1,days:1,dfull:1,kd_deal:1,p_srv:1};
+var GROUPS={num_years:'Цифры',rv1:'Отзывы клиентов',tagline:'Шапка и меню',h1:'Главный экран',k_cat:'Каталог квартир',room_t:'Карточка квартиры',n_buy:'Подбор квартиры (для покупателей)',k_sell:'Продать квартиру',k_srv:'Услуги и этапы работы',k_rev:'Отзывы и «О нас»',k_cont:'Контакты, график и вопросы',k_lead:'Заявка',addr_full:'Прочее',tick:'Бегущая строка'};
 var QF=[['num_years','Лет на рынке','12'],['num_rate','Рейтинг в 2ГИС','5,0'],['num_rev','Сколько отзывов','95'],['num_ig','Подписчиков в Instagram (коротко)','39K'],
   ['cfg.wa','WhatsApp — номер для заявок','+7 708 436 03 11'],['cfg.phone','Телефон','+7 708 436 03 11'],['cfg.office','Телефон офиса','+7 721 236 03 11'],['cfg.ig','Instagram (логин)','zolotoy_kvadrat_09'],['cfg.gis','Ссылка на 2ГИС','https://2gis.kz/…']];
 function KEYS(){return Object.keys(D.ru).filter(function(k){var v=D.ru[k];return !SKIP[k]&&(typeof v==='string'||Array.isArray(v))})}

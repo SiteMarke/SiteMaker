@@ -41,13 +41,13 @@ svg.i{width:18px;height:18px;flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 24px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;cursor:pointer;border:0;white-space:nowrap}
 .b-g{background:linear-gradient(100deg,var(--ac),var(--ac2));color:#111;box-shadow:0 10px 30px color-mix(in srgb,var(--ac) 32%,transparent)}
 .b-g:hover{transform:translateY(-2px)}
-.b-line{border:1.5px solid var(--line);color:var(--tx);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.b-line{border:1.5px solid var(--line);color:var(--tx);background:var(--card);background:color-mix(in srgb,var(--card) 60%,transparent)}
 .b-line:hover{border-color:var(--ac)}
 .b-wa{background:#25d366;color:#06240f}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
 /* header */
 .hdr{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-.hdr.s{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.hdr.s{background:var(--bg);background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
 .hdr .w{display:flex;align-items:center;justify-content:space-between;height:74px;gap:14px}
 .logo{display:flex;align-items:center;gap:12px;font-family:Unbounded,sans-serif;font-weight:800;font-size:15px;letter-spacing:.02em;line-height:1.15}
 .logo small{display:block;font-family:Manrope,sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-top:3px}
@@ -81,14 +81,14 @@ h1{font-size:clamp(34px,5.4vw,64px)}
 .qs select option{background:var(--card);color:var(--tx)}
 .qs .btn{padding:0 24px;border-radius:16px}
 .hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px;max-width:680px}
-.hstats div{padding:14px;border-radius:18px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line)}
+.hstats div{padding:14px;border-radius:18px;background:var(--card);background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line)}
 .hstats b{font-family:Unbounded,sans-serif;font-size:20px;display:block;line-height:1.2}
 .hstats span{font-size:12px;color:var(--mut);line-height:1.3;display:block;margin-top:4px}
 .hshow{position:relative;height:540px}
 .hshow .ph{position:absolute;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:var(--bg2) center/cover}
 .hshow .p1{inset:0 70px 90px 0}
 .hshow .p2{width:52%;height:46%;right:0;bottom:0}
-.hshow .pin{position:absolute;left:16px;bottom:16px;right:16px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hshow .pin{position:absolute;left:16px;bottom:16px;right:16px;padding:12px 14px;border-radius:16px;background:var(--bg);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .hshow .pin b{font-family:Unbounded,sans-serif;font-size:15px;color:var(--ac2)}
 [data-theme=light] .hshow .pin b{color:var(--ac)}
 .hshow .rate{position:absolute;top:24px;right:0;padding:14px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);text-align:center}
@@ -109,7 +109,7 @@ h2{font-size:clamp(27px,3.8vw,44px)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:36px}
 .split p{color:var(--mut)}
 /* catalog */
-.filt{position:sticky;top:74px;z-index:20;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filt{position:sticky;top:74px;z-index:20;padding:12px;border-radius:22px;background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg2)}
 .seg button{border:0;background:transparent;padding:8px 12px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--mut);min-width:38px}
 .seg button.on{background:linear-gradient(100deg,var(--ac),var(--ac2));color:#111}
@@ -125,7 +125,7 @@ h2{font-size:clamp(27px,3.8vw,44px)}
 .found{margin:22px 0 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-weight:700;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .oc{border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;text-align:left;padding:0;border-width:1px}
-.oc:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ac) 50%,transparent);box-shadow:var(--sh)}
+.oc:hover{transform:translateY(-4px);border-color:rgba(214,174,70,0.50);border-color:color-mix(in srgb,var(--ac) 50%,transparent);box-shadow:var(--sh)}
 .oc .im{position:relative;aspect-ratio:4/3;background:var(--bg2);overflow:hidden}
 .oc .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .oc:hover .im img{transform:scale(1.04)}
@@ -149,7 +149,15 @@ h2{font-size:clamp(27px,3.8vw,44px)}
 .empty .btn{margin-top:16px}
 .more{display:flex;justify-content:center;margin-top:28px}
 /* sell */
-.sell{border-radius:32px;padding:44px;background:linear-gradient(135deg,color-mix(in srgb,var(--card) 85%,var(--ac) 15%),var(--card));border:1px solid var(--line);display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.sell{border-radius:32px;padding:44px;background:linear-gradient(135deg,var(--card),var(--card));background:linear-gradient(135deg,color-mix(in srgb,var(--card) 85%,var(--ac) 15%),var(--card));border:1px solid var(--line);display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.sell .slog{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:22px}
+.sell .slog span{padding:7px 14px;border-radius:999px;border:1px solid var(--ac);color:var(--ac);font-weight:700;font-size:13px}
+.sell .slog b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:21px;color:var(--ac)}
+.sell .hlb{display:flex;gap:12px;align-items:center;margin-top:22px;padding:16px 18px;border-radius:18px;background:var(--ac);background:linear-gradient(100deg,var(--ac),var(--ac2));color:#111;font-weight:800;font-size:15.5px;line-height:1.35}
+.sell .hlb .i{width:26px;height:26px;flex:none}
+.frm .free{justify-self:start;padding:6px 12px;border-radius:999px;background:var(--ac);background:linear-gradient(100deg,var(--ac),var(--ac2));color:#111;font-weight:800;font-size:13px}
+.frm .free+.note{margin:-2px 0 4px}
+.sell.buy{background:var(--card)}
 .sell p{color:var(--mut);margin-top:14px}
 .sell ul{list-style:none;margin-top:18px;display:grid;gap:10px}
 .sell li{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px}
@@ -162,18 +170,18 @@ h2{font-size:clamp(27px,3.8vw,44px)}
 .frm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .frm .note{font-size:12px;color:var(--mut)}
 .frm .hp{position:absolute;left:-9999px}
-.ok-box{display:none;padding:22px;border-radius:18px;background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);text-align:center}
+.ok-box{display:none;padding:22px;border-radius:18px;background:var(--card);background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1px solid transparent;border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);text-align:center}
 .ok-box b{display:block;font-size:17px;margin-bottom:6px}
 .ok-box p{color:var(--mut);font-size:14px;margin-bottom:14px}
 .done .frm{display:none}
 .done .ok-box{display:block}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pills button{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:700;font-size:13.5px;cursor:pointer}
-.pills button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--bg2))}
+.pills button.on{border-color:var(--ac);background:rgba(214,174,70,0.16);background:color-mix(in srgb,var(--ac) 16%,var(--bg2))}
 /* services */
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{padding:26px;border-radius:24px;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s}
-.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ac) 50%,transparent)}
+.card:hover{transform:translateY(-4px);border-color:rgba(214,174,70,0.50);border-color:color-mix(in srgb,var(--ac) 50%,transparent)}
 .card .n{font-family:Unbounded,sans-serif;font-size:13px;color:var(--ac)}
 .card h3{font-size:18px;margin:14px 0 10px}
 .card p{color:var(--mut);font-size:14.5px}
@@ -192,7 +200,7 @@ h2{font-size:clamp(27px,3.8vw,44px)}
 .rg .top span{color:var(--mut)}
 .rg .top b{font-family:Unbounded,sans-serif;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--ac);height:6px}
-.res{padding:28px;border-radius:26px;background:linear-gradient(160deg,color-mix(in srgb,var(--card) 80%,var(--ac) 20%),var(--card));border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.res{padding:28px;border-radius:26px;background:linear-gradient(160deg,var(--card),var(--card));background:linear-gradient(160deg,color-mix(in srgb,var(--card) 80%,var(--ac) 20%),var(--card));border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
 .res .big{font-family:Unbounded,sans-serif;font-size:clamp(28px,4vw,40px)}
 .res .row{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:700;border-top:1px solid var(--line);padding-top:12px;gap:10px}
 .res .row b{color:var(--tx)}
@@ -273,7 +281,7 @@ footer a{color:var(--tx);font-weight:700}
 .params span{display:block;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .params b{font-size:15px}
 .odesc{color:var(--mut);font-size:15px;white-space:pre-line}
-.mort{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--ac) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.mort{padding:14px 16px;border-radius:16px;background:rgba(214,174,70,0.12);background:color-mix(in srgb,var(--ac) 12%,var(--card));border:1px solid rgba(214,174,70,0.35);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .mort b{font-family:Unbounded,sans-serif;font-size:16px}
 .mort a{color:var(--ac);font-size:13px}
 .obtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -301,8 +309,8 @@ footer a{color:var(--tx);font-weight:700}
 .sm .lbl{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
 .sm .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sm .seg2 button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
-.sm .seg2 button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
-.promo{margin-top:16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--card)),var(--card));border:1px solid var(--line)}
+.sm .seg2 button.on{border-color:var(--ac);background:rgba(214,174,70,0.16);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+.promo{margin-top:16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(214,174,70,0.20),var(--card));background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--card)),var(--card));border:1px solid var(--line)}
 .promo b{display:block;font-size:14.5px}
 .promo a.ph{font-family:Unbounded,sans-serif;font-size:17px;color:var(--ac);display:block;margin:6px 0 10px}
 .promo .r{display:flex;gap:8px;flex-wrap:wrap}
@@ -365,6 +373,7 @@ footer a{color:var(--tx);font-weight:700}
 <symbol id="i-arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-r" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8"/><path d="m16.5 6.5 3 3"/><path d="m14 9 2 2"/></g></symbol>
 <symbol id="i-chk" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
@@ -385,6 +394,7 @@ footer a{color:var(--tx);font-weight:700}
     </a>
     <nav class="nav">
       <a href="#catalog" data-i="n_cat">Квартиры</a>
+      <a href="#buy" data-i="n_buy">Подбор</a>
       <a href="#sell" data-i="n_sell">Продать</a>
       <a href="#services" data-i="n_srv">Услуги</a>
       <a href="#reviews" data-i="n_rev">Отзывы</a>
@@ -400,6 +410,7 @@ footer a{color:var(--tx);font-weight:700}
 </header>
 <div class="mnav" id="mnav">
   <a href="#catalog" data-i="n_cat">Квартиры</a>
+  <a href="#buy" data-i="n_buy">Подбор</a>
   <a href="#sell" data-i="n_sell">Продать</a>
   <a href="#services" data-i="n_srv">Услуги</a>
   <a href="#reviews" data-i="n_rev">Отзывы</a>
@@ -464,19 +475,52 @@ footer a{color:var(--tx);font-weight:700}
   </div>
 </section>
 
+<section id="buy" style="padding-top:20px">
+  <div class="w">
+    <div class="sell buy rv">
+      <div>
+        <span class="kick" data-i="k_buy">Подбор квартиры</span>
+        <h2 data-i="h_buy">Ищете квартиру, <em>но не хотите тратить время и нервы?</em></h2>
+        <p data-i="p_buy">Мы подберём для вас идеальный вариант — быстро, безопасно и по вашим параметрам.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="buy1">Учитываем ваш бюджет и район</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="buy2">Проверяем документы и защищаем от рисков</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="buy3">Сопровождаем на всех этапах сделки</span></li>
+        </ul>
+        <div class="hlb"><svg class="i"><use href="#i-key"/></svg><span data-i="buy_hl">Вам остаётся только выбрать и заехать в свою квартиру 🏡</span></div>
+      </div>
+      <div class="lf" data-kind="buy">
+        <form class="frm">
+          <span class="free" data-i="buy_free">Услуга бесплатная</span>
+          <p class="note" style="font-size:13.5px" data-i="buy_note">Укажите район, сколько комнат, ипотека или наличный расчёт и в пределах какой цены — подберём варианты.</p>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off">
+          <input name="name" data-ip="f_name" placeholder="Ваше имя" autocomplete="name">
+          <input name="phone" type="tel" required data-ip="f_phone" placeholder="Телефон" autocomplete="tel">
+          <input name="budget" data-ip="f_area" placeholder="Район, комнаты, бюджет">
+          <select name="comment"><option value="" data-i="f_pay">Оплата: ипотека или наличные?</option><option data-i="pay_m">Ипотека</option><option data-i="pay_c">Наличный расчёт</option><option data-i="pay_q">Пока не знаю</option></select>
+          <button class="btn b-g" type="submit"><span data-i="buy_btn">Подобрать квартиру</span><svg class="i"><use href="#i-arr"/></svg></button>
+          <p class="note" data-i="f_note">Перезвоним в рабочее время. Никакого спама.</p>
+        </form>
+        <div class="ok-box"><b data-i="ok_t">Спасибо! Заявка принята</b><p data-i="ok_p">Специалист свяжется с вами в ближайшее время.</p><a class="btn b-wa wa-now" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg><span data-i="wa_now">Написать в WhatsApp</span></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="sell" style="padding-top:20px">
   <div class="w">
     <div class="sell rv">
       <div>
         <span class="kick" data-i="k_sell">Продажа</span>
-        <h2 data-i="h_sell">Продаёте квартиру? <em>Продадим быстро и выгодно</em></h2>
+        <h2 data-i="h_sell">Продаёте квартиру? <em>Доверьте продажу профессионалам!</em></h2>
         <p data-i="p_sell">Оценим бесплатно, сделаем хорошие фото и объявление, покажем 39 тысячам подписчиков и проведём сделку от задатка до регистрации.</p>
         <ul>
-          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell1">Бесплатная оценка по рынку</span></li>
-          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell2">Реклама в Instagram на 39 тыс. подписчиков</span></li>
-          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell3">Показы, торг и проверка покупателя — на нас</span></li>
-          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell4">Нотариус и регистрация без очередей</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell1">Реальные покупатели и широкая база клиентов</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell2">Юридическая защита сделки</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell3">Честная оценка стоимости</span></li>
+          <li><svg class="i"><use href="#i-chk"/></svg><span data-i="sell4">Быстро и без стресса</span></li>
         </ul>
+        <div class="slog"><span data-i="sell_tag">Ваша квартира в надёжных руках</span><b data-i="sell_slogan">С нами продать проще!</b></div>
       </div>
       <div class="lf" data-kind="sell">
         <form class="frm">
@@ -500,7 +544,6 @@ footer a{color:var(--tx);font-weight:700}
   <div class="w">
     <div class="split rv">
       <div><span class="kick" data-i="k_srv">Услуги</span><h2 data-i="h_srv">Всё по недвижимости <em>в одном месте</em></h2></div>
-      <p data-i="p_srv">Не нужно бегать между риэлтором, банком и нотариусом — всё сделаем мы.</p>
     </div>
     <div class="cards">
       <div class="card rv"><span class="n">01</span><h3 data-i="s1">Покупка</h3><p data-i="s1p">Подберём квартиру под ваш бюджет и запрос, организуем показы и поможем сторговаться.</p><div class="tags"><span data-i="t_new">Новостройки</span><span data-i="t_old">Вторичка</span></div></div>
@@ -640,7 +683,7 @@ footer a{color:var(--tx);font-weight:700}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="texts.js?v=3"></script>
+<script src="texts.js?v=4"></script>
 <script>
 (function(){
 'use strict';
