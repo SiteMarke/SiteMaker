@@ -19,5 +19,5 @@ jobs:
       - run: |
           git config user.name "sitemaker-bot"
           git config user.email "bot@sitemakerkz.com"
-          git add demo
+          git add -A
           git diff --cached --quiet || (git commit -m "Демо: фото сохранены на сайте" && git pull --rebase && git push)
