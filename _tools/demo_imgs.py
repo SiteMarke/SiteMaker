@@ -1,6 +1,6 @@
 # Сохраняет фото из Instagram прямо в папку демо-сайта, чтобы они не пропадали
 # (wsrv.nl/Instagram иногда не отдают картинки). Запускается в GitHub Actions.
-# Вход: _tools/demo_imgs.json = ["slug", ...]
+# Вход: _tools/demo_imgs.json = ["slug", ...] — папка demo/<slug> или <slug> в корне (полные сайты)
 # Для каждого demo/<slug>/index.html: находит ссылки wsrv.nl на фото Instagram, скачивает их
 # в demo/<slug>/i/<код>.webp (1200px) и <код>-s.webp (600px) и меняет ссылки на свои файлы.
 import io, json, os, re, time, urllib.parse
@@ -37,12 +37,13 @@ def width_of(q):
 
 
 for slug in SLUGS:
-    page = os.path.join(ROOT, 'demo', slug, 'index.html')
+    base = os.path.join(ROOT, slug) if os.path.exists(os.path.join(ROOT, slug, 'index.html')) else os.path.join(ROOT, 'demo', slug)
+    page = os.path.join(base, 'index.html')
     if not os.path.exists(page):
         print('NO PAGE', slug); continue
     html = open(page, encoding='utf-8').read()
     codes = list(dict.fromkeys(m.group(1) for m in RX.finditer(html)))
-    out = os.path.join(ROOT, 'demo', slug, 'i')
+    out = os.path.join(base, 'i')
     os.makedirs(out, exist_ok=True)
     ok = []
     for c in codes:
@@ -66,7 +67,7 @@ for slug in SLUGS:
         c = alt[m.group(1)]
         before = html[max(0, m.start() - 40):m.start()]
         if 'og:image' in before:
-            return f'https://sitemakerkz.com/demo/{slug}/i/{c}.webp'
+            return 'https://sitemakerkz.com/' + os.path.relpath(base, ROOT).replace(os.sep, '/') + f'/i/{c}.webp'
         return f'i/{c}-s.webp' if width_of(m.group(2)) <= 640 else f'i/{c}.webp'
 
     html = RX.sub(rep, html)
