@@ -118,6 +118,11 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;
 .ph .pg{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px}
 .meter{height:10px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:8px 0}
 .meter i{display:block;height:100%;background:linear-gradient(100deg,var(--ac),var(--ac2))}
+.qf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qfl{display:grid;gap:5px}.qfl span{font-size:13px;color:var(--mut);font-weight:700}
+.card.sbig{max-width:960px}.sgh{margin:14px 0 2px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+.sf{display:flex;gap:8px;align-items:flex-start}.sf textarea{min-height:0;resize:vertical;line-height:1.45}.sf.ch textarea{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.sbar[hidden]{display:none!important}.sbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:10px 12px 10px 18px;border-radius:16px;background:var(--card);border:1px solid var(--ac);box-shadow:0 20px 50px rgba(0,0,0,.35);font-weight:700;max-width:calc(100% - 24px);flex-wrap:wrap}
+@media(max-width:640px){.qf{grid-template-columns:1fr}.sbar span{width:100%}}
 .card{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;gap:10px;margin-bottom:12px;max-width:760px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:99;padding:12px 18px;border-radius:12px;background:var(--tx);color:var(--bg);font-weight:700;transition:transform .3s;max-width:calc(100% - 30px)}
 .toast.on{transform:translate(-50%,0);visibility:visible}
@@ -152,6 +157,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;
     <div class="tabs" id="tabs">
       <button type="button" data-t="crm" class="on">Заявки <span class="cnt" id="newCnt" hidden></span></button>
       <button type="button" data-t="obj">Квартиры</button>
+      <button type="button" data-t="site">Тексты сайта</button>
       <button type="button" data-t="set">Настройки</button>
     </div>
   </div></div>
@@ -181,6 +187,18 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;
     <div style="display:flex;justify-content:center;margin-top:16px"><button class="btn" id="omore" hidden>Показать ещё</button></div>
   </div>
 
+  <div class="wrap" id="v-site" hidden>
+    <div class="card"><h4>Главные цифры и контакты</h4><div class="mut">Меняются сразу во всех местах сайта, где стоят.</div><div class="qf" id="qf"></div></div>
+    <div class="card"><h4>Найти и заменить во всех текстах</h4><div class="mut">Например: «39 тысячам» → «41 тысяче». Меняет и русский, и казахский текст.</div>
+      <div class="g2"><input id="frF" placeholder="Что найти"><input id="frR" placeholder="На что заменить"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="frGo" type="button">Заменить везде</button><span id="frN" class="mut"></span></div></div>
+    <div class="card sbig"><div class="bar" style="margin:0"><h4 style="margin:0">Все тексты сайта</h4><span class="mut" id="sCnt"></span><div class="tabs" id="slang" style="margin-left:0"><button type="button" data-l="ru" class="on">Русский</button><button type="button" data-l="kz">Қазақша</button></div></div>
+      <div class="bar" style="margin:0"><input class="grow" id="sq" placeholder="Поиск по текстам, например «ипотека» или «39»"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sOnly"> только изменённые</label></div>
+      <div class="mut" style="font-size:13px">Слова между &lt;em&gt; и &lt;/em&gt; на сайте выделяются золотым. Вставки вида {n}, {m}, {t} — служебные, их не удаляйте.</div>
+      <div id="slist"></div>
+      <div><button class="btn sm red" id="sReset" type="button">Вернуть все тексты как были</button></div></div>
+    <div class="sbar" id="sbar" hidden><span>Есть несохранённые изменения</span><button class="btn" id="sUndo" type="button">Отменить</button><button class="btn g" id="sSave" type="button">Сохранить на сайте</button></div>
+  </div>
   <div class="wrap" id="v-set" hidden>
     <div class="card"><h4>Хранилище фото</h4><div id="stor" class="mut">…</div><div class="meter"><i id="storBar" style="width:0"></i></div><div><button class="btn sm" id="clean" type="button">Удалить неиспользуемые фото</button></div></div>
     <div class="card"><h4>Уведомления о заявках в Telegram</h4><div id="tg" class="mut">…</div></div>
@@ -195,6 +213,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;
 <div class="ov" id="objOv"><div class="md" id="objMd"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="texts.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -225,7 +244,7 @@ $('#lform').onsubmit=function(e){e.preventDefault();$('#lerr').textContent='';
 function logout(){TOKEN='';try{localStorage.removeItem('zk-token')}catch(e){}$('#app').style.display='none';$('#login').style.display='grid'}
 $('#logout').onclick=function(){api('/admin/logout',{method:'POST'}).catch(function(){}).then(logout)};
 function start(){$('#login').style.display='none';$('#app').style.display='block';loadLeads();loadObjs()}
-$$('#tabs button').forEach(function(b){b.onclick=function(){var v=b.dataset.t;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});['crm','obj','set'].forEach(function(x){$('#v-'+x).hidden=x!==v});if(v==='set')loadSet();try{sessionStorage.setItem('zk-tab',v)}catch(e){}}});
+$$('#tabs button').forEach(function(b){b.onclick=function(){var v=b.dataset.t;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});['crm','obj','site','set'].forEach(function(x){$('#v-'+x).hidden=x!==v});if(v==='set')loadSet();if(v==='site')loadSite();try{sessionStorage.setItem('zk-tab',v)}catch(e){}}});
 
 /* ================= CRM ================= */
 var LEADS=[];
@@ -361,6 +380,46 @@ function loadSet(){
 }
 $('#clean').onclick=function(){var b=this;b.disabled=true;api('/admin/cleanup',{method:'POST'}).then(function(j){toast('Удалено лишних файлов: '+j.removed);loadSet()}).catch(function(e){toast(e.message)}).then(function(){b.disabled=false})};
 $('#pSave').onclick=function(){api('/admin/pass',{json:{old:$('#pOld').value,new:$('#pNew').value}}).then(function(){toast('Пароль изменён — войдите заново');logout()}).catch(function(e){toast(e.message)})};
+
+/* ================= Тексты сайта ================= */
+var D=window.ZK_T||{ru:{},kz:{}},SAVED={ru:{},kz:{},cfg:{}},WORK={ru:{},kz:{},cfg:{}},SL='ru',siteLoaded=false;
+var SKIP={n_mort:1,k_mort:1,h_mort:1,p_mort:1,c_price:1,c_down:1,c_term:1,c_rate:1,c_month:1,c_loan:1,c_over:1,c_note:1,c_btn:1,broker:1,broker_p:1,mort_from:1,mort_calc:1,years:1,year1:1,year2:1,mat:1,dist:1,days:1,dfull:1,kd_deal:1};
+var GROUPS={num_years:'Цифры',rv1:'Отзывы клиентов',tagline:'Шапка и меню',h1:'Главный экран',k_cat:'Каталог квартир',room_t:'Карточка квартиры',k_sell:'Продать квартиру',k_srv:'Услуги и этапы работы',k_rev:'Отзывы и «О нас»',k_cont:'Контакты, график и вопросы',k_lead:'Заявка',addr_full:'Прочее',tick:'Бегущая строка'};
+var QF=[['num_years','Лет на рынке','12'],['num_rate','Рейтинг в 2ГИС','5,0'],['num_rev','Сколько отзывов','95'],['num_ig','Подписчиков в Instagram (коротко)','39K'],
+  ['cfg.wa','WhatsApp — номер для заявок','+7 708 436 03 11'],['cfg.phone','Телефон','+7 708 436 03 11'],['cfg.office','Телефон офиса','+7 721 236 03 11'],['cfg.ig','Instagram (логин)','zolotoy_kvadrat_09'],['cfg.gis','Ссылка на 2ГИС','https://2gis.kz/…']];
+function KEYS(){return Object.keys(D.ru).filter(function(k){var v=D.ru[k];return !SKIP[k]&&(typeof v==='string'||Array.isArray(v))})}
+function defv(l,k){var v=D[l]&&D[l][k]!=null?D[l][k]:D.ru[k];return v}
+function curv(l,k){return WORK[l]&&WORK[l][k]!=null?WORK[l][k]:defv(l,k)}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function setv(l,k,v){if(same(v,defv(l,k)))delete WORK[l][k];else WORK[l][k]=v;dirty()}
+function norm(j){j=j&&typeof j==='object'?j:{};return{ru:Object.assign({},j.ru||{}),kz:Object.assign({},j.kz||{}),cfg:Object.assign({},j.cfg||{})}}
+function dirty(){var d=!same(WORK,SAVED);$('#sbar').hidden=!d}
+function loadSite(force){if(siteLoaded&&!force)return;api('/admin/content').then(function(j){SAVED=norm(j);WORK=norm(j);siteLoaded=true;drawQF();drawSite();dirty()}).catch(function(e){toast(e.message)})}
+function drawQF(){$('#qf').innerHTML=QF.map(function(q){var k=q[0],v=k.indexOf('cfg.')===0?(WORK.cfg[k.slice(4)]||''):curv('ru',k);
+  return '<label class="qfl"><span>'+esc(q[1])+'</span><input data-q="'+k+'" value="'+esc(v)+'" placeholder="'+esc(q[2])+'"></label>'}).join('');
+  $$('#qf input').forEach(function(i){i.oninput=function(){var k=i.dataset.q;if(k.indexOf('cfg.')===0){var c=k.slice(4),v=i.value.trim();if(v)WORK.cfg[c]=v;else delete WORK.cfg[c];dirty()}else{setv('ru',k,i.value);drawSite()}}})}
+function drawSite(){var q=$('#sq').value.trim().toLowerCase(),only=$('#sOnly').checked,h='',g='',n=0;
+  KEYS().forEach(function(k){if(GROUPS[k])g=GROUPS[k];var v=curv(SL,k),arr=Array.isArray(v),txt=arr?v.join('\n'):String(v),ch=WORK[SL][k]!=null;
+    if(only&&!ch)return;if(q&&txt.toLowerCase().indexOf(q)<0&&String(defv(SL,k)).toLowerCase().indexOf(q)<0)return;
+    if(g!==drawSite._g){h+='<h5 class="sgh">'+esc(g)+'</h5>';drawSite._g=g}n++;
+    var rows=Math.min(8,Math.max(1,Math.ceil(txt.length/70)+(txt.split('\n').length-1)));
+    h+='<div class="sf'+(ch?' ch':'')+'"><textarea data-k="'+k+'" rows="'+rows+'"'+(arr?' title="Каждая фраза с новой строки"':'')+'>'+esc(txt)+'</textarea>'+(ch?'<button type="button" class="btn sm" data-r="'+k+'" title="Вернуть как было">↺</button>':'')+'</div>'});
+  drawSite._g='';$('#slist').innerHTML=h||'<div class="mut">Ничего не найдено</div>';$('#sCnt').textContent=n+' текстов';
+  $$('#slist textarea').forEach(function(t){t.oninput=function(){var k=t.dataset.k,arr=Array.isArray(D.ru[k]);setv(SL,k,arr?t.value.split('\n').map(function(x){return x.trim()}).filter(Boolean):t.value);t.parentNode.classList.toggle('ch',WORK[SL][k]!=null)};t.onchange=function(){drawSite()}});
+  $$('#slist [data-r]').forEach(function(b){b.onclick=function(){delete WORK[SL][b.dataset.r];dirty();drawSite();drawQF()}})}
+drawSite._g='';
+$('#sq').addEventListener('input',function(){drawSite()});$('#sOnly').onchange=function(){drawSite()};
+$$('#slang button').forEach(function(b){b.onclick=function(){SL=b.dataset.l;$$('#slang button').forEach(function(x){x.classList.toggle('on',x===b)});drawSite()}});
+$('#frGo').onclick=function(){var f=$('#frF').value,r=$('#frR').value,cnt=0;if(!f){toast('Напишите, что найти');return}
+  ['ru','kz'].forEach(function(l){KEYS().forEach(function(k){var v=curv(l,k);
+    if(Array.isArray(v)){var nv=v.map(function(x){var c=x.split(f).length-1;cnt+=c;return c?x.split(f).join(r):x});if(!same(nv,v))setv(l,k,nv)}
+    else{var c=String(v).split(f).length-1;if(c){cnt+=c;setv(l,k,String(v).split(f).join(r))}}})});
+  $('#frN').textContent=cnt?'Заменено: '+cnt+'. Не забудьте сохранить.':'Ничего не найдено';drawSite();drawQF()};
+$('#sUndo').onclick=function(){WORK=norm(SAVED);drawQF();drawSite();dirty()};
+$('#sSave').onclick=function(){var b=this;b.disabled=true;var out={ru:WORK.ru,kz:WORK.kz,cfg:WORK.cfg};
+  api('/admin/content',{json:out}).then(function(){SAVED=norm(out);WORK=norm(out);dirty();drawSite();toast('Сохранено — на сайте уже новые тексты')}).catch(function(e){toast(e.message)}).then(function(){b.disabled=false})};
+$('#sReset').onclick=function(){if(!confirm('Вернуть все тексты сайта как были изначально? Ваши правки удалятся после сохранения.'))return;WORK={ru:{},kz:{},cfg:{}};drawQF();drawSite();dirty()};
+addEventListener('beforeunload',function(e){if(!$('#sbar').hidden){e.preventDefault();e.returnValue=''}});
 
 if(TOKEN){start();try{var tb=sessionStorage.getItem('zk-tab');if(tb)$('#tabs [data-t="'+tb+'"]').click()}catch(e){}}
 setInterval(function(){if(TOKEN&&!document.hidden&&!$$('.ov.on').length)loadLeads()},60000);
