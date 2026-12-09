@@ -768,6 +768,76 @@
    "desc": "Бесплатные примеры, которые я сделал салонам, клиникам, кафе и магазинам, чтобы показать их будущий сайт.",
    "works": [
     {
+     "id": "trend-jihaz-aktobe",
+     "name": "Trend Jihaz",
+     "city": "Актобе · кухни и шкафы на заказ",
+     "desc": "Кухни любой сложности, шкафы, прихожие, мебель для ванной и офиса. 7 лет на рынке, фурнитура Blum, Hettich, Boyard, гарантия по договору.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/trend-jihaz-aktobe/",
+     "m": "img/w/trend-jihaz-aktobe-m.webp",
+     "d": "img/w/trend-jihaz-aktobe-d.webp",
+     "fan": false
+    },
+    {
+     "id": "shef-interior-aktobe",
+     "name": "ШефКухни",
+     "city": "Актобе · белорусские кухни на заказ",
+     "desc": "Фабричные кухни по индивидуальному проекту: 254 вида фасадов, бесплатный дизайн-проект, кухни месяца со скидкой. Салон в ТРЦ Aqtobe Mall.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/shef-interior-aktobe/",
+     "m": "img/w/shef-interior-aktobe-m.webp",
+     "d": "img/w/shef-interior-aktobe-d.webp",
+     "fan": false
+    },
+    {
+     "id": "empire-comfort-petro",
+     "name": "Empire Comfort",
+     "city": "Петропавловск · мебель и ремонт под ключ",
+     "desc": "Проект мебели до начала ремонта, кухни, шкафы-купе, гардеробные и ремонт под ключ. Офис на Букетова 44, рассрочка.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/empire-comfort-petro/",
+     "m": "img/w/empire-comfort-petro-m.webp",
+     "d": "img/w/empire-comfort-petro-d.webp",
+     "fan": false
+    },
+    {
+     "id": "tugan-home-petro",
+     "name": "Tugan Home",
+     "city": "Петропавловск · мебель на заказ",
+     "desc": "Производство полного цикла: кухни, шкафы, детские, прихожие и мебель для бизнеса. От замера до монтажа, изготовление от 10 дней.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/tugan-home-petro/",
+     "m": "img/w/tugan-home-petro-m.webp",
+     "d": "img/w/tugan-home-petro-d.webp",
+     "fan": false
+    },
+    {
+     "id": "kitchen-mebel-petro",
+     "name": "Kitchen Mebel",
+     "city": "Петропавловск · кухни на заказ",
+     "desc": "Кухни МДФ, неоклассика и с островом: 10 лет опыта, доставка и сборка в любой город, рассрочка 0-0-24. Болатбаева 17.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/kitchen-mebel-petro/",
+     "m": "img/w/kitchen-mebel-petro-m.webp",
+     "d": "img/w/kitchen-mebel-petro-d.webp",
+     "fan": false
+    },
+    {
      "id": "baitaq-pvl",
      "name": "BAITAQ",
      "city": "Павлодар · диваны и мебель от производителя",

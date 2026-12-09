@@ -302,3 +302,4 @@ CASE_SLUG.update({"asyl-sauyt": "asyl-sauyt", "zolotoy-kvadrat": "zolotoy-kvadra
 CASE_SLUG.update({"mebel-line-astana": "mebel-line-astana", "alimebel-aktobe": "alimebel-aktobe", "modern-house-ukg": "modern-house-ukg", "gold-company-pvl": "gold-company-pvl", "ave-mebel-petro": "ave-mebel-petro", "asyl-mebel-krg": "asyl-mebel-krg", "alisher-realtor": "alisher-realtor", "dinara-khen": "dinara-khen", "aziza-mukasheva": "aziza-mukasheva", "advokat-izimova": "advokat-izimova"})
 
 CASE_SLUG.update({"baitaq-pvl": "baitaq-pvl", "br-mebel-ukg": "br-mebel-ukg", "tv-zona-krg": "tv-zona-krg", "kladinov-mebel": "kladinov-mebel", "regina-titova": "regina-titova"})
+CASE_SLUG.update({"trend-jihaz-aktobe": "trend-jihaz-aktobe", "shef-interior-aktobe": "shef-interior-aktobe", "empire-comfort-petro": "empire-comfort-petro", "tugan-home-petro": "tugan-home-petro", "kitchen-mebel-petro": "kitchen-mebel-petro"})
