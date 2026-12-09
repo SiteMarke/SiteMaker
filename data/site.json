@@ -768,6 +768,76 @@
    "desc": "Бесплатные примеры, которые я сделал салонам, клиникам, кафе и магазинам, чтобы показать их будущий сайт.",
    "works": [
     {
+     "id": "baitaq-pvl",
+     "name": "BAITAQ",
+     "city": "Павлодар · диваны и мебель от производителя",
+     "desc": "Диваны в наличии и на заказ, корпусная мебель, кресла и стулья. Собственное производство в Павлодаре и Астане, рассрочка. Ул. 1 Мая 313.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/baitaq-pvl/",
+     "m": "img/w/baitaq-pvl-m.webp",
+     "d": "img/w/baitaq-pvl-d.webp",
+     "fan": false
+    },
+    {
+     "id": "br-mebel-ukg",
+     "name": "BR MEBEL",
+     "city": "Усть-Каменогорск · корпусная мебель на заказ",
+     "desc": "Кухни, шкафы, прихожие и мебель для бизнеса по индивидуальным размерам. Бесплатный замер и 3D-эскиз, договор, гарантия и рассрочка.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/br-mebel-ukg/",
+     "m": "img/w/br-mebel-ukg-m.webp",
+     "d": "img/w/br-mebel-ukg-d.webp",
+     "fan": false
+    },
+    {
+     "id": "tv-zona-krg",
+     "name": "TV ZONA KRG",
+     "city": "Караганда · ТВ-зоны и мебель под ключ",
+     "desc": "ТВ-зоны с подсветкой и камином, кухни, спальни, шкафы и прихожие на заказ. Дизайн-проект, бесплатный замер и установка.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/tv-zona-krg/",
+     "m": "img/w/tv-zona-krg-m.webp",
+     "d": "img/w/tv-zona-krg-d.webp",
+     "fan": false
+    },
+    {
+     "id": "kladinov-mebel",
+     "name": "Мебель СКО — Александр Кладинов",
+     "city": "Петропавловск · мебель на заказ",
+     "desc": "Кухни, шкафы, прихожие и балконные шкафы на заказ. Стаж 15+ лет, своё производство, бесплатные доставка, установка и замер. Рассрочка 0-0-24.",
+     "tags": [
+      "Замер",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/kladinov-mebel/",
+     "m": "img/w/kladinov-mebel-m.webp",
+     "d": "img/w/kladinov-mebel-d.webp",
+     "fan": false
+    },
+    {
+     "id": "regina-titova",
+     "name": "Регина Титова",
+     "city": "Павлодар · риэлтор",
+     "desc": "Покупка и продажа квартир в Павлодаре. 4 года в недвижимости, сотни сделок, продажа за 7–14 дней, ипотека и сопровождение.",
+     "tags": [
+      "Подбор",
+      "WhatsApp"
+     ],
+     "url": "https://sitemakerkz.com/demo/regina-titova/",
+     "m": "img/w/regina-titova-m.webp",
+     "d": "img/w/regina-titova-d.webp",
+     "fan": false
+    },
+    {
      "id": "mebel-line-astana",
      "name": "Mebel Line",
      "city": "Астана · корпусная мебель на заказ",

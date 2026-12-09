@@ -253,6 +253,8 @@ window.Store = (function () {
   }
   // 09.12.2026 (вечер): 10 новых примеров
   var NEW16 = ["mebel-line-astana", "alimebel-aktobe", "modern-house-ukg", "gold-company-pvl", "ave-mebel-petro", "asyl-mebel-krg", "alisher-realtor", "dinara-khen", "aziza-mukasheva", "advokat-izimova"];
+  // 09.12.2026 (ночь): ещё 5 примеров
+  var NEW17 = ["baitaq-pvl", "br-mebel-ukg", "tv-zona-krg", "kladinov-mebel", "regina-titova"];
 
   var cache = null;
   function load(force) {
@@ -260,9 +262,9 @@ window.Store = (function () {
     return req('/menu').then(function (r) {
       var d = r && r.data;
       if (d && d.settings) {
-        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16;
+        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16, need17 = (+d.pv || 0) < 17;
         d = normalize(d);
-        if (need12 || need15 || need16) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        if (need12 || need15 || need16 || need17) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); if (need17) merge15(d, f, NEW17, [], [], 17); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
         ls(LS_DATA, d); return d;
       }
       return fromFile().then(normalize);
