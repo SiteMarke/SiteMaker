@@ -390,13 +390,14 @@ let t0='lt';try{t0=localStorage.getItem('bp_t')||'lt'}catch(_){}setT(t0);$('#thm
 })();
 </script>
 <script src="js/bk.js?v=3"></script>
-<script src="js/bk-home.js?v=1"></script>
+<script src="js/bk-home.js?v=2"></script>
 <script>
 (function(){var D=document.getElementById('dossier');if(!D||!window.BK)return;var R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],W=['','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять','Одиннадцать','Двенадцать'],e=BK.esc;
 function card(m,i){var img=m.photo?'<img src="'+e(m.photo)+'" alt="'+e(m.name)+'" loading="lazy">':'<span class="dmono">'+e(BK.initials(m.name))+'</span>';
 return '<a class="dc rv in" href="lawyer.html?m='+encodeURIComponent(m.id)+'"><div class="dph">'+img+'<span class="dn">'+(R[i]||i+1)+'</span></div><div class="db"><i class="drole">'+e(m.role)+'</i><h3>'+e(m.name)+'</h3><p class="bg">'+e(m.short)+'</p><div class="dtags">'+m.spec.slice(0,3).map(function(t){return '<span>'+e(t)+'</span>'}).join('')+'</div><span class="dmore">Опыт и судебная практика '+'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>'+'</span></div></a>'}
-function render(d){var t=d.team.filter(function(m){return m.on});if(!t.length)return;D.innerHTML=t.map(card).join('');var c=document.getElementById('tCount');if(c)c.textContent=t.length;var w=document.getElementById('tWord');if(w&&W[t.length])w.textContent=W[t.length];var p=document.getElementById('teamPh');if(p&&d.teamPhoto&&p.getAttribute('src')!==d.teamPhoto)p.src=d.teamPhoto}
+function render(d){var t=d.team.filter(function(m){return m.on});if(!t.length)return;window.__TEAMN=t.length;D.innerHTML=t.map(card).join('');var c=document.getElementById('tCount');if(c)c.textContent=t.length;var w=document.getElementById('tWord');if(w&&W[t.length])w.textContent=W[t.length];var p=document.getElementById('teamPh');if(p&&d.teamPhoto&&p.getAttribute('src')!==d.teamPhoto)p.src=d.teamPhoto}
 var c=BK.cached();if(c)render(c);BK.load().then(render)})();
 </script>
+<script src="js/bk-edit.js?v=1"></script>
 </body>
 </html>

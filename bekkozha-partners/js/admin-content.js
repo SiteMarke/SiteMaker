@@ -24,8 +24,11 @@
         ['home.tick', 'Бегущая строка — каждый пункт с новой строки', 'lines']
       ] },
       { g: 'Раздел «Команда» — шапка', h: 'Сами специалисты редактируются во вкладке «Команда».', f: [
-        ['teamHead.kk', 'Надпись над заголовком', 'text'], ['teamHead.h2b', 'Заголовок — курсивом после «… специалистов —»', 'text'],
-        ['teamHead.lead', 'Текст', 'area'], ['teamHead.stats', 'Цифры (первая — количество специалистов, считается сама)', 'list', [['b', 'Цифра', 'text'], ['t', 'Подпись', 'text']], 'Добавить цифру', 2]
+        ['teamHead.kk', 'Надпись над заголовком', 'text'],
+        ['teamHead.h2a', 'Заголовок — обычным шрифтом (пусто = «Шесть специалистов —», число считается само)', 'text'], ['teamHead.h2b', 'Заголовок — курсивом', 'text'],
+        ['teamHead.lead', 'Текст', 'area'],
+        ['teamHead.showCount', 'Показывать цифру «сколько специалистов» (считается сама)', 'bool'], ['teamHead.countText', 'Подпись под этой цифрой', 'text'],
+        ['teamHead.stats', 'Другие цифры (оставьте поле пустым — оно исчезнет с сайта)', 'list', [['b', 'Цифра', 'text'], ['t', 'Подпись', 'text']], 'Добавить цифру']
       ] },
       { g: 'Поисковики (Google)', h: 'Как сайт выглядит в результатах поиска.', f: [
         ['seo.title', 'Заголовок страницы', 'text'], ['seo.description', 'Описание', 'area']
@@ -137,5 +140,44 @@
     A.saveData().then(function () { dirty = false; $('#savebar').classList.remove('on'); A.toast('Сохранено — уже на сайте'); }).catch(function (er) { A.toast('Не сохранилось: ' + er.message, 1); }).then(function () { b.disabled = false; b.textContent = 'Сохранить изменения'; });
   };
   window.addEventListener('beforeunload', function (ev) { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
-  A.onData(renderAll);
+
+  /* ---------- редактор сайта ---------- */
+  function edCount(p) { var b = A.D.edits && A.D.edits[p]; if (!b) return 0; return Object.keys(b.t || {}).length + Object.keys(b.img || {}).length + Object.keys(b.hide || {}).length; }
+  function renderEd() {
+    var box = $('#c-ed'); if (!box) return;
+    var pages = [['home', 'Главная страница', './?edit=1']].concat((A.D.team || []).filter(function (m) { return m.id; }).map(function (m) { return ['lawyer:' + m.id, 'Страница: ' + m.name, 'lawyer.html?m=' + encodeURIComponent(m.id) + '&edit=1']; }));
+    box.innerHTML = '<div class="card"><h4>Как это работает</h4><ol style="padding-left:18px;font-size:14px;line-height:1.7">'
+      + '<li>Нажмите «Редактировать» у нужной страницы — она откроется в режиме редактора.</li>'
+      + '<li>Нажмите на любой текст и пишите прямо на сайте: заголовки, цифры, должности, подписи, кнопки.</li>'
+      + '<li>Нажмите на фото — «Заменить фото». Любой блок можно скрыть кнопкой «Скрыть».</li>'
+      + '<li>Нажмите «Сохранить» внизу — изменения сразу появятся на сайте у всех.</li></ol>'
+      + '<p class="mut" style="font-size:13px;margin-top:8px">Чтобы вернуть элемент как было: выделите его и нажмите «Вернуть как было». Скрытые блоки видны по кнопке «Показать скрытые».</p></div>'
+      + '<div class="card"><h4>Страницы сайта</h4>' + pages.map(function (p) {
+        var n = edCount(p[0]);
+        return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>' + esc(p[1]) + '</b><div class="mut" style="font-size:12.5px">' + (n ? 'правок: ' + n : 'без правок') + '</div></div>'
+          + '<div style="display:flex;gap:6px"><a class="btn sm pr" href="' + esc(p[2]) + '" target="_blank" rel="noopener">Редактировать</a>' + (n ? '<button class="btn sm ghost" data-edreset="' + esc(p[0]) + '">Сбросить правки</button>' : '') + '</div></div>';
+      }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-edreset]'); if (!b) return;
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Точно сбросить?'; b.classList.add('wn'); return; }
+    var p = b.dataset.edreset; if (A.D.edits) delete A.D.edits[p];
+    A.saveData().then(function () { A.toast('Правки сброшены — страница снова как была'); renderEd(); }).catch(function (er) { A.toast('Ошибка: ' + er.message, 1); });
+  });
+
+  /* ---------- резервная копия ---------- */
+  var dl = $('#bkDl'); if (dl) dl.onclick = function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(A.D, null, 1)], { type: 'application/json' }));
+    a.download = 'bekkozha-site-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+  };
+  var ul = $('#bkUl'); if (ul) ul.onchange = function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    f.text().then(function (t) { var d = JSON.parse(t); if (!d || !Array.isArray(d.team) || !d.settings) throw new Error('это не копия сайта');
+      if (!confirm('Заменить все данные сайта данными из файла?')) return;
+      Object.keys(A.D).forEach(function (k) { delete A.D[k]; }); Object.keys(d).forEach(function (k) { A.D[k] = d[k]; });
+      return A.saveData().then(function () { A.toast('Сайт восстановлен из копии'); setTimeout(function () { location.reload(); }, 900); });
+    }).catch(function (er) { A.toast('Ошибка: ' + er.message, 1); });
+  };
+
+  A.onData(function () { renderAll(); renderEd(); });
 })();

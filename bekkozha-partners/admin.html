@@ -146,7 +146,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
 <div id="app">
  <div class="top"><div class="w">
   <a class="br" href="./" target="_blank" rel="noopener"><span class="mono" style="font-size:22px">B&amp;P</span><span><b>BEKKOZHA&amp;PARTNERS</b><small>админка и CRM</small></span></a>
-  <div class="tabs" id="tabs"><button data-p="crm" class="on">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="team">Команда</button><button data-p="home">Главная</button><button data-p="sec">Разделы</button><button data-p="cont">Контакты</button><button data-p="set">Настройки</button></div>
+  <div class="tabs" id="tabs"><button data-p="crm" class="on">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="team">Команда</button><button data-p="home">Главная</button><button data-p="sec">Разделы</button><button data-p="ed">✏️ Редактор сайта</button><button data-p="cont">Контакты</button><button data-p="set">Настройки</button></div>
  </div></div>
 
  <div class="w">
@@ -182,6 +182,12 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
    <div id="c-cont"><div class="empty">Загрузка…</div></div>
   </div>
 
+  <!-- VISUAL EDITOR -->
+  <div class="pane" id="p-ed">
+   <div class="hd"><div><h2 class="t">Редактор сайта</h2><p class="mut" style="font-size:14px">Меняйте любой текст и любое фото прямо на сайте — как в документе. Можно скрыть любой блок, надпись или цифру.</p></div></div>
+   <div id="c-ed"><div class="empty">Загрузка…</div></div>
+  </div>
+
   <!-- SETTINGS -->
   <div class="pane" id="p-set">
    <div class="hd"><h2 class="t">Настройки</h2></div>
@@ -189,6 +195,8 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
     <label class="f">Новый пароль (минимум 6 символов)</label><input type="password" id="np" autocomplete="new-password"><button class="btn pr sm" style="margin-top:12px" id="npb">Сменить пароль</button></div>
    <div class="card"><h4>Сайт</h4><p class="mut" style="font-size:13.5px">Все изменения — команда, тексты, цены, отзывы, контакты — появляются на сайте сразу после сохранения (иногда нужно обновить страницу).</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn sm" href="./" target="_blank" rel="noopener">Открыть сайт</a><a class="btn sm" href="./#team" target="_blank" rel="noopener">Раздел «Команда»</a></div></div>
+   <div class="card"><h4>Резервная копия</h4><p class="mut" style="font-size:13.5px">Скачайте копию всего сайта (тексты, команда, цены, отзывы, правки) в файл. Из этого файла сайт можно восстановить в любой момент.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="bkDl">Скачать копию</button><label class="btn sm ghost">Восстановить из файла<input type="file" accept=".json,application/json" id="bkUl" hidden></label></div></div>
    <div class="card"><h4>Выход</h4><p class="mut" style="font-size:13.5px">Выйти из админки на этом устройстве.</p><button class="btn sm wn" style="margin-top:12px" id="out">Выйти</button></div>
   </div>
  </div>
@@ -201,7 +209,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
   <div class="phbox"><div class="pv" id="eImg"></div><div><label class="btn sm">Загрузить фото<input type="file" accept="image/*" id="eFile" hidden></label><p class="mut" style="font-size:12.5px;margin-top:8px">Лучше вертикальное фото. Мы сами уменьшим его для сайта.</p><button class="btn sm ghost" id="eNoPh" style="margin-top:6px">Убрать фото</button></div></div>
   <div class="g2">
    <div><label class="f">Имя и фамилия</label><input id="eName"></div>
-   <div><label class="f">Должность</label><input id="eRole" placeholder="Адвокат, Юрист, Партнёр…"></div>
+   <div><label class="f">Должность (пусто — надпись не показывается)</label><input id="eRole" placeholder="Адвокат, Юрист, Партнёр…"></div>
    <div><label class="f">Коротко под именем</label><input id="eShort" placeholder="Например: Бывший прокурор"></div>
    <div><label class="f">Опыт (коротко)</label><input id="eExp" placeholder="Например: 11 лет практики"></div>
   </div>
@@ -354,6 +362,6 @@ window.ADM={get D(){return D},esc:esc,toast:toast,upload:upload,saveData:saveDat
 if(authed())start();
 })();
 </script>
-<script src="js/admin-content.js?v=1"></script>
+<script src="js/admin-content.js?v=2"></script>
 </body>
 </html>

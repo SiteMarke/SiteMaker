@@ -13,7 +13,7 @@
   function digits(p) { var x = String(p || '').replace(/\D/g, ''); if (x.length === 11 && x[0] === '8') x = '7' + x.slice(1); if (x.length === 10) x = '7' + x; return x; }
   function fmt(d) { d = digits(d); return d.length === 11 ? '+' + d[0] + ' ' + d.slice(1, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7, 9) + ' ' + d.slice(9) : d; }
   function h2(a, b) { return e(a || '') + (b ? ' <em>' + e(b) + '</em>' : ''); }
-  function txt(el, v) { if (el && v != null && v !== '') el.textContent = v; }
+  function txt(el, v) { if (!el || v == null) return; el.textContent = v; el.style.display = String(v).trim() === '' ? 'none' : ''; }
   function html(el, v) { if (el && v != null) el.innerHTML = v; }
   function show(sec, on) {
     var s = document.getElementById(sec); if (!s) return;
@@ -139,9 +139,16 @@
   function teamHead(O) {
     var s = document.getElementById('team'); if (!s || !O) return;
     txt($('.kk', s), O.kk); txt($('.thead .lead', s), O.lead);
-    var h = $('.h2 em', s); txt(h, O.h2b);
-    var st = $$('.tstat > div', s);
-    arr(O.stats).forEach(function (x, i) { var d = st[i + 1]; if (d && x) { txt($('b', d), x.b); txt($('span', d), x.t); d.style.display = (x.b || x.t) ? '' : 'none'; } });
+    var h = $('.h2', s);
+    if (h) {
+      if (O.h2a) h.innerHTML = e(O.h2a) + (O.h2b ? ' <em>' + e(O.h2b) + '</em>' : '');
+      else txt($('em', h), O.h2b);
+    }
+    var ts = $('.tstat', s); if (!ts) return;
+    var cnt = document.getElementById('tCount'), n = cnt ? cnt.textContent : String(window.__TEAMN || 6), parts = [];
+    if (O.showCount !== false) parts.push('<div><b id="tCount">' + e(n) + '</b><span>' + e(O.countText || 'специалистов') + '</span></div>');
+    arr(O.stats).forEach(function (x) { if (x && (String(x.b || '').trim() || String(x.t || '').trim())) parts.push('<div>' + (String(x.b || '').trim() ? '<b>' + e(x.b) + '</b>' : '') + (String(x.t || '').trim() ? '<span>' + e(x.t) + '</span>' : '') + '</div>'); });
+    ts.innerHTML = parts.join(''); ts.style.display = parts.length ? '' : 'none';
   }
 
   function apply(d) {
