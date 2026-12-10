@@ -207,6 +207,9 @@ var mp=document.getElementById('mp');if(mp){var md=document.getElementById('md')
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08}):null;
 document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
 var hd=document.getElementById('hd');addEventListener('scroll',function(){hd.style.boxShadow=scrollY>10?'0 10px 30px -20px rgba(0,0,0,.25)':'none'},{passive:true});
+function rty(i){if(i.dataset.r>2)return;i.dataset.r=(+i.dataset.r||0)+1;var s=i.getAttribute('src').replace(/&r=\d+$/,'');setTimeout(function(){i.src=s+'&r='+i.dataset.r},900*i.dataset.r)}
+document.addEventListener('error',function(e){if(e.target&&e.target.tagName==='IMG'&&/wsrv/.test(e.target.src))rty(e.target)},true);
+document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&/wsrv/.test(i.src))rty(i)});
 
 </script>
 </body>
