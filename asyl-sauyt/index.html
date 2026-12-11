@@ -415,7 +415,7 @@ var D={"v":1,"settings":{"phone":"+7 777 881 62 85","phone2":"+7 705 296 43 37",
 function hm(s){var m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):null}
 /* «открыто сейчас» по времени Астаны (UTC+5) */
 function openNow(){try{var S=D.settings||{},f=hm(S.openFrom),t=hm(S.openTo);if(f==null||t==null)return;var n=new Date(),m=((n.getUTCHours()+5)%24)*60+n.getUTCMinutes(),on=m>=f&&m<t;
- $('#openNow').textContent=on?'Открыто до '+S.openTo+' · консультация бесплатно':'Сейчас закрыто · откроемся в '+S.openFrom;$('#dot').classList.toggle('off',!on)}catch(e){}}
+ $('#openNow').textContent=on?'Открыто до '+S.openTo+' · консультация бесплатно':'Принимаем заявки онлайн 24/7 · перезвоним с '+S.openFrom;$('#dot').classList.remove('off');if(!window._onT)window._onT=setInterval(openNow,30000)}catch(e){}}
 $('#yr').textContent=new Date().getFullYear();
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'}):null;
 function reveal(){$$('.rv:not(.in)').forEach(function(el){io?io.observe(el):el.classList.add('in')})}
