@@ -269,7 +269,7 @@ function closeModals(){$$('.modal.on').forEach(function(m){m.classList.remove('o
 var LF=null;
 function leaflet(){if(LF)return LF;LF=new Promise(function(res,rej){var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){res(window.L)};s.onerror=rej;document.head.appendChild(s)});return LF}
 function baseMap(el,center,zoom){var Lf=window.L;var m=Lf.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:true}).setView(center||[51.13,71.43],zoom||11);
-  Lf.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'}).addTo(m);return m}
+  Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);return m}
 var MAP=null;
 function catalogMap(list){
   var el=$('#map');if(!el)return;
