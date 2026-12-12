@@ -110,7 +110,7 @@ function ico(n,c){return '<svg class="i'+(c?' '+c:'')+'"><use href="#i-'+n+'"/><
 
 /* ---------------- объекты ---------------- */
 var byId={};OBJ.forEach(function(o){byId[o.id]=o});
-function photos(o){var a=[];for(var k=1;k<=(o.ph||0);k++)a.push({f:'p/'+o.id+'/'+k+'.webp',s:'p/'+o.id+'/'+k+'-s.webp'});return a}
+var PV='?v=2';function photos(o){var a=[];for(var k=1;k<=(o.ph||0);k++)a.push({f:'p/'+o.id+'/'+k+'.webp'+PV,s:'p/'+o.id+'/'+k+'-s.webp'+PV});return a}
 function kindName(o){if(o.cat==='house')return o.area&&o.land&&!o.rooms&&o.id===303?t('land'):t('house');if(o.cat==='commercial')return t('com');return t('flat')}
 function roomsTxt(o){if(!o.rooms)return '';return o.euro?t('r_euro',{n:o.rooms}):t('r_flat',{n:o.rooms})}
 function areaTxt(o){if(o.area&&o.area2)return fmt(o.area)+'–'+fmt(o.area2)+' '+t('m2');return o.area?String(o.area).replace('.',',')+' '+t('m2'):''}
