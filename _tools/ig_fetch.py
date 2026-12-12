@@ -43,7 +43,7 @@ for slug, posts in DATA.items():
                 r = requests.get(u, headers=UA, timeout=60)
                 ct = r.headers.get('content-type', '')
                 if r.ok and ct.startswith('video'):
-                    ims = video_frames(r.content)
+                    ims = video_frames(r.content, 12 if slug.startswith('atlant') else 6)
                 elif r.ok and ct.startswith('image'):
                     ims = [Image.open(io.BytesIO(r.content)).convert('RGB')]
                 else:
