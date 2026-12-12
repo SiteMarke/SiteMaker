@@ -374,6 +374,7 @@ a.rev{color:inherit;text-decoration:none;transition:transform .2s,border-color .
 .rev.why b{font-size:17px;line-height:1.3}.rev.why p{color:var(--mut);font-size:14.5px;line-height:1.55;margin:0}
 .rev.why .wi{font-size:28px;margin:0;color:inherit;line-height:1}
 .rev.why .go{display:flex;gap:6px;align-items:center;color:var(--ac);margin-top:auto;font-size:13.5px}
+.pickb{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:20px;margin:14px 0 6px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}.pickb[hidden]{display:none!important}.pickb b{display:block;font-family:Unbounded,sans-serif;font-size:18px;margin-bottom:4px}.pickb span{color:var(--mut);font-size:14px}
 .abox.pick{background:linear-gradient(140deg,color-mix(in srgb,var(--ac) 14%,var(--card)),var(--card))}
 [hidden]{display:none!important}
 .clist{align-content:start}
@@ -487,6 +488,7 @@ a.rev{color:inherit;text-decoration:none;transition:transform .2s,border-color .
         <button type="button" class="freset" id="fReset" data-i="reset">Сбросить</button>
       </div>
     </div>
+    <div class="pickb" id="pickB" hidden><div><b id="pickT"></b><span data-i="pick_p">Лилия подобрала эти объекты специально для вас</span></div><button class="btn b-line" id="pickAll" type="button" data-i="pick_all">Все объекты</button></div>
     <div class="found"><span id="found">…</span><span id="foundSold"></span></div>
     <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="more"><button class="btn b-line" id="moreBtn" type="button" hidden data-i="more">Показать ещё</button></div>
@@ -706,7 +708,7 @@ a.rev{color:inherit;text-decoration:none;transition:transform .2s,border-color .
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="texts.js?v=1"></script>
+<script src="texts.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -769,9 +771,9 @@ function live(){}
 var ALL=[],LIST=[],shown=PER,F={q:'',rooms:'',dist:'',type:'',min:'',max:'',sort:'new'},loaded=false,failed=false;
 function title(o){if(o.kind==='house')return o.rooms?t('house_t',{n:o.rooms}):t('house');if(o.kind!=='flat')return t(o.kind);return o.rooms?t('room_t',{n:o.rooms}):t('flat')}
 function place(o){var a=[];if(o.complex)a.push((L==='kz'?'ТК ':'ЖК ')+'«'+o.complex+'»');if(o.district)a.push(dname(o.district));if(o.address)a.push(o.address);return a.join(', ')}
-function priceTxt(o){return o.price?money(o.price):t('ask_price')}
+function priceTxt(o){return o.price?money(o.price)+(o.deal==='rent'?t('per_mo'):''):t('ask_price')}
 function card(o){
-  var b='';if(o.status==='sold')b+='<span class="sold">'+t('sold')+'</span>';if(o.newbuild)b+='<span class="gold">'+t('newb')+'</span>';if(o.bargain&&o.status!=='sold')b+='<span>'+t('barg')+'</span>';
+  var b='';if(o.status==='sold')b+='<span class="sold">'+t('sold')+'</span>';if(o.deal==='rent')b+='<span class="gold">'+t('rent_b')+'</span>';if(o.newbuild)b+='<span class="gold">'+t('newb')+'</span>';if(o.bargain&&o.status!=='sold')b+='<span>'+t('barg')+'</span>';
   var mt=[];if(o.area)mt.push(fmt(o.area).replace('.',',')+' '+t('m2'));if(o.floor)mt.push(o.floors?t('fl2',{f:o.floor,n:o.floors}):t('fl',{f:o.floor}));if(o.year)mt.push(t('yr',{y:o.year}));
   var pm=o.price&&o.area?t('per_m2',{p:fmt(o.price/o.area)}):'';
   return '<button type="button" class="oc'+(o.status==='sold'?' is-sold':'')+'" data-id="'+o.id+'"><div class="im">'+(o.img?'<img loading="lazy" decoding="async" src="'+img(o.img)+'" alt="'+esc(title(o)+', '+place(o))+'"'+(o.img2?' onerror="this.onerror=null;this.src=\''+img(o.img2)+'\'"':'')+'>':'')+'<div class="bdg">'+b+'</div>'+(o.n>1?'<span class="cnt"><svg><use href="#i-cam"/></svg>'+o.n+'</span>':'')+'</div>'+
@@ -782,7 +784,7 @@ function apply(){
   LIST=ALL.filter(function(o){
     if(F.rooms){var r=+F.rooms;if(r===4?o.rooms<4:o.rooms!==r)return false}
     if(F.dist&&o.district!==F.dist)return false;
-    if(F.type&&o.kind!==F.type)return false;
+    if(F.type&&o.kind!==F.type)return false;if(F.pick&&F.pick.indexOf(o.id)<0)return false;
     if(mn&&(!o.price||o.price<mn))return false;if(mx&&(!o.price||o.price>mx))return false;
     if(q){var hay=(title(o)+' '+o.district+' '+dname(o.district)+' '+o.address+' '+o.complex+' '+(o.tags||[]).map(function(x){return t(x)}).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true});
@@ -795,6 +797,7 @@ function render(){
   if(failed){g.innerHTML='<div class="empty">'+t('load_err')+'<br><a class="btn b-wa" href="https://wa.me/'+WA+'" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</a></div>';$('#found').textContent='';$('#moreBtn').hidden=true;return}
   if(!loaded)return;
   apply();
+  var pb=$('#pickB');if(pb){pb.hidden=!F.pick;if(F.pick)$('#pickT').textContent=t('pick_t',{n:LIST.length})}
   var act=LIST.filter(function(o){return o.status!=='sold'}).length,sold=LIST.length-act;
   $('#found').textContent=t('found',{n:act});$('#foundSold').textContent=sold?t('sold_n',{n:sold}):'';
   if(!LIST.length){g.innerHTML='<div class="empty">'+t('empty')+'<br><a class="btn b-g" href="#lead">'+t('empty_btn')+'</a></div>';$('#moreBtn').hidden=true;return}
@@ -823,8 +826,10 @@ function hero(){
   function show(){var a=pick[i%pick.length],b=pick[(i+1)%pick.length];$('#hp1').style.backgroundImage='url("'+img(a.img2||a.img)+'")';$('#hp2').style.backgroundImage='url("'+img(b.img)+'")';$('#hp1t').textContent=title(a)+(a.district?' · '+dname(a.district):'');$('#hp1p').textContent=a.price?mln(a.price):'';$('#hp1').onclick=function(){location.hash='obj-'+a.id};$('#hp1').style.cursor='pointer'}
   show();setInterval(function(){i++;show()},5000);
 }
+function pickInit(){var m=location.search.match(/[?&]pick=([\d,]+)/);if(!m)return;var ids=m[1].split(',').map(Number).filter(Boolean);if(!ids.length)return;F.pick=ids;if(!/^#obj-/.test(location.hash))setTimeout(function(){$('#catalog').scrollIntoView({behavior:'smooth'})},350)}
+$('#pickAll').onclick=function(){delete F.pick;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}upd()};
 function load(){
-  fetch(API+'/objects').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){ALL=d.items||[];loaded=true;fillDist();render();hero();route()}).catch(function(){failed=true;render()});
+  fetch(API+'/objects').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){ALL=d.items||[];loaded=true;pickInit();fillDist();render();hero();route()}).catch(function(){failed=true;render()});
 }
 
 /* ---------- карточка объекта ---------- */
@@ -851,7 +856,7 @@ function drawObj(){
   var desc=(L==='kz'&&o.desc_kz)?o.desc_kz:o.desc_ru;
   var url=location.origin+location.pathname+'#obj-'+o.id;
   var waN=phoneWa(o.phone)||WA,waT=t('wa_obj',{t:title(o)+(place(o)?', '+place(o):''),p:priceTxt(o),u:url});
-  var b='';if(o.status==='sold')b+='<span class="sold">'+t('sold')+'</span>';if(o.newbuild)b+='<span class="gold">'+t('newb')+'</span>';if(o.bargain)b+='<span>'+t('barg')+'</span>';
+  var b='';if(o.status==='sold')b+='<span class="sold">'+t('sold')+'</span>';if(o.deal==='rent')b+='<span class="gold">'+t('rent_b')+'</span>';if(o.newbuild)b+='<span class="gold">'+t('newb')+'</span>';if(o.bargain)b+='<span>'+t('barg')+'</span>';
   body.innerHTML='<div class="om"><div class="gal"><div class="main" id="gMain">'+(n?'<img id="gImg" src="'+img(ph[gi].k)+'" alt="'+esc(title(o))+'">':'')+'<div class="bdg">'+b+'</div>'+
     (n>1?'<button class="nv pv" type="button" id="gP" aria-label="←"><svg><use href="#i-l"/></svg></button><button class="nv nx" type="button" id="gN" aria-label="→"><svg><use href="#i-r"/></svg></button><span class="ctr" id="gC"></span>':'')+'</div>'+
     (n>1?'<div class="thumbs" id="gT">'+ph.map(function(p,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+img(p.t||p.k)+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+
@@ -927,7 +932,7 @@ function applyCfg(){setTimeout(function(){$('#pickBtn').href=waLink(WA,t('pick_w
   if(ig){$$('[data-h="ig"]').forEach(function(a){a.href='https://instagram.com/'+ig});$$('[data-c="ig"]').forEach(function(b){b.textContent='@'+ig})}
   if(gis)$$('[data-h="gis"]').forEach(function(a){a.href=gis});
 }
-var RAW=/^(wa_obj|wa_lead|found|sold_n|room_t|house_t|fl|fl2|yr|per_m2|agent_n|photos_n|closed_now|bad_phone|net_err|copied)$/;
+var RAW=/^(wa_obj|wa_lead|found|sold_n|room_t|house_t|pick_t|fl|fl2|yr|per_m2|agent_n|photos_n|closed_now|bad_phone|net_err|copied)$/;
 function loadContent(){fetch(API+'/content',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(j){if(!j||typeof j!=='object')return;var ch=false;
   ['ru','kz'].forEach(function(l){var o=j[l];if(!o||typeof o!=='object')return;Object.keys(o).forEach(function(k){var v=o[k];if(!(k in T.ru))return;
     if(Array.isArray(v)){if(Array.isArray(T.ru[k])){T[l][k]=v.map(function(x){return String(x)});ch=true}}
