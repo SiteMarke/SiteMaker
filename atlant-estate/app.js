@@ -288,7 +288,7 @@ function catalogMap(list){
 /* ---------------- представления ---------------- */
 function heroCount(f){return filt(f).length}
 function homeV(){
-  var top=OBJ.filter(function(o){return o.hot});var heroO=byId[208]||top[0];var hp=photos(heroO)[0];
+  var top=OBJ.filter(function(o){return o.hot});var heroO=byId[112]||top[0];var hp=photos(heroO)[0];
   var cnt=function(c){return OBJ.filter(function(o){return o.cat===c}).length};
   var tiles=[['key',t('s1'),t('s1s'),'#/catalog?cat=new'],['flat',t('s2'),t('s2s'),'#/sell'],['bolt',t('s3'),t('s3s'),'#/sell#buyout'],['calc',t('s4'),t('s4s'),'#/mortgage']];
   var parts=D.reviews.map(function(r){return '<div class="rev"><div class="st">★★★★★</div><p>'+esc(r.t)+'</p><small>'+esc(r.n)+'</small></div>'}).join('');
@@ -307,7 +307,7 @@ function homeV(){
    '<div class="hstats"><div><b>10+</b>'+t('st_years')+'</div><div><b>4,7 ★</b>'+t('st_rate')+'</div><div><b>109</b>'+t('st_rev')+'</div><div><b>'+OBJ.length+'</b>'+t('st_obj')+'</div></div>'+
    '<div class="cap"><b>'+esc(title(heroO))+'</b><span>'+esc(heroO.address||'')+'</span></div></a></div></section>'+
   '<section class="sec"><div class="w"><div class="cats">'+
-   [['flat','flat',t('cat_flat'),t('c_flat')],['new','new',t('cat_new'),t('c_new')],['house','house',t('cat_house'),t('c_house')],['commercial','shop',t('n_com'),t('c_com')]].map(function(c){return '<a class="cat" href="#/catalog?cat='+c[0]+'"><b>'+c[2]+'</b><span>'+c[3]+'</span><span style="margin-top:auto;font-weight:700;color:#14171f">'+cnt(c[0])+' '+offersW(cnt(c[0]))+'</span><span class="ci">'+ico(c[1])+'</span></a>'}).join('')+
+   [['flat','flat',t('cat_flat'),t('c_flat')],['new','new',t('cat_new'),t('c_new')],['house','house',t('cat_house'),t('c_house')],['commercial','shop',t('n_com'),t('c_com')]].map(function(c){return '<a class="cat" href="#/catalog?cat='+c[0]+'"><b>'+c[2]+'</b><span>'+c[3]+'</span><span style="margin-top:auto;font-weight:700;color:#14171f">'+(cnt(c[0])?cnt(c[0])+' '+offersW(cnt(c[0])):(L==='kz'?'Сұрау бойынша таңдаймыз':'Подберём под запрос'))+'</span><span class="ci">'+ico(c[1])+'</span></a>'}).join('')+
   '</div></div></section>'+
   '<section class="sec" style="padding-top:8px"><div class="w"><div class="panel"><div class="sh"><div><h2 class="h2">'+t('spec_h')+'</h2><p class="sub" style="margin:0">'+t('spec_s')+'</p></div><a class="btn b-line sm" href="#/catalog">'+t('all_obj')+' →</a></div>'+
    '<div class="pills" id="spP" style="margin-bottom:14px"><button type="button" class="pill on" data-sp="hot">★ Топ</button><button type="button" class="pill" data-sp="flat">'+t('cat_flat')+'</button><button type="button" class="pill" data-sp="new">'+t('cat_new')+'</button><button type="button" class="pill" data-sp="house">'+t('cat_house')+'</button><button type="button" class="pill" data-sp="commercial">'+t('n_com')+'</button></div>'+
@@ -331,7 +331,7 @@ function homeBind(){
   $$('#htabs button').forEach(function(b){b.addEventListener('click',function(){$$('#htabs button').forEach(function(x){x.classList.toggle('on',x===b)});$$('[data-hp]').forEach(function(p){p.hidden=p.dataset.hp!==b.dataset.ht})})});
   function qm(){var p=+digits($('#qmP').value)||0,d=+digits($('#qmD').value)||0,loan=Math.max(0,p-d),r=7/1200,n=300;$('#qmR').textContent=money(loan?loan*r/(1-Math.pow(1+r,-n)):0)+(L==='kz'?'/ай':'/мес')}
   ['qmP','qmD'].forEach(function(id){$('#'+id).addEventListener('input',function(e){var v=digits(e.target.value);e.target.value=v?fmt(+v):'';qm()})});qm();
-  $$('#spP .pill').forEach(function(b){b.addEventListener('click',function(){$$('#spP .pill').forEach(function(x){x.classList.toggle('on',x===b)});var k=b.dataset.sp;var l=OBJ.filter(function(o){return k==='hot'?o.hot:o.cat===k});$('#spR').innerHTML=l.map(card).join('');sliders($('#spR'))})});
+  $$('#spP .pill').forEach(function(b){b.addEventListener('click',function(){$$('#spP .pill').forEach(function(x){x.classList.toggle('on',x===b)});var k=b.dataset.sp;var l=OBJ.filter(function(o){return k==='hot'?o.hot:o.cat===k});$('#spR').innerHTML=l.length?l.map(card).join(''):'<div class="empty" style="min-width:280px"><b>'+t('empty_h')+'</b>'+t('empty_p')+'<div style="margin-top:14px"><button class="btn b-gold" type="button" data-lead="pick">'+t('empty_btn')+'</button></div></div>';sliders($('#spR'))})});
 }
 var CF={},MAPON=true;try{MAPON=localStorage.getItem('at-map')!=='0'}catch(e){}
 function catalogV(q){
