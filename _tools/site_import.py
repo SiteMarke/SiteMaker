@@ -9,6 +9,7 @@ CFG = json.load(open(os.path.join(ROOT, '_tools/site_import.json'), encoding='ut
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept-Language': 'ru-RU,ru;q=0.9'}
 BASE = CFG['base'].rstrip('/'); SLUG = CFG['slug']
 DEMO = os.path.join(ROOT, 'demo', SLUG); os.makedirs(DEMO + '/g', exist_ok=True); os.makedirs(DEMO + '/i', exist_ok=True)
+T0 = time.time()
 S = requests.Session(); S.headers.update(UA)
 def get(u):
     for t in range(4):
@@ -87,7 +88,7 @@ for u in urls:
         if re.search(r'\.(jpe?g|png|webp)$', h, re.I) and h not in gal: gal.append(h)
     code = hashlib.md5(u.encode()).hexdigest()[:8]
     dst = f'{DEMO}/g/{code}'; os.makedirs(dst, exist_ok=True); n = 0
-    for g in gal[:12]:
+    for g in gal[:CFG.get('imgs', 10)]:
         rr = get(g)
         if not rr: continue
         try:
@@ -96,4 +97,6 @@ for u in urls:
             n -= 1; print('IMG', g, e)
     out.append({'url': u, 'code': code, 'title': title, 'params': params, 'desc': desc[:1500], 'n': n})
     print(code, title[:60], len(params), n, flush=True)
+    json.dump(out, open(os.path.join(ROOT, '_tools/site_import_out.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if time.time() - T0 > CFG.get('budget', 1500): print('time budget reached'); break
 json.dump(out, open(os.path.join(ROOT, '_tools/site_import_out.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

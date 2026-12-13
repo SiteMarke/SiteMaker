@@ -9,14 +9,16 @@ concurrency: site-import
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install requests pillow beautifulsoup4
       - run: python -u _tools/site_import.py
-      - run: |
+        continue-on-error: true
+      - if: always()
+        run: |
           git config user.name "sitemaker-bot"
           git config user.email "bot@sitemakerkz.com"
           git add -A demo _tools/site_import_out.json
