@@ -122,6 +122,11 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
 .st{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(31,157,85,.12);color:var(--ok)}
 .st.hidden{background:rgba(0,0,0,.07);color:var(--mute)}
 .st.sold{background:rgba(240,169,46,.18);color:#9a6400}
+.st.pending{background:rgba(217,58,58,.1);color:#b42a2a}
+.perm{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;font-weight:700;font-size:14px;cursor:pointer}
+.perm input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.perm.dis{opacity:.55}
+.prs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .ag{font-size:12px;color:var(--mute);font-weight:700}
 .empty{text-align:center;padding:40px 16px;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
@@ -236,7 +241,15 @@ var SITE=location.href.replace(/admin\/.*$/,'');
 var MAXPH=10;
 var CATS=[['1','1-комнатная квартира'],['2','2-комнатная квартира'],['3','3-комнатная квартира'],['4','4+ комнатная квартира'],['house','Дом'],['comm','Коммерческая недвижимость'],['land','Участок']];
 var CATN={};CATS.forEach(function(c){CATN[c[0]]=c[1]});
-var STN={active:'На сайте',hidden:'Скрыт',sold:'Продан'};
+var STN={active:'На сайте',hidden:'Скрыт',sold:'Продан',pending:'На проверке'};
+var PERM=[['objects','Добавлять и менять свои объекты'],['publish','Публиковать объекты сразу, без проверки'],['mysite','Наполнять свой личный сайт'],['all_objects','Менять объекты всех риелторов'],['stats_all','Видеть статистику всего агентства'],['texts','Менять тексты сайта и контакты'],['team','Добавлять риелторов и выдавать им кабинеты']];
+var PRESETS=[['Риелтор',['objects','publish','mysite']],['Стажёр (с проверкой)',['objects','mysite']],['Менеджер офиса',['objects','publish','mysite','all_objects','stats_all','team']]];
+var DEFP=['objects','publish','mysite'];
+var ALLOBJ=false,STATSALL=false;
+function CAN(p){return ADMIN||((ME&&ME.perms)||[]).indexOf(p)>=0}
+function permsOf(a){return a.role==='admin'?PERM.map(function(x){return x[0]}):(Array.isArray(a.perms)?a.perms:DEFP)}
+function roleLabel(a){if(a.role==='admin')return 'Администратор';var p=permsOf(a);if(p.indexOf('team')>=0||p.indexOf('texts')>=0||p.indexOf('all_objects')>=0||p.indexOf('stats_all')>=0)return 'Менеджер';if(p.indexOf('publish')<0&&p.indexOf('objects')>=0)return 'Стажёр';return 'Риелтор'}
+function canApprove(){return ADMIN||(CAN('all_objects')&&CAN('publish'))}
 var TOK=null,ME=null,AG=[],LS=[],SET={},TAB='',ADMIN=false;
 
 function $(s,r){return (r||document).querySelector(s)}
@@ -272,10 +285,15 @@ $('#lf').onsubmit=function(e){e.preventDefault();var b=$('#lBtn');b.disabled=tru
 function start(){
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   return load().then(function(){
-    ADMIN=ME.role==='admin';
+    ADMIN=ME.role==='admin';ALLOBJ=CAN('all_objects');STATSALL=CAN('stats_all');
     $('#uName').textContent=ME.name;
-    $('#uSub').innerHTML=(ADMIN?'<span class="role">Администратор</span> управление сайтом':'<span class="role">Риелтор</span> личный кабинет');
-    var T=ADMIN?[['stats','Статистика'],['objs','Объекты'],['team','Риелторы'],['texts','Тексты сайта'],['mysite','Мой сайт'],['profile','Мой профиль']]:[['stats','Статистика'],['objs','Мои объекты'],['mysite','Мой сайт'],['profile','Мой профиль']];
+    $('#uSub').innerHTML='<span class="role">'+roleLabel(ME)+'</span> '+(ADMIN?'управление сайтом':'личный кабинет');
+    var T=[['stats','Статистика']];
+    if(ALLOBJ||CAN('objects'))T.push(['objs',ALLOBJ?'Объекты':'Мои объекты']);
+    if(CAN('team'))T.push(['team','Риелторы']);
+    if(CAN('texts'))T.push(['texts','Тексты сайта']);
+    if(CAN('mysite'))T.push(['mysite','Мой сайт']);
+    T.push(['profile','Мой профиль']);
     $('#tabs').innerHTML=T.map(function(t){return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
     var want=(location.hash||'').slice(1);go(T.some(function(t){return t[0]===want})?want:(ls('pu_tab')&&T.some(function(t){return t[0]===ls('pu_tab')})?ls('pu_tab'):'stats'));
   }).catch(function(e){if(e.message!=='auth'){$('#main').innerHTML='<div class="empty"><b>Не удалось загрузить</b>'+esc(e.message)+'<br><br><button class="btn" type="button" onclick="location.reload()">Обновить</button></div>'}});
@@ -290,18 +308,18 @@ var SD=30,SA=0;
 function vStats(){
   var m=$('#main');
   m.innerHTML='<div class="ph"><h2>Статистика</h2><div class="chips" id="sDays">'+[[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].map(function(d){return '<button class="chip'+(SD===d[0]?' on':'')+'" type="button" data-d="'+d[0]+'">'+d[1]+'</button>'}).join('')+'</div></div>'+
-   (ADMIN?'<div class="bar"><select id="sAg"><option value="0">Всё агентство</option>'+AG.map(function(a){return '<option value="'+a.id+'"'+(SA===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></div>':'')+
+   (STATSALL?'<div class="bar"><select id="sAg"><option value="0">Всё агентство</option>'+AG.map(function(a){return '<option value="'+a.id+'"'+(SA===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></div>':'')+
    '<div id="sBody"><div class="load"><div class="spin"></div></div></div>';
   $('#sDays').onclick=function(e){var b=e.target.closest('[data-d]');if(!b)return;SD=+b.dataset.d;vStats()};
-  if(ADMIN)$('#sAg').onchange=function(){SA=+this.value;vStats()};
-  api('GET','/stats?days='+SD+(ADMIN&&SA?'&agent='+SA:'')).then(drawStats).catch(function(e){if(e.message!=='auth')$('#sBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'});
+  if(STATSALL)$('#sAg').onchange=function(){SA=+this.value;vStats()};
+  api('GET','/stats?days='+SD+(STATSALL&&SA?'&agent='+SA:'')).then(drawStats).catch(function(e){if(e.message!=='auth')$('#sBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'});
 }
 function drawStats(d){
   var tot={view:0,obj:0,agent:0,wa:0,call:0},per={};
   d.series.forEach(function(r){tot[r.kind]=(tot[r.kind]||0)+r.n;per[r.day]=per[r.day]||{};per[r.day][r.kind]=(per[r.day][r.kind]||0)+r.n});
   var days=[],t=new Date(d.to+'T12:00:00');for(var i=d.days-1;i>=0;i--){var x=new Date(t.getTime()-i*864e5);days.push(x.toISOString().slice(0,10))}
-  var all=ADMIN&&!d.agent;
-  var mine=LS.filter(function(l){return (ADMIN&&!d.agent)||l.agent_id===(d.agent||ME.id)});
+  var all=STATSALL&&!d.agent;
+  var mine=LS.filter(function(l){return (STATSALL&&!d.agent)||l.agent_id===(d.agent||ME.id)});
   var act=mine.filter(function(l){return l.status==='active'}).length;
   var h='<div class="kpis">'+(all?'<div class="kpi"><b>'+num(tot.view)+'</b><span>Посещений сайта</span></div>':'')+
    '<div class="kpi"><b>'+num(tot.obj)+'</b><span>Просмотров объектов</span></div>'+
@@ -320,7 +338,7 @@ function drawStats(d){
   var B={};d.byListing.forEach(function(r){B[r.listing_id]=B[r.listing_id]||{};B[r.listing_id][r.kind]=r.n});
   var top=mine.map(function(l){return{l:l,s:B[l.id]||{}}}).sort(function(a,b){return (b.s.obj||0)-(a.s.obj||0)||(b.s.wa||0)-(a.s.wa||0)}).slice(0,15);
   h+='<div class="card"><h3>Объекты</h3>'+(top.length?'<div class="tw"><table class="tbl"><tr><th>Объект</th><th class="n">Просмотры</th><th class="n">WhatsApp</th></tr>'+top.map(function(x){var p=(x.l.photos||[])[0];
-    return '<tr><td><div class="mini">'+(p?'<img src="'+esc(img(p,'t'))+'" alt="">':'<span class="ni"></span>')+'<div><b style="font-size:13.5px">'+esc(x.l.title)+'</b><div class="mut" style="font-size:12px">'+esc(x.l.addr)+(ADMIN&&!d.agent?' · '+esc(agName(x.l.agent_id)):'')+'</div></div></div></td><td class="n">'+(x.s.obj||0)+'</td><td class="n"><b>'+(x.s.wa||0)+'</b></td></tr>'}).join('')+'</table></div>':'<div class="mut">Пока нет объектов. Добавьте первый во вкладке «'+(ADMIN?'Объекты':'Мои объекты')+'».</div>')+'</div>';
+    return '<tr><td><div class="mini">'+(p?'<img src="'+esc(img(p,'t'))+'" alt="">':'<span class="ni"></span>')+'<div><b style="font-size:13.5px">'+esc(x.l.title)+'</b><div class="mut" style="font-size:12px">'+esc(x.l.addr)+(STATSALL&&!d.agent?' · '+esc(agName(x.l.agent_id)):'')+'</div></div></div></td><td class="n">'+(x.s.obj||0)+'</td><td class="n"><b>'+(x.s.wa||0)+'</b></td></tr>'}).join('')+'</table></div>':'<div class="mut">Пока нет объектов. Добавьте первый во вкладке «'+(ALLOBJ?'Объекты':'Мои объекты')+'».</div>')+'</div>';
   h+='<p class="mut">Считаются нажатия посетителей сайта за выбранный период (по времени Уральска). Ваши собственные просмотры тоже учитываются.</p>';
   $('#sBody').innerHTML=h;
 }
@@ -329,23 +347,27 @@ function drawStats(d){
 var OF={q:'',st:'all',ag:0};
 function vObjs(){
   var m=$('#main');
-  m.innerHTML='<div class="ph"><h2>'+(ADMIN?'Объекты':'Мои объекты')+'</h2><button class="btn y" type="button" id="oAdd">+ Добавить объект</button></div>'+
+  var pend=LS.filter(function(l){return l.status==='pending'}).length;
+  m.innerHTML=(canApprove()&&pend?'<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>⏳ <b>'+pend+'</b> '+(pend===1?'объект ждёт':'объектов ждут')+' проверки — откройте и поставьте «На сайте».</span><button class="btn sm" type="button" id="oPend">Показать</button></div>':'')+'<div class="ph"><h2>'+(ALLOBJ?'Объекты':'Мои объекты')+'</h2><button class="btn y" type="button" id="oAdd">+ Добавить объект</button></div>'+
    '<div class="bar"><input type="search" id="oQ" placeholder="Поиск по адресу, названию, цене" value="'+esc(OF.q)+'">'+
-   (ADMIN?'<select id="oAg"><option value="0">Все риелторы</option>'+AG.map(function(a){return '<option value="'+a.id+'"'+(OF.ag===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':'')+'</div>'+
-   '<div class="chips" id="oSt" style="margin-bottom:14px">'+[['all','Все'],['active','На сайте'],['hidden','Скрытые'],['sold','Проданные']].map(function(s){return '<button class="chip'+(OF.st===s[0]?' on':'')+'" type="button" data-s="'+s[0]+'">'+s[1]+' · '+LS.filter(function(l){return (s[0]==='all'||l.status===s[0])&&(!OF.ag||l.agent_id===OF.ag)}).length+'</button>'}).join('')+'</div>'+
+   (ALLOBJ?'<select id="oAg"><option value="0">Все риелторы</option>'+AG.map(function(a){return '<option value="'+a.id+'"'+(OF.ag===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':'')+'</div>'+
+   '<div class="chips" id="oSt" style="margin-bottom:14px">'+[['all','Все'],['active','На сайте'],['pending','На проверке'],['hidden','Скрытые'],['sold','Проданные']].map(function(s){var n=MYLS().filter(function(l){return (s[0]==='all'||l.status===s[0])&&(!OF.ag||l.agent_id===OF.ag)}).length;return s[0]==='pending'&&!n?'':'<button class="chip'+(OF.st===s[0]?' on':'')+'" type="button" data-s="'+s[0]+'">'+s[1]+' · '+n+'</button>'}).join('')+'</div>'+
    '<div id="oList"></div>';
   $('#oAdd').onclick=function(){editObj(null)};
   $('#oQ').oninput=function(){OF.q=this.value;drawObjs()};
   $('#oSt').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;OF.st=b.dataset.s;vObjs()};
-  if(ADMIN)$('#oAg').onchange=function(){OF.ag=+this.value;vObjs()};
+  if(ALLOBJ)$('#oAg').onchange=function(){OF.ag=+this.value;vObjs()};
+  if($('#oPend'))$('#oPend').onclick=function(){OF.st='pending';OF.ag=0;vObjs()};
+  if(!CAN('objects')&&!ALLOBJ)$('#oAdd').remove();
   drawObjs();
 }
+function MYLS(){return ALLOBJ?LS:LS.filter(function(l){return l.agent_id===ME.id})}
 function drawObjs(){
   var q=OF.q.trim().toLowerCase();
-  var L=LS.filter(function(l){if(OF.st!=='all'&&l.status!==OF.st)return false;if(OF.ag&&l.agent_id!==OF.ag)return false;
+  var L=MYLS().filter(function(l){if(OF.st!=='all'&&l.status!==OF.st)return false;if(OF.ag&&l.agent_id!==OF.ag)return false;
     if(q&&(l.title+' '+l.addr+' '+l.price+' '+l.notes+' '+agName(l.agent_id)).toLowerCase().indexOf(q)<0)return false;return true});
   $('#oList').innerHTML=L.length?'<div class="ol">'+L.map(function(l){var p=(l.photos||[])[0];
-    return '<button class="oc" type="button" data-id="'+l.id+'"><div class="im">'+(p?'<img src="'+esc(img(p,'s'))+'" alt="" loading="lazy">':'<div class="ni">нет фото</div>')+'</div><div class="bd"><div class="pr">'+money(l.price)+'</div><h4>'+esc(l.title)+'</h4><p>'+esc(l.addr||'Адрес не указан')+'</p><div class="mt"><span class="st '+l.status+'">'+STN[l.status]+'</span><span class="ag">📷 '+(l.photos||[]).length+'</span>'+(ADMIN?'<span class="ag">· '+esc(agName(l.agent_id))+'</span>':'')+'</div></div></button>'}).join('')+'</div>'
+    return '<button class="oc" type="button" data-id="'+l.id+'"><div class="im">'+(p?'<img src="'+esc(img(p,'s'))+'" alt="" loading="lazy">':'<div class="ni">нет фото</div>')+'</div><div class="bd"><div class="pr">'+money(l.price)+'</div><h4>'+esc(l.title)+'</h4><p>'+esc(l.addr||'Адрес не указан')+'</p><div class="mt"><span class="st '+l.status+'">'+STN[l.status]+'</span><span class="ag">📷 '+(l.photos||[]).length+'</span>'+(ALLOBJ?'<span class="ag">· '+esc(agName(l.agent_id))+'</span>':'')+'</div></div></button>'}).join('')+'</div>'
    :'<div class="empty"><b>'+(LS.length?'Ничего не найдено':'Пока нет объектов')+'</b>'+(LS.length?'Измените фильтр или поиск.':'Нажмите «+ Добавить объект» — он сразу появится в общем каталоге сайта агентства и на вашей странице, с вашим именем и номером.')+'</div>';
   $('#oList').onclick=function(e){var b=e.target.closest('[data-id]');if(b)editObj(LS.filter(function(l){return l.id===+b.dataset.id})[0])};
 }
@@ -362,8 +384,8 @@ function editObj(o){
    '<div class="g3"><label class="f"><span>Площадь, м²</span><input id="eArea" value="'+esc(o.area)+'" inputmode="decimal" placeholder="63,2"></label><label class="f"><span>Кухня, м²</span><input id="eKit" value="'+esc(o.kit)+'" inputmode="decimal"></label><label class="f"><span>Этаж</span><input id="eFloor" value="'+esc(o.floor)+'" placeholder="5 из 9"></label>'+
    '<label class="f"><span>Год постройки</span><input id="eYear" value="'+esc(o.year)+'" inputmode="numeric"></label><label class="f" style="grid-column:span 2"><span>Стены / материал</span><input id="eWalls" value="'+esc(o.walls)+'" placeholder="кирпич, панель…"></label></div>'+
    '<label class="f"><span>Описание</span><textarea id="eNotes" maxlength="2000" placeholder="Ремонт, планировка, что остаётся, документы…">'+esc(o.notes)+'</textarea></label>'+
-   '<div class="sec">Показ на сайте</div><div class="seg" id="eSt" style="margin-bottom:6px">'+['active','hidden','sold'].map(function(s){return '<button type="button" data-s="'+s+'" class="'+(o.status===s?'on':'')+'">'+STN[s]+'</button>'}).join('')+'</div><div class="mut" style="margin-bottom:12px">«На сайте» — объект сразу виден всем в общем каталоге агентства на главной странице, а также на странице риелтора.</div>'+
-   (ADMIN?'<label class="f"><span>Риелтор объекта</span><select id="eAg">'+AG.map(function(a){return '<option value="'+a.id+'"'+(o.agent_id===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select><small>Кнопки WhatsApp и «Позвонить» у объекта ведут на номер этого риелтора.</small></label>':'')+
+   '<div class="sec">Показ на сайте</div><div class="seg" id="eSt" style="margin-bottom:6px">'+(o.status==='pending'&&canApprove()?['pending','active','hidden','sold']:['active','hidden','sold']).map(function(s){var on=o.status===s||(s==='active'&&o.status==='pending'&&!canApprove());return '<button type="button" data-s="'+s+'" class="'+(on?'on':'')+'">'+(s==='active'&&!CAN('publish')?'На сайт':STN[s])+'</button>'}).join('')+'</div><div class="mut" style="margin-bottom:12px">'+(CAN('publish')?'«На сайте» — объект сразу виден всем в общем каталоге агентства на главной странице, а также на странице риелтора.':'Объект появится на сайте после проверки руководителем.'+(o.status==='pending'?' <b>Сейчас на проверке.</b>':''))+'</div>'+
+   (ALLOBJ?'<label class="f"><span>Риелтор объекта</span><select id="eAg">'+AG.map(function(a){return '<option value="'+a.id+'"'+(o.agent_id===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select><small>Кнопки WhatsApp и «Позвонить» у объекта ведут на номер этого риелтора.</small></label>':'')+
    (!isNew?'<div class="mut">№'+o.id+(o.status==='active'?' · <a href="'+SITE+'#obj-'+o.id+'" target="_blank" rel="noopener">открыть на сайте</a>':'')+'</div>':''),
    '<button class="btn" type="button" id="eSave">Сохранить</button>'+(!isNew?'<button class="btn red" type="button" id="eDel" style="flex:0 0 auto">Удалить</button>':''));
   function drawPh(){$('#ePh').innerHTML=PH.map(function(p,i){return '<div class="pht"><img src="'+esc(p._u||img(p,'t'))+'" alt="">'+(i===0?'<span class="cv">обложка</span>':'')+'<div class="ac"><button type="button" data-l="'+i+'" title="Левее">‹</button>'+(i?'<button type="button" data-c="'+i+'" title="Сделать обложкой">★</button>':'')+'<button type="button" data-r="'+i+'" title="Удалить">✕</button><button type="button" data-m="'+i+'" title="Правее">›</button></div></div>'}).join('')+(busy?'<div class="pht up">Загрузка… '+busy+'</div>':'');
@@ -382,9 +404,9 @@ function editObj(o){
     var b={cat:$('#eCat').value,title:$('#eTitle').value.trim(),addr:$('#eAddr').value.trim(),price:+$('#ePrice').value.replace(/\D/g,'')||0,area:$('#eArea').value.trim(),kit:$('#eKit').value.trim(),floor:$('#eFloor').value.trim(),year:$('#eYear').value.trim(),walls:$('#eWalls').value.trim(),notes:$('#eNotes').value.trim(),status:st,
       photos:PH.map(function(p){return p.k?{k:p.k}:{s:p.s,b:p.b,t:p.t}})};
     if(!b.addr){toast('Укажите адрес или ориентир',1);$('#eAddr').focus();return}
-    if(ADMIN)b.agent_id=+$('#eAg').value;
+    if(ALLOBJ)b.agent_id=+$('#eAg').value;
     var btn=this;btn.disabled=true;
-    (isNew?api('POST','/listings',b):api('PUT','/listings/'+o.id,b)).then(function(){return load()}).then(function(){closeSheet();toast(isNew?'Объект добавлен':'Сохранено');vObjs()}).catch(function(e){if(e.message!=='auth')toast(e.message,1)}).then(function(){btn.disabled=false})};
+    (isNew?api('POST','/listings',b):api('PUT','/listings/'+o.id,b)).then(function(){return load()}).then(function(){closeSheet();var sv=LS.filter(function(l){return l.status==='pending'}).length;toast(!CAN('publish')&&st==='active'?'Отправлено на проверку руководителю':(isNew?'Объект добавлен':'Сохранено'));vObjs()}).catch(function(e){if(e.message!=='auth')toast(e.message,1)}).then(function(){btn.disabled=false})};
   if(!isNew)$('#eDel').onclick=function(){if(!confirm('Удалить объект «'+o.title+'» навсегда? Фото тоже удалятся. Если объект просто продан — лучше поставьте статус «Продан».'))return;
     api('DELETE','/listings/'+o.id).then(load).then(function(){closeSheet();toast('Объект удалён');vObjs()}).catch(function(e){if(e.message!=='auth')toast(e.message,1)})};
 }
@@ -407,10 +429,10 @@ function upload(file,kind){return loadImg(file).then(function(im){
 function vTeam(){
   var m=$('#main');
   m.innerHTML='<div class="ph"><h2>Риелторы</h2><button class="btn y" type="button" id="tAdd">+ Добавить риелтора</button></div>'+
-   '<div class="hint">У каждого риелтора свой кабинет: он добавляет и меняет только свои объекты, свой текст и фото и видит свою статистику. Тексты сайта и чужие объекты ему недоступны.</div>'+
+   '<div class="hint">У каждого свой кабинет. Нажмите на человека — можно выдать или закрыть доступ, сменить пароль'+(ADMIN?' и выбрать права: только свои объекты, с проверкой или без, все объекты, статистика, тексты сайта, добавление риелторов':'')+'.</div>'+
    '<div class="pl">'+AG.map(function(a){var n=LS.filter(function(l){return l.agent_id===a.id&&l.status==='active'}).length;
     return '<button class="pr2" type="button" data-id="'+a.id+'">'+avatar(a)+'<div class="i"><b>'+esc(a.name)+'</b><span>'+esc(a.title||'—')+' · объектов: '+n+'</span></div>'+
-     (a.role==='admin'?'<span class="bdg adm">Админ</span>':a.login?(a.active?'<span class="bdg">Кабинет</span>':'<span class="bdg off">Закрыт</span>'):'<span class="bdg off">Без кабинета</span>')+(a.visible?'':'<span class="bdg off">Скрыт</span>')+'</button>'}).join('')+'</div>';
+     (a.role==='admin'?'<span class="bdg adm">Админ</span>':a.login?(a.active?'<span class="bdg'+(roleLabel(a)==='Менеджер'?' adm':'')+'">'+roleLabel(a)+'</span>':'<span class="bdg off">Закрыт</span>'):'<span class="bdg off">Без кабинета</span>')+(a.visible?'':'<span class="bdg off">Скрыт</span>')+'</button>'}).join('')+'</div>';
   $('#tAdd').onclick=function(){editAgent(null)};
   $('.pl').onclick=function(e){var b=e.target.closest('[data-id]');if(b)editAgent(AG.filter(function(a){return a.id===+b.dataset.id})[0])};
 }
@@ -429,13 +451,17 @@ function editAgent(a){
    '<label class="f"><span>Логин</span><input id="aLogin" value="'+esc(a.login||'')+'" autocapitalize="none" spellcheck="false" placeholder="например: irina"><small>Латинские буквы и цифры. Пусто — без кабинета.</small></label>'+
    '<label class="f"><span>'+(isNew||!a.login?'Пароль':'Новый пароль')+'</span><div style="display:flex;gap:8px"><input id="aPass" style="flex:1" autocomplete="new-password" placeholder="'+(isNew||!a.login?'минимум 6 символов':'оставьте пустым, чтобы не менять')+'"><button class="btn sm gh" type="button" id="aGen">Создать</button></div></label>'+
    (self?'<div class="mut" style="margin-bottom:10px">Это ваш аккаунт администратора.</div>':
-   '<div class="seg" id="aRole"><button type="button" data-r="agent" class="'+(a.role!=='admin'?'on':'')+'">Риелтор — только своё</button><button type="button" data-r="admin" class="'+(a.role==='admin'?'on':'')+'">Администратор — всё</button></div>'+
+   (ADMIN?'<div class="sec">Права доступа</div><div class="prs">'+PRESETS.map(function(x,i){return '<button class="chip" type="button" data-pr="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
+     '<label class="perm"><input type="checkbox" id="aAdm"'+(a.role==='admin'?' checked':'')+'><span>Администратор — полный доступ ко всему<br><small class="mut" style="font-weight:500">Как у вас: все объекты, тексты, риелторы, права</small></span></label>'+
+     '<div id="aPerms">'+PERM.map(function(x){return '<label class="perm"><input type="checkbox" data-p="'+x[0]+'"'+(permsOf(a).indexOf(x[0])>=0?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'
+    :'<div class="mut" style="margin:8px 0 12px">Права доступа выдаёт администратор. Новый риелтор получает обычные права: свои объекты и свой сайт.</div>')+
    '<label class="sw">Доступ в кабинет включён<input type="checkbox" id="aAct"'+(a.active?' checked':'')+'></label>')+
    (!isNew&&a.slug?'<div class="sec">Личный сайт риелтора</div><div class="link"><span>'+esc(SITE+'agent.html?a='+a.slug)+'</span><button class="btn sm gh" type="button" data-copy="'+esc(SITE+'agent.html?a='+a.slug)+'">Копировать</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="aSite">Редактировать сайт риелтора</button><a class="btn sm gh" href="'+esc(SITE+'agent.html?a='+a.slug)+'" target="_blank" rel="noopener">Открыть</a></div>':''),
    '<button class="btn" type="button" id="aSave">Сохранить</button>'+(!isNew&&!self?'<button class="btn red" type="button" id="aDel" style="flex:0 0 auto">Удалить</button>':''));
-  var role=a.role;
   if($('#aSite'))$('#aSite').onclick=function(){siteSheet(a)};
-  if($('#aRole'))$('#aRole').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;role=b.dataset.r;$$('#aRole button').forEach(function(x){x.classList.toggle('on',x===b)})};
+  function syncAdm(){var on=$('#aAdm')&&$('#aAdm').checked;$$('#aPerms .perm').forEach(function(l){l.classList.toggle('dis',!!on);$('input',l).disabled=!!on})}
+  if($('#aAdm')){$('#aAdm').onchange=syncAdm;syncAdm()}
+  $$('[data-pr]').forEach(function(b){b.onclick=function(){var set=PRESETS[+b.dataset.pr][1];if($('#aAdm'))$('#aAdm').checked=false;$$('#aPerms input').forEach(function(i){i.checked=set.indexOf(i.dataset.p)>=0});syncAdm();toast('Права: '+PRESETS[+b.dataset.pr][0])}});
   $('#aGen').onclick=function(){var lg=$('#aLogin').value.trim();$('#aPass').value=genPass(lg?lg.charAt(0).toUpperCase()+lg.slice(1):'')};
   $('#aName').onblur=function(){if(isNew&&!$('#aLogin').value.trim()&&this.value.trim())$('#aLogin').value=translit(this.value.trim().split(/\s+/)[0])};
   $('#aPh').onclick=function(){pickFiles(1,function(f){toast('Загружаем фото…');upload(f[0],'a').then(function(r){photo=r.k;$('#aAv').innerHTML='<img class="av big" src="'+esc(r._u)+'" alt="">';toast('Фото загружено — не забудьте сохранить')}).catch(function(e){toast(e.message,1)})})};
@@ -443,7 +469,7 @@ function editAgent(a){
   $('#aSave').onclick=function(){
     var b={name:$('#aName').value.trim(),title:$('#aTitle').value.trim(),bio:$('#aBio').value.trim(),phone:$('#aPhone').value.trim(),ig:$('#aIg').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?].*$/,''),photo:photo,visible:$('#aVis').checked,sort:+$('#aSort').value||100,login:$('#aLogin').value.trim().toLowerCase()};
     var pw=$('#aPass').value.trim();if(pw)b.password=pw;
-    if(!self){b.role=role;b.active=$('#aAct').checked}
+    if(!self){b.active=$('#aAct').checked;if(ADMIN&&$('#aAdm')){b.role=$('#aAdm').checked?'admin':'agent';b.perms=$$('#aPerms input').filter(function(i){return i.checked}).map(function(i){return i.dataset.p})}}
     if(!b.name){toast('Укажите имя',1);return}
     if(b.login&&!pw&&(isNew||!a.login)){toast('Придумайте пароль или нажмите «Создать»',1);$('#aPass').focus();return}
     var btn=this;btn.disabled=true;
@@ -504,7 +530,7 @@ function bindRows(root){root.addEventListener('click',function(e){var b=e.target
 function readSite(){return{bio:$('#sBio').value.trim(),site:{spec:$('#sSpec').value.trim(),quote:$('#sQuote').value.trim(),exp:$('#sExp').value.trim(),deals:$('#sDeals').value.trim(),area:$('#sArea').value.trim(),steps:readRows('rSteps'),prices:readRows('rPrices'),reviews:readRows('rRev')}}}
 function vMySite(){var link=SITE+'agent.html?a='+ME.slug;
   $('#main').innerHTML='<div class="ph"><h2>Мой сайт</h2><a class="btn sm gh" href="'+esc(link)+'" target="_blank" rel="noopener">Открыть мой сайт</a></div>'+
-   '<div class="hint">Это ваш личный сайт: '+esc(link.replace(/^https?:\/\//,''))+'. Объекты добавляются во вкладке «'+(ADMIN?'Объекты':'Мои объекты')+'», фото и телефон — в «Мой профиль».</div>'+
+   '<div class="hint">Это ваш личный сайт: '+esc(link.replace(/^https?:\/\//,''))+'. Объекты добавляются во вкладке «'+(ALLOBJ?'Объекты':'Мои объекты')+'», фото и телефон — в «Мой профиль».</div>'+
    '<div id="sForm">'+siteForm(ME)+'</div><div style="position:sticky;bottom:12px;z-index:5"><button class="btn w" type="button" id="sSave" style="box-shadow:0 14px 30px -12px var(--acc)">Сохранить сайт</button></div>';
   bindRows($('#sForm'));
   $('#sSave').onclick=function(){var btn=this;btn.disabled=true;api('PUT','/me',readSite()).then(load).then(function(){toast('Сохранено — сайт уже обновился')}).catch(function(e){if(e.message!=='auth')toast(e.message,1)}).then(function(){btn.disabled=false})};
@@ -526,7 +552,7 @@ function vProfile(){
    '<div class="g2"><label class="f"><span>Телефон / WhatsApp</span><input id="pPhone" type="tel" value="'+esc(a.phone)+'"></label><label class="f"><span>Instagram</span><input id="pIg" value="'+esc(a.ig)+'" autocapitalize="none" placeholder="без @"></label></div>'+
    '<button class="btn" type="button" id="pSave">Сохранить</button></div>'+
    '<div class="card"><h3>Сменить пароль</h3><div class="g2"><label class="f"><span>Текущий пароль</span><input id="pOld" type="password" autocomplete="current-password"></label><label class="f"><span>Новый пароль</span><input id="pNew" type="password" autocomplete="new-password" placeholder="минимум 6 символов"></label></div><button class="btn gh" type="button" id="pPw">Сменить пароль</button></div>'+
-   '<div class="card"><h3>Аккаунт</h3><p class="mut" style="margin-bottom:10px">Логин: <b>'+esc(a.login)+'</b> · '+(ADMIN?'администратор — полный доступ к сайту':'риелтор — доступ только к своим объектам и профилю')+'</p><button class="btn red" type="button" id="pOut">Выйти</button></div>'+
+   '<div class="card"><h3>Аккаунт</h3><p class="mut" style="margin-bottom:10px">Логин: <b>'+esc(a.login)+'</b> · '+esc(roleLabel(ME).toLowerCase())+'</p><p class="mut" style="margin-bottom:10px">Ваши права: '+(ADMIN?'полный доступ ко всему':PERM.filter(function(x){return CAN(x[0])}).map(function(x){return x[1].toLowerCase()}).join('; ')||'только профиль')+'</p><button class="btn red" type="button" id="pOut">Выйти</button></div>'+
    '<div class="card promo"><h3>Хотите похожий сайт для бизнеса?</h3><p>Сайт, админка и личные кабинеты — под ключ. Напишите, сделаем быстро.</p><a class="btn y" href="https://wa.me/77476128411?text='+encodeURIComponent('Здравствуйте! Хочу похожий сайт для бизнеса (увидел в кабинете «Пятый Угол»).')+'" target="_blank" rel="noopener">8 747 612 84 11 · WhatsApp</a></div>';
   $('#pPh').onclick=function(){pickFiles(1,function(f){toast('Загружаем фото…');upload(f[0],'a').then(function(r){photo=r.k;$('#pAv').innerHTML='<img class="av big" src="'+esc(r._u)+'" alt="">';toast('Фото загружено — нажмите «Сохранить»')}).catch(function(e){toast(e.message,1)})})};
   $('#pSave').onclick=function(){var b={name:$('#pName').value.trim(),title:$('#pTitle').value.trim(),phone:$('#pPhone').value.trim(),ig:$('#pIg').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?].*$/,''),photo:photo};
