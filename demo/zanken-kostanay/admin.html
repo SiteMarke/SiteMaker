@@ -212,7 +212,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
   </div>
   <!-- TEAM -->
   <div class="pane" id="p-team">
-   <div class="hd"><div><h2 class="t">Сотрудники</h2><p class="mut" style="font-size:14px">У каждого свой личный кабинет и своя страница на сайте. Нажмите на сотрудника — можно выдать или закрыть доступ, сменить пароль и выбрать права.</p></div><button class="btn pr sm" id="tAdd">+ Добавить сотрудника</button></div>
+   <div class="hd"><div><h2 class="t">Сотрудники</h2><p class="mut" style="font-size:14px" id="tSub"></p></div><button class="btn pr sm" id="tAdd">+ Добавить сотрудника</button></div>
    <div class="tm" id="tList"></div>
   </div>
   <!-- CONTENT -->
@@ -281,7 +281,7 @@ function logout(){tok=null;try{localStorage.removeItem(LT)}catch(e){}$('#app').s
 var PERM=[['leads','Свои заявки: видеть и вести заявки, которые пришли ему'],['all_leads','Все заявки компании и передача заявок другим сотрудникам'],['stats_all','Статистика всей компании и всех сотрудников'],['mysite','Наполнять свою страницу на сайте: фото, должность, «о себе»'],['texts','Менять тексты сайта: услуги, цены, офисы, контакты'],['team','Добавлять сотрудников и выдавать им кабинеты']];
 var PRESETS=[['Юрист',['leads','mysite']],['Руководитель офиса',['leads','all_leads','stats_all','mysite','team']],['Контент-менеджер',['texts','mysite']]];
 var DEFP=['leads','mysite'];
-var ME=null,STAFF=[],ADMIN=false;
+var ME=null,STAFF=[],ADMIN=false,CAB=false;
 function CAN(p){return ADMIN||((ME&&ME.perms)||[]).indexOf(p)>=0}
 function permsOf(a){return a.role==='admin'?PERM.map(function(x){return x[0]}):(Array.isArray(a.perms)?a.perms:DEFP)}
 function roleLabel(a){if(a.role==='admin')return 'Администратор';var p=permsOf(a);if(p.indexOf('team')>=0||p.indexOf('all_leads')>=0||p.indexOf('stats_all')>=0)return 'Руководитель';if(p.indexOf('texts')>=0&&p.indexOf('leads')<0)return 'Контент';return 'Юрист'}
@@ -402,11 +402,15 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-copy
 function pickPhoto(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){if(i.files[0]){toast('Загружаем фото…');upload(i.files[0],1000).then(cb).catch(function(e){toast('Ошибка: '+e.message,1)})}};i.click()}
 
 /* ---------- сотрудники ---------- */
-function reloadMe(){return req('/me').then(function(r){ME=r.me;ADMIN=ME.role==='admin';STAFF=r.staff||[];$('#who').textContent=ME.name+' · '+roleLabel(ME);renderStaffFilter()})}
+function reloadMe(){return req('/me').then(function(r){ME=r.me;ADMIN=ME.role==='admin';STAFF=r.staff||[];CAB=!!r.cabinets;$('#who').textContent=ME.name+' · '+roleLabel(ME);renderStaffFilter()})}
+var CABTXT='Здравствуйте! Хочу подключить личные кабинеты сотрудникам на сайте ЮрЗаңКеңес.';
+function cabNote(){return '<div class="card wide" style="border-color:var(--brass)"><h4>Личные кабинеты сотрудников не подключены</h4><p class="mut" style="font-size:13.5px">Сейчас сотрудники показываются на сайте и получают обращения в WhatsApp, а все заявки видите вы. С кабинетами у каждого будет свой вход: свои заявки, своя статистика и своя страница, а вы выдаёте права.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn sm pr" target="_blank" rel="noopener" href="https://wa.me/77476128411?text='+encodeURIComponent(CABTXT)+'">Подключить кабинеты</a></div></div>'}
 function vTeam(){
- $('#tList').innerHTML=STAFF.length?STAFF.map(function(s){var off=!s.active||!s.login;
+ $('#tSub').textContent=CAB?'У каждого свой личный кабинет и своя страница на сайте. Нажмите на сотрудника — можно выдать или закрыть доступ, сменить пароль и выбрать права.':'Сотрудники показываются в офисах на сайте и на своих страницах. Нажмите на сотрудника, чтобы изменить имя, город, телефон, фото или текст «о себе».';
+ $('#tList').innerHTML=(CAB?'':cabNote())+(STAFF.length?STAFF.map(function(s){var off=!s.active||!s.login;
+  if(!CAB&&s.role!=='admin')return '<div class="mc" data-id="'+s.id+'" style="cursor:pointer">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.title||'—')+(s.city?' · '+esc(s.city):'')+(s.phone?' · '+esc(s.phone):'')+'</div></div><div class="ac"><span class="pill">Без кабинета</span>'+(s.visible?'':'<span class="pill">Скрыт с сайта</span>')+'</div></div>';
   return '<div class="mc'+(off?' off':'')+'" data-id="'+s.id+'" style="cursor:pointer">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.title||'—')+(s.city?' · '+esc(s.city):'')+(s.phone?' · '+esc(s.phone):'')+'</div><div class="mut" style="font-size:12px;margin-top:2px">'+(s.login?'логин: '+esc(s.login)+(s.last_login?' · заходил(а) '+when(s.last_login):' · ещё не заходил(а)'):'без кабинета')+'</div></div>'
-   +'<div class="ac"><span class="pill'+(s.role==='admin'?' adm':'')+'">'+(s.login?(s.active?roleLabel(s):'Доступ закрыт'):'Без кабинета')+'</span>'+(s.visible?'':'<span class="pill">Скрыт с сайта</span>')+'</div></div>'}).join(''):'<div class="empty">Пока никого нет.</div>'}
+   +'<div class="ac"><span class="pill'+(s.role==='admin'?' adm':'')+'">'+(s.login?(s.active?roleLabel(s):'Доступ закрыт'):'Без кабинета')+'</span>'+(s.visible?'':'<span class="pill">Скрыт с сайта</span>')+'</div></div>'}).join(''):'<div class="empty">Пока никого нет.</div>')}
 $('#tList').onclick=function(e){var c=e.target.closest('[data-id]');if(c)editStaff(STAFF.filter(function(s){return s.id===+c.dataset.id})[0])};
 $('#tAdd').onclick=function(){editStaff(null)};
 function editStaff(a){
@@ -419,7 +423,8 @@ function editStaff(a){
   '<div class="g2"><div><label class="f">Телефон / WhatsApp</label><input id="sPhone" type="tel" value="'+esc(a.phone)+'" placeholder="+7 700 000 00 00"></div><div><label class="f">Порядок (меньше — выше)</label><input id="sSort" type="number" value="'+(a.sort||100)+'"></div></div>'+
   '<label class="f">О себе (текст на личной странице)</label><textarea id="sBio" maxlength="2000" placeholder="Опыт, чем помогает клиентам">'+esc(a.bio)+'</textarea>'+
   '<label class="sw"><input type="checkbox" id="sVis"'+(a.visible?' checked':'')+'> Показывать на сайте (в офисе и на личной странице)</label>'+
-  '<div class="sec"><h4>Личный кабинет</h4><p class="h">Логин и пароль для входа в этот кабинет. Пустой логин — без кабинета.</p>'+
+  (!CAB&&!self?'<div class="sec"><h4>Личный кабинет</h4><p class="h">Личные кабинеты сотрудников пока не подключены. Сотрудник показывается на сайте и получает обращения в WhatsApp.</p><a class="btn sm pr" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/77476128411?text='+encodeURIComponent(CABTXT)+'">Подключить кабинеты</a></div>':'')+
+  (CAB||self?'<div class="sec"><h4>Личный кабинет</h4><p class="h">Логин и пароль для входа в этот кабинет. Пустой логин — без кабинета.</p>'+
   '<div class="g2"><div><label class="f">Логин</label><input id="sLogin" value="'+esc(a.login||'')+'" autocapitalize="none" spellcheck="false" placeholder="например: malik"></div>'+
   '<div><label class="f">'+(isNew||!a.login?'Пароль':'Новый пароль')+'</label><div style="display:flex;gap:8px"><input id="sPass" autocomplete="new-password" placeholder="'+(isNew||!a.login?'минимум 6 символов':'пусто — не менять')+'"><button class="btn sm" type="button" id="sGen">Создать</button></div></div></div>'+
   (self?'<p class="mut" style="font-size:13px;margin-top:14px">Это ваш аккаунт. Права администратора у вас остаются.</p>':
@@ -427,20 +432,20 @@ function editStaff(a){
      '<label class="perm"><input type="checkbox" id="sAdm"'+(a.role==='admin'?' checked':'')+'><span><b>Администратор</b> — полный доступ ко всему, как у руководителя</span></label>'+
      '<div id="sPerms">'+PERM.map(function(x){return '<label class="perm"><input type="checkbox" data-p="'+x[0]+'"'+(permsOf(a).indexOf(x[0])>=0?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div></div>'
     :'<p class="mut" style="font-size:13px;margin-top:14px">Права выдаёт администратор. Новый сотрудник получает обычные права: свои заявки и своя страница.</p>')+
-   '<label class="sw"><input type="checkbox" id="sAct"'+(a.active?' checked':'')+'> Доступ в кабинет включён</label>')+'</div>'+
+   '<label class="sw"><input type="checkbox" id="sAct"'+(a.active?' checked':'')+'> Доступ в кабинет включён</label>')+'</div>':'')+
   (!isNew&&a.slug?'<div class="sec"><h4>Личная страница</h4><div class="link"><span>'+esc(SITE+'lawyer.html?a='+a.slug)+'</span><button class="btn sm" type="button" data-copy="'+esc(SITE+'lawyer.html?a='+a.slug)+'">Копировать</button><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(SITE+'lawyer.html?a='+a.slug)+'">Открыть</a></div></div>':''),
   '<button class="btn pr" type="button" id="sSave">Сохранить</button>'+(!isNew&&!self?'<button class="btn wn" type="button" id="sDel">Удалить</button>':''));
  function syncAdm(){var on=$('#sAdm')&&$('#sAdm').checked;$$('#sPerms .perm').forEach(function(l){l.classList.toggle('dis',!!on);$('input',l).disabled=!!on})}
  if($('#sAdm')){$('#sAdm').onchange=syncAdm;syncAdm()}
  $$('[data-pr]').forEach(function(b){b.onclick=function(){var set=PRESETS[+b.dataset.pr][1];if($('#sAdm'))$('#sAdm').checked=false;$$('#sPerms input').forEach(function(i){i.checked=set.indexOf(i.dataset.p)>=0});syncAdm();toast('Права: '+PRESETS[+b.dataset.pr][0])}});
- $('#sGen').onclick=function(){var lg=$('#sLogin').value.trim();$('#sPass').value=genPass(lg?lg.charAt(0).toUpperCase()+lg.slice(1):'')};
- $('#sName').onblur=function(){if(isNew&&!$('#sLogin').value.trim()&&this.value.trim())$('#sLogin').value=translit(this.value.trim().split(/\s+/)[0])};
+ if($('#sGen'))$('#sGen').onclick=function(){var lg=$('#sLogin').value.trim();$('#sPass').value=genPass(lg?lg.charAt(0).toUpperCase()+lg.slice(1):'')};
+ $('#sName').onblur=function(){if(isNew&&$('#sLogin')&&!$('#sLogin').value.trim()&&this.value.trim())$('#sLogin').value=translit(this.value.trim().split(/\s+/)[0])};
  $('#sPh').onclick=function(){pickPhoto(function(u){photo=u;$('#sPv').innerHTML='<img src="'+esc(u)+'" alt="">';$('#sPhRm').style.display='';toast('Фото загружено — нажмите «Сохранить»')})};
  $('#sPhRm').onclick=function(){photo='';$('#sPv').textContent=ini($('#sName').value);this.style.display='none'};
  $('#sSave').onclick=function(){
-  var b={name:$('#sName').value.trim(),title:$('#sTitle').value.trim(),city:$('#sCity').value.trim(),phone:$('#sPhone').value.trim(),bio:$('#sBio').value.trim(),photo:photo,visible:$('#sVis').checked,sort:+$('#sSort').value||100,login:$('#sLogin').value.trim().toLowerCase()};
-  var pw=$('#sPass').value.trim();if(pw)b.password=pw;
-  if(!self){if($('#sAct'))b.active=$('#sAct').checked;if(ADMIN&&$('#sAdm')){b.role=$('#sAdm').checked?'admin':'staff';b.perms=$$('#sPerms input').filter(function(i){return i.checked}).map(function(i){return i.dataset.p})}}
+  var b={name:$('#sName').value.trim(),title:$('#sTitle').value.trim(),city:$('#sCity').value.trim(),phone:$('#sPhone').value.trim(),bio:$('#sBio').value.trim(),photo:photo,visible:$('#sVis').checked,sort:+$('#sSort').value||100};
+  var pw='';if($('#sLogin')){b.login=$('#sLogin').value.trim().toLowerCase();pw=$('#sPass').value.trim();if(pw)b.password=pw}
+  if(!self&&CAB){if($('#sAct'))b.active=$('#sAct').checked;if(ADMIN&&$('#sAdm')){b.role=$('#sAdm').checked?'admin':'staff';b.perms=$$('#sPerms input').filter(function(i){return i.checked}).map(function(i){return i.dataset.p})}}
   if(!b.name){toast('Укажите имя',1);return}
   if(b.login&&!pw&&(isNew||!a.login)){toast('Придумайте пароль или нажмите «Создать»',1);$('#sPass').focus();return}
   var btn=this;btn.disabled=true;
