@@ -11,14 +11,14 @@ BASE = CFG['base'].rstrip('/'); SLUG = CFG['slug']
 DEMO = os.path.join(ROOT, 'demo', SLUG); os.makedirs(DEMO + '/g', exist_ok=True); os.makedirs(DEMO + '/i', exist_ok=True)
 S = requests.Session(); S.headers.update(UA)
 def get(u):
-    for t in range(3):
+    for t in range(4):
         try:
             r = S.get(u, timeout=60)
-            if r.ok: return r
+            if r.ok: time.sleep(CFG.get('delay', 1.5)); return r
             print('HTTP', r.status_code, u)
+            time.sleep(40 if r.status_code == 429 else 3)
         except Exception as e:
-            print('ERR', u, e)
-        time.sleep(2)
+            print('ERR', u, e); time.sleep(3)
 def save_img(data, dst, n):
     im = Image.open(io.BytesIO(data)).convert('RGB')
     if im.width > 1280: im = im.resize((1280, round(im.height * 1280 / im.width)), Image.LANCZOS)
@@ -26,10 +26,16 @@ def save_img(data, dst, n):
     for sfx, w in (('-s', 600), ('-t', 160)):
         im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{dst}/{n}{sfx}.webp', 'WEBP', quality=76, method=5)
 # raw files (logo etc.)
+PREV = {}
+try:
+    for x in json.load(open(os.path.join(ROOT, '_tools/site_import_out.json'), encoding='utf-8')): PREV[x['url']] = x
+except Exception: pass
 for path, url in CFG.get('raw', {}).items():
+    if os.path.exists(os.path.join(ROOT, path)): continue
     r = get(url)
     if r: open(os.path.join(ROOT, path), 'wb').write(r.content); print('raw', path, len(r.content))
 for name, url in CFG.get('team', {}).items():
+    if os.path.exists(f'{DEMO}/i/{name}.webp'): continue
     r = get(url)
     if r:
         im = Image.open(io.BytesIO(r.content)).convert('RGB'); w = 480
@@ -53,7 +59,10 @@ for p in range(1, 8):
 print('total listings', len(urls))
 LABELS = ['Количество комнат', 'Общая площадь', 'Площадь', 'Этажность', 'Этаж', 'Всего этажей', 'Материал', 'Год постройки', 'Торг', 'Адрес', 'Район', 'Площадь участка', 'Участок', 'Стоимость', 'Цена', 'Состояние', 'Отопление']
 out = []
+urls = urls[:CFG.get('max', 40)]
 for u in urls:
+    if u in PREV and PREV[u].get('n'):
+        out.append(PREV[u]); continue
     r = get(u)
     if not r: continue
     soup = BeautifulSoup(r.text, 'html.parser')

@@ -1,7 +1,19 @@
-{"slug":"vash-shans-semey","base":"https://xn--80aeci4bhthb.kz","list":"/nedvizhimost/",
-"raw":{"demo/vash-shans-semey/i/logo.svg":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2024/12/vector-6.svg"},
-"team":{"anar":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-10-15-v-13.24.46_24e02f44-498x1024.jpg",
-"nurgul-a":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-10-15-v-13.18.43_1a3d311b-768x1024.jpg",
-"asel":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/foto-asel-770x1024.jpg",
-"erasyl":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-04-08-v-15.00.51_17936b0d-575x1024.jpg",
-"almira":"https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/whatsapp-image-2026-01-20-at-13.31.14-768x1024.jpeg"}}
+{
+ "slug": "vash-shans-semey",
+ "base": "https://xn--80aeci4bhthb.kz",
+ "list": "/nedvizhimost/",
+ "raw": {
+  "demo/vash-shans-semey/i/logo.svg": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2024/12/vector-6.svg"
+ },
+ "team": {
+  "anar": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-10-15-v-13.24.46_24e02f44-498x1024.jpg",
+  "nurgul-a": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-10-15-v-13.18.43_1a3d311b-768x1024.jpg",
+  "asel": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/foto-asel-770x1024.jpg",
+  "erasyl": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/izobrazhenie-whatsapp-2025-04-08-v-15.00.51_17936b0d-575x1024.jpg",
+  "almira": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/whatsapp-image-2026-01-20-at-13.31.14-768x1024.jpeg",
+  "nurgul-s": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/envelopesimple.png",
+  "natalya": "https://xn--80aeci4bhthb.kz/wp-content/uploads/2025/02/envelopesimple-3.png"
+ },
+ "max": 40,
+ "delay": 3
+}
