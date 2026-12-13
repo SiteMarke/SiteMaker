@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<script>if(/^(www\.)?sitemakerkz\.com$/.test(location.hostname)){location.replace("https://5ugol.com"+location.pathname.replace(/^\/demo\/pyatyi-ugol-uralsk/,"")+location.search+location.hash)}</script>
 <title>Пятый Угол — агентство недвижимости в Уральске. Быстро продаём и подбираем жильё</title>
 <meta name="description" content="Агентство недвижимости «Пятый Угол» в Уральске. Оцениваем квартиру по рынку, продаём в короткие сроки и сопровождаем сделку от начала до конца. Руководитель — риелтор высшей категории Артём.">
 <meta property="og:title" content="Пятый Угол — агентство недвижимости в Уральске. Быстро продаём и подбираем жильё">
 <meta property="og:description" content="Агентство недвижимости «Пятый Угол» в Уральске. Оцениваем квартиру по рынку, продаём в короткие сроки и сопровождаем сделку от начала до конца. Руководитель — риелтор высшей категории Артём.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://sitemakerkz.com/demo/pyatyi-ugol-uralsk/">
+<meta property="og:url" content="https://5ugol.com/">
+<link rel="canonical" href="https://5ugol.com/">
 
 <meta name="theme-color" content="#12142f">
 <style>
@@ -193,7 +194,6 @@ a.tm{color:inherit;text-decoration:none}
 </style>
 </head>
 <body class="n-realty">
-<div class="demo">Демо-сайт для «Пятый Угол» от <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a> · фото, цены и тексты меняются в админ-панели</div>
 <header id="hd"><div class="wrap hd"><a href="#" class="logo"><b>Пятый Угол</b><span>агентство недвижимости</span></a>
 <nav id="nav"><a href="#objects">Объекты</a><a href="#services">Услуги</a><a href="#team">Команда</a><a href="#pick">Подбор</a><a href="#mortgage">Ипотека</a><a href="#contacts">Контакты</a></nav>
 <div class="hact"><a class="hph" href="tel:+77754979223">+7 775 497 92 23</a><a class="btn sm" href="#" data-wa><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.1.2 2 3 4.8 4.2 1.8.8 2.5.8 3.4.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg><span>Написать</span></a><button class="burger" type="button" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
@@ -238,7 +238,7 @@ a.tm{color:inherit;text-decoration:none}
 <div id="lb"><button class="x" aria-label="Закрыть">×</button><button class="pv" aria-label="Назад">‹</button><img alt=""><button class="nx" aria-label="Вперёд">›</button></div>
 <div id="toast"></div>
 <script>
-var WA="77754979223",NAME="Пятый Угол",PU_API=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('pu_api'))||"https://pu-api.pyatyi-ugol.workers.dev";
+var WA="77754979223",NAME="Пятый Угол",PU_API=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('pu_api'))||"https://api.5ugol.com";
 function puHit(k,a,l){try{fetch(PU_API+'/hit',{method:'POST',body:JSON.stringify({k:k,a:a||0,l:l||0}),keepalive:true}).catch(function(){})}catch(e){}}
 function wa(t,num,a,l){puHit('wa',a,l);window.open('https://wa.me/'+(num||WA)+'?text='+encodeURIComponent(t),'_blank','noopener')}
 document.addEventListener('click',function(e){var a=e.target.closest('a[href^="tel:"]');if(a)puHit('call',+(a.dataset.ca||0))},true);
