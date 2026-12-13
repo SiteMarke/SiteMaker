@@ -263,7 +263,7 @@ function editor(o) {
   loadLeaflet().then((L) => {
     const has = F.lat.value && F.lng.value;
     const m = L.map($('#pmap', d)).setView(has ? [+F.lat.value, +F.lng.value] : [51.2333, 51.37], has ? 16 : 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap, © CARTO' }).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     let mk = has ? L.marker([+F.lat.value, +F.lng.value]).addTo(m) : null;
     m.on('click', (e) => { F.lat.value = e.latlng.lat.toFixed(6); F.lng.value = e.latlng.lng.toFixed(6); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); dirty = true; });
     $('#clrpt', d).addEventListener('click', () => { F.lat.value = ''; F.lng.value = ''; if (mk) { m.removeLayer(mk); mk = null; } dirty = true; });

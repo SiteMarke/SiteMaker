@@ -527,8 +527,7 @@ function loadLeaflet() {
   return LF;
 }
 function tiles(L, m) {
-  const dark = S.theme === 'dark';
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap, © CARTO' }).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
 }
 async function drawSearchMap(res) {
   const el = $('#smap'); if (!el) return;

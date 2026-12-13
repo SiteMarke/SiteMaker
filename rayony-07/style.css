@@ -520,3 +520,5 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .ava.big{width:76px;height:76px;font-size:28px}
 @media (max-width:420px){.hide-s{display:none}}
 @media (max-width:480px){.vtog button span{display:none}.vtog button{padding:0 10px}}
+[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+.leaflet-control-attribution{font-size:10px!important}
