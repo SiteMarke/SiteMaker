@@ -1,0 +1,23 @@
+name: site-import
+on:
+  push:
+    paths: ['_tools/site_import.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: site-import
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests pillow beautifulsoup4
+      - run: python -u _tools/site_import.py
+      - run: |
+          git config user.name "sitemaker-bot"
+          git config user.email "bot@sitemakerkz.com"
+          git add -A demo _tools/site_import_out.json
+          git diff --cached --quiet || (git commit -m "Импорт сайта клиента: объекты и фото" && git pull --rebase && git push)
