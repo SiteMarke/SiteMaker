@@ -151,11 +151,37 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
 .cpane{padding-bottom:90px}
 .cpane .intro{max-width:860px;margin-bottom:14px}
 .lgo{width:84px;margin:0 auto 10px;display:block}.br img{width:40px;height:auto}
+
+.kpi.ro div{cursor:default}.kpi.ro div:hover{border-color:var(--line)}
+.card.wide{max-width:none}
+.chart{display:flex;align-items:flex-end;gap:3px;height:190px;padding:8px 0 24px;margin-top:10px;border-bottom:1px solid var(--line)}
+.chart>div{flex:1;height:100%;display:flex;align-items:flex-end;gap:1px;position:relative;min-width:0}
+.chart i{flex:1;background:var(--brass);min-height:1px;border-radius:2px 2px 0 0}
+.chart i.w{background:var(--ok)}.chart i.l{background:#4a8fd8}
+.chart small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+.leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--brass);margin-right:6px;vertical-align:-1px}.leg i.w{background:var(--ok)}.leg i.l{background:#4a8fd8}
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.tbl .n{text-align:right;white-space:nowrap}
+.mini{display:flex;align-items:center;gap:10px}
+.av.sm{width:36px;height:36px;font-size:13px}
+.perm{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.perm input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--brass)}
+.perm.dis{opacity:.45}
+.link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--p);border:1px solid var(--line);padding:10px 12px;margin-top:10px}
+.link span{flex:1;min-width:200px;font-size:13px;word-break:break-all;color:var(--mut)}
+.pill.adm{background:var(--brass);color:#111}
+.mc .pill{background:var(--p2);border:1px solid var(--line);color:var(--ink)}.mc .pill.adm{background:var(--brass);border-color:var(--brass);color:#111}
+#who{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="login"><form class="lg" id="lgf">
- <div class="lgo"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="3.5" transform="rotate(45 24 24)" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15.5" y="15.5" width="17" height="17" rx="2" transform="rotate(45 24 24)" fill="#ffd21a" stroke="#111" stroke-width="2"/></svg></div><h1>Вход в админку</h1><p class="mut" style="font-size:14px">ЮрЗаңКеңес · заявки, тексты, цены, офисы</p>
+ <div class="lgo"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="3.5" transform="rotate(45 24 24)" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15.5" y="15.5" width="17" height="17" rx="2" transform="rotate(45 24 24)" fill="#ffd21a" stroke="#111" stroke-width="2"/></svg></div><h1>Вход в админку</h1><p class="mut" style="font-size:14px">ЮрЗаңКеңес · личный кабинет сотрудника</p>
+ <label class="f">Логин</label><input id="lgn" autocomplete="username" autocapitalize="none" spellcheck="false" required>
  <label class="f">Пароль</label><input type="password" id="pw" autocomplete="current-password" required>
  <button class="btn pr" style="width:100%;margin-top:16px" id="lgb">Войти</button>
  <div class="err" id="lge"></div>
@@ -163,21 +189,32 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
 
 <div id="app">
  <div class="top"><div class="w">
-  <a class="br" href="./" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="3.5" transform="rotate(45 24 24)" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15.5" y="15.5" width="17" height="17" rx="2" transform="rotate(45 24 24)" fill="#ffd21a" stroke="#111" stroke-width="2"/></svg><span><b>ЮрЗаңКеңес</b><small>админка и CRM</small></span></a>
-  <div class="tabs" id="tabs"><button data-p="crm" class="on">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="home">Главная</button><button data-p="price">Услуги и цены</button><button data-p="off">Офисы</button><button data-p="sec">Разделы</button><button data-p="cont">Контакты</button><button data-p="set">Настройки</button></div>
+  <a class="br" href="./" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="3.5" transform="rotate(45 24 24)" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15.5" y="15.5" width="17" height="17" rx="2" transform="rotate(45 24 24)" fill="#ffd21a" stroke="#111" stroke-width="2"/></svg><span><b>ЮрЗаңКеңес</b><small id="who">кабинет</small></span></a>
+  <div class="tabs" id="tabs"><button data-p="crm" data-need="leads">Заявки<span class="cnt" id="newCnt" style="display:none"></span></button><button data-p="stats">Статистика</button><button data-p="team" data-need="team">Сотрудники</button><button data-p="home" data-need="texts">Главная</button><button data-p="price" data-need="texts">Услуги и цены</button><button data-p="off" data-need="texts">Офисы</button><button data-p="sec" data-need="texts">Разделы</button><button data-p="cont" data-need="texts">Контакты</button><button data-p="me">Мой профиль</button><button data-p="set">Настройки</button></div>
  </div></div>
 
  <div class="w">
   <!-- CRM -->
-  <div class="pane on" id="p-crm">
-   <div class="hd"><div><h2 class="t">Заявки клиентов</h2><p class="mut" style="font-size:14px">Все заявки с сайта. Звонки и обращения из WhatsApp можно добавить вручную.</p></div>
+  <div class="pane" id="p-crm">
+   <div class="hd"><div><h2 class="t">Заявки клиентов</h2><p class="mut" style="font-size:14px" id="crmSub">Заявки с сайта. Звонки и обращения из WhatsApp можно добавить вручную.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addLead">+ Добавить заявку</button><button class="btn sm ghost" id="csv">Скачать Excel (CSV)</button><button class="btn sm ghost" id="rf">Обновить</button></div></div>
    <div class="kpi" id="kpi"></div>
-   <div class="tool"><input id="q" placeholder="Поиск: имя, телефон, текст заявки"><select id="fLaw"><option value="">Все услуги</option></select></div>
+   <div class="tool"><input id="q" placeholder="Поиск: имя, телефон, текст заявки"><select id="fLaw"><option value="">Все услуги</option></select><select id="fStaff" style="display:none"></select></div>
    <div class="fl" id="fSt"></div>
    <div class="leads" id="leads"><div class="empty">Загрузка…</div></div>
   </div>
 
+  <!-- STATS -->
+  <div class="pane" id="p-stats">
+   <div class="hd"><div><h2 class="t">Статистика</h2><p class="mut" style="font-size:14px" id="stSub">Посещения сайта, нажатия на WhatsApp и звонки, заявки.</p></div><div class="fl" id="sDays" style="margin:0"></div></div>
+   <div class="tool" id="sTool" style="display:none"><select id="sStaff"></select></div>
+   <div id="sBody"><div class="empty">Загрузка…</div></div>
+  </div>
+  <!-- TEAM -->
+  <div class="pane" id="p-team">
+   <div class="hd"><div><h2 class="t">Сотрудники</h2><p class="mut" style="font-size:14px">У каждого свой личный кабинет и своя страница на сайте. Нажмите на сотрудника — можно выдать или закрыть доступ, сменить пароль и выбрать права.</p></div><button class="btn pr sm" id="tAdd">+ Добавить сотрудника</button></div>
+   <div class="tm" id="tList"></div>
+  </div>
   <!-- CONTENT -->
   <div class="pane cpane" id="p-home">
    <div class="hd"><div><h2 class="t">Главный экран</h2><p class="mut" style="font-size:14px">Заголовок, цифры, карточка «Что сделать сразу после ДТП» и то, как сайт выглядит в Google. Нажмите на блок, чтобы открыть.</p></div><a class="btn sm ghost" href="./" target="_blank" rel="noopener">Открыть сайт</a></div>
@@ -188,7 +225,7 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
    <div id="c-price"><div class="empty">Загрузка…</div></div>
   </div>
   <div class="pane cpane" id="p-off">
-   <div class="hd"><div><h2 class="t">Офисы и сотрудники</h2><p class="mut" style="font-size:14px">Города, адреса и юристы с телефонами. Заявка из формы уходит в WhatsApp первому сотруднику выбранного города.</p></div><a class="btn sm ghost" href="./#offices" target="_blank" rel="noopener">Открыть сайт</a></div>
+   <div class="hd"><div><h2 class="t">Офисы и сотрудники</h2><p class="mut" style="font-size:14px">Города, адреса и ссылки на 2ГИС. Сотрудники в офисах показываются из вкладки «Сотрудники» (по городу). Заявка из формы приходит первому сотруднику выбранного города.</p></div><a class="btn sm ghost" href="./#offices" target="_blank" rel="noopener">Открыть сайт</a></div>
    <div id="c-off"><div class="empty">Загрузка…</div></div>
   </div>
   <div class="pane cpane" id="p-sec">
@@ -198,6 +235,12 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
   <div class="pane cpane" id="p-cont">
    <div class="hd"><div><h2 class="t">Контакты</h2><p class="mut" style="font-size:14px">Главный телефон и WhatsApp, адрес, график, карта, рейтинг и Instagram — меняются на всём сайте сразу.</p></div><a class="btn sm ghost" href="./#contacts" target="_blank" rel="noopener">Открыть сайт</a></div>
    <div id="c-cont"><div class="empty">Загрузка…</div></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="pane" id="p-me">
+   <div class="hd"><div><h2 class="t">Мой профиль</h2><p class="mut" style="font-size:14px">Ваши данные на сайте: в карточке офиса и на вашей личной странице.</p></div><a class="btn sm ghost" id="meLink" href="./" target="_blank" rel="noopener">Моя страница на сайте</a></div>
+   <div id="meBody"></div>
   </div>
 
   <!-- SETTINGS -->
@@ -214,38 +257,62 @@ h2.t{font:400 30px var(--F);text-transform:uppercase;letter-spacing:.02em}
  </div>
 </div>
 <div id="savebar"><span>Есть несохранённые изменения</span><button class="btn pr" id="saveAll">Сохранить изменения</button></div>
+<div class="sheet" id="sheet"><div class="ed"><div class="edh"><b id="shT"></b><button class="btn sm ghost" type="button" data-close>Закрыть</button></div><div class="edb" id="shB"></div><div class="edf" id="shF"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 (function(){'use strict';
-var API='https://zanken-api.tamerlankajrolla2.workers.dev',LT='zk_admin_tok';try{var _o=localStorage.getItem('zk_api');if(_o&&/^http:\/\/localhost/.test(_o))API=_o}catch(e){}
-var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var API='https://zanken-api.tamerlankajrolla2.workers.dev',LT='zk_staff_tok';try{var _o=localStorage.getItem('zk_api');if(_o&&/^http:\/\/localhost/.test(_o))API=_o}catch(e){}
+var SITE=location.href.replace(/[#?].*$/,'').replace(/admin\.html$/,'');
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function ini(n){return String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()}
+function ini(n){return String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'?'}
+function num(n){return String(n||0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 var tok=null;try{tok=JSON.parse(localStorage.getItem(LT)||'null')}catch(e){}
 function authed(){return tok&&tok.token&&tok.exp>Date.now()}
 var tt;function toast(m,bad){var t=$('#toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)}
-function req(path,o){o=o||{};var h={};if(o.json!==false&&o.body!==undefined&&!(o.body instanceof Blob))h['Content-Type']='application/json';if(o.type)h['Content-Type']=o.type;if(authed())h.Authorization='Bearer '+tok.token;
+function req(path,o){o=o||{};var h={};if(o.body!==undefined&&!(o.body instanceof Blob))h['Content-Type']='application/json';if(o.type)h['Content-Type']=o.type;if(authed())h.Authorization='Bearer '+tok.token;
  var b=o.body;if(b!==undefined&&typeof b!=='string'&&!(b instanceof Blob))b=JSON.stringify(b);
  return fetch(API+path,{method:o.method||'GET',headers:h,body:b,cache:'no-store'}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
   if(r.status===401&&path!=='/login'){logout();toast('Вход истёк — войдите снова',1);throw new Error('401')}
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d})})}
 function logout(){tok=null;try{localStorage.removeItem(LT)}catch(e){}$('#app').style.display='none';$('#login').style.display='grid'}
 
-/* ---------- login ---------- */
+/* ---------- права ---------- */
+var PERM=[['leads','Свои заявки: видеть и вести заявки, которые пришли ему'],['all_leads','Все заявки компании и передача заявок другим сотрудникам'],['stats_all','Статистика всей компании и всех сотрудников'],['mysite','Наполнять свою страницу на сайте: фото, должность, «о себе»'],['texts','Менять тексты сайта: услуги, цены, офисы, контакты'],['team','Добавлять сотрудников и выдавать им кабинеты']];
+var PRESETS=[['Юрист',['leads','mysite']],['Руководитель офиса',['leads','all_leads','stats_all','mysite','team']],['Контент-менеджер',['texts','mysite']]];
+var DEFP=['leads','mysite'];
+var ME=null,STAFF=[],ADMIN=false;
+function CAN(p){return ADMIN||((ME&&ME.perms)||[]).indexOf(p)>=0}
+function permsOf(a){return a.role==='admin'?PERM.map(function(x){return x[0]}):(Array.isArray(a.perms)?a.perms:DEFP)}
+function roleLabel(a){if(a.role==='admin')return 'Администратор';var p=permsOf(a);if(p.indexOf('team')>=0||p.indexOf('all_leads')>=0||p.indexOf('stats_all')>=0)return 'Руководитель';if(p.indexOf('texts')>=0&&p.indexOf('leads')<0)return 'Контент';return 'Юрист'}
+function sName(id){var s=STAFF.filter(function(x){return x.id===id})[0];return s?s.name:''}
+function avatar(a,cls){return '<span class="av'+(cls?' '+cls:'')+'">'+(a&&a.photo?'<img src="'+esc(a.photo)+'" alt="">':esc(ini(a&&a.name)))+'</span>'}
+function digits(p){var x=String(p||'').replace(/\D/g,'');if(x.length===11&&x[0]==='8')x='7'+x.slice(1);if(x.length===10)x='7'+x;return x}
+function genPass(n){var c='abcdefghjkmnpqrstuvwxyz23456789',s='',r=new Uint32Array(6);crypto.getRandomValues(r);for(var i=0;i<6;i++)s+=c[r[i]%c.length];return (n?String(n).replace(/[^A-Za-z]/g,'').slice(0,10):'Zk')+'-'+s}
+function translit(t){var m={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya',ә:'a',ғ:'g',қ:'k',ң:'n',ө:'o',ұ:'u',ү:'u',һ:'h',і:'i'};return String(t).toLowerCase().split('').map(function(c){return m[c]!=null?m[c]:c}).join('').replace(/[^a-z0-9]+/g,'').slice(0,20)}
+
+/* ---------- вход ---------- */
 $('#lgf').onsubmit=function(e){e.preventDefault();var b=$('#lgb');b.disabled=true;$('#lge').textContent='';
- req('/login',{method:'POST',body:{password:$('#pw').value}}).then(function(d){tok=d;try{localStorage.setItem(LT,JSON.stringify(d))}catch(e){}start()})
- .catch(function(err){$('#lge').textContent=err.message==='bad_password'?'Неверный пароль':'Не удалось войти: '+err.message}).then(function(){b.disabled=false})};
+ req('/login',{method:'POST',body:{login:$('#lgn').value.trim(),password:$('#pw').value}}).then(function(d){tok=d;try{localStorage.setItem(LT,JSON.stringify(d))}catch(e){}$('#pw').value='';start()})
+ .catch(function(err){$('#lge').textContent=err.message==='bad_password'?'Неверный логин или пароль':'Не удалось войти: '+err.message}).then(function(){b.disabled=false})};
 $('#out').onclick=logout;
 
-/* ---------- tabs ---------- */
-$('#tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});$$('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p)});window.scrollTo(0,0)};
+/* ---------- вкладки ---------- */
+var TAB='';
+function go(p){TAB=p;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.p===p)});$$('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p)});window.scrollTo(0,0);
+ try{localStorage.setItem('zk_tab',p)}catch(e){}
+ if(p==='stats')vStats();if(p==='team')vTeam();if(p==='me')vMe()}
+$('#tabs').onclick=function(e){var b=e.target.closest('button');if(b)go(b.dataset.p)};
+function setupTabs(){$$('#tabs button').forEach(function(b){var n=b.dataset.need;var ok=!n||(n==='leads'?(CAN('leads')||CAN('all_leads')):CAN(n));b.style.display=ok?'':'none'})}
+function firstTab(){var w='';try{w=localStorage.getItem('zk_tab')||''}catch(e){}var vis=$$('#tabs button').filter(function(b){return b.style.display!=='none'}).map(function(b){return b.dataset.p});return vis.indexOf(w)>=0?w:vis[0]}
 
-/* ---------- data ---------- */
+/* ---------- данные сайта ---------- */
 var D=null,dataCbs=[];
 function defaults(d,f){if(!f)return d;Object.keys(f).forEach(function(k){var a=f[k];if(d[k]===undefined||d[k]===null)d[k]=a;else if(a&&typeof a==='object'&&!Array.isArray(a)&&typeof d[k]==='object'&&!Array.isArray(d[k]))Object.keys(a).forEach(function(j){if(d[k][j]===undefined)d[k][j]=a[j]})});return d}
 function loadData(){var F=fetch('data/site.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return {}});return req('/data').then(function(j){return F.then(function(f){return (j&&j.data)?defaults(j.data,f):f})}).then(function(d){d=d||{};d.settings=d.settings||{};D=d;renderTopics();return d})}
 function renderTopics(){var fl=$('#fLaw'),v=fl.value,t=((D.spec||{}).items||[]).map(function(x){return x.t}).concat(['Другое']);fl.innerHTML='<option value="">Все услуги</option>'+t.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');fl.value=v}
 function saveData(){return req('/data',{method:'PUT',body:JSON.stringify(D)})}
+function cities(){var c=((D&&D.offices||{}).items||[]).map(function(o){return o.city}).filter(Boolean);STAFF.forEach(function(s){if(s.city&&c.indexOf(s.city)<0)c.push(s.city)});return c}
 
 /* ---------- CRM ---------- */
 var ST=[['new','Новая'],['work','В работе'],['meet','Консультация назначена'],['deal','Договор заключён'],['done','Завершено'],['lost','Отказ']];
@@ -253,57 +320,173 @@ var STN={};ST.forEach(function(s){STN[s[0]]=s[1]});
 var L=[],fS='',seen={};try{seen=JSON.parse(localStorage.getItem('zk_seen')||'{}')}catch(e){}
 function when(ts){var d=new Date(ts),n=new Date(),p=function(x){return String(x).padStart(2,'0')};var t=p(d.getHours())+':'+p(d.getMinutes());
  if(d.toDateString()===n.toDateString())return 'сегодня, '+t;var y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return 'вчера, '+t;return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+', '+t}
-function digits(p){var x=String(p||'').replace(/\D/g,'');if(x.length===11&&x[0]==='8')x='7'+x.slice(1);if(x.length===10)x='7'+x;return x}
-function loadLeads(){return req('/leads?limit=1000').then(function(j){L=j.leads||[];renderLeads()}).catch(function(e){if(e.message!=='401')$('#leads').innerHTML='<div class="empty">Не удалось загрузить заявки: '+esc(e.message)+'</div>'})}
+function loadLeads(){if(!(CAN('leads')||CAN('all_leads')))return Promise.resolve();return req('/leads?limit=1000').then(function(j){L=j.leads||[];renderLeads()}).catch(function(e){if(e.message!=='401')$('#leads').innerHTML='<div class="empty">Не удалось загрузить заявки: '+esc(e.message)+'</div>'})}
+function renderStaffFilter(){var f=$('#fStaff');if(!CAN('all_leads')){f.style.display='none';return}var v=f.value;f.style.display='';
+ f.innerHTML='<option value="">Все сотрудники</option><option value="0">Не назначены</option>'+STAFF.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+(s.city?' · '+esc(s.city):'')+'</option>'}).join('');f.value=v}
 function renderKpi(){var c={};ST.forEach(function(s){c[s[0]]=0});L.forEach(function(l){c[l.status]=(c[l.status]||0)+1});
  var m=new Date();m.setDate(1);m.setHours(0,0,0,0);var month=L.filter(function(l){return l.created>=m.getTime()}).length;
  $('#kpi').innerHTML='<div data-s=""'+(fS===''?' class="on"':'')+'><b>'+L.length+'</b><span>всего · '+month+' за этот месяц</span></div>'+[['new','новых'],['work','в работе'],['meet','консультаций'],['deal','договоров']].map(function(k){return '<div data-s="'+k[0]+'"'+(fS===k[0]?' class="on"':'')+'><b>'+c[k[0]]+'</b><span>'+k[1]+'</span></div>'}).join('');
  var n=c['new'];$('#newCnt').style.display=n?'':'none';$('#newCnt').textContent=n;
  $('#fSt').innerHTML='<button data-s=""'+(fS===''?' class="on"':'')+'>Все</button>'+ST.map(function(s){return '<button data-s="'+s[0]+'"'+(fS===s[0]?' class="on"':'')+'>'+s[1]+' · '+c[s[0]]+'</button>'}).join('')}
-function renderLeads(){renderKpi();var q=$('#q').value.trim().toLowerCase(),fl=$('#fLaw').value;
- var r=L.filter(function(l){if(fS&&l.status!==fS)return false;if(fl&&l.topic!==fl)return false;if(q&&[l.name,l.phone,l.topic,l.message,l.note,l.lawyer,l.source].join(' ').toLowerCase().indexOf(q)<0)return false;return true});
+function renderLeads(){renderKpi();var ALL=CAN('all_leads');var q=$('#q').value.trim().toLowerCase(),fl=$('#fLaw').value,fs=$('#fStaff').value;
+ var r=L.filter(function(l){if(fS&&l.status!==fS)return false;if(fl&&l.topic!==fl)return false;if(ALL&&fs!==''&&String(l.staff_id||0)!==fs)return false;if(q&&[l.name,l.phone,l.topic,l.message,l.note,l.source,l.city,sName(l.staff_id)].join(' ').toLowerCase().indexOf(q)<0)return false;return true});
  if(!r.length){$('#leads').innerHTML='<div class="empty">'+(L.length?'Ничего не найдено по фильтру.':'Пока заявок нет. Как только клиент оставит заявку на сайте, она появится здесь.')+'</div>';return}
  $('#leads').innerHTML=r.map(function(l){var wa=digits(l.phone);var fresh=!seen[l.id]&&l.status==='new';
   return '<div class="ld s-'+esc(l.status)+(fresh?' fresh':'')+'" data-id="'+esc(l.id)+'"><div>'
-  +'<h3>'+esc(l.name||'Без имени')+' <span class="pill">'+esc(STN[l.status]||l.status)+'</span></h3><div class="meta">'+when(l.created)+(l.source?' · '+esc(l.source):'')+'</div>'
-  +'<div class="ph"><a class="btn sm" href="tel:+'+wa+'">📞 '+esc(l.phone)+'</a>'+(wa.length>=11?'<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Здравствуйте, '+(l.name||'')+'! Это ЮрЗаңКеңес (автоюрист), вы оставляли заявку на сайте.')+'">WhatsApp</a>':'')+'</div>'
-  +(l.topic?'<div class="tp"><b>Вопрос:</b> '+esc(l.topic)+'</div>':'')+(l.lawyer&&l.source&&l.source.indexOf('Страница')===0?'':'')+(l.message?'<div class="msg">'+esc(l.message)+'</div>':'')
+  +'<h3>'+esc(l.name||'Без имени')+' <span class="pill">'+esc(STN[l.status]||l.status)+'</span></h3><div class="meta">'+when(l.created)+(l.source?' · '+esc(l.source):'')+(ALL?' · <b style="color:var(--brass2);font-weight:600">'+(l.staff_id?esc(sName(l.staff_id)||'сотрудник удалён'):'не назначена')+'</b>':'')+'</div>'
+  +'<div class="ph"><a class="btn sm" href="tel:+'+wa+'">📞 '+esc(l.phone)+'</a>'+(wa.length>=11?'<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Здравствуйте, '+(l.name||'')+'! Это '+(ME?ME.name+', ':'')+'ЮрЗаңКеңес (автоюрист), вы оставляли заявку на сайте.')+'">WhatsApp</a>':'')+'</div>'
+  +(l.topic?'<div class="tp"><b>Вопрос:</b> '+esc(l.topic)+'</div>':'')+(l.message?'<div class="msg">'+esc(l.message)+'</div>':'')
   +'</div><div class="ctl">'
   +'<select data-k="status">'+ST.map(function(s){return '<option value="'+s[0]+'"'+(l.status===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'
-  
+  +(ALL?'<select data-k="staff_id" title="Кто ведёт заявку"><option value="0">— Не назначена —</option>'+STAFF.map(function(s){return '<option value="'+s.id+'"'+(l.staff_id===s.id?' selected':'')+'>'+esc(s.name)+(s.city?' · '+esc(s.city):'')+'</option>'}).join('')+'</select>':'<span></span>')
   +'<textarea data-k="note" placeholder="Заметки: о чём договорились, что нужно сделать">'+esc(l.note)+'</textarea>'
   +'<div class="row"><label class="mut" style="font-size:12.5px;display:flex;gap:8px;align-items:center;white-space:nowrap">Связаться: <input type="date" data-k="next" value="'+esc(l.next)+'" style="width:auto;padding:6px 8px"></label><span class="saved">Сохранено</span><button class="btn sm ghost" data-del>Удалить</button></div>'
   +'</div></div>'}).join('');
  r.forEach(function(l){if(l.status==='new')seen[l.id]=1});try{localStorage.setItem('zk_seen',JSON.stringify(seen))}catch(e){}}
 function patch(id,obj,card){return req('/lead?id='+encodeURIComponent(id),{method:'PATCH',body:obj}).then(function(){var l=L.filter(function(x){return x.id===id})[0];if(l)Object.keys(obj).forEach(function(k){l[k]=obj[k]});
  var s=card&&card.querySelector('.saved');if(s){s.classList.add('on');setTimeout(function(){s.classList.remove('on')},1400)}}).catch(function(e){if(e.message!=='401')toast('Не сохранилось: '+e.message,1)})}
-$('#leads').addEventListener('change',function(e){var el=e.target,k=el.dataset.k,c=el.closest('.ld');if(!k||!c)return;var o={};o[k]=el.value;patch(c.dataset.id,o,c).then(function(){if(k==='status'){c.className='ld s-'+el.value;c.querySelector('.pill').textContent=STN[el.value];renderKpi()}})});
+$('#leads').addEventListener('change',function(e){var el=e.target,k=el.dataset.k,c=el.closest('.ld');if(!k||!c)return;var o={};o[k]=k==='staff_id'?+el.value:el.value;patch(c.dataset.id,o,c).then(function(){if(k==='status'){c.className='ld s-'+el.value;c.querySelector('.pill').textContent=STN[el.value];renderKpi()}if(k==='staff_id'){toast(o.staff_id?'Заявка передана: '+sName(o.staff_id):'Заявка без сотрудника');renderLeads()}})});
 $('#leads').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var c=b.closest('.ld');if(b.dataset.sure){req('/lead?id='+encodeURIComponent(c.dataset.id),{method:'DELETE'}).then(function(){L=L.filter(function(x){return x.id!==c.dataset.id});renderLeads();toast('Заявка удалена')}).catch(function(err){toast('Ошибка: '+err.message,1)});return}
  b.dataset.sure='1';b.textContent='Точно удалить?';b.classList.add('wn');setTimeout(function(){if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить';b.classList.remove('wn')}},3500)});
 $('#kpi').onclick=function(e){var d=e.target.closest('[data-s]');if(!d)return;fS=d.dataset.s;renderLeads()};
 $('#fSt').onclick=function(e){var d=e.target.closest('[data-s]');if(!d)return;fS=d.dataset.s;renderLeads()};
-$('#q').oninput=renderLeads;$('#fLaw').onchange=renderLeads;$('#rf').onclick=function(){loadLeads().then(function(){toast('Обновлено')})};
+$('#q').oninput=renderLeads;$('#fLaw').onchange=renderLeads;$('#fStaff').onchange=renderLeads;$('#rf').onclick=function(){loadLeads().then(function(){toast('Обновлено')})};
 $('#addLead').onclick=function(){var n=prompt('Имя клиента');if(!n)return;var p=prompt('Телефон клиента')||'';var t=prompt('Вопрос (коротко)')||'';
  req('/lead/add',{method:'POST',body:{name:n,phone:p,topic:t,status:'work'}}).then(function(){toast('Заявка добавлена');loadLeads()}).catch(function(e){toast('Ошибка: '+e.message,1)})};
-$('#csv').onclick=function(){var rows=[['Дата','Имя','Телефон','Вопрос','Сообщение','Источник','Статус','Заметки','Связаться']].concat(L.map(function(l){return [when(l.created),l.name,l.phone,l.topic,l.message,l.source,STN[l.status]||l.status,l.note,l.next]}));
+$('#csv').onclick=function(){var rows=[['Дата','Имя','Телефон','Город','Вопрос','Сообщение','Источник','Сотрудник','Статус','Заметки','Связаться']].concat(L.map(function(l){return [when(l.created),l.name,l.phone,l.city,l.topic,l.message,l.source,sName(l.staff_id),STN[l.status]||l.status,l.note,l.next]}));
  var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='zayavki-zankenes-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)};
-setInterval(function(){if(authed()&&document.visibilityState==='visible'&&$('#p-crm').classList.contains('on'))loadLeads()},60000);
+setInterval(function(){if(authed()&&document.visibilityState==='visible'&&TAB==='crm')loadLeads()},60000);
 
-/* ---------- images ---------- */
+/* ---------- статистика ---------- */
+var SD=30,SS=0;
+function vStats(){var SA=CAN('stats_all');
+ $('#sDays').innerHTML=[[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].map(function(d){return '<button type="button" data-d="'+d[0]+'"'+(SD===d[0]?' class="on"':'')+'>'+d[1]+'</button>'}).join('');
+ $('#sTool').style.display=SA?'':'none';
+ if(SA){$('#sStaff').innerHTML='<option value="0">Вся компания</option>'+STAFF.map(function(s){return '<option value="'+s.id+'"'+(SS===s.id?' selected':'')+'>'+esc(s.name)+(s.city?' · '+esc(s.city):'')+'</option>'}).join('')}
+ $('#stSub').textContent=SA?'Посещения сайта, нажатия на WhatsApp и звонки, заявки — по всей компании и по каждому сотруднику.':'Ваша статистика: просмотры вашей страницы, нажатия на ваш WhatsApp и звонки, ваши заявки.';
+ $('#sBody').innerHTML='<div class="empty">Загрузка…</div>';
+ req('/stats?days='+SD+(SA&&SS?'&staff='+SS:'')).then(drawStats).catch(function(e){if(e.message!=='401')$('#sBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
+$('#sDays').onclick=function(e){var b=e.target.closest('[data-d]');if(!b)return;SD=+b.dataset.d;vStats()};
+$('#sStaff').onchange=function(){SS=+this.value;vStats()};
+function drawStats(d){
+ var tot={view:0,page:0,wa:0,call:0},per={},ld=0,lper={};
+ d.series.forEach(function(r){tot[r.kind]=(tot[r.kind]||0)+r.n;per[r.day]=per[r.day]||{};per[r.day][r.kind]=(per[r.day][r.kind]||0)+r.n});
+ (d.leads||[]).forEach(function(r){ld+=r.n;lper[r.day]=r.n});
+ var days=[],t=new Date(d.to+'T12:00:00Z');for(var i=d.days-1;i>=0;i--){days.push(new Date(t.getTime()-i*864e5).toISOString().slice(0,10))}
+ var all=CAN('stats_all')&&!d.staff,key=all?'view':'page';
+ var h='<div class="kpi ro">'+(all?'<div><b>'+num(tot.view)+'</b><span>посещений сайта</span></div>':'')+
+  '<div><b>'+num(tot.page)+'</b><span>открыли личную страницу</span></div>'+
+  '<div><b style="color:var(--ok)">'+num(tot.wa)+'</b><span>написали в WhatsApp</span></div>'+
+  '<div><b>'+num(tot.call)+'</b><span>нажали «Позвонить»</span></div>'+
+  '<div><b style="color:var(--brass2)">'+num(ld)+'</b><span>заявок с сайта</span></div></div>';
+ var mx=1;days.forEach(function(x){var v=per[x]||{};mx=Math.max(mx,v[key]||0,(v.wa||0)+(v.call||0),lper[x]||0)});
+ var step=days.length>31?7:days.length>10?5:1;
+ h+='<div class="card wide"><h4>'+(all?'Посещения сайта':'Просмотры страницы')+', обращения и заявки по дням</h4><div class="chart">'+days.map(function(x,i){var v=per[x]||{},a=v[key]||0,w=(v.wa||0)+(v.call||0),l=lper[x]||0;
+   return '<div title="'+x.slice(8)+'.'+x.slice(5,7)+': '+(all?'посещения ':'просмотры ')+a+' · WhatsApp и звонки '+w+' · заявки '+l+'"><i style="height:'+(a/mx*100)+'%"></i><i class="w" style="height:'+(w/mx*100)+'%"></i><i class="l" style="height:'+(l/mx*100)+'%"></i>'+((days.length-1-i)%step===0?'<small>'+x.slice(8)+'.'+x.slice(5,7)+'</small>':'')+'</div>'}).join('')+
+   '</div><div class="leg"><span><i></i>'+(all?'Посещения':'Просмотры страницы')+'</span><span><i class="w"></i>WhatsApp и звонки</span><span><i class="l"></i>Заявки</span></div></div>';
+ if(all&&d.byStaff){var A={},LB={};d.byStaff.forEach(function(r){A[r.staff_id]=A[r.staff_id]||{};A[r.staff_id][r.kind]=r.n});(d.leadsByStaff||[]).forEach(function(r){LB[r.staff_id]=r.n});
+  h+='<div class="card wide"><h4>Сотрудники</h4><div class="tw"><table class="tbl"><tr><th>Сотрудник</th><th class="n">Страница</th><th class="n">WhatsApp</th><th class="n">Звонки</th><th class="n">Заявки</th></tr>'+
+  STAFF.map(function(s){var x=A[s.id]||{};return '<tr><td><div class="mini">'+avatar(s,'sm')+'<div><b>'+esc(s.name)+'</b><div class="mut" style="font-size:12px">'+esc(s.city||'')+'</div></div></div></td><td class="n">'+(x.page||0)+'</td><td class="n"><b>'+(x.wa||0)+'</b></td><td class="n">'+(x.call||0)+'</td><td class="n"><b>'+(LB[s.id]||0)+'</b></td></tr>'}).join('')+
+  (LB[0]?'<tr><td class="mut">Не назначены</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">'+LB[0]+'</td></tr>':'')+'</table></div></div>'}
+ h+='<p class="mut" style="font-size:12.5px;max-width:760px">Считаются нажатия посетителей сайта на кнопки WhatsApp и «Позвонить» и открытия личных страниц. Заявки — те, что пришли через форму на сайте.</p>';
+ $('#sBody').innerHTML=h}
+
+/* ---------- окно (sheet) ---------- */
+function openSheet(t,body,foot){$('#shT').textContent=t;$('#shB').innerHTML=body;$('#shF').innerHTML=foot||'';$('#shF').style.display=foot?'':'none';$('#sheet').classList.add('on');document.body.style.overflow='hidden';$('.ed').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
+$('#sheet').addEventListener('click',function(e){if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t=b.dataset.copy;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Скопировано')},function(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('Скопировано')}catch(er){}x.remove()})});
+function pickPhoto(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){if(i.files[0]){toast('Загружаем фото…');upload(i.files[0],1000).then(cb).catch(function(e){toast('Ошибка: '+e.message,1)})}};i.click()}
+
+/* ---------- сотрудники ---------- */
+function reloadMe(){return req('/me').then(function(r){ME=r.me;ADMIN=ME.role==='admin';STAFF=r.staff||[];$('#who').textContent=ME.name+' · '+roleLabel(ME);renderStaffFilter()})}
+function vTeam(){
+ $('#tList').innerHTML=STAFF.length?STAFF.map(function(s){var off=!s.active||!s.login;
+  return '<div class="mc'+(off?' off':'')+'" data-id="'+s.id+'" style="cursor:pointer">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.title||'—')+(s.city?' · '+esc(s.city):'')+(s.phone?' · '+esc(s.phone):'')+'</div><div class="mut" style="font-size:12px;margin-top:2px">'+(s.login?'логин: '+esc(s.login)+(s.last_login?' · заходил(а) '+when(s.last_login):' · ещё не заходил(а)'):'без кабинета')+'</div></div>'
+   +'<div class="ac"><span class="pill'+(s.role==='admin'?' adm':'')+'">'+(s.login?(s.active?roleLabel(s):'Доступ закрыт'):'Без кабинета')+'</span>'+(s.visible?'':'<span class="pill">Скрыт с сайта</span>')+'</div></div>'}).join(''):'<div class="empty">Пока никого нет.</div>'}
+$('#tList').onclick=function(e){var c=e.target.closest('[data-id]');if(c)editStaff(STAFF.filter(function(s){return s.id===+c.dataset.id})[0])};
+$('#tAdd').onclick=function(){editStaff(null)};
+function editStaff(a){
+ var isNew=!a,self=a&&a.id===ME.id;a=a?JSON.parse(JSON.stringify(a)):{name:'',title:'Автоюрист',city:'',phone:'',photo:'',bio:'',visible:1,sort:100,login:'',role:'staff',active:1,perms:DEFP.slice()};
+ var photo=a.photo||'';var cs=cities();
+ openSheet(isNew?'Новый сотрудник':a.name,
+  '<div class="phbox"><div class="pv" id="sPv">'+(photo?'<img src="'+esc(photo)+'" alt="">':esc(ini(a.name)))+'</div><div><button class="btn sm" type="button" id="sPh">Загрузить фото</button> <button class="btn sm ghost" type="button" id="sPhRm"'+(photo?'':' style="display:none"')+'>Убрать</button><p class="mut" style="font-size:12.5px;margin-top:8px">Портрет хорошего качества, без надписей</p></div></div>'+
+  '<label class="f">Имя</label><input id="sName" value="'+esc(a.name)+'" maxlength="80" placeholder="Имя Фамилия">'+
+  '<div class="g2"><div><label class="f">Должность</label><input id="sTitle" value="'+esc(a.title)+'" maxlength="120" placeholder="Автоюрист"></div><div><label class="f">Город (офис)</label><input id="sCity" list="cityList" value="'+esc(a.city)+'" maxlength="60" placeholder="Костанай"><datalist id="cityList">'+cs.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></div></div>'+
+  '<div class="g2"><div><label class="f">Телефон / WhatsApp</label><input id="sPhone" type="tel" value="'+esc(a.phone)+'" placeholder="+7 700 000 00 00"></div><div><label class="f">Порядок (меньше — выше)</label><input id="sSort" type="number" value="'+(a.sort||100)+'"></div></div>'+
+  '<label class="f">О себе (текст на личной странице)</label><textarea id="sBio" maxlength="2000" placeholder="Опыт, чем помогает клиентам">'+esc(a.bio)+'</textarea>'+
+  '<label class="sw"><input type="checkbox" id="sVis"'+(a.visible?' checked':'')+'> Показывать на сайте (в офисе и на личной странице)</label>'+
+  '<div class="sec"><h4>Личный кабинет</h4><p class="h">Логин и пароль для входа в этот кабинет. Пустой логин — без кабинета.</p>'+
+  '<div class="g2"><div><label class="f">Логин</label><input id="sLogin" value="'+esc(a.login||'')+'" autocapitalize="none" spellcheck="false" placeholder="например: malik"></div>'+
+  '<div><label class="f">'+(isNew||!a.login?'Пароль':'Новый пароль')+'</label><div style="display:flex;gap:8px"><input id="sPass" autocomplete="new-password" placeholder="'+(isNew||!a.login?'минимум 6 символов':'пусто — не менять')+'"><button class="btn sm" type="button" id="sGen">Создать</button></div></div></div>'+
+  (self?'<p class="mut" style="font-size:13px;margin-top:14px">Это ваш аккаунт. Права администратора у вас остаются.</p>':
+   (ADMIN?'<div class="sec" style="margin-top:20px"><h4>Права доступа</h4><div class="fl" style="margin:10px 0 4px">'+PRESETS.map(function(x,i){return '<button type="button" data-pr="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'+
+     '<label class="perm"><input type="checkbox" id="sAdm"'+(a.role==='admin'?' checked':'')+'><span><b>Администратор</b> — полный доступ ко всему, как у руководителя</span></label>'+
+     '<div id="sPerms">'+PERM.map(function(x){return '<label class="perm"><input type="checkbox" data-p="'+x[0]+'"'+(permsOf(a).indexOf(x[0])>=0?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div></div>'
+    :'<p class="mut" style="font-size:13px;margin-top:14px">Права выдаёт администратор. Новый сотрудник получает обычные права: свои заявки и своя страница.</p>')+
+   '<label class="sw"><input type="checkbox" id="sAct"'+(a.active?' checked':'')+'> Доступ в кабинет включён</label>')+'</div>'+
+  (!isNew&&a.slug?'<div class="sec"><h4>Личная страница</h4><div class="link"><span>'+esc(SITE+'lawyer.html?a='+a.slug)+'</span><button class="btn sm" type="button" data-copy="'+esc(SITE+'lawyer.html?a='+a.slug)+'">Копировать</button><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(SITE+'lawyer.html?a='+a.slug)+'">Открыть</a></div></div>':''),
+  '<button class="btn pr" type="button" id="sSave">Сохранить</button>'+(!isNew&&!self?'<button class="btn wn" type="button" id="sDel">Удалить</button>':''));
+ function syncAdm(){var on=$('#sAdm')&&$('#sAdm').checked;$$('#sPerms .perm').forEach(function(l){l.classList.toggle('dis',!!on);$('input',l).disabled=!!on})}
+ if($('#sAdm')){$('#sAdm').onchange=syncAdm;syncAdm()}
+ $$('[data-pr]').forEach(function(b){b.onclick=function(){var set=PRESETS[+b.dataset.pr][1];if($('#sAdm'))$('#sAdm').checked=false;$$('#sPerms input').forEach(function(i){i.checked=set.indexOf(i.dataset.p)>=0});syncAdm();toast('Права: '+PRESETS[+b.dataset.pr][0])}});
+ $('#sGen').onclick=function(){var lg=$('#sLogin').value.trim();$('#sPass').value=genPass(lg?lg.charAt(0).toUpperCase()+lg.slice(1):'')};
+ $('#sName').onblur=function(){if(isNew&&!$('#sLogin').value.trim()&&this.value.trim())$('#sLogin').value=translit(this.value.trim().split(/\s+/)[0])};
+ $('#sPh').onclick=function(){pickPhoto(function(u){photo=u;$('#sPv').innerHTML='<img src="'+esc(u)+'" alt="">';$('#sPhRm').style.display='';toast('Фото загружено — нажмите «Сохранить»')})};
+ $('#sPhRm').onclick=function(){photo='';$('#sPv').textContent=ini($('#sName').value);this.style.display='none'};
+ $('#sSave').onclick=function(){
+  var b={name:$('#sName').value.trim(),title:$('#sTitle').value.trim(),city:$('#sCity').value.trim(),phone:$('#sPhone').value.trim(),bio:$('#sBio').value.trim(),photo:photo,visible:$('#sVis').checked,sort:+$('#sSort').value||100,login:$('#sLogin').value.trim().toLowerCase()};
+  var pw=$('#sPass').value.trim();if(pw)b.password=pw;
+  if(!self){if($('#sAct'))b.active=$('#sAct').checked;if(ADMIN&&$('#sAdm')){b.role=$('#sAdm').checked?'admin':'staff';b.perms=$$('#sPerms input').filter(function(i){return i.checked}).map(function(i){return i.dataset.p})}}
+  if(!b.name){toast('Укажите имя',1);return}
+  if(b.login&&!pw&&(isNew||!a.login)){toast('Придумайте пароль или нажмите «Создать»',1);$('#sPass').focus();return}
+  var btn=this;btn.disabled=true;
+  (isNew?req('/staff',{method:'POST',body:b}):req('/staff/'+a.id,{method:'PUT',body:b})).then(reloadMe).then(function(){toast('Сохранено');vTeam();
+   if(b.login&&pw)showAccess(b.name,b.login,pw,b.phone);else closeSheet()}).catch(function(e){if(e.message!=='401')toast(e.message,1)}).then(function(){btn.disabled=false})};
+ if($('#sDel'))$('#sDel').onclick=function(){if(!confirm('Удалить «'+a.name+'»? Его заявки останутся в CRM без сотрудника, кабинет будет закрыт.'))return;
+  req('/staff/'+a.id,{method:'DELETE'}).then(reloadMe).then(function(){closeSheet();toast('Удалено');vTeam();loadLeads()}).catch(function(e){if(e.message!=='401')toast(e.message,1)})};
+}
+function showAccess(name,login,pw,phone){
+ var url=SITE+'admin.html';
+ var txt='Здравствуйте, '+name.split(' ')[0]+'! Ваш личный кабинет на сайте ЮрЗаңКеңес:\n'+url+'\nЛогин: '+login+'\nПароль: '+pw+'\n\nВ кабинете вы видите заявки клиентов, которые пришли вам с сайта, можете вести их (статус, заметки, когда связаться), смотреть свою статистику и наполнять свою страницу на сайте.';
+ var wa=digits(phone);
+ openSheet('Доступ создан','<p style="margin-bottom:12px">Отправьте эти данные сотруднику. Пароль больше нигде не показывается — если забудет, просто задайте новый.</p><div class="card" style="white-space:pre-wrap;font-size:14.5px;max-width:none">'+esc(txt)+'</div>',
+  (wa.length>=11?'<a class="btn pr" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Отправить в WhatsApp</a>':'')+'<button class="btn" type="button" data-copy="'+esc(txt)+'">Копировать</button><button class="btn ghost" type="button" data-close>Готово</button>')}
+
+/* ---------- мой профиль ---------- */
+function vMe(){var my=CAN('mysite'),photo=ME.photo||'';
+ $('#meLink').href=SITE+'lawyer.html?a='+encodeURIComponent(ME.slug||'');
+ $('#meBody').innerHTML='<div class="card" style="max-width:720px">'+
+  (my?'<div class="phbox" style="margin-top:0"><div class="pv" id="mPv">'+(photo?'<img src="'+esc(photo)+'" alt="">':esc(ini(ME.name)))+'</div><div><button class="btn sm" type="button" id="mPh">Загрузить фото</button> <button class="btn sm ghost" type="button" id="mPhRm"'+(photo?'':' style="display:none"')+'>Убрать</button><p class="mut" style="font-size:12.5px;margin-top:8px">Портрет хорошего качества — он будет в карточке офиса и на вашей странице</p></div></div>':'')+
+  '<div class="g2"><div><label class="f">Имя</label><input id="mName" value="'+esc(ME.name)+'" maxlength="80"></div><div><label class="f">Телефон / WhatsApp</label><input id="mPhone" value="'+esc(ME.phone)+'" maxlength="40"></div></div>'+
+  (my?'<label class="f">Должность</label><input id="mTitle" value="'+esc(ME.title)+'" maxlength="120"><label class="f">О себе (текст на вашей странице)</label><textarea id="mBio" rows="6" maxlength="2000" placeholder="Опыт, сколько дел провели, чем помогаете клиентам">'+esc(ME.bio)+'</textarea>':'')+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pr" type="button" id="mSave">Сохранить</button><button class="btn" type="button" data-copy="'+esc(SITE+'lawyer.html?a='+(ME.slug||''))+'">Скопировать ссылку на мою страницу</button></div>'+
+  '<p class="mut" style="font-size:12.5px;margin-top:12px">Город: '+esc(ME.city||'—')+' · логин: '+esc(ME.login)+'. Город и права меняет администратор во вкладке «Сотрудники».</p></div>';
+ if(my){$('#mPh').onclick=function(){pickPhoto(function(u){photo=u;$('#mPv').innerHTML='<img src="'+esc(u)+'" alt="">';$('#mPhRm').style.display='';toast('Фото загружено — нажмите «Сохранить»')})};
+  $('#mPhRm').onclick=function(){photo='';$('#mPv').textContent=ini(ME.name);this.style.display='none'}}
+ $('#mSave').onclick=function(){var b={name:$('#mName').value.trim(),phone:$('#mPhone').value.trim()};if(my){b.title=$('#mTitle').value.trim();b.bio=$('#mBio').value.trim();b.photo=photo}
+  if(!b.name){toast('Укажите имя',1);return}var btn=this;btn.disabled=true;
+  req('/me',{method:'PUT',body:b}).then(reloadMe).then(function(){toast('Сохранено — уже на сайте');vMe()}).catch(function(e){if(e.message!=='401')toast(e.message,1)}).then(function(){btn.disabled=false})}}
+
+/* ---------- фото ---------- */
 function shrink(file,max){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('не удалось обработать фото'))},'image/jpeg',.86)};im.onerror=function(){rej(new Error('это не фото или формат не поддерживается'))};im.src=u})}
 function upload(file,max){return shrink(file,max||1400).then(function(b){return req('/img',{method:'POST',body:b,type:'image/jpeg'})}).then(function(r){return r.url})}
 
-/* ---------- settings ---------- */
+/* ---------- настройки ---------- */
 $('#npb').onclick=function(){var p=$('#np').value;if(p.length<6){toast('Минимум 6 символов',1);return}req('/password',{method:'POST',body:{password:p}}).then(function(d){tok={token:d.token,exp:d.exp};try{localStorage.setItem(LT,JSON.stringify(tok))}catch(e){}$('#np').value='';toast('Пароль изменён')}).catch(function(e){toast('Ошибка: '+e.message,1)})};
 
-/* ---------- start ---------- */
+/* ---------- старт ---------- */
 function start(){$('#login').style.display='none';$('#app').style.display='block';
- loadData().then(function(){dataCbs.forEach(function(f){try{f()}catch(e){console.error(e)}});return loadLeads()}).catch(function(e){toast('Ошибка загрузки: '+e.message,1)})}
-window.ADM={get D(){return D},esc:esc,toast:toast,upload:upload,saveData:saveData,onData:function(f){dataCbs.push(f);if(D)f()}};
+ reloadMe().then(function(){setupTabs();$('#crmSub').textContent=CAN('all_leads')?'Все заявки компании. Можно передать заявку другому сотруднику — она появится у него в кабинете.':'Заявки, которые пришли вам с сайта. Звонки и обращения из WhatsApp можно добавить вручную.';
+  var ft=firstTab();return loadData().then(function(){if(CAN('texts'))dataCbs.forEach(function(f){try{f()}catch(e){console.error(e)}});go(ft);return loadLeads()})})
+ .catch(function(e){if(e.message!=='401')toast('Ошибка загрузки: '+e.message,1)})}
+window.ADM={get D(){return D},esc:esc,toast:toast,upload:upload,saveData:saveData,onData:function(f){dataCbs.push(f);if(D&&CAN('texts'))f()}};
 if(authed())start();
 })();
 </script>
-<script src="js/admin-content.js?v=1"></script>
+<script src="js/admin-content.js?v=2"></script>
 </body>
 </html>

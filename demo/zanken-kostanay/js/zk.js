@@ -40,14 +40,19 @@
   function head(s, p) { return '<div class="sh"><span class="kk">' + e(s.kk) + '</span>' + h2(s) + (p ? '<p>' + e(p) + '</p>' : '') + '</div>'; }
   function show(id, s) { var el = document.getElementById(id); if (!el) return null; el.style.display = (s && s.on === false) ? 'none' : ''; return (s && s.on === false) ? null : el; }
 
-  var D = null, ST = {}, FORM = { city: '', topic: '' };
+  var D = null, STAFF = null, FORM = { city: '', topic: '' };
 
   function offices() { return arr((D.offices || {}).items).filter(function (o) { return o && o.city; }); }
-  function cityWa(city) {
-    var o = offices().filter(function (x) { return x.city === city; })[0];
-    var p = o && arr(o.people).filter(function (x) { return dig(x.ph).length >= 11; })[0];
-    return p ? p.ph : (D.settings.wa || D.settings.phone);
+  function people(o) {
+    if (STAFF && STAFF.length) return STAFF.filter(function (s) { return s.city === o.city; });
+    return arr(o.people).filter(function (x) { return x && (x.n || x.ph); }).map(function (x) { return { id: 0, name: x.n, phone: x.ph }; });
   }
+  function cityPerson(city) {
+    var o = offices().filter(function (x) { return x.city === city; })[0];
+    return o ? people(o).filter(function (x) { return dig(x.phone).length >= 11; })[0] : null;
+  }
+  function ini(n) { return String(n || '?').trim().charAt(0).toUpperCase(); }
+  function hit(k, a) { try { if (/[?&]pre=1/.test(location.search)) return; fetch(API + '/hit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: k, a: a || 0 }), keepalive: true }).catch(function () {}); } catch (e) {} }
 
   function render() {
     var S = D.settings || {};
@@ -105,9 +110,11 @@
     /* offices */
     s = D.offices || {}; el = show('offices', s);
     if (el) el.innerHTML = '<div class="wrap">' + head(s) + '<div class="ogrid">' + offices().map(function (o) {
-      return '<div class="of"><span class="pin">' + I.pin + 'Офис</span><h3>' + e(o.city) + '</h3><p class="ad">' + e(o.addr) + '</p><div class="pp">' + arr(o.people).filter(function (p) { return p && (p.n || p.ph); }).map(function (p) {
-        var d = dig(p.ph);
-        return '<div class="pe"><small>' + e(p.n) + '</small>' + (d ? '<a class="t" href="tel:+' + d + '">' + e(p.ph) + '</a><div class="ln"><a href="tel:+' + d + '">' + I.tel + 'Звонок</a><a class="w" target="_blank" rel="noopener" href="' + wa(d, 'Здравствуйте! Пишу с сайта, нужна консультация (' + o.city + ').') + '">' + I.wa + 'WhatsApp</a></div>' : '') + '</div>';
+      return '<div class="of"><span class="pin">' + I.pin + 'Офис</span><h3>' + e(o.city) + '</h3><p class="ad">' + e(o.addr) + '</p><div class="pp">' + people(o).map(function (p) {
+        var d = dig(p.phone), pg = p.slug ? 'lawyer.html?a=' + encodeURIComponent(p.slug) : '';
+        return '<div class="pe"><div class="pn">' + (pg ? '<a class="pa" href="' + pg + '">' : '<span class="pa">') + (p.photo ? '<img src="' + e(img(p.photo)) + '" alt="' + e(p.name) + '" loading="lazy">' : '<i>' + e(ini(p.name)) + '</i>') + (pg ? '</a>' : '</span>')
+          + '<div><small>' + (pg ? '<a href="' + pg + '">' + e(p.name) + ' →</a>' : e(p.name)) + '</small>' + (d ? '<a class="t" href="tel:+' + d + '" data-hit="call" data-a="' + (p.id || 0) + '">' + e(p.phone) + '</a>' : '') + '</div></div>'
+          + (d ? '<div class="ln"><a href="tel:+' + d + '" data-hit="call" data-a="' + (p.id || 0) + '">' + I.tel + 'Звонок</a><a class="w" target="_blank" rel="noopener" data-hit="wa" data-a="' + (p.id || 0) + '" href="' + wa(d, 'Здравствуйте, ' + p.name + '! Пишу с сайта, нужна консультация (' + o.city + ').') + '">' + I.wa + 'WhatsApp</a></div>' : '') + '</div>';
       }).join('') + '</div>' + (o.gis ? '<a class="rt" target="_blank" rel="noopener" href="' + e(o.gis) + '">' + I.route + 'Маршрут в 2ГИС</a>' : '') + '</div>';
     }).join('') + '</div></div>';
 
@@ -151,7 +158,7 @@
 
     /* footer */
     $('#foot').innerHTML = '<div class="wrap"><div class="fg"><div><a class="logo" href="#">' + LOGO + '<span><b>' + e(S.brand || 'ЮрЗаңКеңес') + '</b><small>' + e(S.brandSub || 'автоюрист') + '</small></span></a><p style="margin-top:16px;font-size:14px;max-width:340px">' + e((D.seo || {}).description || '') + '</p></div>'
-      + '<div class="fo">' + offices().map(function (o) { var p = arr(o.people)[0] || {}; return '<div><b>' + e(o.city) + '</b><span>' + e(o.addr) + '</span>' + (p.ph ? '<a href="tel:+' + dig(p.ph) + '">' + e(p.ph) + '</a>' : '') + '</div>'; }).join('') + '</div></div>'
+      + '<div class="fo">' + offices().map(function (o) { var p = people(o)[0] || {}; return '<div><b>' + e(o.city) + '</b><span>' + e(o.addr) + '</span>' + (p.phone ? '<a href="tel:+' + dig(p.phone) + '" data-hit="call" data-a="' + (p.id || 0) + '">' + e(p.phone) + '</a>' : '') + '</div>'; }).join('') + '</div></div>'
       + '<div class="fb"><span>© ' + new Date().getFullYear() + ' ' + e(S.brand || 'ЮрЗаңКеңес') + ' · ' + e(S.hours || '') + '</span><span>Сайт сделан в <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>';
   }
 
@@ -163,9 +170,10 @@
   var base = fetch('data/site.json?v=' + Math.floor(Date.now() / 6e4)).then(function (r) { return r.json(); }).catch(function () { return null; });
   base.then(function (f) { if (!f) return; D = JSON.parse(JSON.stringify(f)); if (!document.body.dataset.pre) render(); });
   if (!/[?&]pre=1/.test(location.search)) {
-    fetch(API + '/data', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      return base.then(function (f) { if (j && j.data) { D = defaults(j.data, f || {}); D.settings = D.settings || {}; render(); applySeo(); } });
+    fetch(API + '/site').then(function (r) { return r.json(); }).then(function (j) {
+      return base.then(function (f) { if (!j) return; STAFF = arr(j.staff); D = j.data ? defaults(j.data, f || {}) : JSON.parse(JSON.stringify(f || {})); D.settings = D.settings || {}; render(); if (j.data) applySeo(); });
     }).catch(function () {});
+    hit('view');
   }
 
   /* ---------- взаимодействие ---------- */
@@ -173,6 +181,10 @@
     var t = ev.target;
     var sv = t.closest && t.closest('[data-topic]');
     if (sv) { FORM.topic = sv.dataset.topic; $$('[data-ch="topic"] button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === FORM.topic); }); var L = $('#lead'); if (L) L.scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { var m = $('#fm'); if (m) m.focus({ preventScroll: true }); }, 700); return; }
+    var hk = t.closest && t.closest('[data-hit]');
+    if (hk) hit(hk.dataset.hit, +hk.dataset.a || 0);
+    else if (t.closest && t.closest('[data-wa]')) hit('wa', 0);
+    else if (t.closest && t.closest('[data-tel]')) hit('call', 0);
     var ch = t.closest && t.closest('.chips button');
     if (ch) { var k = ch.parentNode.dataset.ch; FORM[k] = ch.dataset.v; $$('button', ch.parentNode).forEach(function (b) { b.classList.toggle('on', b === ch); }); return; }
     if (t.closest && t.closest('#burger')) { $('#mnav').classList.toggle('on'); return; }
@@ -183,8 +195,9 @@
     var n = $('#fn').value.trim(), p = $('#fp').value.trim(), m = $('#fm').value.trim(), er = $('#fe');
     if (!n || dig(p).length < 11) { er.textContent = !n ? 'Напишите, пожалуйста, имя' : 'Проверьте номер телефона'; er.style.display = 'block'; return; }
     er.style.display = 'none';
-    var L = { name: n, phone: p, topic: FORM.topic, message: m, source: 'Сайт' + (FORM.city ? ' · ' + FORM.city : ''), hp: $('#fh').value };
-    var to = cityWa(FORM.city);
+    var cp = cityPerson(FORM.city);
+    var L = { name: n, phone: p, topic: FORM.topic, message: m, city: FORM.city, a: cp && cp.id ? cp.id : 0, source: 'Сайт · форма' + (FORM.city ? ' · ' + FORM.city : ''), hp: $('#fh').value };
+    var to = cp ? cp.phone : (D.settings.wa || D.settings.phone);
     var txt = 'Здравствуйте! Заявка с сайта ' + ((D && D.settings.brand) || 'ЮрЗаңКеңес') + ':\n• Имя: ' + n + '\n• Телефон: ' + p + (FORM.city ? '\n• Город: ' + FORM.city : '') + '\n• Вопрос: ' + FORM.topic + (m ? '\n• Ситуация: ' + m : '');
     try { fetch(API + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(L), keepalive: true }).catch(function () {}); } catch (x) {}
     window.open(wa(to, txt), '_blank', 'noopener');
