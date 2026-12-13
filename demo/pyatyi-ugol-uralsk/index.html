@@ -188,6 +188,7 @@ footer{background:var(--dark);color:rgba(255,255,255,.75);padding:56px 0 110px;f
 .oag i{display:grid;place-items:center;background:var(--acc);color:#fff;font-style:normal;font-weight:800;font-size:19px}
 .oag span{flex:1;min-width:0;line-height:1.3}.oag small{display:block;color:var(--mute);font-size:12px}.oag b{font-size:15px}
 .tm em.tg{color:var(--acc)}
+a.tm{color:inherit;text-decoration:none}
 @media(max-width:640px){.amh{grid-template-columns:1fr;text-align:center;padding:26px 20px;gap:14px}.amh>img,.amh>.ai{width:130px;height:130px;margin:0 auto}.amh>.ai{font-size:50px}.amc{justify-content:center}.amt{padding:18px 20px 6px}.amg{padding:6px 20px 20px;grid-template-columns:1fr 1fr;gap:10px}.amn{padding:0 20px 24px}.amo b{font-size:15px;padding:8px 10px 0}.amo span{font-size:13px;padding:0 10px}.amo small{font-size:12px;padding:0 10px 10px}}
 </style>
 </head>
@@ -279,7 +280,7 @@ var OBJ=[{"id": "DghgyMVDTT2", "cat": "3", "title": "3-комнатная ква
 function fm(p){return p?p.toLocaleString('ru-RU')+' ₸':'Цена по запросу'}
 function open(id){var o=OBJ.filter(function(x){return String(x.id)===String(id)})[0];if(!o)return;puHit('obj',0,o.dbid);if(o.dbid)history.replaceState(null,'','#obj-'+o.dbid);var t=[];
 if(o.area)t.push(['Площадь',o.area+' м²']);if(o.kit)t.push(['Кухня',o.kit+' м²']);if(o.floor)t.push([o.floor.indexOf('из')>=0?'Этаж':'Расположение',o.floor]);if(o.year)t.push(['Год постройки',o.year]);if(o.walls)t.push(['Стены',o.walls]);
-var P=o.ph||[],k=0;om.innerHTML='<div class="omb'+(P.length?'':' np')+'">'+(P.length?'<div class="omi"><div class="gm"><img alt="'+o.title+'">'+(P.length>1?'<button class="gp" type="button" aria-label="Назад">‹</button><button class="gn" type="button" aria-label="Вперёд">›</button><span class="gc"></span>':'')+'</div>'+(P.length>1?'<div class="gt">'+P.map(function(p,i){return '<button type="button" data-i="'+i+'"><img src="'+(p.t||p.s)+'" alt="" loading="lazy"></button>'}).join('')+'</div>':'')+'</div>':'')+'<div class="omc"><button class="omx" type="button" aria-label="Закрыть">×</button><b class="op">'+fm(o.price)+'</b><h3>'+o.title+'</h3><p class="oa">'+o.addr+'</p><div class="omt">'+t.map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+(o.notes?'<p class="omn">'+o.notes+'</p>':'')+(o.ag?'<div class="oag">'+(o.ag.ph?'<img src="'+o.ag.ph+'" alt="">':'<i>'+o.ag.ini+'</i>')+'<span><small>Ваш риелтор</small><b>'+o.ag.n+'</b></span><button type="button" class="btn ghost sm" data-ag="'+o.ag.slug+'">Страница</button></div>':'')+'<button class="btn" type="button" data-w="1">Записаться на показ в WhatsApp</button><div class="oml">'+(o.post?'<a class="btn ghost sm" href="'+o.post+'" target="_blank" rel="noopener">Все фото</a>':'')+(o.ag&&o.ag.wa?'<a class="btn ghost sm" href="tel:+'+o.ag.wa+'" data-ca="'+o.ag.id+'">Позвонить</a>':'')+(o.price?'<button class="btn ghost sm" type="button" data-m="1">Ипотека</button>':'<button class="btn ghost sm" type="button" data-w="2">Узнать цену</button>')+'</div></div></div>';
+var P=o.ph||[],k=0;om.innerHTML='<div class="omb'+(P.length?'':' np')+'">'+(P.length?'<div class="omi"><div class="gm"><img alt="'+o.title+'">'+(P.length>1?'<button class="gp" type="button" aria-label="Назад">‹</button><button class="gn" type="button" aria-label="Вперёд">›</button><span class="gc"></span>':'')+'</div>'+(P.length>1?'<div class="gt">'+P.map(function(p,i){return '<button type="button" data-i="'+i+'"><img src="'+(p.t||p.s)+'" alt="" loading="lazy"></button>'}).join('')+'</div>':'')+'</div>':'')+'<div class="omc"><button class="omx" type="button" aria-label="Закрыть">×</button><b class="op">'+fm(o.price)+'</b><h3>'+o.title+'</h3><p class="oa">'+o.addr+'</p><div class="omt">'+t.map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+(o.notes?'<p class="omn">'+o.notes+'</p>':'')+(o.ag?'<div class="oag">'+(o.ag.ph?'<img src="'+o.ag.ph+'" alt="">':'<i>'+o.ag.ini+'</i>')+'<span><small>Ваш риелтор</small><b>'+o.ag.n+'</b></span><button type="button" class="btn ghost sm" data-ag="'+o.ag.slug+'">Сайт риелтора</button></div>':'')+'<button class="btn" type="button" data-w="1">Записаться на показ в WhatsApp</button><div class="oml">'+(o.post?'<a class="btn ghost sm" href="'+o.post+'" target="_blank" rel="noopener">Все фото</a>':'')+(o.ag&&o.ag.wa?'<a class="btn ghost sm" href="tel:+'+o.ag.wa+'" data-ca="'+o.ag.id+'">Позвонить</a>':'')+(o.price?'<button class="btn ghost sm" type="button" data-m="1">Ипотека</button>':'<button class="btn ghost sm" type="button" data-w="2">Узнать цену</button>')+'</div></div></div>';
 om.classList.add('on');document.body.style.overflow='hidden';
 if(P.length){var gi=om.querySelector('.gm img'),gc=om.querySelector('.gc'),th=om.querySelectorAll('.gt button');
 function go(i){k=(i+P.length)%P.length;gi.src=P[k].b;if(gc)gc.textContent=(k+1)+' / '+P.length;th.forEach(function(b,j){b.classList.toggle('on',j===k)});if(th[k])th[k].scrollIntoView({block:'nearest',inline:'center'})}
@@ -335,7 +336,7 @@ function renderObjs(s){
 function renderTeam(list,s){
   var box=document.querySelector('#team .tms');if(!box)return;
   var more=(parseInt(s.team_total,10)||0)-list.length;
-  box.innerHTML=list.map(function(a){return '<button class="tm" type="button" data-ag="'+e(a.slug)+'">'+(a.ph?'<img src="'+e(a.ph)+'" alt="'+a.n+'" loading="lazy">':'<i>'+a.ini+'</i>')+'<b>'+a.n+'</b><span>'+e(a.title||'Риелтор')+'</span><em class="tg">Страница и объекты →</em></button>'}).join('')+
+  box.innerHTML=list.map(function(a){return '<a class="tm" href="agent.html?a='+encodeURIComponent(a.slug)+'">'+(a.ph?'<img src="'+e(a.ph)+'" alt="'+a.n+'" loading="lazy">':'<i>'+a.ini+'</i>')+'<b>'+a.n+'</b><span>'+e(a.title||'Риелтор')+'</span><em class="tg">Личный сайт →</em></a>'}).join('')+
    (more>0?'<div class="tm more"><i>+'+more+'</i><b>специалистов</b><span>по всем районам Уральска и Зачаганска</span></div>':'');
   var h=document.querySelector('#team .sh h2'),sb=document.querySelector('#team .sh .sub');if(h&&s.team_h2)h.textContent=s.team_h2;if(sb&&s.team_sub)sb.textContent=s.team_sub;
 }
@@ -372,11 +373,11 @@ function closeAgent(){am.classList.remove('on');am.dataset.slug='';document.body
 am.addEventListener('click',function(ev){if(ev.target===am)closeAgent()});
 addEventListener('keydown',function(ev){if(ev.key==='Escape'&&am.classList.contains('on')&&!document.getElementById('om').classList.contains('on'))closeAgent()});
 document.addEventListener('click',function(ev){
-  var b=ev.target.closest('[data-ag]');if(b){ev.preventDefault();var om=document.getElementById('om');if(om&&om.classList.contains('on')&&window.puClose)puClose();openAgent(b.dataset.ag);return}
+  var b=ev.target.closest('[data-ag]');if(b){ev.preventDefault();location.href='agent.html?a='+encodeURIComponent(b.dataset.ag);return}
   b=ev.target.closest('[data-ow]');if(b){ev.preventDefault();var o=OBJ.filter(function(x){return x.id===b.dataset.ow})[0];if(o)wa('Здравствуйте! Хочу посмотреть объект: '+o.rt+', '+o.ra+(o.price?', '+fm(o.price):'')+'. Пишу с сайта '+NAME+'.',o.ag&&o.ag.wa,o.ag&&o.ag.id,o.dbid);return}
   b=ev.target.closest('[data-ask2]');if(b){ev.preventDefault();wa('Здравствуйте! Интересует: '+b.dataset.ask2+'. Пишу с сайта '+NAME+'.')}
 });
-function route(){var h=decodeURIComponent(location.hash||'');var m=h.match(/^#agent-([\w-]+)$/);if(m&&SLUG[m[1]]){openAgent(m[1]);return}
+function route(){var h=decodeURIComponent(location.hash||'');var m=h.match(/^#agent-([\w-]+)$/);if(m){location.replace('agent.html?a='+m[1]);return}
   m=h.match(/^#obj-(\d+)$/);if(m&&window.puOpen){puOpen(m[1])}}
 
 var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},8000);
