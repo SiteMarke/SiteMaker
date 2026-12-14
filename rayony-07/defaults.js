@@ -2,7 +2,7 @@
 window.R7_DEF = {
   phone: '+7 702 628 96 89', wa: '77026289689',
   address: 'Уральск, ул. Женис, 21, каб. 6', address_kz: 'Орал, Жеңіс к-сі, 21, 6-кабинет',
-  hours: 'Ежедневно 08:00–20:00', hours_kz: 'Күн сайын 08:00–20:00',
+  hours: 'Круглосуточно, без выходных', hours_kz: 'Тәулік бойы, демалыссыз',
   insta: 'rayony.07', insta2: 'anrayony07', gis: 'https://2gis.kz/uralsk/firm/70000001102902818',
   rating: '5.0', reviews_n: 45, team_n: 12,
   team: [

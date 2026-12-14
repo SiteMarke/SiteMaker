@@ -38,7 +38,7 @@ const MON = { ru: ['янв.', 'фев.', 'мар.', 'апр.', 'мая', 'июн
 const rel = (ts) => { if (!ts) return ''; const d = new Date(ts), n = new Date(); const d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); if (ts >= d0) return t('today'); if (ts >= d0 - 864e5) return t('yesterday'); return d.getDate() + ' ' + MON[S.lang === 'kz' ? 'kz' : 'ru'][d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : ''); };
 const photoURL = (k) => API + '/p/' + k;
 const hashCode = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
-const AVC = ['#E2306C', '#7C3AED', '#2563EB', '#0E9F6E', '#F59E0B', '#DB2777', '#0891B2', '#9333EA', '#EA580C', '#16A34A'];
+const AVC = ['#1D2442', '#7C3AED', '#2563EB', '#0E9F6E', '#F59E0B', '#DB2777', '#0891B2', '#9333EA', '#EA580C', '#16A34A'];
 const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const ava = (m, cls = '') => m && m.photo ? `<span class="ava ${cls}"><img src="${esc(photoURL(m.photo))}" alt="" loading="lazy"></span>` : `<span class="ava ${cls}" style="background:${AVC[hashCode(m ? m.name : '?') % AVC.length]}">${esc(initials(m ? m.name : '?'))}</span>`;
 let toastT;
@@ -95,7 +95,7 @@ const P = {
 const ic = (n, cls = '') => n === 'wa'
   ? `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.11.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41Z"/></svg>`
   : `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
-const LOGO = '<svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 30 25 9l12 11"/><path d="M27 30 44 14l17 16"/><path d="M33 26v15h22V26"/><path d="M41 31h6M41 36h6M44 28v11" stroke-width="2.6"/></svg>';
+const LOGO = '<img class="lm" src="logo-mark.png" alt="" width="65" height="38">';
 
 /* ---------------- object helpers ---------------- */
 const KINDS = ['flat', 'house', 'commercial', 'land', 'business'];
@@ -301,7 +301,7 @@ function setMeta(title, desc) {
 let HS = { deal: 'sale', kind: 'flat', rooms: [], pmax: '', d: '' };
 function homeCount() { const f = { deal: HS.deal, kind: HS.kind }; if (HS.rooms.length) f.rooms = HS.rooms.join('|'); if (HS.pmax) f.pmax = HS.pmax; if (HS.d) f.d = HS.d; return { f, n: S.items.filter((o) => match(o, f)).length }; }
 function vHome() {
-  setMeta('Rayony 07 — недвижимость в Уральске: квартиры, дома, коммерция', 'Агентство недвижимости Rayony 07 в Уральске: продажа и покупка квартир, частных домов и коммерции, аренда, ипотека, сопровождение сделки.');
+  setMeta('АН Rayony 07 — агентство недвижимости в Уральске: квартиры, дома, коммерция', 'Агентство недвижимости «Rayony 07» в Уральске: продажа и покупка квартир, частных домов и коммерции, аренда, ипотека, сопровождение сделки.');
   const it = S.items, sale = it.filter((o) => o.deal === 'sale');
   const cnt = (f) => it.filter((o) => match(o, f)).length;
   const dists = countBy(sale, (o) => o.district);
@@ -393,7 +393,7 @@ let SF = {}; let shown = PAGE;
 function vSearch(f) {
   SF = f; shown = PAGE;
   const h = sTitle(f);
-  setMeta(h + ' — Rayony 07', h + '. Актуальные объявления агентства Rayony 07: цены, фото, характеристики.');
+  setMeta(h + ' — АН Rayony 07', h + '. Актуальные объявления агентства недвижимости «Rayony 07»: цены, фото, характеристики.');
   const isMap = f.view === 'map';
   return `<div class="wrap">
     <div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${esc(h)}</span></div>
@@ -557,7 +557,7 @@ function vDetail(id) {
   }
   G = { i: 0, o };
   const m = agentOf(o), ttl = otitle(o), p = ppm(o), ph = o.photos || [];
-  setMeta(`${ttl} — ${priceTxt(o)} | Rayony 07`, `${ttl}, ${oaddr(o)}. ${priceTxt(o)}. ${(o.descr || '').slice(0, 140)}`);
+  setMeta(`${ttl} — ${priceTxt(o)} | АН Rayony 07`, `${ttl}, ${oaddr(o)}. ${priceTxt(o)}. ${(o.descr || '').slice(0, 140)}`);
   // recent
   S.recent = [id, ...S.recent.filter((x) => x !== id)].slice(0, 12); LSset('r7_recent', S.recent);
   try { const vk = 'r7v' + id; if (!sessionStorage.getItem(vk)) { sessionStorage.setItem(vk, 1); fetch(API + '/view/' + id, { method: 'POST' }).catch(() => {}); } } catch (e) {}
@@ -652,7 +652,7 @@ async function drawDetailMap(o) {
     const L = await loadLeaflet().catch(() => null); if (!L || !$('#dmap')) return;
     const m = mapInst = L.map(el, { scrollWheelZoom: false }).setView([c.lat, c.lng], c.approx ? 14 : 16);
     tiles(L, m);
-    if (c.approx) L.circle([c.lat, c.lng], { radius: 450, color: '#E2306C', weight: 2, fillOpacity: 0.12 }).addTo(m);
+    if (c.approx) L.circle([c.lat, c.lng], { radius: 450, color: '#B8862B', weight: 2, fillOpacity: 0.12 }).addTo(m);
     else L.marker([c.lat, c.lng], { icon: L.divIcon({ className: '', html: `<span class="pm on">${short(o.price)}</span>`, iconSize: [0, 0] }) }).addTo(m);
   }, { rootMargin: '200px' });
   io.observe(el);
@@ -697,7 +697,7 @@ function bindMort(root) {
   });
 }
 function vMort(q) {
-  setMeta(t('mort_h') + ' — Rayony 07', t('mort_lead'));
+  setMeta(t('mort_h') + ' — АН Rayony 07', t('mort_lead'));
   const p = +q.get('p') || 25000000;
   return `<div class="wrap pg"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${t('mort_h')}</span></div><h1>${t('mort_h')}</h1><p class="lead">${t('mort_lead')}</p><div class="box" style="margin-top:0">${mortWidget(p, true)}</div></div>
   <div class="wrap">${sellBlock()}</div>`;
@@ -705,7 +705,7 @@ function vMort(q) {
 
 /* ---------------- FAV ---------------- */
 function vFav() {
-  setMeta(t('fav_t') + ' — Rayony 07');
+  setMeta(t('fav_t') + ' — АН Rayony 07');
   const list = [...S.fav].map((id) => S.items.find((o) => o.id === id)).filter(Boolean);
   const recent = S.recent.map((x) => S.items.find((y) => y.id === x)).filter(Boolean).slice(0, 8);
   return `<div class="wrap pg"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${t('fav_t')}</span></div>
@@ -716,7 +716,7 @@ function vFav() {
 
 /* ---------------- SELL ---------------- */
 function vSell() {
-  setMeta(t('sell_h') + ' — Rayony 07', t('sell_lead'));
+  setMeta(t('sell_h') + ' — АН Rayony 07', t('sell_lead'));
   return `<div class="wrap pg"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${t('nav_sell')}</span></div><h1>${t('sell_h')}</h1><p class="lead">${t('sell_lead')}</p>
   <div class="two"><form class="box form" id="sellF" style="margin-top:0">
     <div class="r2"><div><label>${t('f_what')}</label><select class="inp" name="kind">${KINDS.map((k) => `<option value="${t(k)}">${t('kp_' + k)}</option>`).join('')}</select></div><div><label>${t('f_rooms')}</label><select class="inp" name="rooms"><option value="">—</option>${[1, 2, 3, 4, 5].map((r) => `<option>${r === 5 ? '5+' : r}</option>`).join('')}</select></div></div>
@@ -734,7 +734,7 @@ function vSell() {
 
 /* ---------------- AGENCY / AGENT ---------------- */
 function vAgency() {
-  setMeta(t('agency_h') + ' — Rayony 07', t('why_p'));
+  setMeta(t('agency_h') + ' — АН Rayony 07', t('why_p'));
   return `<div class="wrap pg" style="padding-bottom:0"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${t('agency_h')}</span></div></div>${whyBlock()}${teamBlock()}<section class="sec"><div class="wrap">${sellBlock()}</div></section>${revBlock()}${faqBlock()}${contBlock()}`;
 }
 function vAgent(id) {
@@ -743,8 +743,8 @@ function vAgent(id) {
   const list = sortL(S.items.filter((o) => o.agent === id), 'new');
   setMeta(m.name + ' — ' + t('specialist'), m.name + ', ' + t('specialist') + '. ' + nObj(list.length));
   return `<div class="wrap pg"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><a href="#/agency">${t('agency_h')}</a><i>/</i><span>${esc(m.name)}</span></div>
-  <div class="box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">${ava(m, 'big')}<div style="flex:1;min-width:200px"><h1 style="margin:0;font-size:24px">${esc(m.name)}</h1><div style="color:var(--mut)">${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : m.role || t('specialist'))} · Rayony 07 · ${nObj(list.length)}</div></div>
-  <div style="display:flex;gap:8px"><a class="btn gh" href="${telHref(m.phone || C().phone)}">${ic('phone')}${esc(m.phone || C().phone)}</a><a class="btn wa" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div></div>
+  <div class="box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">${ava(m, 'big')}<div style="flex:1;min-width:200px"><h1 style="margin:0;font-size:24px">${esc(m.name)}</h1><div style="color:var(--mut)">${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : m.role || t('specialist'))} · АН Rayony 07 · ${nObj(list.length)}</div>${m.about ? `<p style="margin:8px 0 0;white-space:pre-line">${esc(m.about)}</p>` : ''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gh" href="${telHref(m.phone || C().phone)}">${ic('phone')}${esc(m.phone || C().phone)}</a><a class="btn wa" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>${m.insta ? `<a class="btn gh" href="https://instagram.com/${encodeURIComponent(m.insta)}" target="_blank" rel="noopener">${ic('ig')}@${esc(m.insta)}</a>` : ''}</div></div>
   <div class="sec-h" style="margin-top:22px"><div><h2>${t('agent_objs')}</h2></div></div>
   ${list.length ? `<div class="rlist">${list.map(rowCard).join('')}</div>` : `<div class="empty">${ic('house')}<b>${t('nothing')}</b></div>`}</div>`;
 }
@@ -771,7 +771,7 @@ function settingsSheet() {
 }
 function moreSheet() {
   const c = C();
-  const s = sheet('Rayony 07', `<div class="svc" style="grid-template-columns:1fr">
+  const s = sheet('АН Rayony 07', `<div class="svc" style="grid-template-columns:1fr">
     <a href="#/search?deal=rent"><i>${ic('key')}</i><div><b>${t('nav_rent')}</b></div></a>
     <a href="#/ipoteka"><i>${ic('pct')}</i><div><b>${t('nav_mort')}</b></div></a>
     <a href="#/agency"><i>${ic('users')}</i><div><b>${t('nav_agency')}</b></div></a>
@@ -876,7 +876,7 @@ document.addEventListener('click', (e) => {
 function shell() {
   const c = C();
   $('#hdr').innerHTML = `<div class="wrap">
-    <a class="logo" href="#/" aria-label="Rayony 07">${LOGO}<span><b>RAYONY 07</b><small>${t('agency')}</small></span></a>
+    <a class="logo" href="#/" aria-label="АН Rayony 07">${LOGO}<span><b>АН RAYONY 07</b><small>${t('agency')}</small></span></a>
     <span class="city">${ic('pin')}${t('city')}</span>
     <nav class="nav"><a href="#/search" data-nav="buy">${t('nav_buy')}</a><a href="#/search?deal=rent" data-nav="rent">${t('nav_rent')}</a><a href="#/sell" data-nav="sell">${t('nav_sell')}</a><a href="#/ipoteka" data-nav="mort">${t('nav_mort')}</a><a href="#/agency" data-nav="agency">${t('nav_agency')}</a></nav>
     <div class="hdr-r">
@@ -887,11 +887,11 @@ function shell() {
     </div></div>`;
   $('#tabbar').innerHTML = `<a href="#/" data-nav="home">${ic('home')}${t('tab_home')}</a><a href="#/search" data-nav="search">${ic('search')}${t('tab_search')}</a><a href="#/fav" data-nav="fav">${ic('heart')}<span class="cnt favcnt" hidden></span>${t('tab_fav')}</a><a href="#/sell" data-nav="sell">${ic('tag')}${t('tab_sell')}</a><a href="#" data-more>${ic('more')}${t('tab_more')}</a>`;
   $('#ftr').innerHTML = `<div class="wrap"><div class="fgrid">
-    <div><a class="logo" href="#/">${LOGO}<span><b>RAYONY 07</b><small>${t('agency')}</small></span></a><p>${t('f_about')}</p></div>
+    <div><a class="logo" href="#/">${LOGO}<span><b>АН RAYONY 07</b><small>${t('agency')}</small></span></a><p>${t('f_about')}</p></div>
     <div><h4>${t('f_cat')}</h4><ul><li><a href="#/search?kind=flat">${t('kp_flat')}</a></li><li><a href="#/search?kind=house">${t('kp_house')}</a></li><li><a href="#/search?kind=commercial">${t('kp_commercial')}</a></li><li><a href="#/search?deal=rent">${t('t_rent')}</a></li></ul></div>
     <div><h4>${t('f_srv')}</h4><ul><li><a href="#/sell">${t('s_sell')}</a></li><li><a href="#/ipoteka">${t('nav_mort')}</a></li><li><a href="#/agency">${t('nav_agency')}</a></li><li><a href="#/fav">${t('nav_fav')}</a></li></ul></div>
     <div><h4>${t('f_cont')}</h4><ul><li><a href="${telHref(c.phone)}">${esc(c.phone)}</a></li><li><a href="${waHref(c.wa || c.phone)}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://instagram.com/${esc(c.insta)}" target="_blank" rel="noopener">@${esc(c.insta)}</a></li><li>${esc(S.lang === 'kz' && c.address_kz ? c.address_kz : c.address)}</li></ul></div>
-  </div><div class="fbot"><span>© ${new Date().getFullYear()} Rayony 07 · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
+  </div><div class="fbot"><span>© ${new Date().getFullYear()} АН Rayony 07 · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
   hdrState(route().parts[0] || '');
 }
 

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Админ-панель — Rayony 07</title>
+<title>Кабинет — АН Rayony 07</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#16191D">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 body{background:var(--bg)}
 .ah{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
@@ -17,7 +17,7 @@ body{background:var(--bg)}
 .atabs{display:flex;gap:4px;margin-left:10px}
 .atabs button{padding:8px 13px;border-radius:9px;font-weight:600;font-size:14.5px;color:var(--ink2);display:flex;gap:7px;align-items:center}
 .atabs button svg{width:17px;height:17px}
-.atabs button.on{background:var(--ink);color:var(--card)}
+.atabs button.on{background:var(--pr);color:var(--pr-on)}
 .ah .r{margin-left:auto;display:flex;gap:8px}
 @media (max-width:900px){.atabs{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--card);border-top:1px solid var(--line);margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}.atabs button{flex-direction:column;font-size:11px;gap:2px;padding:6px 2px}.atabs button.on{background:var(--pr-l);color:var(--pr-t)}.atabs button svg{width:21px;height:21px}body{padding-bottom:76px}.ah .r .btn span{display:none}}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -68,7 +68,7 @@ body{background:var(--bg)}
 .pht .pa{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:5px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .pht .pa button{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
 .pht .pa button svg{width:16px;height:16px}
-.pht .cv{position:absolute;left:6px;top:6px;background:var(--pr);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pht .cv{position:absolute;left:6px;top:6px;background:var(--pr);color:var(--pr-on);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
 .pht.up{display:grid;place-items:center;font-size:13px;color:var(--mut);font-weight:600}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:14px;margin-bottom:12px;cursor:pointer}
 .drop.ov{border-color:var(--pr);background:var(--pr-l)}
@@ -85,11 +85,39 @@ body{background:var(--bg)}
 .rvi textarea{grid-column:1/-1}
 .savebar{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .hint{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink2)}
+.logo img.lm{height:34px;width:auto}
+.lgo{display:flex;justify-content:center;margin:-4px 0 2px}.lgo img{height:120px;width:auto}
+.login .seg{display:grid;grid-template-columns:1fr 1fr}
+.lh{color:var(--mut);font-size:12.5px;text-align:center}
+.seg{display:flex;background:var(--chip);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;height:36px;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.accb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
+.ak{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-right:auto}
+.ak svg{width:16px;height:16px}.ak.on{color:#0B7A3C}.ak.off{color:var(--mut)}
+[data-theme=dark] .ak.on{color:#5FD08F}
+.mdl{position:fixed;inset:0;z-index:200;background:rgba(10,12,20,.55);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--card);border-radius:18px;padding:22px;width:100%;max-width:520px;box-shadow:var(--sh2);display:grid;gap:12px;max-height:92vh;overflow:auto}
+.mbox h3{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}.mbox h3 svg{width:20px;height:20px;color:var(--pr-t)}
+.cred{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cred div{background:var(--chip);border-radius:12px;padding:10px 12px}
+.cred small{display:block;color:var(--mut);font-size:12px}.cred b{font-size:17px;letter-spacing:.02em;user-select:all}
+.mb2{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hello{display:grid;gap:10px;background:linear-gradient(120deg,var(--pr) 0%,#2B3563 100%);color:#fff;border-radius:16px;padding:16px 18px;margin-top:18px}
+[data-theme=dark] .hello{background:linear-gradient(120deg,#232A4D 0%,#1A1F38 100%)}
+.hello b{display:block;font-size:18px}.hello span{opacity:.88;font-size:14px}
+.hello details{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14px}
+.hello summary{cursor:pointer;font-weight:700;color:#E6C46E}
+.hello ol{margin:8px 0 2px;padding-left:20px;display:grid;gap:4px}
+.prof{display:flex;gap:16px;align-items:center}
+.prof .ava.big{width:92px;height:92px;font-size:30px;cursor:pointer;background:var(--pr);color:var(--pr-on)}
+.prof .ava img{width:100%;height:100%;object-fit:cover}
+.prof b{display:block;font-size:18px}.prof span{display:block;color:var(--mut);font-size:14px;margin:2px 0 8px}
+@media (max-width:900px){.atabs{grid-template-columns:repeat(var(--n,4),1fr)!important}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="defaults.js?v=2"></script>
-<script src="admin.js?v=2"></script>
+<script src="defaults.js?v=3"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>
