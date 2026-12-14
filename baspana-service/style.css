@@ -615,3 +615,4 @@ span.ava{color:#fff}
 .hdr-r .btn.pr{white-space:nowrap}
 @media (max-width:1380px){.hphone small{display:none}}
 @media (max-width:1180px) and (min-width:901px){.city{display:none}}
+@media (max-width:1100px) and (min-width:901px){.hphone{display:none}}
