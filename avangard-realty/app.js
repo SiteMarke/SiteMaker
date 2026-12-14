@@ -144,7 +144,7 @@
     var msg = 'Здравствуйте! Хочу записаться на просмотр: ' + o.title + (o.jk ? ', ' + o.jk : '') + ', ' + o.addr + (o.price ? ' — ' + money(o.price) : '') + '. ' + location.href.split('#')[0] + '#/o/' + o.id;
     var gal = ph.length
       ? '<div class="gal-main" id="galMain"><img id="galImg" src="' + ph[0] + '" alt="' + esc(o.title) + '">' + (ph.length > 1 ? '<button class="gal-nav p" data-g="-1" aria-label="Назад">‹</button><button class="gal-nav n" data-g="1" aria-label="Вперёд">›</button>' : '') + '</div>' +
-        '<div class="thumbs">' + pics(o, true).map(function (s, i) { return '<img src="' + s + '" data-ti="' + i + '" class="' + (i ? '' : 'on') + '" alt="" loading="lazy">'; }).join('') + '</div>'
+        '<div class="thumbs">' + pics(o, true).map(function (s, i) { return '<img src="' + s + '" data-ti="' + i + '" class="' + (i ? '' : 'on') + '" alt="">'; }).join('') + '</div>'
       : '<div class="gal-main">' + cover(o) + (o.video ? '<a class="gal-play" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Смотреть видео-обзор</a>' : '') + '</div>';
     $('#objBody').innerHTML = '<div class="ob"><div class="gal">' + gal + '</div><div class="ob-i">' +
       '<span class="jk">' + esc(o.jk || TYPE[o.type]) + ' · Павлодар</span><h3>' + esc(o.title) + '</h3>' +
