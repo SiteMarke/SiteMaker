@@ -10,7 +10,7 @@ const digits = (s) => String(s || '').replace(/\D/g, '');
 const photoURL = (k) => API + '/p/' + k;
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
 let TOKEN = LS.get('r7_admin');
-let ROLE = 'owner', PERMS = [], ME = null; // ROLE: owner (руководитель) | admin | agent; ME — сотрудник, если вошёл в кабинет
+let ROLE = 'owner', PERMS = [], ME = null, OWNER_LOGIN = ''; // ROLE: owner (руководитель) | admin | agent; ME — сотрудник, если вошёл в кабинет
 const can = (p) => ROLE !== 'agent' || PERMS.includes(p);
 const ALL = () => can('all_objects');
 document.documentElement.dataset.theme = (() => { try { return JSON.parse(localStorage.getItem('r7_theme') || '"light"'); } catch (e) { return 'light'; } })();
@@ -65,31 +65,17 @@ function otitle(o) {
 
 /* ---------------- login ---------------- */
 function loginView() {
-  let mode = LS.get('r7_lmode') === 'admin' ? 'admin' : 'agent';
   $('#root').innerHTML = `<div class="login"><form id="lf"><div class="lgo"><img src="logo.webp" alt="АН Rayony 07"></div>
-    <div class="seg" id="lm"><button type="button" data-m="agent">Сотрудник</button><button type="button" data-m="admin">Руководитель</button></div>
-    <p id="lp"></p>
-    <input class="inp" type="tel" name="l" placeholder="Номер телефона" autocomplete="username" inputmode="tel">
+    <h1>Вход в кабинет</h1><p>Введите свой логин и пароль — откроется ваш кабинет.</p>
+    <input class="inp" type="tel" name="l" placeholder="Логин — номер телефона" autocomplete="username" inputmode="tel" required autofocus>
     <input class="inp" type="password" name="p" placeholder="Пароль" autocomplete="current-password" required>
     <div class="err" id="le"></div><button class="btn pr lg blk" type="submit">Войти</button>
-    <small class="lh" id="lh"></small></form></div>`;
+    <small class="lh">Нет пароля? Его выдаёт руководитель агентства.</small></form></div>`;
   const F = $('#lf');
-  const draw = () => {
-    $$('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
-    F.l.hidden = mode === 'admin'; F.l.required = mode === 'agent';
-    $('#lp').textContent = mode === 'agent' ? 'Личный кабинет риелтора: ваши объекты, фото и страница на сайте.' : 'Управление всем сайтом: объекты, команда, доступы и контакты.';
-    $('#lh').textContent = mode === 'agent' ? 'Нет пароля? Его выдаёт руководитель агентства.' : '';
-    $('#le').textContent = '';
-    (mode === 'agent' ? F.l : F.p).focus();
-  };
-  $('#lm').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; LS.set('r7_lmode', mode); draw(); });
-  draw();
   F.addEventListener('submit', async (e) => {
     e.preventDefault(); const b = $('button[type=submit]', F); b.disabled = true; $('#le').textContent = '';
     try {
-      const body = { password: F.p.value };
-      if (mode === 'agent') body.login = F.l.value;
-      const d = await api('/login', { method: 'POST', json: body }); TOKEN = d.token; LS.set('r7_admin', TOKEN); start();
+      const d = await api('/login', { method: 'POST', json: { login: F.l.value, password: F.p.value } }); TOKEN = d.token; LS.set('r7_admin', TOKEN); start();
     } catch (er) { $('#le').textContent = er.message; } finally { b.disabled = false; }
   });
 }
@@ -99,7 +85,7 @@ async function start() {
   $('#root').innerHTML = `<div class="loading" style="margin:40px auto;max-width:600px"><div class="skel"></div></div>`;
   let meR;
   try { meR = await api('/admin/me'); } catch (e) { if (!TOKEN) return; $('#root').innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
-  ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null;
+  ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null; OWNER_LOGIN = meR.login || '';
   const tabs = [['home', 'chart', 'Обзор'], ['obj', 'list', ALL() ? 'Объекты' : 'Мои объекты']];
   if (can('team')) tabs.push(['team', 'users', 'Сотрудники']);
   if (ME && can('mysite')) tabs.push(['site', 'globe', 'Мой сайт']);
@@ -445,7 +431,7 @@ async function teamTab() {
   if (A.tab !== 'team') return;
   const cnt = {}; A.items.forEach((o) => { if (o.status !== 'sold') cnt[o.agent] = (cnt[o.agent] || 0) + 1; });
   const withCab = A.team.filter((m) => A.acc[m.id]).length;
-  $('#main').innerHTML = `<div class="sec-h" style="margin-top:18px"><div><h2>Сотрудники · ${A.team.length}</h2><p>У каждого сотрудника автоматически есть свой мини-сайт. Личный кабинет открывается кнопкой «Открыть кабинет»: сотрудник входит по номеру телефона и паролю и сам добавляет свои объекты. Кабинеты открыты: ${withCab} из ${A.team.length}.</p></div><button class="btn pr" id="addm">${ic('plus')}Новый сотрудник</button></div>
+  $('#main').innerHTML = `<div class="sec-h" style="margin-top:18px"><div><h2>Сотрудники · ${A.team.length}</h2><p>У каждого сотрудника автоматически есть свой мини-сайт. Личный кабинет открывается кнопкой «Открыть кабинет»: сотрудник входит по своему логину (номеру телефона) и паролю и сам добавляет свои объекты. Кабинеты открыты: ${withCab} из ${A.team.length}.</p></div><button class="btn pr" id="addm">${ic('plus')}Новый сотрудник</button></div>
   <div class="emps" id="ml">${A.team.map((m, i) => {
     const a = A.acc[m.id];
     const login = m.phone || m.wa;
@@ -492,10 +478,10 @@ async function accAction(m, act, btn) {
 function credsModal(m, pw) {
   const login = m.phone || m.wa;
   const first = String(m.name).trim().split(/\s+/)[0];
-  const txt = 'Здравствуйте, ' + first + '! Ваш личный кабинет АН Rayony 07:\n' + cabURL() + '\nВыберите «Сотрудник»\nНомер: ' + login + '\nПароль: ' + pw +
+  const txt = 'Здравствуйте, ' + first + '! Ваш личный кабинет АН Rayony 07:\n' + cabURL() + '\nЛогин: ' + login + '\nПароль: ' + pw +
     '\n\nВаш мини-сайт: ' + miniURL(m.id) + '\n\nВ кабинете вы добавляете свои объекты с фото и ссылкой на видео из Instagram, а клиенты пишут вам в WhatsApp.';
   const md = modal(`<h3>${ic('key')}Кабинет для ${esc(m.name)}</h3>
-    <div class="cred"><div><small>Номер (логин)</small><b>${esc(login)}</b></div><div><small>Пароль</small><b>${esc(pw)}</b></div></div>
+    <div class="cred"><div><small>Логин</small><b>${esc(login)}</b></div><div><small>Пароль</small><b>${esc(pw)}</b></div></div>
     <p class="hint">Пароль показан один раз. Отправьте его сотруднику — он сможет сменить пароль в «Настройках» кабинета.</p>
     <textarea class="inp" rows="8" readonly>${esc(txt)}</textarea>
     <div class="mb2"><a class="btn wa" href="https://wa.me/${waNum(m.wa || m.phone)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Отправить в WhatsApp</a><button class="btn gh" data-cp>${ic('copy')}Скопировать</button><button class="btn pr" data-x>Готово</button></div>`);
@@ -692,7 +678,7 @@ function contTab() {
 
 /* ---------------- settings tab ---------------- */
 function setTab() {
-  $('#main').innerHTML = `<div class="sec2" style="margin-top:18px;max-width:520px"><h3>Сменить пароль</h3><form class="g" id="pw">
+  $('#main').innerHTML = `${ROLE === 'owner' ? `<div class="sec2" style="margin-top:18px;max-width:520px"><h3>Логин руководителя</h3><p class="hint" style="margin:0 0 10px">Сейчас: <b>${esc(OWNER_LOGIN ? '+7 ' + OWNER_LOGIN.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4') : '')}</b></p><form class="g" id="ol"><div class="fl"><label>Новый логин — номер телефона</label><input class="inp" type="tel" name="login" required></div><div class="fl"><label>Текущий пароль</label><input class="inp" type="password" name="password" autocomplete="current-password" required></div><button class="btn gh" type="submit">Сменить логин</button></form></div>` : ''}<div class="sec2" style="${ROLE === 'owner' ? '' : 'margin-top:18px;'}max-width:520px"><h3>Сменить пароль</h3><form class="g" id="pw">
     <div class="fl"><label>Текущий пароль</label><input class="inp" type="password" name="old" autocomplete="current-password" required></div>
     <div class="fl"><label>Новый пароль</label><input class="inp" type="password" name="new" autocomplete="new-password" minlength="6" required></div>
     <div class="fl"><label>Повторите новый пароль</label><input class="inp" type="password" name="new2" autocomplete="new-password" required></div>
@@ -701,6 +687,10 @@ function setTab() {
   <div class="sec2" style="max-width:520px"><h3>Тема админки</h3><div class="seg" style="max-width:260px"><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div></div>
   <a class="promo" href="https://wa.me/77476128411?text=${encodeURIComponent('Здравствуйте! Вопрос по сайту АН Rayony 07')}" target="_blank" rel="noopener" style="max-width:520px"><b>Хотите похожий сайт для бизнеса? Нужна помощь с сайтом?</b><span>8 747 612 84 11</span></a>`;
   $$('[data-th]').forEach((b) => { b.classList.toggle('on', document.documentElement.dataset.theme === b.dataset.th); b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.th; try { localStorage.setItem('r7_theme', JSON.stringify(b.dataset.th)); } catch (e) {} setTab(); }); });
+  if ($('#ol')) $('#ol').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    try { const r = await api('/admin/owner-login', { method: 'POST', json: { login: f.login.value, password: f.password.value } }); OWNER_LOGIN = r.login; toast('Логин изменён'); setTab(); } catch (er) { toast(er.message); }
+  });
   $('#pw').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.new.value !== f.new2.value) return toast('Новые пароли не совпадают');
