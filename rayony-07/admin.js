@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const API = 'https://r7-api.tamerlankajrolla2.workers.dev';
+const API = 'https://r7-api.rayony07.workers.dev';
 const DEF = window.R7_DEF;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

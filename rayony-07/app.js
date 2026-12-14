@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const API = 'https://r7-api.tamerlankajrolla2.workers.dev';
+const API = 'https://r7-api.rayony07.workers.dev';
 const SM = { wa: '77476128411', phone: '8 747 612 84 11' };
 const PAGE = 20;
 

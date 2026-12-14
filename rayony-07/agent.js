@@ -1,7 +1,7 @@
 /* Мини-сайт сотрудника АН Rayony 07: создаётся автоматически для каждого сотрудника, наполняется в кабинете → «Мой сайт» */
 (function () {
   'use strict';
-  var API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (function () { try { return localStorage.getItem('r7_api'); } catch (e) { return null; } })()) || 'https://r7-api.tamerlankajrolla2.workers.dev';
+  var API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (function () { try { return localStorage.getItem('r7_api'); } catch (e) { return null; } })()) || 'https://r7-api.rayony07.workers.dev';
   var DEF = window.R7_DEF || {};
   var SM = { wa: '77476128411', phone: '8 747 612 84 11' };
   var ICON = {
