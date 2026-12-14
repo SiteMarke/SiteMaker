@@ -11,6 +11,19 @@ UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 
 
 def fetch(code):
+    if '|' in code:
+        url = code.split('|', 1)[1]
+        for attempt in range(4):
+            try:
+                r = requests.get(url, headers=UA, timeout=40)
+                if r.ok and r.headers.get('content-type', '').startswith('image'):
+                    im = Image.open(io.BytesIO(r.content)).convert('RGB')
+                    if im.width >= 200:
+                        return im
+            except Exception as e:
+                print('  err', url[:60], e)
+            time.sleep(3)
+        return None
     ig = f'https://www.instagram.com/p/{code}/media/?size=l'
     srcs = [f'https://wsrv.nl/?url={urllib.parse.quote(ig, safe="")}&w=1200&output=jpg&q=88', ig,
             f'https://images.weserv.nl/?url={urllib.parse.quote(ig, safe="")}&w=1200&output=jpg&q=88']
@@ -33,17 +46,18 @@ for slug, codes in DATA.items():
     os.makedirs(out, exist_ok=True)
     n = 0
     for c in codes:
-        big = os.path.join(out, c + '.webp')
+        name = c.split('|', 1)[0]
+        big = os.path.join(out, name + '.webp')
         if os.path.exists(big):
             continue
         im = fetch(c)
         if im is None:
-            print('FAIL', slug, c, flush=True)
+            print('FAIL', slug, name, flush=True)
             continue
         if im.width > 1200:
             im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
         im.save(big, 'WEBP', quality=80, method=6)
-        im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(os.path.join(out, c + '-s.webp'), 'WEBP', quality=78, method=6)
+        im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(os.path.join(out, name + '-s.webp'), 'WEBP', quality=78, method=6)
         n += 1
         time.sleep(1.2)
     print(slug, 'saved', n, 'of', len(codes), flush=True)
