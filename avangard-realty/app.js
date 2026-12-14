@@ -1,0 +1,301 @@
+/* Avangard Realty — каталог, карточка объекта, формы в WhatsApp, ипотечный калькулятор, избранное, настройки */
+(function () {
+  'use strict';
+  var A = window.AV, O = window.OBJ || [];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var LS = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  var nf = function (n) { return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' '); };
+  var money = function (n) { return n ? nf(n) + ' ₸' : 'Цена по запросу'; };
+  var mln = function (n) { var m = n / 1e6; return (m % 1 ? m.toFixed(m < 10 ? 2 : 1).replace(/0$/, '').replace('.', ',') : m) + ' млн ₸'; };
+  var tel = function (p) { return 'tel:+' + String(p).replace(/\D/g, ''); };
+  var wa = function (text, num) { return 'https://wa.me/' + (num || A.wa) + '?text=' + encodeURIComponent(text); };
+  var TYPE = { flat: 'Квартира', 'new': 'Новостройка', house: 'Дом', com: 'Коммерция' };
+  var agent = function (id) { return A.team.filter(function (t) { return t.id === id; })[0] || A.team[0]; };
+  var pics = function (o, s) { var r = []; if (o.photos) for (var i = 1; i <= o.photos.n; i++) r.push('img/' + o.photos.dir + '/' + i + (s ? '-s' : '') + '.webp'); return r; };
+  var roomsTxt = function (o) { return o.type === 'com' ? 'Коммерция' : (o.rooms ? o.rooms + (o.type === 'house' ? ' комн.' : '-комн.') : (TYPE[o.type])); };
+  var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2200); };
+
+  /* ---------- общие ссылки ---------- */
+  $$('[data-wa]').forEach(function (a) { a.href = wa(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; });
+  $('#yr').textContent = new Date().getFullYear();
+  $('#stN').textContent = O.length;
+  $('#cAddr').textContent = A.address; $('#cHours').textContent = A.hours;
+  $('#cPh1').textContent = A.phone; $('#cPh1').href = tel(A.phone);
+  $('#cPh2').textContent = A.phone2 + ' · WhatsApp'; $('#cPh2').href = wa('Здравствуйте! Пишу с сайта Avangard Realty');
+  (function openNow() {
+    var d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Almaty' })), h = d.getHours() + d.getMinutes() / 60, on = h >= 10 && h < 18;
+    $('#openNow').textContent = on ? 'сейчас открыто' : 'сейчас закрыто — пишите в WhatsApp';
+    if (!on) $('.contact .dot').classList.add('off');
+  })();
+
+  /* ---------- шапка ---------- */
+  var hdr = $('#hdr');
+  addEventListener('scroll', function () { hdr.classList.toggle('sc', scrollY > 10); }, { passive: true });
+  $('#burger').onclick = function () { document.body.classList.toggle('menu-open'); };
+  $$('#nav a').forEach(function (a) { a.onclick = function () { document.body.classList.remove('menu-open'); }; });
+
+  /* ---------- избранное ---------- */
+  var favs = LS('av_favs') || [];
+  var onlyFav = false;
+  function favUpd() { var n = $('#favN'); n.textContent = favs.length; n.hidden = !favs.length; }
+  function toggleFav(id) {
+    var i = favs.indexOf(id);
+    if (i < 0) { favs.push(id); toast('Добавлено в избранное'); } else { favs.splice(i, 1); toast('Убрано из избранного'); }
+    LS('av_favs', favs); favUpd(); render();
+    $$('[data-fav="' + id + '"]').forEach(function (b) { b.classList.toggle('on', favs.indexOf(id) >= 0); });
+  }
+  $('[data-favs]').onclick = function () {
+    if (!favs.length) { toast('Нажмите ♥ на объекте, чтобы сохранить его'); return; }
+    onlyFav = !onlyFav; render(); location.hash = 'objects';
+  };
+  favUpd();
+
+  /* ---------- обложка без фото ---------- */
+  function houseSvg() { return '<svg viewBox="0 0 92 92"><path d="M10 44 46 12l36 32" fill="none" stroke="url(#gg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 38v44h52V38" fill="none" stroke="url(#gg)" stroke-width="7" stroke-linejoin="round"/><path d="M62 18h8v14" fill="none" stroke="url(#gg)" stroke-width="6" stroke-linecap="round"/></svg>'; }
+  function cover(o) {
+    var n = o.type === 'com' ? '' : (o.rooms || '');
+    var big = o.type === 'com' ? 'Коммерция' : (o.type === 'house' ? 'Дом' : (o.rooms ? o.rooms + '-комнатная' : 'Квартира'));
+    return '<div class="cover"><span class="ln"></span><span class="ln"></span><span class="ln"></span>' +
+      '<div class="house">' + houseSvg() + (n ? '<b>' + n + '</b>' : '') + '</div>' +
+      '<p>' + esc(o.jk || TYPE[o.type]) + '</p><h4>' + esc(big) + (o.area ? ' · ' + nf(o.area) + ' м²' : '') + '</h4>' +
+      (o.video ? '<span class="vid"><svg><use href="#i-play"/></svg>Видео-обзор внутри</span>' : '') + '</div>';
+  }
+
+  /* ---------- каталог ---------- */
+  var F = { type: 'all', rooms: 0, max: 0, q: '', sort: 'top' };
+  function seg(id, key, num) {
+    $$('#' + id + ' button').forEach(function (b) {
+      b.onclick = function () { $$('#' + id + ' button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); F[key] = num ? +b.dataset.v : b.dataset.v; onlyFav = false; render(); };
+    });
+  }
+  seg('fType', 'type'); seg('fRooms', 'rooms', 1);
+  $('#fMax').oninput = function () { F.max = +this.value * 1e6 || 0; render(); };
+  $('#fQ').oninput = function () { F.q = this.value.trim().toLowerCase(); render(); };
+  $('#fSort').onchange = function () { F.sort = this.value; render(); };
+
+  function card(o, i) {
+    var ph = pics(o, true), fav = favs.indexOf(o.id) >= 0, b = [];
+    if (o.top) b.push('<span class="bdg g">Топ</span>');
+    b.push('<span class="bdg">' + TYPE[o.type] + '</span>');
+    var sp = [];
+    if (o.area) sp.push('<span><b>' + nf(o.area) + '</b> м²</span>');
+    if (o.land) sp.push('<span><b>' + String(o.land).replace('.', ',') + '</b> сот.</span>');
+    if (o.floor) sp.push('<span>этаж <b>' + o.floor + '/' + o.floors + '</b></span>');
+    else if (o.floors && o.type === 'house') sp.push('<span><b>' + o.floors + '</b> эт.</span>');
+    if (o.year) sp.push('<span><b>' + o.year + '</b> г.</span>');
+    var per = o.price && o.area && o.type !== 'com' ? '<small>' + nf(o.price / o.area) + ' ₸/м²</small>' : '';
+    return '<article class="oc" data-open="' + o.id + '" style="animation-delay:' + Math.min(i, 8) * 50 + 'ms" tabindex="0">' +
+      '<div class="oc-img">' + (ph.length ? '<img src="' + ph[0] + '" alt="' + esc(o.title + ', ' + o.addr) + '" loading="lazy">' : cover(o)) +
+      '<div class="oc-badges">' + b.join('') + '</div>' +
+      '<button class="oc-fav' + (fav ? ' on' : '') + '" data-fav="' + o.id + '" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button>' +
+      (ph.length ? '<span class="oc-n">📷 ' + ph.length + '</span>' : '') + '</div>' +
+      '<div class="oc-b"><div class="oc-price">' + (o.price ? mln(o.price) : 'Цена по запросу') + per + '</div>' +
+      '<div class="oc-t">' + esc(o.title) + '</div>' +
+      '<div class="oc-a"><svg><use href="#i-pin"/></svg>' + esc((o.jk && o.title.indexOf('ЖК') < 0 ? o.jk + ' · ' : '') + o.addr) + '</div>' +
+      '<div class="oc-sp">' + sp.join('') + '</div></div></article>';
+  }
+  function list() {
+    var r = O.filter(function (o) {
+      if (onlyFav) return favs.indexOf(o.id) >= 0;
+      if (F.type !== 'all' && o.type !== F.type) return false;
+      if (F.rooms && (F.rooms === 4 ? (o.rooms || 0) < 4 : o.rooms !== F.rooms)) return false;
+      if (F.max && (!o.price || o.price > F.max)) return false;
+      if (F.q && (o.title + ' ' + (o.jk || '') + ' ' + o.addr + ' ' + (o.tags || []).join(' ')).toLowerCase().indexOf(F.q) < 0) return false;
+      return true;
+    });
+    var s = F.sort;
+    r.sort(function (a, b) {
+      if (s === 'cheap') return (a.price || 9e12) - (b.price || 9e12);
+      if (s === 'exp') return (b.price || 0) - (a.price || 0);
+      if (s === 'area') return (b.area || 0) - (a.area || 0);
+      return (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.photos ? 1 : 0) - (a.photos ? 1 : 0);
+    });
+    return r;
+  }
+  function render() {
+    var r = list();
+    $('#found').innerHTML = onlyFav ? '♥ Избранное: <b>' + r.length + '</b> · <a href="#objects" id="allBack" style="color:var(--ac);font-weight:700">показать все</a>' : 'Найдено объектов: <b>' + r.length + '</b>';
+    var back = $('#allBack'); if (back) back.onclick = function (e) { e.preventDefault(); onlyFav = false; render(); };
+    $('#grid').innerHTML = r.length ? r.map(card).join('') : '<div class="empty">Под эти условия на сайте пока ничего нет.<br>Напишите нам — подберём из базы агентства.<br><br><a class="btn btn-g sm" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Ищу недвижимость, на сайте не нашёл подходящий вариант') + '">Написать в WhatsApp</a></div>';
+  }
+  render();
+  $('#grid').addEventListener('click', function (e) {
+    var f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); toggleFav(f.dataset.fav); return; }
+    var c = e.target.closest('[data-open]'); if (c) location.hash = '#/o/' + c.dataset.open;
+  });
+  $('#grid').addEventListener('keydown', function (e) { var c = e.target.closest('[data-open]'); if (c && e.key === 'Enter') location.hash = '#/o/' + c.dataset.open; });
+
+  /* ---------- карточка объекта ---------- */
+  var cur = null, gi = 0, lastY = 0;
+  function payment(p) { var loan = p * 0.8, r = 0.16 / 12, n = 15 * 12; return loan * r / (1 - Math.pow(1 + r, -n)); }
+  function openObj(id) {
+    var o = O.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    cur = o; gi = 0;
+    var ph = pics(o), ag = agent(o.agent), sp = [];
+    var add = function (k, v) { if (v) sp.push('<div><span>' + k + '</span><b>' + v + '</b></div>'); };
+    add('Тип', TYPE[o.type]); add('Комнат', o.rooms || '');
+    add('Площадь', o.area ? nf(o.area) + ' м²' : ''); add('Кухня', o.kitchen ? o.kitchen + ' м²' : '');
+    add('Участок', o.land ? String(o.land).replace('.', ',') + ' сот.' : '');
+    add('Этаж', o.floor ? o.floor + ' из ' + o.floors : (o.floors && o.type === 'house' ? o.floors + ' этажа' : ''));
+    add('Дом', [o.wall, o.year ? o.year + ' г.' : ''].filter(Boolean).join(', '));
+    add('Цена за м²', o.price && o.area && o.type !== 'com' ? nf(o.price / o.area) + ' ₸' : '');
+    var msg = 'Здравствуйте! Хочу записаться на просмотр: ' + o.title + (o.jk ? ', ' + o.jk : '') + ', ' + o.addr + (o.price ? ' — ' + money(o.price) : '') + '. ' + location.href.split('#')[0] + '#/o/' + o.id;
+    var gal = ph.length
+      ? '<div class="gal-main" id="galMain"><img id="galImg" src="' + ph[0] + '" alt="' + esc(o.title) + '">' + (ph.length > 1 ? '<button class="gal-nav p" data-g="-1" aria-label="Назад">‹</button><button class="gal-nav n" data-g="1" aria-label="Вперёд">›</button>' : '') + '</div>' +
+        '<div class="thumbs">' + pics(o, true).map(function (s, i) { return '<img src="' + s + '" data-ti="' + i + '" class="' + (i ? '' : 'on') + '" alt="" loading="lazy">'; }).join('') + '</div>'
+      : '<div class="gal-main">' + cover(o) + (o.video ? '<a class="gal-play" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Смотреть видео-обзор</a>' : '') + '</div>';
+    $('#objBody').innerHTML = '<div class="ob"><div class="gal">' + gal + '</div><div class="ob-i">' +
+      '<span class="jk">' + esc(o.jk || TYPE[o.type]) + ' · Павлодар</span><h3>' + esc(o.title) + '</h3>' +
+      '<div class="oc-a"><svg><use href="#i-pin"/></svg>' + esc(o.addr) + '</div>' +
+      '<div class="ob-price"><b>' + money(o.price) + '</b>' + ((o.tags || []).indexOf('Торг') >= 0 ? '<span>торг возможен</span>' : '') + '</div>' +
+      '<div class="specs">' + sp.join('') + '</div>' +
+      (o.text ? '<p class="ob-txt">' + esc(o.text) + '</p>' : '') +
+      '<ul class="feat">' + (o.feat || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+      (o.price && o.type !== 'com' ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:700">посчитать свой вариант</a></div>' : '') +
+      '<div class="ob-btns"><a class="btn btn-g w2" target="_blank" rel="noopener" href="' + wa(msg) + '"><svg><use href="#i-wa"/></svg>Записаться на просмотр</a>' +
+      '<a class="btn btn-o" href="' + tel(ag.phone) + '"><svg><use href="#i-ph"/></svg>Позвонить</a>' +
+      (o.video ? '<a class="btn btn-o" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Видео-обзор</a>' : '<a class="btn btn-o" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Пришлите, пожалуйста, фото и подробности: ' + o.title + ', ' + o.addr) + '">Запросить фото</a>') + '</div>' +
+      '<div class="ob-ag"><i>' + ag.name[0] + '</i><div><b>' + esc(ag.name) + '</b><small>' + esc(ag.role) + ' · Avangard Realty</small></div></div>' +
+      '<div class="ob-sm"><button data-fav="' + o.id + '" class="' + (favs.indexOf(o.id) >= 0 ? 'on' : '') + '">♥ В избранное</button><button data-share>↗ Поделиться</button></div>' +
+      '</div></div>';
+    var m = $('#objModal'); m.hidden = false; document.body.style.overflow = 'hidden';
+    $('.obj-box').scrollTop = 0;
+    document.title = o.title + ', ' + o.addr + ' — Avangard Realty';
+  }
+  function closeObj() {
+    $('#objModal').hidden = true; document.body.style.overflow = ''; cur = null;
+    document.title = 'Avangard Realty — недвижимость в Павлодаре: купить, продать, ипотека';
+  }
+  function setG(i) {
+    var ph = pics(cur); if (!ph.length) return; gi = (i + ph.length) % ph.length;
+    $('#galImg').src = ph[gi]; $$('.thumbs img').forEach(function (t, k) { t.classList.toggle('on', k === gi); });
+    var t = $('.thumbs img.on'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+  $('#objModal').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-close]')) { history.length > 1 && /^#\/o\//.test(location.hash) ? history.back() : (location.hash = 'objects'); return; }
+    var g = t.closest('[data-g]'); if (g) { e.stopPropagation(); setG(gi + +g.dataset.g); return; }
+    var th = t.closest('[data-ti]'); if (th) { setG(+th.dataset.ti); return; }
+    if (t.id === 'galImg') { openLb(gi); return; }
+    var f = t.closest('[data-fav]'); if (f) { toggleFav(f.dataset.fav); return; }
+    if (t.closest('[data-share]')) { share(); return; }
+    var mo = t.closest('[data-mort]'); if (mo) { setCalc(+mo.dataset.mort); closeObj(); }
+  });
+  function share() {
+    var url = location.href, title = cur.title + ', ' + cur.addr;
+    if (navigator.share) navigator.share({ title: title, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Ссылка скопирована'); });
+  }
+  // свайп по галерее
+  (function () {
+    var x0 = null;
+    $('#objModal').addEventListener('touchstart', function (e) { if (e.target.closest('#galMain')) x0 = e.touches[0].clientX; }, { passive: true });
+    $('#objModal').addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) setG(gi + (dx < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+  })();
+
+  /* ---------- лайтбокс ---------- */
+  var lb = $('#lb'), li = 0;
+  function openLb(i) { li = i; lb.hidden = false; lbSet(); }
+  function lbSet() { var ph = pics(cur); li = (li + ph.length) % ph.length; $('img', lb).src = ph[li]; $('.lb-c', lb).textContent = (li + 1) + ' / ' + ph.length; }
+  lb.addEventListener('click', function (e) {
+    if (e.target.closest('[data-lbp]')) { li--; lbSet(); } else if (e.target.closest('[data-lbn]')) { li++; lbSet(); } else if (e.target.tagName !== 'IMG') lb.hidden = true;
+  });
+  addEventListener('keydown', function (e) {
+    if (!lb.hidden) { if (e.key === 'Escape') lb.hidden = true; if (e.key === 'ArrowRight') { li++; lbSet(); } if (e.key === 'ArrowLeft') { li--; lbSet(); } return; }
+    if (cur) { if (e.key === 'Escape') $('#objModal [data-close]').click(); if (e.key === 'ArrowRight') setG(gi + 1); if (e.key === 'ArrowLeft') setG(gi - 1); }
+    if (!$('#setModal').hidden && e.key === 'Escape') closeSet();
+  });
+
+  /* ---------- роутинг ---------- */
+  function route() {
+    var m = location.hash.match(/^#\/o\/([\w-]+)/);
+    if (m) { if (!cur) lastY = scrollY; openObj(m[1]); }
+    else if (cur) { closeObj(); }
+  }
+  addEventListener('hashchange', route); route();
+
+  /* ---------- формы в WhatsApp ---------- */
+  $$('.form .seg').forEach(function (s) {
+    $$('button', s).forEach(function (b) { b.onclick = function () { $$('button', s).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); }; });
+  });
+  function segVal(f, n) { var b = $('.seg[data-name="' + n + '"] .on', f); return b ? b.textContent : ''; }
+  $('#pickForm').onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    var t = 'Здравствуйте! Хочу подборку с сайта Avangard Realty.\nИщу: ' + segVal(f, 'what') + ', комнат: ' + segVal(f, 'rooms') +
+      (f.budget.value ? '\nБюджет до: ' + f.budget.value + ' млн ₸' : '') + (f.area.value ? '\nРайон / ЖК: ' + f.area.value : '') + (f.name.value ? '\nМеня зовут: ' + f.name.value : '');
+    open(wa(t), '_blank');
+  };
+  $('#sellForm').onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    var t = 'Здравствуйте! Хочу продать ' + segVal(f, 'what').toLowerCase() + ' — нужна оценка.' + (f.addr.value ? '\nАдрес: ' + f.addr.value : '') +
+      (f.area.value ? '\nПлощадь: ' + f.area.value + ' м²' : '') + (f.price.value ? '\nЖелаемая цена: ' + f.price.value + ' млн ₸' : '');
+    open(wa(t), '_blank');
+  };
+
+  /* ---------- услуги, команда, отзывы, вопросы ---------- */
+  var SV = [
+    ['🔑', 'Покупка квартиры', 'Подберём варианты под бюджет и район, организуем показы и проверим документы до задатка.', 'Хочу купить квартиру'],
+    ['📈', 'Продажа недвижимости', 'Оценим, снимем видео-обзор, дадим рекламу, сами проведём показы и доведём до сделки.', 'Хочу продать недвижимость'],
+    ['🏦', 'Ипотека', 'Подберём банк и программу, поможем собрать документы и пройти одобрение.', 'Нужна помощь с ипотекой'],
+    ['⚖️', 'Проверка юр. чистоты', 'Собственники, обременения, планировка, история объекта — всё проверяем до передачи денег.', 'Нужна проверка документов на квартиру'],
+    ['🔄', 'Обмен и альтернатива', 'Продадим вашу квартиру и сразу купим новую — одной цепочкой, без съёма жилья.', 'Хочу обменять квартиру'],
+    ['🏢', 'Коммерция и аренда', 'Базы, склады, офисы и аренда жилья в Павлодаре — подберём и сопроводим.', 'Интересует коммерческая недвижимость / аренда'],
+  ];
+  $('#svc').innerHTML = SV.map(function (s) { return '<div class="sv rv-in"><i>' + s[0] + '</i><b>' + s[1] + '</b><p>' + s[2] + '</p><a target="_blank" rel="noopener" href="' + wa('Здравствуйте! ' + s[3]) + '">Обсудить в WhatsApp →</a></div>'; }).join('');
+  $('#teamGrid').innerHTML = A.team.map(function (t) {
+    return '<div class="tm rv-in"><div class="av">' + t.name[0] + '</div><div><b>' + esc(t.name) + '</b><small>' + esc(t.role) + '</small><p>' + esc(t.note) + '</p>' +
+      '<div class="tl"><a href="' + tel(t.phone) + '"><svg><use href="#i-ph"/></svg>' + esc(t.phone) + '</a></div></div></div>';
+  }).join('');
+  $('#revs').innerHTML = A.reviews.map(function (r) {
+    var ini = r.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
+    return '<div class="rv rv-in"><span class="st">★★★★★</span><q>' + esc(r.text) + '</q><div class="who"><i>' + ini + '</i><div>' + esc(r.name) + '<small>отзыв в 2ГИС</small></div></div></div>';
+  }).join('');
+  var FAQ = [
+    ['Сколько стоят ваши услуги?', 'Зависит от задачи и объекта. Первая консультация бесплатная: расскажем, как пройдёт сделка и сколько это будет стоить, ещё до начала работы.'],
+    ['Помогаете с ипотекой?', 'Да. Подскажем программу и банк — Отбасы банк, Halyk Bank, БЦК и другие, поможем собрать документы и пройти одобрение.'],
+    ['Проверяете документы на квартиру?', 'Обязательно. До задатка проверяем собственников, основания права, обременения, соответствие планировки и площади документам.'],
+    ['Можно продать квартиру, если я в другом городе?', 'Да. Показы проводим сами и держим вас в курсе. Приезжать нужно только на подписание, а иногда и это не обязательно.'],
+    ['Объекты на сайте актуальны?', 'Мы обновляем каталог, но хорошие квартиры уходят быстро. Напишите в WhatsApp — подтвердим наличие и пришлём похожие варианты.'],
+  ];
+  $('#faqList').innerHTML = FAQ.map(function (f) { return '<details><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>'; }).join('');
+
+  /* ---------- ипотечный калькулятор ---------- */
+  var cP = $('#cP'), cD = $('#cD'), cT = $('#cT'), cR = $('#cR');
+  function fill(r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+  function calc() {
+    var p = +cP.value, d = +cD.value, t = +cT.value, rate = +cR.value, loan = p * (1 - d / 100), r = rate / 1200, n = t * 12;
+    var m = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n;
+    $('#cPv').textContent = mln(p); $('#cDv').textContent = d + '% · ' + mln(p * d / 100); $('#cTv').textContent = t + ' ' + (t % 10 === 1 && t !== 11 ? 'год' : (t % 10 > 1 && t % 10 < 5 && (t < 10 || t > 20) ? 'года' : 'лет'));
+    $('#cRv').textContent = String(rate).replace('.', ',') + '%';
+    $('#cRes').textContent = nf(m) + ' ₸';
+    $('#cSub').textContent = 'Кредит ' + mln(loan) + ' · переплата ' + mln(m * n - loan);
+    $('#cWa').href = wa('Здравствуйте! Хочу одобрить ипотеку. Стоимость жилья ' + mln(p) + ', взнос ' + d + '%, срок ' + t + ' лет.');
+    $('#cWa').target = '_blank';
+    [cP, cD, cT, cR].forEach(fill);
+  }
+  function setCalc(p) { cP.value = Math.min(+cP.max, p); calc(); setTimeout(function () { location.hash = 'mortgage'; }, 30); }
+  [cP, cD, cT, cR].forEach(function (r) { r.oninput = calc; }); calc();
+
+  /* ---------- настройки ---------- */
+  function theme() { return document.documentElement.dataset.theme || 'dark'; }
+  function openSet() {
+    $('#setBody').innerHTML = '<h3>Настройки</h3>' +
+      '<div class="set-row"><span>Тема сайта</span><div class="seg sm" id="thSeg"><button data-v="dark" class="' + (theme() === 'dark' ? 'on' : '') + '">Тёмная</button><button data-v="light" class="' + (theme() === 'light' ? 'on' : '') + '">Светлая</button></div></div>' +
+      '<div class="set-row"><span>Избранное: ' + favs.length + '</span><button class="btn btn-o sm" id="favClr"' + (favs.length ? '' : ' disabled') + '>Очистить</button></div>' +
+      '<div class="promo"><b>Хотите похожий сайт для бизнеса?</b><a class="ph" href="tel:+77476128411">8 747 612 84 11</a><small><a href="https://wa.me/77476128411?text=' + encodeURIComponent('Здравствуйте! Хочу похожий сайт для бизнеса') + '" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></small></div>';
+    $$('#thSeg button').forEach(function (b) { b.onclick = function () { document.documentElement.dataset.theme = b.dataset.v; LS('av_theme', b.dataset.v); try { localStorage.setItem('av_theme', b.dataset.v); } catch (e) {} openSet(); }; });
+    $('#favClr').onclick = function () { favs = []; LS('av_favs', favs); favUpd(); onlyFav = false; render(); openSet(); toast('Избранное очищено'); };
+    $('#setModal').hidden = false;
+  }
+  function closeSet() { $('#setModal').hidden = true; }
+  $$('[data-settings]').forEach(function (b) { b.onclick = openSet; });
+  $('#setModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeSet(); });
+
+  /* ---------- появление при прокрутке ---------- */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.rv-in,.step,.doc-list li').forEach(function (el) { el.classList.add('rv-in'); io.observe(el); });
+  } else $$('.rv-in').forEach(function (el) { el.classList.add('vis'); });
+})();
