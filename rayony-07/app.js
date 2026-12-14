@@ -744,7 +744,7 @@ function vAgent(id) {
   setMeta(m.name + ' — ' + t('specialist'), m.name + ', ' + t('specialist') + '. ' + nObj(list.length));
   return `<div class="wrap pg"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><a href="#/agency">${t('agency_h')}</a><i>/</i><span>${esc(m.name)}</span></div>
   <div class="box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">${ava(m, 'big')}<div style="flex:1;min-width:200px"><h1 style="margin:0;font-size:24px">${esc(m.name)}</h1><div style="color:var(--mut)">${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : m.role || t('specialist'))} · АН Rayony 07 · ${nObj(list.length)}</div>${m.about ? `<p style="margin:8px 0 0;white-space:pre-line">${esc(m.about)}</p>` : ''}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gh" href="${telHref(m.phone || C().phone)}">${ic('phone')}${esc(m.phone || C().phone)}</a><a class="btn wa" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>${m.insta ? `<a class="btn gh" href="https://instagram.com/${encodeURIComponent(m.insta)}" target="_blank" rel="noopener">${ic('ig')}@${esc(m.insta)}</a>` : ''}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gh" href="${telHref(m.phone || C().phone)}">${ic('phone')}${esc(m.phone || C().phone)}</a><a class="btn wa" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>${m.insta ? `<a class="btn gh" href="https://instagram.com/${encodeURIComponent(m.insta)}" target="_blank" rel="noopener">${ic('ig')}@${esc(m.insta)}</a>` : ''}${m.site && m.site.off ? '' : `<a class="btn pr" href="agent.html?a=${encodeURIComponent(m.id)}">${ic('users')}${S.lang === 'kz' ? 'Жеке сайт' : 'Личный сайт'}</a>`}</div></div>
   <div class="sec-h" style="margin-top:22px"><div><h2>${t('agent_objs')}</h2></div></div>
   ${list.length ? `<div class="rlist">${list.map(rowCard).join('')}</div>` : `<div class="empty">${ic('house')}<b>${t('nothing')}</b></div>`}</div>`;
 }
@@ -789,7 +789,7 @@ function bookSheet(o) {
   $('#bkF', s.el).addEventListener('submit', (e) => {
     e.preventDefault(); const f = new FormData(e.target);
     const txt = t('wa_view', { id: o.id, t: otitle(o), u: objURL(o) }) + '\n' + (S.lang === 'kz' ? 'Атым: ' : 'Меня зовут: ') + f.get('n') + (f.get('w') ? '\n' + (S.lang === 'kz' ? 'Уақыты: ' : 'Время: ') + f.get('w') : '');
-    window.open(waHref(m.wa || m.phone || C().phone, txt), '_blank'); s.close();
+    window.R7hit && window.R7hit('wa', o.agent); window.open(waHref(m.wa || m.phone || C().phone, txt), '_blank'); s.close();
   });
 }
 function pickSheet() {
@@ -802,7 +802,7 @@ function pickSheet() {
   $('#pkF', s.el).addEventListener('submit', (e) => {
     e.preventDefault(); const f = new FormData(e.target);
     const lines = [t('wa_pick'), `${t('deal')}: ${f.get('deal')}`, `${t('kind')}: ${f.get('kind')}`, f.get('rooms') && `${t('rooms')}: ${f.get('rooms')}`, f.get('b') && `${t('price_to')}: ${f.get('b')}`, f.get('d') && `${t('district')}: ${f.get('d')}`, `${t('f_name')}: ${f.get('n')}`].filter(Boolean);
-    window.open(waHref(C().wa || C().phone, lines.join('\n')), '_blank'); s.close();
+    window.R7hit && window.R7hit('wa', ''); window.open(waHref(C().wa || C().phone, lines.join('\n')), '_blank'); s.close();
   });
 }
 
@@ -840,7 +840,7 @@ function after(p0, R) {
     $('#sellF').addEventListener('submit', (e) => {
       e.preventDefault(); const f = new FormData(e.target);
       const L = [t('wa_sell'), `${t('f_what')}: ${f.get('kind')}${f.get('rooms') ? ', ' + f.get('rooms') + (S.lang === 'kz' ? ' бөлме' : ' комн.') : ''}`, `${t('f_addr')}: ${f.get('addr')}`, f.get('area') && `${t('f_area')}: ${f.get('area')}`, f.get('floor') && `${t('f_floor')}: ${f.get('floor')}`, f.get('price') && `${t('f_price')}: ${f.get('price')}`, `${t('f_name')}: ${f.get('name')}`, f.get('phone') && `${t('f_phone')}: ${f.get('phone')}`, f.get('comm') && `${t('f_comment')}: ${f.get('comm')}`].filter(Boolean);
-      window.open(waHref(C().wa || C().phone, L.join('\n')), '_blank');
+      window.R7hit && window.R7hit('wa', ''); window.open(waHref(C().wa || C().phone, L.join('\n')), '_blank');
     });
   }
 }
@@ -900,4 +900,15 @@ document.documentElement.dataset.theme = S.theme;
 shell();
 render();
 load().then(() => shell());
+/* статистика для кабинета: посещения сайта, нажатия WhatsApp и «Позвонить» (с привязкой к специалисту) */
+const hit = (k, a) => { try { fetch(API + '/hit', { method: 'POST', body: JSON.stringify({ k, a: a || '' }), keepalive: true }).catch(() => {}); } catch (e) {} };
+try { if (!sessionStorage.getItem('r7vis')) { sessionStorage.setItem('r7vis', 1); hit('visit'); } } catch (e) { hit('visit'); }
+const ctxAgent = () => { const h = location.hash.replace(/^#\/?/, '').split('?')[0].split('/'); if (h[0] === 'agent') return h[1] || ''; if (h[0] === 'a') { const o = S.items.find((x) => x.id === +h[1]); return o ? o.agent || '' : ''; } return ''; };
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const h = a.getAttribute('href') || '';
+  if (h.startsWith('https://wa.me/') && !h.includes('77476128411')) hit('wa', ctxAgent());
+  else if (h.startsWith('tel:')) hit('call', ctxAgent());
+}, true);
+window.R7hit = hit;
 })();
