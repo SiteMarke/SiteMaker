@@ -76,7 +76,7 @@ function tab() {
   scrollTo(0, 0);
   ({ home: homeTab, obj: objTab, site: siteTab, txt: txtTab, set: setTab })[A.tab]();
 }
-const saveCfg = async (msg) => { const r = await api('/admin/cfg', { method: 'PUT', json: A.cfg }); A.cfg = { ...A.cfg, ...r.cfg }; toast(msg || 'Сохранено — уже на сайте'); };
+const saveCfg = async (msg) => { const r = await api('/admin/cfg', { method: 'PUT', json: A.cfg }); if ((A.cfg.ads || []).length && !r.cfg.ads) throw new Error('Партнёры пока не сохраняются: сервер сайта обновляется. Попробуйте позже'); A.cfg = { ...A.cfg, ...r.cfg }; toast(msg || 'Сохранено — уже на сайте'); };
 const saveObjs = async (msg) => { const r = await api('/admin/objs', { method: 'PUT', json: { objs: A.objs } }); A.objs = r.objs; toast(msg || 'Сохранено — уже на сайте'); };
 
 /* ---------------- обзор ---------------- */
