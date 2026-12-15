@@ -277,6 +277,8 @@
     return '<div class="rv rv-in"><span class="st">★★★★★</span><q>' + esc(r.text) + '</q><div class="who"><i>' + ini + '</i><div>' + esc(r.name) + '<small>отзыв в 2ГИС</small></div></div></div>';
   }).join('');
   var ADS = (A.ads || []).filter(function (x) { return x && x.title; });
+  if (!ADS.length) for (var ai = 0; ai < 30 && T['ad' + ai]; ai++) { try { var ax = JSON.parse(T['ad' + ai]); if (ax && ax.title) ADS.push(ax); } catch (e) {} }
+  ADS.forEach(function (x) { if (!/^https?:\/\//i.test(x.url || '')) x.url = ''; if (!/^[0-9a-f-]{36}\.jpg$/.test(x.photo || '')) x.photo = ''; });
   if (ADS.length) {
     $('#partners').hidden = false;
     $('#adsGrid').innerHTML = ADS.map(function (x) {

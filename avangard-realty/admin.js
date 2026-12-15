@@ -60,7 +60,7 @@ async function start() {
   let d; try { d = await api('/admin/all'); } catch (e) { if (!TOKEN) return; root.innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
   A.hits = d.hits || []; A.today = d.today || '';
   const first = !d.cfg || !d.objs;
-  A.cfg = { ...clone(DEF.cfg), ...(d.cfg || {}) }; if (!A.cfg.t) A.cfg.t = {};
+  A.cfg = { ...clone(DEF.cfg), ...(d.cfg || {}) }; if (!A.cfg.t) A.cfg.t = {}; adsFromT(A.cfg);
   A.objs = d.objs || DEF.objs.map((o) => ({ status: 'active', ...o }));
   if (first) { try { await api('/admin/cfg', { method: 'PUT', json: A.cfg }); await api('/admin/objs', { method: 'PUT', json: { objs: A.objs } }); } catch (e) {} }
   root.innerHTML = `<header class="ah"><div class="wrap"><a class="logo" href="./" target="_blank"><img src="img/logo-mark.webp" alt="" style="height:34px;width:auto"><span><b>AVANGARD REALTY</b><small>админ-панель</small></span></a>
@@ -76,7 +76,10 @@ function tab() {
   scrollTo(0, 0);
   ({ home: homeTab, obj: objTab, site: siteTab, txt: txtTab, set: setTab })[A.tab]();
 }
-const saveCfg = async (msg) => { const r = await api('/admin/cfg', { method: 'PUT', json: A.cfg }); if ((A.cfg.ads || []).length && !r.cfg.ads) throw new Error('Партнёры пока не сохраняются: сервер сайта обновляется. Попробуйте позже'); A.cfg = { ...A.cfg, ...r.cfg }; toast(msg || 'Сохранено — уже на сайте'); };
+const adLink = (v) => { let u = String(v || '').trim().slice(0, 300); if (!u) return ''; if (/^@?[\w.]{2,40}$/.test(u) && u.indexOf('.') < 0) u = 'https://instagram.com/' + u.replace(/^@/, ''); else if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.indexOf('.') > 0 ? x.href.slice(0, 300) : ''; } catch (e) { return ''; } };
+const adsToT = (c) => { c.t = c.t || {}; Object.keys(c.t).forEach((k) => { if (/^ad\d+$/.test(k)) delete c.t[k]; }); c.ads = (c.ads || []).filter((x) => x && String(x.title || '').trim()).slice(0, 30).map((x, i) => ({ id: x.id || 'a' + Date.now().toString(36) + i, tag: String(x.tag || '').trim().slice(0, 40), title: String(x.title).trim().slice(0, 100), text: String(x.text || '').trim().slice(0, 600), phone: String(x.phone || '').trim().slice(0, 30), url: adLink(x.url), photo: /^[0-9a-f-]{36}\.jpg$/.test(x.photo || '') ? x.photo : '' })); c.ads.forEach((x, i) => { c.t['ad' + i] = JSON.stringify(x); }); };
+const adsFromT = (c) => { if ((c.ads || []).length) return; c.ads = []; for (let i = 0; i < 30 && c.t && c.t['ad' + i]; i++) { try { const x = JSON.parse(c.t['ad' + i]); if (x && x.title) c.ads.push(x); } catch (e) {} } };
+const saveCfg = async (msg) => { adsToT(A.cfg); const r = await api('/admin/cfg', { method: 'PUT', json: A.cfg }); if (A.cfg.ads.length && !(r.cfg.ads || []).length && !(r.cfg.t || {}).ad0) throw new Error('Партнёры не сохранились, попробуйте ещё раз'); const ads = A.cfg.ads; A.cfg = { ...A.cfg, ...r.cfg }; if (!(A.cfg.ads || []).length) A.cfg.ads = ads; toast(msg || 'Сохранено — уже на сайте'); };
 const saveObjs = async (msg) => { const r = await api('/admin/objs', { method: 'PUT', json: { objs: A.objs } }); A.objs = r.objs; toast(msg || 'Сохранено — уже на сайте'); };
 
 /* ---------------- обзор ---------------- */
