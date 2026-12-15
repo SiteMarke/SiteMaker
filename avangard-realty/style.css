@@ -99,6 +99,7 @@ h2{font-size:clamp(32px,4.4vw,54px)}
 .sec-h p{color:var(--mut);margin-top:18px;font-size:17px;max-width:620px}
 .sec-h.row{display:flex;justify-content:space-between;align-items:flex-end;max-width:none;gap:24px;flex-wrap:wrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.two>*{min-width:0}
 .two h2{margin-bottom:20px}
 .card{background:var(--card);border-radius:var(--r);padding:40px;--mut:#535D54}
 .sec.alt .card{--mut:#626B63}
@@ -377,6 +378,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   .hero h1{margin:18px 0 22px}
   .hero-btns{margin-top:28px}
   .hero-btns .btn{flex:1;padding:0 14px}
+  .btn{padding:0 18px}
+  .btn.full{white-space:normal;text-align:center;line-height:1.25}
   .cats{gap:10px 24px;margin-top:34px}
   .cats button{font-size:22px}
   .hero-pic{margin:0 -18px}
