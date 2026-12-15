@@ -153,4 +153,4 @@ window.AV.faq = [
 ];
 
 /* Адрес сервера админки. Пока пусто — сайт работает на данных из этого файла. */
-window.AV_API = '';
+window.AV_API = 'https://avangard-api.tamerlankajrolla2.workers.dev';
