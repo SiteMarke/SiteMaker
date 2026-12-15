@@ -17,6 +17,37 @@
     ['Проверка документов', 'Проверяю юридическую чистоту объекта до задатка.'],
     ['Сделка и ключи', 'Торг, задаток, ипотека, нотариус — сопровождаю до передачи ключей.']
   ];
+  /* тексты мини-сайта по должности: показываются, пока сотрудник не заполнил свои */
+  var RK = {
+    head: {
+      spec: 'Руковожу агентством недвижимости «Rayony 07» в Уральске: отвечаю за команду, сделки и качество работы.',
+      about: 'Руководитель агентства недвижимости «Rayony 07» в Уральске. Ко мне можно обратиться по продаже недвижимости, сложным сделкам и вопросам к работе агентства: подберу специалиста под вашу задачу и проконтролирую сделку.',
+      h: 'возглавляет <em>агентство</em>', how: 'Как мы работаем', howh: 'Порядок <em>в каждой сделке</em>',
+      steps: [['Обращение', 'Вы пишете или звоните, рассказываете, что нужно продать, купить или сдать.'], ['Специалист', 'Назначаю специалиста, который подходит под ваш район и тип недвижимости.'], ['План', 'Согласовываем цену, сроки и условия до начала работы.'], ['Контроль', 'Слежу за ходом сделки и на связи, если появились вопросы.'], ['Сделка', 'Документы, расчёт и передача ключей — вместе со специалистом агентства.']]
+    },
+    deputy: {
+      spec: 'Помогаю клиентам и команде агентства «Rayony 07»: организация сделок, документы, вопросы по работе агентства.',
+      about: 'Заместитель руководителя агентства недвижимости «Rayony 07» в Уральске. Подскажу, к какому специалисту обратиться, помогу с организацией сделки и отвечу на вопросы по работе агентства.',
+      h: 'заместитель <em>руководителя</em>', how: 'Чем помогу', howh: 'От вопроса <em>до решения</em>',
+      steps: [['Вопрос', 'Вы описываете задачу в WhatsApp или по телефону.'], ['Специалист', 'Подключаю сотрудника, который ведёт нужный район или тип недвижимости.'], ['Организация', 'Согласовываем показы, встречи и документы.'], ['Сопровождение', 'Остаюсь на связи до завершения сделки.']]
+    },
+    rop: {
+      spec: 'Руковожу отделом продаж «Rayony 07»: помогаю продать и купить недвижимость в Уральске и веду сделки вместе с командой.',
+      about: 'Руководитель отдела продаж агентства недвижимости «Rayony 07» в Уральске. Помогаю с оценкой, продажей и покупкой недвижимости, подбираю менеджера под задачу и контролирую сделку до получения ключей.',
+      h: 'руководит <em>отделом продаж</em>'
+    },
+    media: {
+      eye: 'Съёмка недвижимости · Уральск',
+      spec: 'Снимаю видео-обзоры и фото недвижимости для агентства «Rayony 07» в Уральске.',
+      about: 'Мобилограф агентства недвижимости «Rayony 07». Снимаю видео-обзоры и фото квартир, домов и коммерческих помещений, чтобы покупатель мог рассмотреть объект ещё до показа.',
+      h: 'мобилограф <em>агентства</em>', how: 'Как проходит съёмка', howh: 'От заявки <em>до готового ролика</em>', howp: 'Понятные шаги — от договорённости о времени до публикации.',
+      chips: ['Видео-обзоры', 'Фото объектов', 'Съёмка на месте'], hello: ' Пишу по поводу съёмки недвижимости.',
+      fact: 'шага съёмки', lead: 'Опишите объект — отвечу в WhatsApp, и договоримся о времени съёмки.',
+      goals: ['Видео-обзор объекта', 'Фото объекта', 'Видео и фото', 'Другой вопрос'], bud: 'Адрес объекта (необязательно)', budK: 'Адрес', need: 'Тип объекта, площадь, удобное время',
+      steps: [['Заявка', 'Вы пишете, какой объект нужно снять и где он находится.'], ['Время', 'Договариваемся о дне съёмки, чтобы в помещении был хороший свет.'], ['Съёмка', 'Снимаю комнаты, вид из окон, двор и важные детали.'], ['Монтаж', 'Собираю видео-обзор и передаю его специалисту агентства.']]
+    }
+  };
+  function roleKind(r) { r = String(r || '').toLowerCase(); return /мобилограф|фотограф|видеограф|оператор/.test(r) ? 'media' : /заместитель/.test(r) ? 'deputy' : /отдела? продаж|\bроп\b/.test(r) ? 'rop' : /основатель|руководитель агентства|^руководитель$|директор/.test(r) ? 'head' : ''; }
   var KIND = { flat: 'Квартира', house: 'Дом', commercial: 'Коммерция', land: 'Участок', business: 'Бизнес' };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -64,26 +95,27 @@
     var ig = String(a.insta || '').replace(/[^\w.]/g, '');
     var role = a.role || 'Риелтор';
     var objs = items.filter(function (o) { return o.agent === a.id; });
-    var steps = (s.steps && s.steps.length) ? s.steps : DEF_STEPS;
+    var R = RK[roleKind(role)] || {};
+    var steps = (s.steps && s.steps.length) ? s.steps : (R.steps || DEF_STEPS);
     var prices = s.prices || [];
     var reviews = (s.reviews || []).filter(function (r) { return r[0] && r[1]; });
-    var about = a.about || ('Специалист агентства недвижимости «Rayony 07» в Уральске. Помогаю купить, продать и арендовать недвижимость: подбор, показы, проверка документов, ипотека и сопровождение сделки до получения ключей.');
+    var about = a.about || R.about || ('Специалист агентства недвижимости «Rayony 07» в Уральске. Помогаю купить, продать и арендовать недвижимость: подбор, показы, проверка документов, ипотека и сопровождение сделки до получения ключей.');
     var waLink = function (t) { return 'https://wa.me/' + waTo + '?text=' + encodeURIComponent(t); };
-    var hello = 'Здравствуйте' + (wa ? ', ' + first : '') + '! Пишу с вашего сайта АН Rayony 07.';
+    var hello = 'Здравствуйте' + (wa ? ', ' + first : '') + '! Пишу с вашего сайта АН Rayony 07.' + (R.hello || '');
     var mono = photo ? '<img src="' + e(photo) + '" alt="' + e(a.name) + '">' : ini(a.name);
     document.title = a.name + ' — ' + role.toLowerCase() + ' в Уральске · АН Rayony 07';
     var dm = $('meta[name=description]'); if (dm) dm.setAttribute('content', a.name + ' — ' + role.toLowerCase() + ' агентства недвижимости «Rayony 07» в Уральске. ' + (objs.length ? objs.length + ' объектов, ' : '') + 'связь в WhatsApp.');
-    var facts = [objs.length ? [objs.length, 'объектов на сайте'] : null, s.exp ? [s.exp, 'опыт'] : null, s.deals ? [s.deals, 'сделок'] : null, [(S.rating || '5.0') + ' ★', 'агентство в 2ГИС'], [steps.length, 'шагов до ключей']].filter(Boolean).slice(0, 3);
+    var facts = [objs.length ? [objs.length, 'объектов на сайте'] : null, s.exp ? [s.exp, 'опыт'] : null, s.deals ? [s.deals, 'сделок'] : null, [(S.rating || '5.0') + ' ★', 'агентство в 2ГИС'], [steps.length, R.fact || (steps.length > 4 ? 'шагов до ключей' : 'шага до результата')]].filter(Boolean).slice(0, 3);
     var others = all.filter(function (x) { return x.id !== a.id && !(x.site && x.site.off); });
     var addr = S.address || 'Уральск, ул. Женис, 21, каб. 6', hours = S.hours || '';
-    var chips = (s.area ? s.area.split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (x) { return '📍 ' + x; }) : ['📍 Уральск']).concat(['Ипотека', 'Проверка документов', 'Сопровождение сделки']);
+    var chips = (s.area ? s.area.split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (x) { return '📍 ' + x; }) : ['📍 Уральск']).concat(R.chips || ['Ипотека', 'Проверка документов', 'Сопровождение сделки']);
 
     var h = '';
     h += '<header class="top"><div class="w"><a class="me" href="#"><span class="mono">' + mono + '</span><span><b>' + e(a.name) + '</b><small>' + e(role) + ' · АН Rayony 07</small></span></a>' +
-      '<nav class="nav"><a href="#about">Обо мне</a><a href="#how">Как работаю</a>' + (prices.length ? '<a href="#price">Услуги</a>' : '') + (reviews.length ? '<a href="#reviews">Отзывы</a>' : '') + '<a href="#objects">Объекты</a><a href="#contact">Контакты</a></nav>' +
+      '<nav class="nav"><a href="#about">Обо мне</a><a href="#how">Как работаю</a>' + (prices.length ? '<a href="#price">Услуги</a>' : '') + (reviews.length ? '<a href="#reviews">Отзывы</a>' : '') + (objs.length || !R.goals ? '<a href="#objects">Объекты</a>' : '') + '<a href="#contact">Контакты</a></nav>' +
       '<a class="btn wa sm" data-wa="top" href="' + waLink(hello) + '" target="_blank" rel="noopener">' + ICON.wa + 'WhatsApp</a></div></header>';
-    h += '<section class="hero"><div class="w"><div><p class="eye">' + e(role) + ' · Уральск</p><h1>' + e(first) + (rest ? '<i>' + e(rest) + '</i>' : '') + '</h1>' +
-      '<p class="spec">' + e(s.spec || 'Покупка, продажа и аренда недвижимости в Уральске — от подбора до ключей.') + '</p>' +
+    h += '<section class="hero"><div class="w"><div><p class="eye">' + e(R.eye || role + ' · Уральск') + '</p><h1>' + e(first) + (rest ? '<i>' + e(rest) + '</i>' : '') + '</h1>' +
+      '<p class="spec">' + e(s.spec || R.spec || 'Покупка, продажа и аренда недвижимости в Уральске — от подбора до ключей.') + '</p>' +
       (s.quote ? '<p class="quote">«' + e(s.quote) + '»</p>' : '') +
       '<div class="acts"><a class="btn wa" data-wa="hero" href="' + waLink(hello) + '" target="_blank" rel="noopener">' + ICON.wa + 'Написать</a>' +
       (tel ? '<a class="btn gl" href="tel:+' + tel + '" data-call="1">' + ICON.tel + 'Позвонить</a>' : '') +
@@ -91,26 +123,26 @@
       '<div class="facts" style="grid-template-columns:repeat(' + facts.length + ',1fr)">' + facts.map(function (f) { return '<div><b>' + e(f[0]) + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div></div>' +
       '<div class="port"><div class="a">' + (photo ? '<img src="' + e(photo) + '" alt="' + e(a.name) + ' — ' + e(role) + '">' : '<span class="big">' + ini(a.name) + '</span>') + '</div>' +
       '<a class="badge" href="./"><i><img src="logo-mark.png" alt=""></i><span><b>АН Rayony 07</b><small>агентство недвижимости · ' + e(S.rating || '5.0') + ' ★</small></span></a></div></div></section>';
-    h += '<section id="about"><div class="w about"><div><p class="eye">Обо мне</p><h2 class="h2">' + e(first) + ' — <em>ваш специалист</em> в Уральске</h2></div>' +
+    h += '<section id="about"><div class="w about"><div><p class="eye">Обо мне</p><h2 class="h2">' + e(first) + ' — ' + (R.h || '<em>ваш специалист</em> в Уральске') + '</h2></div>' +
       '<div><p class="big rv">' + e(about) + '</p><div class="chips">' + chips.map(function (x) { return '<span>' + e(x) + '</span>'; }).join('') + '</div></div></div></section>';
-    h += '<section id="how" class="soft"><div class="w"><div class="sh"><div><p class="eye">Как я работаю</p><h2 class="h2">От первого звонка <em>до ключей</em></h2></div><p class="lead" style="max-width:380px">Понятные шаги — вы всегда знаете, что происходит с вашей сделкой.</p></div>' +
+    h += '<section id="how" class="soft"><div class="w"><div class="sh"><div><p class="eye">' + (R.how || 'Как я работаю') + '</p><h2 class="h2">' + (R.howh || 'От первого звонка <em>до ключей</em>') + '</h2></div><p class="lead" style="max-width:380px">' + (R.howp || 'Понятные шаги — вы всегда знаете, что происходит с вашей сделкой.') + '</p></div>' +
       '<div class="steps">' + steps.map(function (x, i) { return '<div class="st rv"><span class="n">' + (i + 1) + '</span><h3>' + e(x[0]) + '</h3><p>' + e(x[1]) + '</p></div>'; }).join('') + '</div></div></section>';
     if (prices.length) h += '<section id="price" class="dark pr"><div class="w"><div class="sh"><div><p class="eye">Услуги</p><h2 class="h2">Чем я помогу <em>и сколько стоит</em></h2></div><p class="lead" style="max-width:380px">Без скрытых платежей — условия обсуждаем до начала работы.</p></div>' +
       prices.map(function (p, i) { return '<div class="row"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><div><b>' + e(p[0]) + '</b>' + (p[1] ? '<small>' + e(p[1]) + '</small>' : '') + '</div><span class="p">' + e(p[2] || 'по договорённости') + '</span></div>'; }).join('') +
       '<div class="pnote"><p>Точная стоимость зависит от объекта и задачи. Напишите — посчитаю для вашего случая бесплатно.</p><a class="btn y" data-wa="price" href="' + waLink('Здравствуйте' + (wa ? ', ' + first : '') + '! Подскажите стоимость услуг для моей задачи.') + '" target="_blank" rel="noopener">Узнать стоимость</a></div></div></section>';
     if (reviews.length) h += '<section id="reviews"><div class="w"><div class="sh"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <em>клиенты</em></h2></div></div><div class="rvw">' +
       reviews.map(function (r) { return '<figure class="rt rv"><div class="stars">★★★★★</div><p>' + e(r[1]) + '</p><b>' + e(r[0] || 'Клиент') + '</b></figure>'; }).join('') + '</div></div></section>';
-    h += '<section id="objects"' + (reviews.length ? ' class="soft"' : '') + '><div class="w"><div class="sh"><div><p class="eye">Объекты</p><h2 class="h2">' + (objs.length ? 'Мои объекты <em>на сайте</em>' : 'Объекты') + '</h2></div><a class="btn ln" href="./#/search">Все объекты агентства</a></div>' +
+    if (objs.length || !R.goals) h += '<section id="objects"' + (reviews.length ? ' class="soft"' : '') + '><div class="w"><div class="sh"><div><p class="eye">Объекты</p><h2 class="h2">' + (objs.length ? 'Мои объекты <em>на сайте</em>' : 'Объекты') + '</h2></div><a class="btn ln" href="./#/search">Все объекты агентства</a></div>' +
       (objs.length ? '<div class="grid" id="grid"></div>' + (objs.length > 9 ? '<div class="more"><button class="btn ln" id="moreO" type="button">Показать все · ' + objs.length + '</button></div>' : '')
         : '<div class="empty"><b>Сейчас объектов на сайте нет</b>Напишите мне — подберу варианты под ваш запрос, в том числе те, которых ещё нет на сайте.<br><br><a class="btn wa sm" data-wa="empty" href="' + waLink(hello + ' Помогите подобрать недвижимость.') + '" target="_blank" rel="noopener">' + ICON.wa + 'Подобрать вариант</a></div>') + '</div></section>';
-    h += '<section id="contact"><div class="w cont"><div><p class="eye">Контакты</p><h2 class="h2">Свяжитесь <em>со мной</em></h2><p class="lead">Опишите задачу — отвечу в WhatsApp и пришлю подходящие варианты.</p><div class="info" style="margin-top:22px">' +
+    h += '<section id="contact"><div class="w cont"><div><p class="eye">Контакты</p><h2 class="h2">Свяжитесь <em>со мной</em></h2><p class="lead">' + (R.lead || 'Опишите задачу — отвечу в WhatsApp и пришлю подходящие варианты.') + '</p><div class="info" style="margin-top:22px">' +
       (tel ? '<div><small>Телефон</small><a href="tel:+' + tel + '" data-call="1">' + telFmt(tel) + '</a></div>' : '') +
       '<div><small>WhatsApp</small><a data-wa="info" href="' + waLink(hello) + '" target="_blank" rel="noopener">' + (wa ? 'Написать' : 'Написать в агентство') + '</a></div>' +
       (ig ? '<div><small>Instagram</small><a href="https://instagram.com/' + ig + '" target="_blank" rel="noopener">@' + e(ig) + '</a></div>' : '') +
       '<div><small>Офис</small><span>' + e(addr) + (hours ? '<br>' + e(hours) : '') + '</span></div></div></div>' +
       '<form class="form" id="lead"><h3>Оставить заявку</h3><input name="name" placeholder="Ваше имя" required><input name="phone" placeholder="Телефон" inputmode="tel" required>' +
-      '<select name="goal" class="full"><option>Купить квартиру</option><option>Продать квартиру</option><option>Купить дом</option><option>Снять квартиру</option><option>Купить в ипотеку</option><option>Коммерческая недвижимость</option><option>Консультация</option></select>' +
-      '<input name="budget" class="full" placeholder="Бюджет (необязательно)"><textarea name="need" placeholder="Район, комнаты, сроки"></textarea><button class="btn wa" type="submit">' + ICON.wa + 'Отправить в WhatsApp</button></form></div></section>';
+      '<select name="goal" class="full">' + (R.goals || ['Купить квартиру', 'Продать квартиру', 'Купить дом', 'Снять квартиру', 'Купить в ипотеку', 'Коммерческая недвижимость', 'Консультация']).map(function (x) { return '<option>' + e(x) + '</option>'; }).join('') + '</select>' +
+      '<input name="budget" class="full" placeholder="' + (R.bud || 'Бюджет (необязательно)') + '"><textarea name="need" placeholder="' + (R.need || 'Район, комнаты, сроки') + '"></textarea><button class="btn wa" type="submit">' + ICON.wa + 'Отправить в WhatsApp</button></form></div></section>';
     if (others.length) h += '<section class="soft" style="padding:60px 0"><div class="w"><p class="eye">Команда АН Rayony 07</p><h2 class="h2" style="margin-bottom:24px">Другие <em>специалисты</em></h2><div class="others">' +
       others.map(function (o) { var p = pu(o.photo); return '<a href="agent.html?a=' + encodeURIComponent(o.id) + '"><span class="mono">' + (p ? '<img src="' + e(p) + '" alt="" loading="lazy">' : ini(o.name)) + '</span>' + e(o.name) + '</a>'; }).join('') + '</div></div></section>';
     h += '<footer><div class="w"><div><span class="fname">' + e(a.name) + '</span><p style="margin-top:10px;max-width:360px">' + e(role) + ' агентства недвижимости <a href="./">«Rayony 07»</a>, Уральск.</p></div>' +
@@ -163,7 +195,7 @@
     /* заявка */
     $('#lead').onsubmit = function (ev) {
       ev.preventDefault(); var f = ev.target, v = function (n) { return (f.elements[n].value || '').trim(); };
-      var t = 'Здравствуйте' + (wa ? ', ' + first : '') + '! Заявка с сайта АН Rayony 07:\n• Имя: ' + v('name') + '\n• Телефон: ' + v('phone') + '\n• Задача: ' + v('goal') + (v('budget') ? '\n• Бюджет: ' + v('budget') : '') + (v('need') ? '\n• Пожелания: ' + v('need') : '');
+      var t = 'Здравствуйте' + (wa ? ', ' + first : '') + '! Заявка с сайта АН Rayony 07:\n• Имя: ' + v('name') + '\n• Телефон: ' + v('phone') + '\n• Задача: ' + v('goal') + (v('budget') ? '\n• ' + (R.budK || 'Бюджет') + ': ' + v('budget') : '') + (v('need') ? '\n• Пожелания: ' + v('need') : '');
       hit('wa', a.id); toast('Открываем WhatsApp…'); window.open('https://wa.me/' + waTo + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
     };
     /* счётчики */

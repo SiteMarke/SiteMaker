@@ -511,7 +511,7 @@ async function uploadSmall(file) {
 }
 function memberModal(m) {
   const isNew = !m;
-  const v = m ? { ...m } : { role: 'Риелтор', role_kz: 'Риелтор' };
+  const v = m ? { ...m } : { role: 'Менеджер по продажам недвижимости', role_kz: 'Жылжымайтын мүлік сату менеджері' };
   const md = modal(`<h3>${ic(isNew ? 'plus' : 'edit')}${isNew ? 'Новый сотрудник' : esc(m.name)}</h3>
     <div class="prof"><button type="button" class="ava big" data-ph>${v.photo ? `<img src="${esc(photoURL(v.photo))}" alt="">` : ic('cam')}</button><input type="file" accept="image/*" hidden><div><b>Фото</b><span>Портрет на светлом фоне — будет на сайте, в мини-сайте и в карточках объектов.</span></div></div>
     <form class="g g2 m1" autocomplete="off">

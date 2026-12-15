@@ -358,9 +358,10 @@ function sellBlock() {
 }
 function teamBlock(title = true) {
   const cnts = countBy(S.items, (o) => o.agent);
-  return `<section class="sec"><div class="wrap">${title ? `<div class="sec-h"><div><h2>${t('team_t')}</h2><p>${t('team_p')}</p></div></div>` : ''}<div class="team">${team().map((m) => `<div class="mem">${ava(m)}<b>${esc(m.name)}</b><span>${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : (S.lang === 'kz' && m.role === 'Риелтор' ? 'Риелтор' : m.role || ''))}</span>
+  return `<section class="sec"><div class="wrap">${title ? `<div class="sec-h"><div><h2>${t('team_t')}</h2><p>${t('team_p')}</p></div></div>` : ''}<div class="team">${team().map((m) => `<div class="mem">${m.site && m.site.off ? `${ava(m)}<b>${esc(m.name)}</b>` : `<a class="ml" href="agent.html?a=${encodeURIComponent(m.id)}">${ava(m)}<b>${esc(m.name)}</b></a>`}<span>${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : (S.lang === 'kz' && m.role === 'Риелтор' ? 'Риелтор' : m.role || ''))}</span>
     <div class="mb"><a href="${telHref(m.phone || C().phone)}" aria-label="${t('call')}">${ic('phone')}</a><a class="w" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic('wa')}</a></div>
-    ${cnts[m.id] ? `<a class="cnt" href="#/agent/${esc(m.id)}">${t('objs_n', { n: cnts[m.id] })}</a>` : ''}</div>`).join('')}</div></div></section>`;
+    ${m.site && m.site.off ? '' : `<a class="mls" href="agent.html?a=${encodeURIComponent(m.id)}">${S.lang === 'kz' ? 'Жеке сайты' : 'Личный сайт'}</a>`}
+    ${cnts[m.id] ? `<a class="cnt" href="#/agent/${esc(m.id)}">${nObj(cnts[m.id])}</a>` : ''}</div>`).join('')}</div></div></section>`;
 }
 function revBlock() {
   const c = C(), rv = c.reviews || [];
