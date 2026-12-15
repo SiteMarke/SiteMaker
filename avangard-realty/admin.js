@@ -43,7 +43,7 @@ function logout(msg) { TOKEN = null; LS.del('av_admin'); $$('.ed,.mdl').forEach(
 
 /* ---------------- вход ---------------- */
 function loginView(msg) {
-  root.innerHTML = `<div class="login"><form id="lf"><div class="lgo"><span class="lm2" style="width:60px;height:60px;font-size:28px;margin:0 auto 6px">A</span></div>
+  root.innerHTML = `<div class="login"><form id="lf"><div class="lgo"><img src="img/logo-mark.webp" alt="" style="height:54px;width:auto;margin:0 auto 6px;display:block"></div>
     <h1>Админ-панель</h1><p>Avangard Realty. Введите пароль — откроется управление сайтом.</p>
     <input class="inp" type="password" name="p" placeholder="Пароль" autocomplete="current-password" required autofocus>
     <div class="err" id="le">${esc(msg || (API ? '' : 'Сервер админки ещё не подключён'))}</div><button class="btn pr lg blk" type="submit">Войти</button></form></div>`;
@@ -63,7 +63,7 @@ async function start() {
   A.cfg = { ...clone(DEF.cfg), ...(d.cfg || {}) }; if (!A.cfg.t) A.cfg.t = {};
   A.objs = d.objs || DEF.objs.map((o) => ({ status: 'active', ...o }));
   if (first) { try { await api('/admin/cfg', { method: 'PUT', json: A.cfg }); await api('/admin/objs', { method: 'PUT', json: { objs: A.objs } }); } catch (e) {} }
-  root.innerHTML = `<header class="ah"><div class="wrap"><a class="logo" href="./" target="_blank"><span class="lm2">A</span><span><b>AVANGARD REALTY</b><small>админ-панель</small></span></a>
+  root.innerHTML = `<header class="ah"><div class="wrap"><a class="logo" href="./" target="_blank"><img src="img/logo-mark.webp" alt="" style="height:34px;width:auto"><span><b>AVANGARD REALTY</b><small>админ-панель</small></span></a>
     <nav class="atabs" style="--n:${TABS.length}">${TABS.map(([k, i, l]) => `<button data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
     <div class="r"><a class="btn gh sm" href="./" target="_blank">${ic('ext')}<span>Сайт</span></a><button class="btn gh sm" id="lo">${ic('logout')}<span>Выйти</span></button></div></div></header>
     <main class="wrap" id="main" style="padding-top:6px;padding-bottom:110px"></main>`;
