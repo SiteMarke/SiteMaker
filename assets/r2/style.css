@@ -46,7 +46,7 @@ h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
 /* ---------- header ---------- */
 .hdr{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line)}
 .hdr .wrap{height:var(--hdr);display:flex;align-items:center;gap:18px}
-.logo{display:flex;align-items:center;gap:10px;flex:none}
+.logo{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}.logo>span:last-child{min-width:0}.logo b,.logo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo svg{width:42px;height:30px;color:var(--ink)}
 .logo .lg{width:42px;height:42px;border-radius:11px;background:var(--pr);display:grid;place-items:center;flex:none}
 .logo .lg svg{width:30px;height:27px;color:#fff}
@@ -57,7 +57,7 @@ h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
 .nav{display:flex;gap:4px;margin-left:6px}
 .nav a{padding:8px 12px;border-radius:9px;font-weight:600;font-size:14.5px;color:var(--ink2)}
 .nav a:hover,.nav a.on{background:var(--chip);color:var(--ink)}
-.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 .ib{position:relative;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink2)}
 .ib:hover{background:var(--chip)}
 .ib svg{width:22px;height:22px}

@@ -140,7 +140,7 @@ function otitle(o) {
 }
 const oaddr = (o) => [cityName(o.city), o.complex ? (S.lang === 'kz' ? 'ТҮК ' : 'ЖК ') + o.complex : '', kzAddr(o.district), kzAddr(o.address)].filter(Boolean).join(', ');
 const ppm = (o) => (o.price && o.area && o.deal === 'sale' && (o.kind === 'flat' || o.kind === 'house' || o.kind === 'commercial') ? Math.round(o.price / o.area) : 0);
-const priceTxt = (o) => (o.price ? nf(o.price) + ' ' + (o.deal === 'rent' ? (o.rent_period === 'day' ? t('per_day') : t('per_month')) : '₸') : (S.lang === 'kz' ? 'Келісім бойынша' : 'Цена договорная'));
+const priceTxt = (o) => (o.price ? nf(o.price) + ' ' + (o.deal === 'rent' ? (o.rent_period === 'day' ? t('per_day') : t('per_month')) : '₸') : t('price_req'));
 const isDown = (o) => o.price_old && o.price && o.price_old > o.price;
 const isNewB = (o) => o.newb || (o.year && o.year >= new Date().getFullYear() - 1);
 function badges(o, max = 3) {
@@ -256,6 +256,7 @@ function sortL(arr, s) {
   else a.sort((x, y) => (y.created - x.created) || (y.id - x.id));
   return a;
 }
+const mortOK = (o) => !CFG.hide_mband && o.deal === 'sale' && (o.kind === 'flat' || o.kind === 'house');
 const hasMap = () => S.items.some((o) => o.lat && o.lng);
 const countBy = (arr, fn) => { const m = {}; arr.forEach((o) => { const k = fn(o); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
 
@@ -356,7 +357,7 @@ function vHome() {
   return `
   <section class="hero"><div class="wrap hero-g">
     <div class="htxt"><h1>${t('hero_t')}</h1><p>${t('hero_p')}</p>
-      <div class="hbtns"><a class="btn pr lg" href="#/ipoteka">${ic('pct')}${t('hero_b1')}</a><a class="btn ln lg" href="#/sell">${ic('tag')}${t('hero_b2')}</a></div>
+      <div class="hbtns"><a class="btn pr lg" href="${CFG.hero_b1_href || '#/ipoteka'}">${ic(CFG.hero_b1_ic || 'pct')}${t('hero_b1')}</a><a class="btn ln lg" href="#/sell">${ic('tag')}${t('hero_b2')}</a></div>
       <div class="hstats">${C().rating ? `<span><b>${esc(C().rating)} ★</b>${t('st_rating')}</span>` : ''}<span><b>${it.length}</b>${t('st_objs')}</span><span><b>${esc(t('st3_b'))}</b>${t('st3')}</span></div>
     </div>
     <div class="sbox">
@@ -373,7 +374,7 @@ function vHome() {
     </div>
   </div></section>
   ${tiles ? `<section class="sec" style="padding-top:18px"><div class="wrap"><div class="tiles">${tiles}</div></div></section>` : ''}
-  ${mortBand()}
+  ${CFG.hide_mband ? '' : mortBand()}
   ${hot.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('hot_t')}</h2><p>${t('hot_p')}</p></div><a class="more" href="#/search?hot=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${hot.map(card).join('')}</div></div></section>` : ''}
   ${down.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('down_t')}</h2><p>${t('down_p')}</p></div><a class="more" href="#/search?dn=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${down.map(card).join('')}</div></div></section>` : ''}
   <section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('new_t')}</h2><p>${t('new_p')}</p></div><a class="more" href="#/search">${t('all_n', { n: it.length })}${ic('r')}</a></div>
@@ -381,7 +382,7 @@ function vHome() {
     <div class="more-btn"><a class="btn ln lg" href="#/search">${t('all_listings')} · ${it.length}</a></div></div></section>
   ${Object.keys(dists).length > 2 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('dist_t')}</h2><p>${t('dist_p')}</p></div></div><div class="dcloud">${Object.entries(dists).sort((a, b) => dsortK(a[0], b[0])).map(([d, n]) => `<a href="#/search${buildQ({ deal: 'sale', city: MAINC, d })}">${esc(kzAddr(d))} <small>${n}</small></a>`).join('')}</div></div></section>` : ''}
   ${whyBlock()}
-  <section class="sec"><div class="wrap">${pledgeBlock()}</div></section>
+  ${CFG.hide_pledge ? '' : `<section class="sec"><div class="wrap">${pledgeBlock()}</div></section>`}
   ${CFG.hide_team ? '' : teamBlock()}
   ${S.sold.length ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('sold_t')}</h2><p>${t('sold_p')}</p></div></div><div class="hscroll">${S.sold.map(card).join('')}</div></div></section>` : ''}
   ${revBlock()}
@@ -429,7 +430,7 @@ function bindAp(root) {
 }
 function whyBlock() {
   const c = C();
-  const svc = [['s_mort', 's_mort_p', 'pct', '#/ipoteka'], ['s_appr', 's_appr_p', 'shield', '#/ipoteka'], ['s_buy', 's_buy_p', 'bld', '#/search'], ['s_sell', 's_sell_p', 'tag', '#/sell'], ['s_check', 's_check_p', 'doc', '#/sell'], ['s_deal', 's_deal_p', 'key', '#/ipoteka']];
+  const svc = [['s_mort', 's_mort_p', 'pct', '#/ipoteka'], ['s_appr', 's_appr_p', 'shield', '#/ipoteka'], ['s_buy', 's_buy_p', 'bld', '#/search'], ['s_sell', 's_sell_p', 'tag', '#/sell'], ['s_check', 's_check_p', 'doc', '#/sell'], ['s_deal', 's_deal_p', 'key', '#/ipoteka']].map((x, i) => (Array.isArray(CFG.svc_links) && CFG.svc_links[i] ? [x[0], x[1], x[2], CFG.svc_links[i]] : x));
   return `<section class="sec band"><div class="wrap why"><div><h2>${t('why_t')}</h2><p class="lead">${t('why_p')}</p>
     <div class="stats">${c.rating ? `<div class="stat"><b>${esc(c.rating)} ★</b><span>${t('st_rating')}</span></div>` : ''}<div class="stat"><b>${S.items.length}</b><span>${t('st_objs')}</span></div><div class="stat"><b>${esc(t('st3_b'))}</b><span>${t('st3')}</span></div></div></div>
     <div class="svc">${svc.map(([a, b, i, h]) => `<a href="${h}"><i>${ic(i)}</i><div><b>${t(a)}</b><span>${t(b)}</span></div></a>`).join('')}</div></div></section>`;
@@ -691,7 +692,7 @@ function vDetail(id) {
     ${descr ? `<div class="box"><h2>${t('descr')}</h2><div class="descr ${descr.length > 600 ? 'clip' : ''}" id="dsc">${esc(descr)}</div>${descr.length > 600 ? `<button class="linkb" id="dscT">${t('show_all')}</button>` : ''}</div>` : ''}
     ${o.near ? `<div class="box"><h2>${t('near')}</h2><div class="descr">${esc(o.near)}</div></div>` : ''}
     ${(o.district || o.address || coords(o)) ? `<div class="box"><h2>${t('loc')}</h2>${coords(o) ? `<div class="dmap" id="dmap"></div>${coords(o).approx ? `<p class="note">${t('approx')}</p>` : ''}` : `<p class="note" style="margin-top:0">${esc(oaddr(o))}. ${t('approx')}</p>`}<a class="linkb" href="https://2gis.kz/${cityOf(o.city).g}/search/${encodeURIComponent([o.district, o.address].filter(Boolean).join(' ').replace(/дом\s+/, ''))}" target="_blank" rel="noopener">${ic('map')}${t('route')}</a></div>` : ''}
-    ${o.deal === 'sale' && o.price ? `<div class="box"><h2>${t('mort_calc')}</h2>${mortWidget(o.price)}</div>` : ''}
+    ${mortOK(o) && o.price ? `<div class="box"><h2>${t('mort_calc')}</h2>${mortWidget(o.price)}</div>` : ''}
   </div>
   <aside class="dside">
     <div class="pbox">
@@ -704,9 +705,9 @@ function vDetail(id) {
         <a class="btn pr lg blk" id="showPh" href="${telHref(aPhone)}" data-ph="${esc(aPhone)}">${ic('phone')}<span>${t('show_phone')}</span></a>
         <a class="btn wa lg blk" href="${waHref(aWa, msg)}" target="_blank" rel="noopener">${ic('wa')}${t('write_wa')}</a>
         <button class="btn ln blk" id="bookV">${ic('cal')}${t('book_view')}</button>
-        ${o.deal === 'sale' && o.status !== 'sold' ? `<button class="btn gh blk" id="mortQ">${ic('pct')}${t('mort_q')}</button>` : ''}
+        ${mortOK(o) && o.status !== 'sold' ? `<button class="btn gh blk" id="mortQ">${ic('pct')}${t('mort_q')}</button>` : ''}
       </div>
-      ${mPay ? `<div class="mini-mort"><div>${t('mort_from')}<br><b>${nf(mPay)} ${t('per_mo')}</b><br><small style="color:var(--mut)">${t('mort_hint')}</small></div><a href="#/ipoteka?p=${o.price}">${t('calc')} →</a></div>` : ''}
+      ${mPay && mortOK(o) ? `<div class="mini-mort"><div>${t('mort_from')}<br><b>${nf(mPay)} ${t('per_mo')}</b><br><small style="color:var(--mut)">${t('mort_hint')}</small></div><a href="#/ipoteka?p=${o.price}">${t('calc')} →</a></div>` : ''}
       <div style="display:flex;gap:8px;margin-top:12px">${o.status !== 'sold' ? `<button class="btn gh sm" data-fav2="${o.id}" style="flex:1">${ic('heart')}<span>${S.fav.has(o.id) ? '✓ ' : ''}${t('nav_fav')}</span></button>` : ''}<button class="btn gh sm" id="shareB" style="flex:1">${ic('share')}${t('share')}</button></div>
     </div>
     <div class="safe">${ic('shield')}<span>${t('safe')}</span></div>
@@ -806,7 +807,7 @@ function vMort(q) {
   <div class="two mort-two"><div class="box" style="margin-top:0"><h2>${t('mort_calc')}</h2>${mortWidget(p, true)}</div>${apForm(+q.get('p') || 0)}</div>
   <div class="box"><h2>${S.lang === 'kz' ? 'Қалай жұмыс істейміз' : 'Как мы работаем'}</h2><ol class="msteps row4">${[1, 2, 3, 4].map((i) => `<li><b>${t('ms' + i)}</b><span>${t('ms' + i + 'p')}</span></li>`).join('')}</ol></div></div>
   ${faqBlock()}
-  <div class="wrap">${pledgeBlock()}</div>`;
+  <div class="wrap">${CFG.hide_pledge ? '' : pledgeBlock()}</div>`;
 }
 
 /* ---------------- FAV ---------------- */
@@ -838,7 +839,7 @@ function vSell() {
     <a class="btn wa blk" href="${waHref(C().wa || C().phone, t('wa_sell'))}" target="_blank" rel="noopener">${ic('wa')}${t('ap_or')}</a>
   </form>
   <div><div class="box" style="margin-top:0"><h2>${t('how_t')}</h2><div class="steps">${[1, 2, 3, 4].map((i) => `<div><span><b>${t('h' + i)}</b><span>${t('h' + i + 'p')}</span></span></div>`).join('')}</div></div>
-  <div class="box"><h2 style="font-size:18px">${t('pl_t')}</h2><p style="margin:0;color:var(--mut)">${t('pl_p')}</p></div>
+  ${CFG.hide_pledge ? '' : `<div class="box"><h2 style="font-size:18px">${t('pl_t')}</h2><p style="margin:0;color:var(--mut)">${t('pl_p')}</p></div>`}
   <div class="box"><div class="safe">${ic('shield')}<span>${t('safe')}</span></div></div></div></div></div>
   ${revBlock()}`;
 }
@@ -1026,7 +1027,7 @@ function shell() {
   $('#ftr').innerHTML = `<div class="wrap"><div class="fgrid">
     <div>${brand}<p>${t('f_about')}</p></div>
     <div><h4>${t('f_cat')}</h4><ul><li><a href="#/search?kind=flat&rooms=1">${t('t_r1')}</a></li><li><a href="#/search?kind=flat&rooms=2">${t('t_r2')}</a></li><li><a href="#/search?kind=flat&rooms=3">${t('t_r3')}</a></li><li><a href="#/search?kind=flat&rooms=4">${t('t_r4')}</a></li></ul></div>
-    <div><h4>${t('f_srv')}</h4><ul><li><a href="#/ipoteka">${t('s_mort')}</a></li><li><a href="#/sell">${t('s_sell')}</a></li><li><a href="#/sell?pl=1">${t('pl_t')}</a></li><li><a href="#/agency">${t('nav_agency')}</a></li></ul></div>
+    <div><h4>${t('f_srv')}</h4><ul><li><a href="${(Array.isArray(CFG.svc_links) && CFG.svc_links[0]) || '#/ipoteka'}">${t('s_mort')}</a></li><li><a href="${(Array.isArray(CFG.svc_links) && CFG.svc_links[3]) || '#/sell'}">${t('s_sell')}</a></li>${CFG.hide_pledge ? '' : `<li><a href="#/sell?pl=1">${t('pl_t')}</a></li>`}<li><a href="#/agency">${t('nav_agency')}</a></li></ul></div>
     <div><h4>${t('f_cont')}</h4><ul><li><a href="${telHref(c.phone)}">${esc(c.phone)}</a></li><li><a href="${waHref(c.wa || c.phone)}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://instagram.com/${esc(c.insta)}" target="_blank" rel="noopener">@${esc(c.insta)}</a></li>${offices().map((f) => `<li>${esc(S.lang === 'kz' && f.city_kz ? f.city_kz : f.city)}: ${esc(S.lang === 'kz' && f.address_kz ? f.address_kz : f.address)}</li>`).join('')}</ul></div>
   </div><div class="fbot"><span>© ${new Date().getFullYear()} ${esc(NAME)} · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
   hdrState(route().parts[0] || '');
