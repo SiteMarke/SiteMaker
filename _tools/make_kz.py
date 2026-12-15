@@ -22,17 +22,19 @@ def RX(pat, new):
     s = s2
 
 
+KKV = '37'   # версия js/i18n-kk.js (поднять при правке словаря)
+
 # ---------- head ----------
 R('<html lang="ru">', '<html lang="kk">')
-RX(r'<title>.*?</title>', '<title>Бүкіл Қазақстан бойынша сайт жасау — 6 000 ₸-ден, 1–3 күнде | sitemaker</title>')
-RX(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Бизнеске сайт жасау: кафе, мейрамхана, жеткізу, дүкен, қызмет пен қонақүй сайттары. 6 000 ₸-ден, 10 сағаттан бастап іске қосу, әкімшілік панель, WhatsApp пен Telegram-ға өтінімдер.">')
+RX(r'<title>.*?</title>', '<title>Бүкіл Қазақстан бойынша сайт жасау — 6 000 ₸-ден: визитка, дүкен, агенттік сайттары | sitemaker</title>')
+RX(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Бүкіл Қазақстан бойынша сайт жасау: кафе мен мейрамхана, жеткізу, дүкен, қызмет, қонақүй, жылжымайтын мүлік агенттіктері. Шағын бизнеске — 6 000 ₸-ден, 10 сағаттан бастап іске қосу. Командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден: әр қызметкердің беті, әкімшілік панель, WhatsApp пен Telegram-ға өтінімдер.">')
 RX(r'<meta name="keywords" content="[^"]*">', '<meta name="keywords" content="сайт жасау, сайт жасау Қазақстан, сайтқа тапсырыс беру, интернет-дүкен жасау, лендинг жасау, бизнеске сайт, sitemaker">')
 R('<link rel="canonical" href="https://sitemakerkz.com/">', '<link rel="canonical" href="https://sitemakerkz.com/kz/">')
 R('<meta property="og:locale" content="ru_RU">', '<meta property="og:locale" content="kk_KZ">')
 R('<meta property="og:locale:alternate" content="kk_KZ">', '<meta property="og:locale:alternate" content="ru_RU">')
 R('<meta property="og:url" content="https://sitemakerkz.com/">', '<meta property="og:url" content="https://sitemakerkz.com/kz/">')
 R('<meta property="og:title" content="sitemaker — сайты для бизнеса">', '<meta property="og:title" content="sitemaker — бизнеске арналған сайттар">')
-RX(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="6 000 ₸-ден, 10 сағаттан бастап іске қосу. 22 жұмыс істеп тұрған жоба: мейрамханалар, жеткізу, қызметтер, қонақүйлер.">')
+RX(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Шағын бизнеске — 6 000 ₸-ден, командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден. Жұмыс істеп тұрған жобалар: мейрамханалар, жеткізу, қызметтер, жылжымайтын мүлік агенттіктері.">')
 m = re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
 ld = json.loads(m.group(1))
 ld.append({"@context": "https://schema.org", "@type": "WebPage", "@id": "https://sitemakerkz.com/kz/#webpage", "url": "https://sitemakerkz.com/kz/", "name": "Бүкіл Қазақстан бойынша сайт жасау — sitemaker",
@@ -41,20 +43,20 @@ s = s[:m.start(1)] + json.dumps(ld, ensure_ascii=False) + s[m.end(1):]
 
 # ---------- шапка ----------
 R('<a class="logo" href="#top" aria-label="sitemaker — наверх">', '<a class="logo" href="#top" aria-label="sitemaker — жоғарыға">')
-R('<nav class="links" aria-label="Разделы"><a href="/uslugi/">услуги</a><a href="#works">работы</a><a href="#demos">демо</a><a href="#prices" class="lw">цены</a><a href="#calc">калькулятор</a><a href="#how" class="lw">как работаю</a><a href="/blog/">блог</a></nav>',
+R('<nav class="links" aria-label="Разделы"><a href="/uslugi/">услуги</a><a href="#works">работы</a><a href="#demos">демо</a><a href="#prices" class="lw">цены</a><a href="#calc">калькулятор</a><a href="#how" class="lw">как работаю</a><a href="/otzyvy/">отзывы</a><a href="/blog/">блог</a></nav>',
   '<nav class="links" aria-label="Бөлімдер"><a href="/kz/qyzmetter/">қызметтер</a><a href="#works">жұмыстар</a><a href="#demos">демо</a><a href="#prices" class="lw">бағалар</a><a href="#calc">калькулятор</a><a href="#how" class="lw">қалай жұмыс істеймін</a><a href="/kz/portfolio/">портфолио</a></nav>')
 R('<a class="lng" href="/kz/" hreflang="kk" lang="kk" aria-label="Қазақ тіліндегі нұсқа">KZ</a>', '<a class="lng" href="/" hreflang="ru" lang="ru" aria-label="Версия на русском языке">RU</a>')
 R('data-wa="Здравствуйте! Хочу сайт для своего бизнеса." aria-label="Написать в WhatsApp"><svg><use href="#i-wa"/></svg><span class="nt">Написать</span>', 'data-wa="Сәлеметсіз бе! Бизнесіме сайт қажет." aria-label="WhatsApp-қа жазу"><svg><use href="#i-wa"/></svg><span class="nt">Жазу</span>')
 R('data-order>Заказать</a>', 'data-order>Тапсырыс</a>')
 R('aria-controls="mnav" aria-label="Меню">', 'aria-controls="mnav" aria-label="Мәзір">')
-R('<nav class="mnav" id="mnav" aria-label="Меню" hidden><div class="wrap"><a href="/uslugi/">Услуги</a><a href="#works">Работы</a><a href="/portfolio/">Портфолио с фильтрами</a><a href="#demos">Демо по нишам</a><a href="#prices">Цены</a><a href="#calc">Калькулятор</a><a href="/blog/">Блог</a><a href="/kz/" hreflang="kk" lang="kk">Қазақша</a></div></nav>',
+R('<nav class="mnav" id="mnav" aria-label="Меню" hidden><div class="wrap"><a href="/uslugi/">Услуги</a><a href="#works">Работы</a><a href="/portfolio/">Портфолио с фильтрами</a><a href="#demos">Демо по нишам</a><a href="#prices">Цены</a><a href="#calc">Калькулятор</a><a href="/otzyvy/">Отзывы и реклама</a><a href="/blog/">Блог</a><a href="/kz/" hreflang="kk" lang="kk">Қазақша</a></div></nav>',
   '<nav class="mnav" id="mnav" aria-label="Мәзір" hidden><div class="wrap"><a href="/kz/qyzmetter/">Қызметтер</a><a href="#works">Жұмыстар</a><a href="/kz/portfolio/">Сүзгілері бар портфолио</a><a href="#demos">Салалар бойынша демо</a><a href="#prices">Бағалар</a><a href="#calc">Калькулятор</a><a href="/" hreflang="ru" lang="ru">На русском</a></div></nav>')
 
 # ---------- бірінші экран ----------
-R('<b>акция</b><span class="l" id="offL">Все доп. опции бесплатно + хостинг 3 месяца в подарок</span><span class="s" id="offS">Опции бесплатно + хостинг в подарок</span>',
-  '<b>акция</b><span class="l" id="offL">Барлық қосымша опциялар тегін + 3 ай хостинг сыйлыққа</span><span class="s" id="offS">Опциялар тегін + хостинг сыйлыққа</span>')
+R('<b>акция</b><span class="l" id="offL">Все доп. опции бесплатно + хостинг 1 месяц в подарок</span><span class="s" id="offS">Опции бесплатно + хостинг в подарок</span>',
+  '<b>акция</b><span class="l" id="offL">Барлық қосымша опциялар тегін + 1 ай хостинг сыйлыққа</span><span class="s" id="offS">Опциялар тегін + хостинг сыйлыққа</span>')
 R('<span class="h1s">создание сайтов по всему Казахстану</span>', '<span class="h1s">бүкіл Қазақстан бойынша сайт жасау</span>')
-R('<p id="heroSub">Сайты для бизнеса, которые приносят заявки.<br>От 6 000 ₸ · запуск от 10 часов · с админкой.</p>', '<p id="heroSub">Өтінім әкелетін бизнес сайттары.<br>6 000 ₸-ден · 10 сағаттан бастап іске қосу · әкімшілік панельмен.</p>')
+R('<p id="heroSub">Сайты для бизнеса, которые приносят заявки.<br>Малому бизнесу — от 6 000 ₸.<br>Агентствам и компаниям — от 85 000 ₸.</p>', '<p id="heroSub">Өтінім әкелетін бизнес сайттары.<br>Шағын бизнеске — 6 000 ₸-ден.<br>Агенттік пен компанияға — 85 000 ₸-ден.</p>')
 R('<a class="pill big" href="#calc">Рассчитать сайт</a>', '<a class="pill big" href="#calc">Сайтты есептеу</a>')
 R('<a class="pill big gh" href="#works">Смотреть работы</a>', '<a class="pill big gh" href="#works">Жұмыстарды көру</a>')
 R('aria-label="К работам"', 'aria-label="Жұмыстарға"')
@@ -76,8 +78,8 @@ R('data-suf=" дн">30 дн</b><span>поддержки после запуск�
 # ---------- бағалар ----------
 R('<h2 class="h2 disp">сколько стоит</h2><p>Цена «от» — точную скажу после короткого разговора. Нажмите на строку — она подставится в калькулятор.</p>',
   '<h2 class="h2 disp">қанша тұрады</h2><p>Баға «бастап» — нақтысын қысқа әңгімеден кейін айтамын. Жолды басыңыз — ол калькуляторға қойылады.</p>')
-R('<span class="chip" id="pFree">до 10 страниц — бесплатно</span><span class="chip">все доп. опции — в подарок</span><span class="chip">русский и казахский — без доплаты</span><span class="chip">хостинг 3 месяца — в подарок</span>',
-  '<span class="chip" id="pFree">10 бетке дейін — тегін</span><span class="chip">барлық қосымша опциялар — сыйлыққа</span><span class="chip">қазақша және орысша — қосымша ақысыз</span><span class="chip">3 ай хостинг — сыйлыққа</span>')
+R('<span class="chip" id="pFree">до 10 страниц — бесплатно</span><span class="chip">все доп. опции — в подарок</span><span class="chip">русский и казахский — без доплаты</span><span class="chip">хостинг 1 месяц — в подарок</span>',
+  '<span class="chip" id="pFree">10 бетке дейін — тегін</span><span class="chip">барлық қосымша опциялар — сыйлыққа</span><span class="chip">қазақша және орысша — қосымша ақысыз</span><span class="chip">1 ай хостинг — сыйлыққа</span>')
 
 # ---------- калькулятор ----------
 R('<h2 class="h2 disp">калькулятор</h2><p>Выберите тип сайта, срок и опции — цена считается сразу. Оставьте заявку или отправьте расчёт в WhatsApp.</p>',
@@ -127,7 +129,7 @@ RX(r'<section class="seo" aria-labelledby="seoT">.*?</section>', '''<section cla
     <div class="seo-t">
       <p>sitemaker — бүкіл Қазақстан бойынша бизнеске сайт жасау. Кафе мен мейрамханаларға, банкет залдарына, тамақ жеткізуге, дүкендерге, салондарға, қызмет көрсету компаниялары мен қонақүйлерге сайт, сондай-ақ Telegram-боттар жасаймын.</p>
       <p class="seo-links" style="margin-top:14px">Қызметтер: <a href="/kz/lending-jasau/">лендинг жасау</a> · <a href="/kz/internet-dukenin-jasau/">интернет-дүкен жасау</a> · <a href="/kz/biznes-ushin-sait/">бизнеске арналған сайт</a> · <a href="/kz/sait-vizitka/">сайт-визитка</a> · <a href="/kz/korporativtik-sait/">корпоративтік сайт</a> · <a href="/kz/sait-redizainy/">сайт редизайны</a> · <a href="/kz/portfolio/">портфолио</a>.</p>
-      <p>Кафеге онлайн-мәзір мен QR-мәзірі бар сайт — 7&nbsp;000&nbsp;₸-ден, лендинг-визитка — 6&nbsp;000&nbsp;₸-ден, өтінімдерге Telegram-бот — 5&nbsp;500&nbsp;₸-ден, каталог — 15&nbsp;000&nbsp;₸-ден, бизнес-сайт — 25&nbsp;000&nbsp;₸-ден, интернет-дүкен — 20&nbsp;000&nbsp;₸-ден, әкімшілік панелі, Telegram-боты және Frontpad-пен «бәрі кіреді» премиум — 30&nbsp;000&nbsp;₸-ден. Іске қосу — 10 сағаттан бірнеше күнге дейін.</p>
+      <p>Кафеге онлайн-мәзір мен QR-мәзірі бар сайт — 7&nbsp;000&nbsp;₸-ден, лендинг-визитка — 6&nbsp;000&nbsp;₸-ден, өтінімдерге Telegram-бот — 5&nbsp;500&nbsp;₸-ден, каталог — 15&nbsp;000&nbsp;₸-ден, бизнес-сайт — 25&nbsp;000&nbsp;₸-ден, интернет-дүкен — 20&nbsp;000&nbsp;₸-ден, әкімшілік панелі, Telegram-боты және Frontpad-пен «бәрі кіреді» премиум — 45&nbsp;000&nbsp;₸-ден. Іске қосу — 10 сағаттан бірнеше күнге дейін.</p>
       <p>Әкімшілік панель арқылы баға, мәзір, сурет пен мәтінді телефоннан өзіңіз өзгертесіз. Тапсырыстар мен өтінімдер WhatsApp пен Telegram-ға келеді. Алматы, Астана, Шымкент, Қарағанды, Ақтөбе, Тараз, Павлодар, Өскемен, Семей, Атырау, Қостанай, Қызылорда, Орал, Петропавл, Ақтау, Түркістан, Көкшетау, Талдықорған және басқа қалалармен онлайн жұмыс істеймін. Бәрін WhatsApp не Telegram-да талқылаймыз, төлем Kaspi арқылы. <a href="#works">Жұмыстарымды</a> қарап, <a href="#calc">құнын есептеңіз</a>.</p>
       <p lang="ru">Создание сайтов для бизнеса по всему Казахстану — от 6&nbsp;000&nbsp;₸. <a href="/" hreflang="ru">Версия сайта на русском</a> · <a href="/blog/" hreflang="ru">блог</a>.</p>
     </div>
@@ -140,14 +142,17 @@ R('<h2 class="h2 disp">есть проект?</h2>\n    <p>Напишите, ч�
 R('<a class="pill big" href="#" data-wa="Здравствуйте! Хочу сайт для своего бизнеса."><svg><use href="#i-wa"/></svg>WhatsApp</a>', '<a class="pill big" href="#" data-wa="Сәлеметсіз бе! Бизнесіме сайт қажет."><svg><use href="#i-wa"/></svg>WhatsApp</a>')
 
 # ---------- подвал ----------
+# 05.12.2026: CRM в калькуляторе; ссылка «все отзывы» есть только в русской версии
+R('<b>CRM-система</b><small>Не входит ни в один тариф: заявки и клиенты в одном месте, статусы и напоминания</small>', '<b>CRM-жүйе</b><small>Ешбір тарифке кірмейді: өтінімдер мен клиенттер бір жерде, мәртебелер мен еске салғыштар</small>')
+R('<p class="wmore rv"><a class="pill gh big" href="/otzyvy/">Все отзывы и реклама <svg><use href="#i-arr"/></svg></a></p>\n', '')
 RX(r'<div class="wrap fnav">.*?</div></div>\n', '<div class="wrap fnav"><div><b>Қызметтер</b><a href="/kz/lending-jasau/">Лендинг</a><a href="/kz/internet-dukenin-jasau/">Интернет-дүкен</a><a href="/kz/biznes-ushin-sait/">Бизнеске сайт</a><a href="/kz/sait-vizitka/">Сайт-визитка</a><a href="/kz/korporativtik-sait/">Корпоративтік сайт</a><a href="/kz/sait-redizainy/">Редизайн</a></div><div><b>sitemaker</b><a href="/kz/portfolio/">Портфолио</a><a href="/kz/qyzmetter/">Барлық қызметтер</a><a href="#calc">Калькулятор</a></div><div><b>Байланыс</b><a href="https://t.me/Gg124255" target="_blank" rel="noopener">Telegram</a><a href="tel:+77476128411">+7 747 612 84 11</a><a href="https://www.instagram.com/sitemarkertam" target="_blank" rel="noopener">Instagram</a></div><div><b>Орысша</b><a href="/" hreflang="ru">Главная</a><a href="/uslugi/" hreflang="ru">Услуги</a><a href="/blog/" hreflang="ru">Блог</a></div></div>\n')
 R('<span>© <span id="yr"></span> sitemaker · сайты для бизнеса · Казахстан</span>', '<span>© <span id="yr"></span> sitemaker · бизнеске арналған сайттар · Қазақстан</span>')
 R('<a href="#" data-terms>соглашение</a>', '<a href="#" data-terms>келісім</a>')
 R('rel="nofollow">админка</a>', 'rel="nofollow">әкімшілік</a>')
 
 # ---------- скрипты: казахский словарь до main.js ----------
-R('<script src="/js/main.js?v=33"></script>', '<script src="/js/i18n-kk.js?v=33"></script>\n<script src="/js/main.js?v=33"></script>')
-R('<link rel="preload" href="/js/main.js?v=33" as="script">', '<link rel="preload" href="/js/main.js?v=33" as="script">\n<link rel="preload" href="/js/i18n-kk.js?v=33" as="script">')
+RX(r'<script src="/js/main\.js\?v=(\d+)"></script>', r'<script src="/js/i18n-kk.js?v=%s"></script>\n<script src="/js/main.js?v=\1"></script>' % KKV)
+RX(r'<link rel="preload" href="/js/main\.js\?v=(\d+)" as="script">', r'<link rel="preload" href="/js/main.js?v=\1" as="script">\n<link rel="preload" href="/js/i18n-kk.js?v=%s" as="script">' % KKV)
 
 left = [t for t in re.findall(r'>([^<>]*[А-Яа-яЁё][^<>]*)<', s[s.find('<body'):]) if not re.search(r'[әіңғүұқөһӘІҢҒҮҰҚӨҺ]', t) and t.strip()]
 os.makedirs(os.path.join(ROOT, 'kz'), exist_ok=True)

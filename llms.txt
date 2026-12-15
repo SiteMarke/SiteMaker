@@ -47,6 +47,7 @@
 - [Сайт для клиники](https://sitemakerkz.com/sayt-dlya-kliniki/): услуги, врачи, запись на приём
 - [Сайт для отеля и хостела](https://sitemakerkz.com/sayt-dlya-otelya/): номера и бронь
 - [Сайт для компании услуг](https://sitemakerkz.com/sayt-dlya-uslug/): услуги, цены, заявки
+- [Сайт для агентства недвижимости](https://sitemakerkz.com/sayt-dlya-agentstva-nedvizhimosti/): каталог объектов, страница каждого риелтора, заявки по объекту, примеры агентств из Уральска, Астаны и Караганды
 
 ## Города
 

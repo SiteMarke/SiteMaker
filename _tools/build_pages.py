@@ -58,7 +58,7 @@ def build_city(c):
 # ---------------- хабы услуг ----------------
 def build_hubs():
     body = '<h1>Услуги sitemaker</h1><p class="lead">Создаю сайты и Telegram-ботов для бизнеса по всему Казахстану. Выберите, что нужно, — на каждой странице есть цены, примеры и ответы на вопросы. Не уверены — спросите консультанта в углу экрана.</p>'
-    body += '<h2>Типы сайтов</h2><ul class="f">' + ''.join('<li><b><a href="%s">%s</a></b><span>%s</span></li>' % (s['path'], e(s['crumb']), e(s['desc'].split('. ')[0] + '.')) for s in SERVICES) + '</ul>'
+    body += '<h2>Типы сайтов</h2><ul class="f">' + ''.join('<li><b><a href="%s">%s</a></b><span>%s</span></li>' % (s['path'], e(s['crumb']), e(s['desc'].split('. ')[0] + '.')) for s in SERVICES if not s.get('ind')) + '</ul>'
     body += '<h2>Сайты для сфер бизнеса</h2><div class="rel">' + ''.join('<a href="%s">%s</a>' % (h, n) for h, n in IND_RU) + '</div>'
     body += '<h2>Города</h2><div class="rel">' + ''.join('<a href="%s">Создание сайтов: %s</a>' % (h, n) for h, n in CITY_RU) + '</div>'
     body += '<h2>Цены</h2>' + prices('ru', ['land', 'cafe', 'bot', 'cat', 'biz', 'shop', 'prem', 'team'], 'biz')
@@ -79,8 +79,8 @@ def build_hubs():
 
 # ---------------- портфолио ----------------
 CATS = {c['id']: c['title'] for c in DATA['cats']}
-CATS_KK = {'food': 'мейрамханалар мен банкеттер', 'shop': 'жеткізу және дүкендер', 'serv': 'қызметтер мен қонақүйлер', 'demo': 'бизнестерге арналған үлгілер'}
-GLOSS = {'ru': {'Бронь дат': 'Календарь свободных дат и заявка на бронь', 'Админка': 'Админ-панель для владельца: цены, меню и заявки', 'Telegram': 'Уведомления о заявках в Telegram',
+CATS_KK = {'realty': 'жылжымайтын мүлік', 'food': 'мейрамханалар мен банкеттер', 'shop': 'жеткізу және дүкендер', 'serv': 'қызметтер мен қонақүйлер', 'demo': 'бизнестерге арналған үлгілер'}
+GLOSS = {'ru': {'Кабинеты': 'Личные кабинеты сотрудников', 'Бронь дат': 'Календарь свободных дат и заявка на бронь', 'Админка': 'Админ-панель для владельца: цены, меню и заявки', 'Telegram': 'Уведомления о заявках в Telegram',
                 'Меню': 'Меню с фото и ценами', 'Заказ': 'Заказ прямо с сайта', 'Бронь': 'Бронь стола', 'Бизнес-ланч': 'Бизнес-ланч и сеты', 'Банкеты': 'Тои и банкеты', 'Караоке': 'Караоке',
                 'VIP': 'VIP-комнаты', 'Подбор стола': 'Подбор стола под количество гостей', 'Калькулятор': 'Калькулятор стоимости', '2 языка': 'Две языковые версии', '3 языка': 'Три языковые версии',
                 'Заявка': 'Заявка на мероприятие', 'Услуги': 'Услуги с ценами', 'WhatsApp': 'Заявки и заказы в WhatsApp', 'Галерея': 'Галерея', 'Корзина': 'Корзина', 'Промокоды': 'Промокоды',
@@ -102,7 +102,7 @@ def feats(w):
 
 FEAT = {'ru': [('admin', 'Админ-панель'), ('book', 'Бронь'), ('cart', 'Корзина'), ('calc', 'Калькулятор'), ('tg', 'Telegram'), ('lang', 'Несколько языков')],
         'kk': [('admin', 'Әкімшілік панель'), ('book', 'Брондау'), ('cart', 'Себет'), ('calc', 'Калькулятор'), ('tg', 'Telegram'), ('lang', 'Бірнеше тіл')]}
-CALC_T = {'food': 'cafe', 'shop': 'shop', 'serv': 'biz', 'demo': 'land'}
+CALC_T = {'realty': 'team', 'food': 'cafe', 'shop': 'shop', 'serv': 'biz', 'demo': 'land'}
 
 
 def city_of(lang, w):
@@ -191,7 +191,7 @@ def build_case(lang, w):
     body += '<h2>%s</h2>' % L('Похожие работы', 'Ұқсас жұмыстар') + examples(lang, [x['id'] for x in same])
     body += box(lang, want)
     if lang == 'ru':
-        svc = {'food': ('/sayt-dlya-restorana/', 'Сайт для ресторана и кафе'), 'shop': ('/razrabotka-internet-magazina/', 'Разработка интернет-магазина'), 'serv': ('/sayt-dlya-biznesa/', 'Сайт для бизнеса'), 'demo': ('/sayt-dlya-biznesa/', 'Сайт для бизнеса')}[w['cat']]
+        svc = {'realty': ('/sayt-dlya-agentstva-nedvizhimosti/', 'Сайт для агентства недвижимости'), 'food': ('/sayt-dlya-restorana/', 'Сайт для ресторана и кафе'), 'shop': ('/razrabotka-internet-magazina/', 'Разработка интернет-магазина'), 'serv': ('/sayt-dlya-biznesa/', 'Сайт для бизнеса'), 'demo': ('/sayt-dlya-biznesa/', 'Сайт для бизнеса')}[w['cat']]
         body += '<h2 style="font-size:18px">Услуги</h2><div class="rel"><a href="%s">%s</a><a href="/portfolio/">Всё портфолио</a><a href="/#calc">Калькулятор</a></div>' % svc
     else:
         body += '<h2 style="font-size:18px">Қызметтер</h2><div class="rel"><a href="/kz/qyzmetter/">Барлық қызметтер</a><a href="/kz/portfolio/">Барлық портфолио</a><a href="/kz/#calc">Калькулятор</a></div>'

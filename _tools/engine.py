@@ -10,7 +10,7 @@ WA = '77476128411'
 TG = 'Gg124255'
 PHONE = '+7 747 612 84 11'
 TEL = '+77476128411'
-TODAY = '2026-12-06'
+TODAY = '2026-12-15'
 V = '35'
 AV = '31'  # версия js/analytics.js (поднять при смене ID)
 
@@ -64,7 +64,7 @@ UI = {
         'rel_serv': 'Услуги', 'rel_city': 'Создание сайтов в городах', 'rel_ind': 'Сайты для разных сфер', 'rel_blog': 'Полезные статьи',
         'foot': [('Услуги', [('/sozdanie-lendinga/', 'Лендинги'), ('/razrabotka-internet-magazina/', 'Интернет-магазины'), ('/sayt-dlya-biznesa/', 'Сайты для бизнеса'), ('/sayt-vizitka/', 'Сайты-визитки'), ('/korporativnyy-sayt/', 'Корпоративные сайты'), ('/redizayn-sayta/', 'Редизайн')]),
                  ('Города', [('/sozdanie-saitov-astana/', 'Астана'), ('/sozdanie-saitov-almaty/', 'Алматы'), ('/sozdanie-saitov-shymkent/', 'Шымкент'), ('/sozdanie-saitov-karaganda/', 'Караганда'), ('/sozdanie-saitov-aktobe/', 'Актобе'), ('/sozdanie-saitov-kostanay/', 'Костанай'), ('/sozdanie-saitov-petropavlovsk/', 'Петропавловск')]),
-                 ('Сферы', [('/sayt-dlya-restorana/', 'Рестораны и кафе'), ('/sayt-dlya-dostavki-edy/', 'Доставка еды'), ('/sayt-dlya-salona-krasoty/', 'Салоны красоты'), ('/sayt-dlya-kliniki/', 'Клиники'), ('/sayt-dlya-otelya/', 'Отели'), ('/sayt-dlya-uslug/', 'Компании услуг')]),
+                 ('Сферы', [('/sayt-dlya-restorana/', 'Рестораны и кафе'), ('/sayt-dlya-dostavki-edy/', 'Доставка еды'), ('/sayt-dlya-salona-krasoty/', 'Салоны красоты'), ('/sayt-dlya-kliniki/', 'Клиники'), ('/sayt-dlya-otelya/', 'Отели'), ('/sayt-dlya-uslug/', 'Компании услуг'), ('/sayt-dlya-agentstva-nedvizhimosti/', 'Агентства недвижимости')]),
                  ('sitemaker', [('/', 'Главная'), ('/portfolio/', 'Портфолио'), ('/blog/', 'Блог'), ('/uslugi/', 'Все услуги'), ('/#calc', 'Калькулятор')])],
         'copy': '© 2026 sitemaker · создание сайтов по всему Казахстану',
         'tnames': {'land': 'Лендинг / визитка', 'cafe': 'Сайт для кафе', 'bot': 'Telegram-бот заявки', 'cat': 'Каталог', 'biz': 'Бизнес-сайт', 'shop': 'Интернет-магазин', 'prem': 'Премиум «всё включено»', 'team': 'Сайт для всей компании'},
@@ -125,7 +125,7 @@ def prices(lang, ids, hit=None, extra_html=''):
 TAGS_KK = {'Бронь дат': 'Күн брондау', 'Админка': 'Әкімшілік панель', 'Telegram': 'Telegram', 'Меню': 'Мәзір', 'Заказ': 'Тапсырыс', 'Бронь': 'Брондау', 'Бизнес-ланч': 'Бизнес-ланч',
            'Банкеты': 'Банкеттер', 'Караоке': 'Караоке', 'VIP': 'VIP', 'Подбор стола': 'Үстел таңдау', 'Калькулятор': 'Калькулятор', '2 языка': '2 тіл', 'Заявка': 'Өтінім', 'Услуги': 'Қызметтер',
            'WhatsApp': 'WhatsApp', 'Галерея': 'Галерея', 'Корзина': 'Себет', 'Промокоды': 'Промокодтар', 'Доставка': 'Жеткізу', 'Каталог': 'Каталог', 'Фильтры': 'Сүзгілер', 'Бронирование': 'Брондау',
-           '3 языка': '3 тіл', 'Номера': 'Бөлмелер', 'Расчёт': 'Есептеу', 'Запись': 'Жазылу', 'Отзывы': 'Пікірлер', 'Цены': 'Бағалар', 'Праздники': 'Мерекелер', 'Мастера': 'Шеберлер', 'Врачи': 'Дәрігерлер', 'Филиалы': 'Филиалдар', 'Расписание': 'Кесте', 'CRM': 'CRM'}
+           '3 языка': '3 тіл', 'Номера': 'Бөлмелер', 'Расчёт': 'Есептеу', 'Запись': 'Жазылу', 'Отзывы': 'Пікірлер', 'Цены': 'Бағалар', 'Праздники': 'Мерекелер', 'Мастера': 'Шеберлер', 'Врачи': 'Дәрігерлер', 'Филиалы': 'Филиалдар', 'Расписание': 'Кесте', 'CRM': 'CRM', 'Кабинеты': 'Кабинеттер'}
 
 
 def work_city(lang, w):
@@ -177,7 +177,7 @@ CITY_RU = [('/sozdanie-saitov-astana/', 'Астана'), ('/sozdanie-saitov-alma
            ('/sozdanie-saitov-aktobe/', 'Актобе'), ('/sozdanie-saitov-kostanay/', 'Костанай'), ('/sozdanie-saitov-petropavlovsk/', 'Петропавловск'),
            ('/sozdanie-saitov-pavlodar/', 'Павлодар'), ('/sozdanie-saitov-kokshetau/', 'Кокшетау'), ('/sozdanie-saitov-semey/', 'Семей'), ('/sozdanie-saitov-ust-kamenogorsk/', 'Усть-Каменогорск')]
 IND_RU = [('/sayt-dlya-restorana/', 'Рестораны и кафе'), ('/sayt-dlya-dostavki-edy/', 'Доставка еды'), ('/sayt-dlya-salona-krasoty/', 'Салоны красоты'), ('/sayt-dlya-kliniki/', 'Клиники и медцентры'),
-          ('/sayt-dlya-otelya/', 'Отели и хостелы'), ('/sayt-dlya-uslug/', 'Компании услуг')]
+          ('/sayt-dlya-otelya/', 'Отели и хостелы'), ('/sayt-dlya-uslug/', 'Компании услуг'), ('/sayt-dlya-agentstva-nedvizhimosti/', 'Агентства недвижимости')]
 BLOG_RU = [('/blog/skolko-stoit-sozdanie-sayta-v-kazahstane/', 'Сколько стоит сайт в Казахстане'), ('/blog/skolko-stoit-sayt-dlya-salona-krasoty/', 'Сколько стоит сайт для салона красоты'),
            ('/blog/sayt-dlya-restorana-ili-kafe/', 'Сайт для ресторана или кафе'), ('/blog/kak-zakazat-sayt-dlya-biznesa/', 'Как заказать сайт для бизнеса'),
            ('/blog/lending-ili-internet-magazin/', 'Лендинг или интернет-магазин'), ('/blog/kak-vybrat-domen-dlya-sayta/', 'Как выбрать домен'),
@@ -303,3 +303,5 @@ CASE_SLUG.update({"mebel-line-astana": "mebel-line-astana", "alimebel-aktobe": "
 
 CASE_SLUG.update({"baitaq-pvl": "baitaq-pvl", "br-mebel-ukg": "br-mebel-ukg", "tv-zona-krg": "tv-zona-krg", "kladinov-mebel": "kladinov-mebel", "regina-titova": "regina-titova"})
 CASE_SLUG.update({"trend-jihaz-aktobe": "trend-jihaz-aktobe", "shef-interior-aktobe": "shef-interior-aktobe", "empire-comfort-petro": "empire-comfort-petro", "tugan-home-petro": "tugan-home-petro", "kitchen-mebel-petro": "kitchen-mebel-petro"})
+# 15.12.2026: раздел «недвижимость» — Rayony 07 и «Пятый Угол»
+CASE_SLUG.update({"rayony-07": "rayony-07", "pyatyi-ugol": "pyatyi-ugol"})

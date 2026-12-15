@@ -258,15 +258,31 @@ window.Store = (function () {
   // 09.12.2026 (вечер): ещё 5 примеров
   var NEW18 = ["trend-jihaz-aktobe", "shef-interior-aktobe", "empire-comfort-petro", "tugan-home-petro", "kitchen-mebel-petro"];
 
+  // 15.12.2026: первый экран — цены отдельно для малого бизнеса и для агентств; в работах новый раздел «недвижимость»
+  // (Rayony 07, Пятый Угол + SAT, Золотой квадрат и PetroDom из «услуг»). Один раз для данных на сервере.
+  var HERO19 = 'Сайты для бизнеса, которые приносят заявки. От 6 000 ₸ · запуск от 10 часов · с админкой.';
+  function merge19(d, f) {
+    var fs = f && f.settings;
+    if (fs && fs.heroSub && d.settings.heroSub.replace(/\s+/g, ' ').trim() === HERO19) d.settings.heroSub = String(fs.heroSub);
+    var src = arr(f && f.cats).filter(function (c) { return c.id === 'realty'; })[0];
+    if (src && arr(src.works).length) {
+      var ids = {}; src.works.forEach(function (w) { ids[w.id] = 1; });
+      d.cats = d.cats.filter(function (c) { return c.id !== 'realty'; });
+      d.cats.forEach(function (c) { c.works = c.works.filter(function (w) { return !ids[w.id]; }); });
+      d.cats.unshift({ id: 'realty', title: str(src.title), desc: str(src.desc), works: src.works.map(function (w) { w.tags = arr(w.tags); return w; }) });
+    }
+    d.pv = Math.max(+d.pv || 0, 19);
+  }
+
   var cache = null;
   function load(force) {
     if (cache && !force) return Promise.resolve(cache);
     return req('/menu').then(function (r) {
       var d = r && r.data;
       if (d && d.settings) {
-        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16, need17 = (+d.pv || 0) < 17, need18 = (+d.pv || 0) < 18;
+        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16, need17 = (+d.pv || 0) < 17, need18 = (+d.pv || 0) < 18, need19 = (+d.pv || 0) < 19;
         d = normalize(d);
-        if (need12 || need15 || need16 || need17 || need18) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); if (need17) merge15(d, f, NEW17, [], [], 17); if (need18) merge15(d, f, NEW18, [], [], 18); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        if (need12 || need15 || need16 || need17 || need18 || need19) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); if (need17) merge15(d, f, NEW17, [], [], 17); if (need18) merge15(d, f, NEW18, [], [], 18); if (need19) merge19(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
         ls(LS_DATA, d); return d;
       }
       return fromFile().then(normalize);
