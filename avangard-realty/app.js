@@ -32,7 +32,7 @@
   })();
   var HIT = function (k) { try { if (window.AV_API && navigator.sendBeacon) navigator.sendBeacon(window.AV_API + '/hit', JSON.stringify({ k: k })); } catch (e) {} };
   try { if (!sessionStorage.getItem('av_v')) { sessionStorage.setItem('av_v', '1'); HIT('visit'); } } catch (e) {}
-  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('a[href]'); if (!x) return; if (x.href.indexOf('wa.me/') > -1) HIT('wa'); else if (x.href.indexOf('tel:') === 0) HIT('call'); }, true);
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('a[href]'); if (!x) return; if (x.closest('.ad')) HIT('ad'); else if (x.href.indexOf('wa.me/') > -1) HIT('wa'); else if (x.href.indexOf('tel:') === 0) HIT('call'); }, true);
 
   /* ---------- общие ссылки ---------- */
   $$('[data-wa]').forEach(function (a) { a.href = wa(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; });
@@ -276,6 +276,18 @@
     var ini = r.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
     return '<div class="rv rv-in"><span class="st">★★★★★</span><q>' + esc(r.text) + '</q><div class="who"><i>' + ini + '</i><div>' + esc(r.name) + '<small>отзыв в 2ГИС</small></div></div></div>';
   }).join('');
+  var ADS = (A.ads || []).filter(function (x) { return x && x.title; });
+  if (ADS.length) {
+    $('#partners').hidden = false;
+    $('#adsGrid').innerHTML = ADS.map(function (x) {
+      var d = String(x.phone || '').replace(/\D/g, '').replace(/^8(\d{10})$/, '7$1'), b = [];
+      if (d) b.push('<a class="btn btn-g sm" target="_blank" rel="noopener" href="https://wa.me/' + d + '?text=' + encodeURIComponent('Здравствуйте! Увидел вас на сайте Avangard Realty') + '"><svg><use href="#i-wa"/></svg>WhatsApp</a>', '<a class="btn btn-o sm" href="tel:+' + d + '"><svg><use href="#i-ph"/></svg>Позвонить</a>');
+      if (x.url) b.push('<a class="btn btn-o sm" target="_blank" rel="noopener nofollow" href="' + esc(x.url) + '">' + (/instagram\.com/i.test(x.url) ? 'Instagram' : 'Сайт') + '</a>');
+      return '<article class="ad"><div class="ad-img">' + (x.photo ? '<img src="' + esc(PU(x.photo)) + '" alt="' + esc(x.title) + '" loading="lazy">' : '<div class="cover"><h4>' + esc(x.title) + '</h4></div>') + (x.tag ? '<span class="bdg">' + esc(x.tag) + '</span>' : '') + '</div>' +
+        (x.photo ? '<b>' + esc(x.title) + '</b>' : '') + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + (b.length ? '<div class="ad-b">' + b.join('') + '</div>' : '') + '</article>';
+    }).join('');
+    var fl = $('#ftrLinks'), pl = document.createElement('a'); pl.href = '#partners'; pl.textContent = 'Партнёры'; fl.insertBefore(pl, fl.lastElementChild);
+  }
   var FAQ = A.faq || [];
   $('#faqList').innerHTML = FAQ.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('');
 

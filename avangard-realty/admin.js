@@ -97,7 +97,7 @@ function homeTab() {
     <div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((n) => `<button data-d="${n}" class="${n === days ? 'on' : ''}">${n} дней</button>`).join('')}</div></div>
     <div class="stt">${[[act, 'объектов на сайте'], [nop, 'без фото'], [nf(sum('visit')), 'посещений за ' + days + ' дн.'], [sum('wa') + sum('call'), 'WhatsApp и звонков за ' + days + ' дн.']].map((k) => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     <div class="charts">${barChart('Посещения сайта', 'по дням, ' + days + ' дн.', rows, ['visit'], 'c-a')}${barChart('Нажатия WhatsApp и «Позвонить»', 'клиенты, которые написали или позвонили', rows, ['wa', 'call'], 'c-b')}</div>
-    <div class="sec2" style="margin-top:16px"><h3>Открытия объектов</h3><p class="hint">За ${days} дн. карточки объектов открыли <b>${nf(sum('obj'))}</b> раз.</p></div>`;
+    <div class="sec2" style="margin-top:16px"><h3>Объекты и партнёры</h3><p class="hint">За ${days} дн. карточки объектов открыли <b>${nf(sum('obj'))}</b> раз, на кнопки партнёров нажали <b>${nf(sum('ad'))}</b> раз.</p></div>`;
   $('#hAdd').addEventListener('click', () => { A.tab = 'obj'; tab(); editor(null); });
   $$('.per [data-d]').forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.d; homeTab(); }));
 }
@@ -202,14 +202,18 @@ function editor(o, isCopy) {
 }
 
 /* ---------------- сайт: контакты, команда, отзывы, услуги, вопросы ---------------- */
-const SUBS = [['contacts', 'Контакты'], ['team', 'Команда'], ['reviews', 'Отзывы'], ['sv', 'Услуги'], ['faq', 'Вопросы']];
+const SUBS = [['contacts', 'Контакты'], ['team', 'Команда'], ['reviews', 'Отзывы'], ['sv', 'Услуги'], ['faq', 'Вопросы'], ['ads', 'Партнёры']];
 function siteTab() {
   const c = A.cfg, inp = (l, k, ph) => `<div class="fl"><label>${l}</label><input class="inp" data-k="${k}" value="${esc(c[k] == null ? '' : c[k])}" placeholder="${esc(ph || '')}"></div>`;
   const rows = { team: (t) => `<div class="g g2 m1"><input class="inp" data-f="name" value="${esc(t.name || '')}" placeholder="Имя и фамилия"><input class="inp" data-f="role" value="${esc(t.role || '')}" placeholder="Должность"><input class="inp" data-f="phone" value="${esc(t.phone || '')}" placeholder="+7 7__ ___ __ __"></div><textarea class="inp" data-f="note" rows="2" placeholder="Чем занимается — одна-две фразы">${esc(t.note || '')}</textarea>`,
     reviews: (r) => `<input class="inp" data-f="name" value="${esc(r.name || '')}" placeholder="Имя клиента"><textarea class="inp" data-f="text" rows="3" placeholder="Текст отзыва">${esc(r.text || '')}</textarea>`,
     sv: (s) => `<div class="g g2 m1"><input class="inp" data-f="0" value="${esc(s[0] || '')}" placeholder="Значок, например 🔑" style="max-width:140px"><input class="inp" data-f="1" value="${esc(s[1] || '')}" placeholder="Название услуги"></div><textarea class="inp" data-f="2" rows="2" placeholder="Описание">${esc(s[2] || '')}</textarea><input class="inp" data-f="3" value="${esc(s[3] || '')}" placeholder="Текст, с которым клиент напишет в WhatsApp">`,
+    ads: (x) => `<div class="adph">${x.photo ? `<img src="${esc(photoURL(x.photo))}" alt="">` : '<span>Нет фото</span>'}<div><button type="button" class="btn sm gh" data-up>${ic('plus')}${x.photo ? 'Заменить фото' : 'Загрузить фото'}</button>${x.photo ? `<button type="button" class="btn sm gh" data-nop>${ic('trash')}Убрать фото</button>` : ''}<small>Логотип партнёра или фото ЖК, без лишних надписей</small></div><input type="file" accept="image/*" hidden></div>
+      <div class="g g2 m1"><input class="inp" data-f="title" value="${esc(x.title || '')}" placeholder="Название: ЖК или компания"><input class="inp" data-f="tag" value="${esc(x.tag || '')}" placeholder="Метка: Новостройка, Ремонт, Магазин…"></div>
+      <textarea class="inp" data-f="text" rows="3" placeholder="Коротко: что предлагает партнёр и чем полезен клиенту">${esc(x.text || '')}</textarea>
+      <div class="g g2 m1"><input class="inp" data-f="phone" value="${esc(x.phone || '')}" placeholder="Телефон или WhatsApp партнёра"><input class="inp" data-f="url" value="${esc(x.url || '')}" placeholder="Сайт или Instagram партнёра"></div>`,
     faq: (f) => `<input class="inp" data-f="0" value="${esc(f[0] || '')}" placeholder="Вопрос"><textarea class="inp" data-f="1" rows="3" placeholder="Ответ">${esc(f[1] || '')}</textarea>` };
-  const HINT = { contacts: 'Телефоны, адрес и рейтинг — меняются сразу везде на сайте.', team: 'Кого показать в блоке «Команда» и в карточках объектов.', reviews: 'Отзывы клиентов в блоке «Нам доверяют».', sv: 'Карточки в блоке «Чем мы поможем».', faq: 'Блок «Частые вопросы».' };
+  const HINT = { contacts: 'Телефоны, адрес и рейтинг — меняются сразу везде на сайте.', team: 'Кого показать в блоке «Команда» и в карточках объектов.', reviews: 'Отзывы клиентов в блоке «Нам доверяют».', sv: 'Карточки в блоке «Чем мы поможем».', faq: 'Блок «Частые вопросы».', ads: 'Блок «Партнёры» на сайте: ЖК застройщиков и компании, которые вы рекомендуете. Пока список пуст, блока на сайте нет. Сколько раз посетители нажали на партнёров — видно в «Обзоре».' };
   const k = A.sub, isArr = k !== 'contacts', pair = k === 'sv' || k === 'faq';
   $('#main').innerHTML = `<div class="subt">${SUBS.map(([s, l]) => `<button data-s="${s}" class="${s === k ? 'on' : ''}">${l}</button>`).join('')}</div><p class="hint">${HINT[k]}</p>
     ${!isArr ? `<div class="sec2"><div class="g g2 m1">${inp('Главный телефон', 'phone', '+7 778 255 93 22')}${inp('Второй телефон', 'phone2')}${inp('WhatsApp для заявок (только цифры)', 'wa', '77056207681')}${inp('Режим работы', 'hours')}${inp('Instagram (без @)', 'insta')}${inp('Ссылка на 2ГИС', 'gis')}${inp('Рейтинг в 2ГИС', 'rating', '5.0')}${inp('Сколько оценок в 2ГИС', 'reviews_n', '27')}</div>
@@ -217,16 +221,22 @@ function siteTab() {
     : `<div id="rows">${(c[k] || []).map((x, i) => `<div class="row2" data-i="${i}">${rows[k](x)}<div class="rt"><button type="button" class="btn sm gh" data-mv="-1">${ic('up')}</button><button type="button" class="btn sm gh" data-mv="1">${ic('down')}</button><span style="flex:1"></span><button type="button" class="btn sm gh" data-rm>${ic('trash')}Удалить</button></div></div>`).join('')}</div><button class="btn gh" id="addRow">${ic('plus')}Добавить</button>`}
     <div class="bar2"><button class="btn pr lg" id="sv">${ic('check')}Сохранить</button></div>`;
   $$('.subt [data-s]').forEach((b) => b.addEventListener('click', () => { A.sub = b.dataset.s; siteTab(); }));
-  const read = () => { if (!isArr) { $$('[data-k]').forEach((el) => { c[el.dataset.k] = el.value.trim(); }); return; } c[k] = $$('#rows .row2').map((r, i) => { const old = (A.cfg[k] || [])[+r.dataset.i]; if (pair) return [0, 1, 2, 3].slice(0, k === 'sv' ? 4 : 2).map((n) => ($(`[data-f="${n}"]`, r) || {}).value || ''); const o = { ...(old && !Array.isArray(old) ? old : {}) }; $$('[data-f]', r).forEach((el) => { o[el.dataset.f] = el.value.trim(); }); if (k === 'team' && !o.id) o.id = 'm' + Date.now().toString(36) + i; return o; }); };
+  const read = () => { if (!isArr) { $$('[data-k]').forEach((el) => { c[el.dataset.k] = el.value.trim(); }); return; } c[k] = $$('#rows .row2').map((r, i) => { const old = (A.cfg[k] || [])[+r.dataset.i]; if (pair) return [0, 1, 2, 3].slice(0, k === 'sv' ? 4 : 2).map((n) => ($(`[data-f="${n}"]`, r) || {}).value || ''); const o = { ...(old && !Array.isArray(old) ? old : {}) }; $$('[data-f]', r).forEach((el) => { o[el.dataset.f] = el.value.trim(); }); if ((k === 'team' || k === 'ads') && !o.id) o.id = (k === 'ads' ? 'a' : 'm') + Date.now().toString(36) + i; return o; }); };
   if (isArr) {
     $('#addRow').addEventListener('click', () => { read(); c[k].push(pair ? ['', '', '', ''].slice(0, k === 'sv' ? 4 : 2) : {}); siteTab(); scrollTo(0, document.body.scrollHeight); });
-    $('#rows').addEventListener('click', (e) => { const r = e.target.closest('.row2'); if (!r) return; const i = $$('#rows .row2').indexOf(r), mv = e.target.closest('[data-mv]'); if (e.target.closest('[data-rm]')) { read(); c[k].splice(i, 1); siteTab(); } else if (mv) { const j = i + +mv.dataset.mv; if (j < 0 || j >= c[k].length) return; read(); [c[k][i], c[k][j]] = [c[k][j], c[k][i]]; siteTab(); } });
+    $('#rows').addEventListener('change', async (e) => {
+      const fi = e.target; if (fi.type !== 'file' || !fi.files[0]) return; const r = fi.closest('.row2'), i = $$('#rows .row2').indexOf(r), b = $('[data-up]', r);
+      read(); b.disabled = true; b.textContent = 'Загрузка…';
+      try { c[k][i].photo = await upload(await shrink(fi.files[0], 1400, 0.82)); toast('Фото добавлено — нажмите «Сохранить»'); } catch (er) { toast(er.message); }
+      siteTab();
+    });
+    $('#rows').addEventListener('click', (e) => { const r = e.target.closest('.row2'); if (!r) return; const i = $$('#rows .row2').indexOf(r), mv = e.target.closest('[data-mv]'); if (e.target.closest('[data-up]')) { $('input[type=file]', r).click(); return; } if (e.target.closest('[data-nop]')) { read(); c[k][i].photo = ''; siteTab(); return; } if (e.target.closest('[data-rm]')) { read(); c[k].splice(i, 1); siteTab(); } else if (mv) { const j = i + +mv.dataset.mv; if (j < 0 || j >= c[k].length) return; read(); [c[k][i], c[k][j]] = [c[k][j], c[k][i]]; siteTab(); } });
   }
   $('#sv').addEventListener('click', async (e) => { read(); if (k === 'team' && !c.team.filter((t) => t.name).length) return toast('Оставьте хотя бы одного человека в команде'); e.target.disabled = true; try { await saveCfg(); siteTab(); } catch (er) { toast(er.message); e.target.disabled = false; } });
 }
 
 /* ---------------- тексты сайта ---------------- */
-const SECN = { hero: 'Первый экран', objects: 'Каталог', pick: 'Подбор жилья', sell: 'Продажа', services: 'Услуги', check: 'Блок «Мысли риэлтора»', mortgage: 'Ипотека', team: 'Команда', reviews: 'Отзывы', faq: 'Вопросы', contacts: 'Контакты' };
+const SECN = { hero: 'Первый экран', objects: 'Каталог', pick: 'Подбор жилья', sell: 'Продажа', services: 'Услуги', check: 'Блок «Мысли риэлтора»', mortgage: 'Ипотека', team: 'Команда', reviews: 'Отзывы', faq: 'Вопросы', contacts: 'Контакты', partners: 'Партнёры' };
 let TXT = null;
 async function txtTab() {
   $('#main').innerHTML = `<div class="loading" style="margin-top:20px"><div class="skel"></div></div>`;

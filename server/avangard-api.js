@@ -11,7 +11,7 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 const S = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 const N = (v, lo, hi) => { const x = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.-]/g, '')); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0; };
 const day = (off = 0) => new Date(Date.now() + 5 * 36e5 - off * 864e5).toISOString().slice(0, 10);
-const TYPES = ['flat', 'new', 'house', 'com'], STAT = ['active', 'hidden', 'sold'], HITS = ['visit', 'wa', 'call', 'obj'];
+const TYPES = ['flat', 'new', 'house', 'com'], STAT = ['active', 'hidden', 'sold'], HITS = ['visit', 'wa', 'call', 'obj', 'ad'];
 const KEYRE = /^[0-9a-f-]{36}\.jpg$/, PATHRE = /^[a-zA-Z0-9_\-./]{1,120}$/;
 async function pbk(pw, salt) { const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, k, 256)); }
 async function mac(sec, t) { const k = await crypto.subtle.importKey('raw', enc.encode(sec), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, enc.encode(t))); }
@@ -25,6 +25,7 @@ async function token(e) { let sec = await kvGet(e, 'secret'); if (!sec) { sec = 
 const body = async (r, max = 900000) => { try { const t = await r.text(); if (t.length > max) return null; return JSON.parse(t || '{}') || {}; } catch (x) { return null; } };
 const list = (a, max, f) => (Array.isArray(a) ? a.slice(0, max).map(f).filter(Boolean) : []);
 
+const link = (v) => { let u = S(v, 300); if (!u) return ''; if (/^@?[\w.]{2,40}$/.test(u) && u.indexOf('.') < 0) u = 'https://instagram.com/' + u.replace(/^@/, ''); else if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.indexOf('.') > 0 ? x.href.slice(0, 300) : ''; } catch (e) { return ''; } };
 function cleanCfg(b) {
   const o = {};
   ['phone', 'phone2', 'wa', 'address', 'hours', 'insta', 'gis', 'rating'].forEach((k) => { o[k] = S(b[k], 200); });
@@ -34,6 +35,7 @@ function cleanCfg(b) {
   o.reviews = list(b.reviews, 40, (r) => (r && S(r.text, 1500) ? { name: S(r.name, 80) || 'Клиент', text: S(r.text, 1500) } : null));
   o.sv = list(b.sv, 12, (s) => (Array.isArray(s) && S(s[1], 80) ? [S(s[0], 8), S(s[1], 80), S(s[2], 400), S(s[3], 200)] : null));
   o.faq = list(b.faq, 20, (f) => (Array.isArray(f) && S(f[0], 200) ? [S(f[0], 200), S(f[1], 1500)] : null));
+  o.ads = list(b.ads, 30, (x) => (x && S(x.title, 100) ? { id: S(x.id, 40).replace(/[^a-z0-9_-]/gi, '') || 'a' + Math.random().toString(36).slice(2, 8), tag: S(x.tag, 40), title: S(x.title, 100), text: S(x.text, 600), phone: S(x.phone, 30), url: link(x.url), photo: KEYRE.test(x.photo || '') ? x.photo : '' } : null));
   o.t = {}; if (b.t && typeof b.t === 'object') Object.keys(b.t).slice(0, 200).forEach((k) => { if (/^[a-z0-9_]{1,30}$/.test(k) && S(b.t[k], 1500)) o.t[k] = S(b.t[k], 1500); });
   return o;
 }
@@ -51,7 +53,7 @@ function cleanObj(b, i) {
   if (!o.top) delete o.top; if (!o.tags.length) delete o.tags; if (!o.feat.length) delete o.feat; if (Array.isArray(o.photos) && !o.photos.length) delete o.photos;
   return o;
 }
-const r2keys = (objs, cfg) => { const s = new Set(); (objs || []).forEach((o) => { if (Array.isArray(o.photos)) o.photos.forEach((p) => { [p.b, p.t].forEach((k) => { if (KEYRE.test(k)) s.add(k); }); }); }); ((cfg && cfg.team) || []).forEach((t) => { if (KEYRE.test(t.photo || '')) s.add(t.photo); }); return s; };
+const r2keys = (objs, cfg) => { const s = new Set(); (objs || []).forEach((o) => { if (Array.isArray(o.photos)) o.photos.forEach((p) => { [p.b, p.t].forEach((k) => { if (KEYRE.test(k)) s.add(k); }); }); }); ((cfg && cfg.team) || []).concat((cfg && cfg.ads) || []).forEach((t) => { if (KEYRE.test(t.photo || '')) s.add(t.photo); }); return s; };
 
 export default {
   async fetch(req, env) {

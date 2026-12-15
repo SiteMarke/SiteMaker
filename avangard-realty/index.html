@@ -16,7 +16,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/forum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"Avangard Realty","description":"Агентство недвижимости в Павлодаре: покупка, продажа, аренда, ипотека, сопровождение сделки","telephone":"+77782559322","address":{"@type":"PostalAddress","streetAddress":"ул. Академика Сатпаева, 136, каб. 320","addressLocality":"Павлодар","postalCode":"140000","addressCountry":"KZ"},"openingHours":"Mo-Su 10:00-18:00","aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"27"},"sameAs":["https://instagram.com/pvl_avangard_realty","https://2gis.kz/pavlodar/firm/70000001090692101"]}</script>
 </head>
 <body>
@@ -207,6 +207,13 @@
     </div>
   </section>
 
+  <section class="sec" id="partners" hidden>
+    <div class="wrap">
+      <div class="sec-h"><span class="kick" data-t="partners_1">Партнёры агентства</span><h2 data-t="partners_2">Рекомендуем в Павлодаре</h2><p data-t="partners_3">Застройщики и компании, с которыми мы работаем. Обращайтесь к ним напрямую.</p></div>
+      <div class="ads" id="adsGrid"></div>
+    </div>
+  </section>
+
   <section class="sec" id="faq">
     <div class="wrap narrow">
       <div class="sec-h"><span class="kick" data-t="faq_1">Вопросы</span><h2 data-t="faq_2">Частые вопросы</h2></div>
@@ -233,7 +240,7 @@
 <footer class="ftr">
   <div class="wrap ftr-in">
     <a class="brand" href="#top"><img class="mark" src="img/logo-mark.webp" alt="" width="322" height="180"><span><img class="wm" src="img/logo-word.webp" alt="Avangard Realty" width="818" height="67"><i>Агентство недвижимости</i></span></a>
-    <div class="ftr-links"><a href="#objects">Объекты</a><a href="#sell">Продать</a><a href="#mortgage">Ипотека</a><a href="#contacts">Контакты</a><button data-settings>Настройки</button></div>
+    <div class="ftr-links" id="ftrLinks"><a href="#objects">Объекты</a><a href="#sell">Продать</a><a href="#mortgage">Ипотека</a><a href="#contacts">Контакты</a><button data-settings>Настройки</button></div>
     <div class="ftr-bot"><span>© <span id="yr"></span> Avangard Realty · агентство недвижимости</span><span><a href="https://wa.me/77476128411?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0" target="_blank" rel="noopener">Хотите похожий сайт для бизнеса? 8 747 612 84 11</a> · Сайт сделан в <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div>
   </div>
 </footer>
@@ -245,8 +252,8 @@
 <div class="lb" id="lb" hidden><button class="lb-x" data-lbx aria-label="Закрыть">×</button><button class="lb-p" data-lbp aria-label="Назад">‹</button><img alt=""><button class="lb-n" data-lbn aria-label="Вперёд">›</button><span class="lb-c"></span></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=3"></script>
-<script>(function(){var d=0,A=window.AV_API;function go(){if(d)return;d=1;var s=document.createElement('script');s.src='app.js?v=5';document.body.appendChild(s)}
+<script src="data.js?v=4"></script>
+<script>(function(){var d=0,A=window.AV_API;function go(){if(d)return;d=1;var s=document.createElement('script');s.src='app.js?v=6';document.body.appendChild(s)}
 if(!A||!window.fetch)return go();var t=setTimeout(go,3500);
 fetch(A+'/data').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.cfg&&j.cfg.phone){for(var k in j.cfg)window.AV[k]=j.cfg[k]}if(j&&j.objs)window.OBJ=j.objs;clearTimeout(t);go()}).catch(function(){clearTimeout(t);go()})})();</script>
 </body>
