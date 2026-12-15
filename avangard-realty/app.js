@@ -8,13 +8,14 @@
   var LS = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   var nf = function (n) { return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' '); };
   var money = function (n) { return n ? nf(n) + ' ₸' : 'Цена по запросу'; };
-  var mln = function (n) { var m = n / 1e6; return (m % 1 ? m.toFixed(m < 10 ? 2 : 1).replace(/0$/, '').replace('.', ',') : m) + ' млн ₸'; };
+  var mln = function (n) { var m = n / 1e6; return m.toFixed(m < 10 ? 2 : 1).replace(/\.?0+$/, '').replace('.', ',') + ' млн ₸'; };
   var tel = function (p) { return 'tel:+' + String(p).replace(/\D/g, ''); };
   var wa = function (text, num) { return 'https://wa.me/' + (num || A.wa) + '?text=' + encodeURIComponent(text); };
   var TYPE = { flat: 'Квартира', 'new': 'Новостройка', house: 'Дом', com: 'Коммерция' };
   var agent = function (id) { return A.team.filter(function (t) { return t.id === id; })[0] || A.team[0]; };
   var PU = function (k) { return k.indexOf('/') > -1 ? k : (window.AV_API || '') + '/p/' + k; };
   var pics = function (o, s) { var r = []; if (Array.isArray(o.photos)) return o.photos.map(function (p) { return PU(s ? (p.t || p.b) : p.b); }); if (o.photos) for (var i = 1; i <= o.photos.n; i++) r.push('img/' + o.photos.dir + '/' + i + (s ? '-s' : '') + '.webp'); return r; };
+  var isRent = function (o) { return (o.tags || []).indexOf('Аренда') >= 0; };
   var roomsTxt = function (o) { return o.type === 'com' ? 'Коммерция' : (o.rooms ? o.rooms + (o.type === 'house' ? ' комн.' : '-комн.') : (TYPE[o.type])); };
   var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2200); };
 
@@ -91,20 +92,20 @@
   function card(o, i) {
     var ph = pics(o, true), big = i === 0 && ph.length && F.type === 'all' && !F.rooms && !F.max && !F.q && F.sort === 'top' && !onlyFav, fav = favs.indexOf(o.id) >= 0, b = [];
     if (o.top) b.push('<span class="bdg g">Топ</span>');
-    b.push('<span class="bdg">' + TYPE[o.type] + '</span>');
+    b.push('<span class="bdg">' + (isRent(o) ? 'Аренда' : TYPE[o.type]) + '</span>');
     var sp = [];
     if (o.area) sp.push('<span><b>' + nf(o.area) + '</b> м²</span>');
     if (o.land) sp.push('<span><b>' + String(o.land).replace('.', ',') + '</b> сот.</span>');
     if (o.floor) sp.push('<span>этаж <b>' + o.floor + '/' + o.floors + '</b></span>');
     else if (o.floors && o.type === 'house') sp.push('<span><b>' + o.floors + '</b> эт.</span>');
     if (o.year) sp.push('<span><b>' + o.year + '</b> г.</span>');
-    var per = o.price && o.area && o.type !== 'com' ? '<small>' + nf(o.price / o.area) + ' ₸/м²</small>' : '';
+    var rent = isRent(o), per = rent ? (o.price ? '<small>в месяц</small>' : '') : (o.price && o.area && o.type !== 'com' ? '<small>' + nf(o.price / o.area) + ' ₸/м²</small>' : '');
     return '<article class="oc' + (big ? ' big' : '') + '" data-open="' + o.id + '" tabindex="0">' +
       '<div class="oc-img">' + (ph.length ? '<img src="' + (big ? pics(o)[0] : ph[0]) + '" alt="' + esc(o.title + ', ' + o.addr) + '" loading="lazy">' : cover(o)) +
       '<div class="oc-badges">' + b.join('') + '</div>' +
       '<button class="oc-fav' + (fav ? ' on' : '') + '" data-fav="' + o.id + '" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button>' +
       (ph.length ? '<span class="oc-n">' + ph.length + ' фото</span>' : '') + '</div>' +
-      '<div class="oc-b"><div class="oc-price">' + (o.price ? mln(o.price) : 'Цена по запросу') + per + '</div>' +
+      '<div class="oc-b"><div class="oc-price">' + (o.price ? (rent ? money(o.price) : mln(o.price)) : 'Цена по запросу') + per + '</div>' +
       '<div class="oc-t">' + esc(o.title) + '</div>' +
       '<div class="oc-a"><svg><use href="#i-pin"/></svg>' + esc((o.jk && o.title.indexOf('ЖК') < 0 ? o.jk + ' · ' : '') + o.addr) + '</div>' +
       '<div class="oc-sp">' + sp.join('') + '</div></div></article>';
@@ -166,25 +167,26 @@
     cur = o; gi = 0;
     var ph = pics(o), ag = agent(o.agent), sp = [];
     var add = function (k, v) { if (v) sp.push('<div><span>' + k + '</span><b>' + v + '</b></div>'); };
-    add('Тип', TYPE[o.type]); add('Комнат', o.rooms || '');
+    var rent = isRent(o);
+    add('Тип', rent ? 'Аренда' : TYPE[o.type]); add('Комнат', o.rooms || '');
     add('Площадь', o.area ? nf(o.area) + ' м²' : ''); add('Кухня', o.kitchen ? o.kitchen + ' м²' : '');
     add('Участок', o.land ? String(o.land).replace('.', ',') + ' сот.' : '');
     add('Этаж', o.floor ? o.floor + ' из ' + o.floors : (o.floors && o.type === 'house' ? o.floors + ' этажа' : ''));
     add('Дом', [o.wall, o.year ? o.year + ' г.' : ''].filter(Boolean).join(', '));
-    add('Цена за м²', o.price && o.area && o.type !== 'com' ? nf(o.price / o.area) + ' ₸' : '');
-    var msg = 'Здравствуйте! Хочу записаться на просмотр: ' + o.title + (o.jk ? ', ' + o.jk : '') + ', ' + o.addr + (o.price ? ' — ' + money(o.price) : '') + '. ' + location.href.split('#')[0] + '#/o/' + o.id;
+    add('Цена за м²', !rent && o.price && o.area && o.type !== 'com' ? nf(o.price / o.area) + ' ₸' : '');
+    var msg = 'Здравствуйте! Хочу записаться на просмотр: ' + o.title + (o.jk ? ', ' + o.jk : '') + ', ' + o.addr + (o.price ? ' — ' + money(o.price) + (rent ? ' в месяц' : '') : '') + '. ' + location.href.split('#')[0] + '#/o/' + o.id;
     var gal = ph.length
       ? '<div class="gal-main" id="galMain"><img id="galImg" src="' + ph[0] + '" alt="' + esc(o.title) + '">' + (ph.length > 1 ? '<button class="gal-nav p" data-g="-1" aria-label="Назад">‹</button><button class="gal-nav n" data-g="1" aria-label="Вперёд">›</button>' : '') + '</div>' +
         '<div class="thumbs">' + pics(o, true).map(function (s, i) { return '<img src="' + s + '" data-ti="' + i + '" class="' + (i ? '' : 'on') + '" alt="">'; }).join('') + '</div>'
       : '<div class="gal-main">' + cover(o) + (o.video ? '<a class="gal-play" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Смотреть видео-обзор</a>' : '') + '</div>';
     $('#objBody').innerHTML = '<div class="ob"><div class="gal">' + gal + '</div><div class="ob-i">' +
-      '<span class="jk">' + esc(o.jk || TYPE[o.type]) + ' · Павлодар</span><h3>' + esc(o.title) + '</h3>' +
+      '<span class="jk">' + esc(o.jk || (rent ? 'Аренда' : TYPE[o.type])) + (/^(г|с|пос)\. /.test(o.addr || '') ? '' : ' · Павлодар') + '</span><h3>' + esc(o.title) + '</h3>' +
       '<div class="oc-a"><svg><use href="#i-pin"/></svg>' + esc(o.addr) + '</div>' +
-      '<div class="ob-price"><b>' + money(o.price) + '</b>' + ((o.tags || []).indexOf('Торг') >= 0 ? '<span>торг возможен</span>' : '') + '</div>' +
+      '<div class="ob-price"><b>' + money(o.price) + '</b>' + (rent && o.price ? '<span>в месяц</span>' : '') + ((o.tags || []).indexOf('Торг') >= 0 ? '<span>торг возможен</span>' : '') + '</div>' +
       '<div class="specs">' + sp.join('') + '</div>' +
       (o.text ? '<p class="ob-txt">' + esc(o.text) + '</p>' : '') +
       '<ul class="feat">' + (o.feat || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-      (o.price && o.type !== 'com' ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:600">посчитать свой вариант</a></div>' : '') +
+      (o.price && o.type !== 'com' && !rent ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:600">посчитать свой вариант</a></div>' : '') +
       '<div class="ob-btns"><a class="btn btn-g w2" target="_blank" rel="noopener" href="' + wa(msg) + '"><svg><use href="#i-wa"/></svg>Записаться на просмотр</a>' +
       '<a class="btn btn-o" href="' + tel(ag.phone) + '"><svg><use href="#i-ph"/></svg>Позвонить</a>' +
       (o.video ? '<a class="btn btn-o" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Видео-обзор</a>' : '<a class="btn btn-o" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Пришлите, пожалуйста, фото и подробности: ' + o.title + ', ' + o.addr) + '">Запросить фото</a>') + '</div>' +
