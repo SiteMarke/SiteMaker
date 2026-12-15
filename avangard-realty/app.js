@@ -25,8 +25,8 @@
   (function () {
     var hp = $('#hdrPh'), rt = $('#rate'), sc = $('#score'), ig = $('#cIg'), mp = $('#map'), rev = String(A.gis || '').replace(/\/$/, '') + '/tab/reviews';
     if (hp) hp.textContent = A.phone;
-    if (rt) { rt.href = rev; rt.innerHTML = '<b>★ ' + esc(A.rating) + '</b> · ' + esc(A.reviews_n) + ' оценок в 2ГИС'; }
-    if (sc) { sc.href = rev; sc.innerHTML = '<b>' + esc(A.rating) + '</b><span>★★★★★<br>' + esc(A.reviews_n) + ' оценок в 2ГИС →</span>'; }
+    if (rt) { rt.href = rev; rt.innerHTML = '<b>' + esc(A.rating) + '</b><span>' + esc(A.reviews_n) + ' оценок в 2ГИС</span>'; }
+    if (sc) { sc.href = rev; sc.innerHTML = '<b>' + esc(A.rating) + '</b><span>★★★★★<br>' + esc(A.reviews_n) + ' оценок в 2ГИС</span>'; }
     if (ig && A.insta) { ig.href = 'https://instagram.com/' + A.insta; ig.textContent = '@' + A.insta; }
     if (mp && A.address && A.address !== ADDR0) mp.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(A.address) + '&z=16&output=embed';
   })();
@@ -70,13 +70,9 @@
   favUpd();
 
   /* ---------- обложка без фото ---------- */
-  function houseSvg() { return '<svg viewBox="0 0 92 92"><path d="M10 44 46 12l36 32" fill="none" stroke="url(#gg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 38v44h52V38" fill="none" stroke="url(#gg)" stroke-width="7" stroke-linejoin="round"/><path d="M62 18h8v14" fill="none" stroke="url(#gg)" stroke-width="6" stroke-linecap="round"/></svg>'; }
   function cover(o) {
-    var n = o.type === 'com' ? '' : (o.rooms || '');
     var big = o.type === 'com' ? 'Коммерция' : (o.type === 'house' ? 'Дом' : (o.rooms ? o.rooms + '-комнатная' : 'Квартира'));
-    return '<div class="cover"><span class="ln"></span><span class="ln"></span><span class="ln"></span>' +
-      '<div class="house">' + houseSvg() + (n ? '<b>' + n + '</b>' : '') + '</div>' +
-      '<p>' + esc(o.jk || TYPE[o.type]) + '</p><h4>' + esc(big) + (o.area ? ' · ' + nf(o.area) + ' м²' : '') + '</h4>' +
+    return '<div class="cover"><p>' + esc(o.jk || TYPE[o.type]) + '</p><h4>' + esc(big) + (o.area ? ', ' + nf(o.area) + ' м²' : '') + '</h4>' +
       (o.video ? '<span class="vid"><svg><use href="#i-play"/></svg>Видео-обзор внутри</span>' : '') + '</div>';
   }
 
@@ -93,7 +89,7 @@
   $('#fSort').onchange = function () { F.sort = this.value; render(); };
 
   function card(o, i) {
-    var ph = pics(o, true), fav = favs.indexOf(o.id) >= 0, b = [];
+    var ph = pics(o, true), big = i === 0 && ph.length && F.type === 'all' && !F.rooms && !F.max && !F.q && F.sort === 'top' && !onlyFav, fav = favs.indexOf(o.id) >= 0, b = [];
     if (o.top) b.push('<span class="bdg g">Топ</span>');
     b.push('<span class="bdg">' + TYPE[o.type] + '</span>');
     var sp = [];
@@ -103,11 +99,11 @@
     else if (o.floors && o.type === 'house') sp.push('<span><b>' + o.floors + '</b> эт.</span>');
     if (o.year) sp.push('<span><b>' + o.year + '</b> г.</span>');
     var per = o.price && o.area && o.type !== 'com' ? '<small>' + nf(o.price / o.area) + ' ₸/м²</small>' : '';
-    return '<article class="oc" data-open="' + o.id + '" style="animation-delay:' + Math.min(i, 8) * 50 + 'ms" tabindex="0">' +
-      '<div class="oc-img">' + (ph.length ? '<img src="' + ph[0] + '" alt="' + esc(o.title + ', ' + o.addr) + '" loading="lazy">' : cover(o)) +
+    return '<article class="oc' + (big ? ' big' : '') + '" data-open="' + o.id + '" tabindex="0">' +
+      '<div class="oc-img">' + (ph.length ? '<img src="' + (big ? pics(o)[0] : ph[0]) + '" alt="' + esc(o.title + ', ' + o.addr) + '" loading="lazy">' : cover(o)) +
       '<div class="oc-badges">' + b.join('') + '</div>' +
       '<button class="oc-fav' + (fav ? ' on' : '') + '" data-fav="' + o.id + '" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button>' +
-      (ph.length ? '<span class="oc-n">📷 ' + ph.length + '</span>' : '') + '</div>' +
+      (ph.length ? '<span class="oc-n">' + ph.length + ' фото</span>' : '') + '</div>' +
       '<div class="oc-b"><div class="oc-price">' + (o.price ? mln(o.price) : 'Цена по запросу') + per + '</div>' +
       '<div class="oc-t">' + esc(o.title) + '</div>' +
       '<div class="oc-a"><svg><use href="#i-pin"/></svg>' + esc((o.jk && o.title.indexOf('ЖК') < 0 ? o.jk + ' · ' : '') + o.addr) + '</div>' +
@@ -133,7 +129,7 @@
   }
   function render() {
     var r = list();
-    $('#found').innerHTML = onlyFav ? '♥ Избранное: <b>' + r.length + '</b> · <a href="#objects" id="allBack" style="color:var(--ac);font-weight:700">показать все</a>' : 'Найдено объектов: <b>' + r.length + '</b>';
+    $('#found').innerHTML = onlyFav ? '♥ Избранное: <b>' + r.length + '</b> · <a href="#objects" id="allBack" style="color:var(--ac);font-weight:600;border-bottom:1px solid">показать все</a>' : 'Найдено объектов: <b>' + r.length + '</b>';
     var back = $('#allBack'); if (back) back.onclick = function (e) { e.preventDefault(); onlyFav = false; render(); };
     $('#grid').innerHTML = r.length ? r.map(card).join('') : '<div class="empty">Под эти условия на сайте пока ничего нет.<br>Напишите нам — подберём из базы агентства.<br><br><a class="btn btn-g sm" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Ищу недвижимость, на сайте не нашёл подходящий вариант') + '">Написать в WhatsApp</a></div>';
   }
@@ -143,6 +139,23 @@
     var c = e.target.closest('[data-open]'); if (c) location.hash = '#/o/' + c.dataset.open;
   });
   $('#grid').addEventListener('keydown', function (e) { var c = e.target.closest('[data-open]'); if (c && e.key === 'Enter') location.hash = '#/o/' + c.dataset.open; });
+
+  /* ---------- первый экран: разделы каталога и фото объекта ---------- */
+  (function () {
+    var names = { flat: 'Квартиры', 'new': 'Новостройки', house: 'Дома', com: 'Коммерция' }, h = '';
+    Object.keys(names).forEach(function (k) { var n = O.filter(function (o) { return o.type === k; }).length; if (n) h += '<button type="button" data-cat="' + k + '">' + names[k] + '<small>' + n + '</small></button>'; });
+    var c = $('#cats'); c.innerHTML = h;
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat]'); if (!b) return;
+      var t = $('#fType button[data-v="' + b.dataset.cat + '"]'); if (t) t.click();
+      $('#objects').scrollIntoView({ behavior: 'smooth' });
+    });
+    var f = O.filter(function (o) { return pics(o).length; }).sort(function (a, b) { return (b.top ? 1 : 0) - (a.top ? 1 : 0); })[0], hp = $('#heroPic');
+    if (f && hp) {
+      hp.href = '#/o/' + f.id; hp.hidden = false; $('#heroIn').classList.add('pic');
+      hp.innerHTML = '<img src="' + pics(f)[0] + '" alt="' + esc(f.title + ', ' + f.addr) + '"><span><i style="font-style:normal">' + esc(f.title + (f.addr ? ', ' + f.addr : '')) + '</i>' + (f.price ? '<b>' + mln(f.price) + '</b>' : '') + '</span>';
+    }
+  })();
 
   /* ---------- карточка объекта ---------- */
   var cur = null, gi = 0, lastY = 0;
@@ -171,7 +184,7 @@
       '<div class="specs">' + sp.join('') + '</div>' +
       (o.text ? '<p class="ob-txt">' + esc(o.text) + '</p>' : '') +
       '<ul class="feat">' + (o.feat || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-      (o.price && o.type !== 'com' ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:700">посчитать свой вариант</a></div>' : '') +
+      (o.price && o.type !== 'com' ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:600">посчитать свой вариант</a></div>' : '') +
       '<div class="ob-btns"><a class="btn btn-g w2" target="_blank" rel="noopener" href="' + wa(msg) + '"><svg><use href="#i-wa"/></svg>Записаться на просмотр</a>' +
       '<a class="btn btn-o" href="' + tel(ag.phone) + '"><svg><use href="#i-ph"/></svg>Позвонить</a>' +
       (o.video ? '<a class="btn btn-o" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Видео-обзор</a>' : '<a class="btn btn-o" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Пришлите, пожалуйста, фото и подробности: ' + o.title + ', ' + o.addr) + '">Запросить фото</a>') + '</div>' +
@@ -254,7 +267,7 @@
 
   /* ---------- услуги, команда, отзывы, вопросы ---------- */
   var SV = A.sv || [];
-  $('#svc').innerHTML = SV.map(function (s) { return '<div class="sv rv-in"><i>' + esc(s[0]) + '</i><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p><a target="_blank" rel="noopener" href="' + wa('Здравствуйте! ' + s[3]) + '">Обсудить в WhatsApp →</a></div>'; }).join('');
+  $('#svc').innerHTML = SV.map(function (s) { return '<div class="sv rv-in"><i>' + esc(s[0]) + '</i><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p><a target="_blank" rel="noopener" href="' + wa('Здравствуйте! ' + s[3]) + '">Обсудить в WhatsApp</a></div>'; }).join('');
   $('#teamGrid').innerHTML = A.team.map(function (t) {
     return '<div class="tm rv-in"><div class="av">' + (t.photo ? '<img src="' + esc(PU(t.photo)) + '" alt="">' : esc(String(t.name || '?').charAt(0))) + '</div><div><b>' + esc(t.name) + '</b><small>' + esc(t.role) + '</small><p>' + esc(t.note) + '</p>' +
       '<div class="tl"><a href="' + tel(t.phone) + '"><svg><use href="#i-ph"/></svg>' + esc(t.phone) + '</a></div></div></div>';
@@ -284,13 +297,10 @@
   [cP, cD, cT, cR].forEach(function (r) { r.oninput = calc; }); calc();
 
   /* ---------- настройки ---------- */
-  function theme() { return document.documentElement.dataset.theme || 'dark'; }
   function openSet() {
     $('#setBody').innerHTML = '<h3>Настройки</h3>' +
-      '<div class="set-row"><span>Тема сайта</span><div class="seg sm" id="thSeg"><button data-v="dark" class="' + (theme() === 'dark' ? 'on' : '') + '">Тёмная</button><button data-v="light" class="' + (theme() === 'light' ? 'on' : '') + '">Светлая</button></div></div>' +
       '<div class="set-row"><span>Избранное: ' + favs.length + '</span><button class="btn btn-o sm" id="favClr"' + (favs.length ? '' : ' disabled') + '>Очистить</button></div>' +
       '<div class="promo"><b>Хотите похожий сайт для бизнеса?</b><a class="ph" href="tel:+77476128411">8 747 612 84 11</a><small><a href="https://wa.me/77476128411?text=' + encodeURIComponent('Здравствуйте! Хочу похожий сайт для бизнеса') + '" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></small></div>';
-    $$('#thSeg button').forEach(function (b) { b.onclick = function () { document.documentElement.dataset.theme = b.dataset.v; LS('av_theme', b.dataset.v); try { localStorage.setItem('av_theme', b.dataset.v); } catch (e) {} openSet(); }; });
     $('#favClr').onclick = function () { favs = []; LS('av_favs', favs); favUpd(); onlyFav = false; render(); openSet(); toast('Избранное очищено'); };
     $('#setModal').hidden = false;
   }

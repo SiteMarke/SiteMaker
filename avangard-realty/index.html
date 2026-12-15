@@ -5,19 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avangard Realty — недвижимость в Павлодаре: купить, продать, ипотека</title>
 <meta name="description" content="Агентство недвижимости Avangard Realty в Павлодаре: квартиры, новостройки, дома и коммерция. Продажа, покупка, аренда, ипотека и сопровождение сделки. ☎ +7 778 255 93 22">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#F7F6EF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Avangard Realty — недвижимость в Павлодаре">
-<meta property="og:description" content="Квартиры, новостройки, дома и коммерция в Павлодаре. Делаем холодных клиентов горячими.">
+<meta property="og:description" content="Жилая и коммерческая недвижимость Павлодара. Знаем цену. Умеем продавать.">
 <meta property="og:image" content="icon-512.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/oswald-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/forum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script>try{var t=localStorage.getItem('av_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"Avangard Realty","description":"Агентство недвижимости в Павлодаре: покупка, продажа, аренда, ипотека, сопровождение сделки","telephone":"+77782559322","address":{"@type":"PostalAddress","streetAddress":"ул. Академика Сатпаева, 136, каб. 320","addressLocality":"Павлодар","postalCode":"140000","addressCountry":"KZ"},"openingHours":"Mo-Su 10:00-18:00","aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"27"},"sameAs":["https://instagram.com/pvl_avangard_realty","https://2gis.kz/pavlodar/firm/70000001090692101"]}</script>
 </head>
 <body>
@@ -60,21 +59,26 @@
 
 <main id="top">
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><svg class="hero-mark"><use href="#logo"/></svg></div>
-    <div class="wrap hero-in">
-      <a class="pill rate" id="rate" href="https://2gis.kz/pavlodar/firm/70000001090692101/tab/reviews" target="_blank" rel="noopener"><b>★ 5.0</b> · 27 оценок в 2ГИС</a>
-      <h1><span data-t="h1a">Недвижимость</span> <span class="gt" data-t="h1b">Павлодара</span><br><span data-t="h1c">без нервов и потерь</span></h1>
-      <p class="lead" data-t="lead">Покупка, продажа и аренда квартир и домов. Проверяем документы, помогаем с ипотекой и ведём сделку до ключей.</p>
-      <p class="slogan" data-t="slogan">🔥 Делаем холодных клиентов горячими</p>
-      <div class="hero-btns">
-        <a class="btn btn-g" href="#objects" data-t="hb1">Смотреть объекты</a>
-        <a class="btn btn-o" href="#sell" data-t="hb2">Продать недвижимость</a>
+    <div class="wrap hero-in" id="heroIn">
+      <div class="hero-tx">
+        <p class="hero-k" data-t="hk">Агентство недвижимости в Павлодаре с 2007 года</p>
+        <h1><span data-t="h1a">Знаем цену.</span><br><span data-t="h1b">Умеем продавать.</span></h1>
+        <p class="lead" data-t="lead">Жилая и коммерческая недвижимость Павлодара. Оцениваем, продаём, подбираем и ведём сделку до ключей.</p>
+        <div class="hero-btns">
+          <a class="btn btn-g" href="#objects" data-t="hb1">Смотреть объекты</a>
+          <a class="btn btn-o" href="#sell" data-t="hb2">Продать недвижимость</a>
+        </div>
+        <nav class="cats" id="cats" aria-label="Разделы каталога"></nav>
       </div>
+      <a class="hero-pic" id="heroPic" hidden></a>
+    </div>
+    <div class="wrap">
       <div class="stats">
         <div><b id="stN">20+</b><span data-t="s1l">объектов в продаже</span></div>
         <div><b data-t="s2v">6 300+</b><span data-t="s2l">подписчиков в Instagram</span></div>
         <div><b data-t="s3v">450</b><span data-t="s3l">публикаций об объектах</span></div>
         <div><b data-t="s4v">7/7</b><span data-t="s4l">на связи без выходных</span></div>
+        <a class="rate" id="rate" href="https://2gis.kz/pavlodar/firm/70000001090692101/tab/reviews" target="_blank" rel="noopener"><b>5.0</b><span>27 оценок в 2ГИС</span></a>
       </div>
     </div>
   </section>
@@ -249,7 +253,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="data.js?v=3"></script>
-<script>(function(){var d=0,A=window.AV_API;function go(){if(d)return;d=1;var s=document.createElement('script');s.src='app.js?v=3';document.body.appendChild(s)}
+<script>(function(){var d=0,A=window.AV_API;function go(){if(d)return;d=1;var s=document.createElement('script');s.src='app.js?v=5';document.body.appendChild(s)}
 if(!A||!window.fetch)return go();var t=setTimeout(go,3500);
 fetch(A+'/data').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.cfg&&j.cfg.phone){for(var k in j.cfg)window.AV[k]=j.cfg[k]}if(j&&j.objs)window.OBJ=j.objs;clearTimeout(t);go()}).catch(function(){clearTimeout(t);go()})})();</script>
 </body>
