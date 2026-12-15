@@ -44,7 +44,7 @@ async function api(path, opt = {}) {
   if (!r.ok) throw new Error(d.error || ('Ошибка ' + r.status));
   return d;
 }
-function logout() { TOKEN = null; ME = null; ROLE = 'owner'; PERMS = []; LS.del('r7_admin'); loginView(); }
+function logout() { TOKEN = null; ME = null; ROLE = 'owner'; PERMS = []; LS.del('r7_admin'); $$('.ed,.mdl').forEach((x) => x.remove()); document.body.style.overflow = ''; loginView(); }
 
 /* ---------------- state ---------------- */
 const A = { items: [], C: null, tab: 'home', q: '', fs: '', fk: '', fa: '', days: 7, team: [], acc: {} };
@@ -143,7 +143,7 @@ async function homeTab() {
   const pend = A.items.filter((o) => o.status === 'pending');
   const statsAll = can('stats_all');
   $('#main').innerHTML = `<div class="hello"><div><b>${ME ? 'Здравствуйте, ' + esc(String(ME.name).split(' ')[0]) + '!' : 'Здравствуйте, Бибигуль!'}</b><span>${ME ? 'Ваши объекты, заявки из WhatsApp и посещения вашего мини-сайта — всё здесь.' : 'Всё агентство на одном экране: объекты, сотрудники, посещения сайта и заявки в WhatsApp.'}</span></div>
-    ${ME && !ALL() ? `<details><summary>Как добавить объект</summary><ol><li>Откройте «Мои объекты» → «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей) — первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить»${can('publish') ? ' — объект сразу на сайте' : ' — объект появится на сайте после проверки руководителем'}.</li></ol></details>` : ''}
+    ${ME && !ALL() ? `<details><summary>Как добавить объект</summary><ol><li>Откройте «Мои объекты» → «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей), можно несколько сразу. Первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить»${can('publish') ? ' — объект сразу на сайте' : ' — объект появится на сайте после проверки руководителем'}.</li></ol></details>` : ''}
     <div class="qa"><button class="btn y" data-q="add">${ic('plus')}Добавить объект</button>${can('team') ? `<button class="btn gl2" data-q="emp">${ic('users')}Новый сотрудник</button>` : ''}${ME && can('mysite') ? `<button class="btn gl2" data-q="site">${ic('globe')}Мой мини-сайт</button>` : ''}<a class="btn gl2" href="./" target="_blank">${ic('ext')}Открыть сайт</a></div></div>
     ${pend.length && ALL() && can('publish') ? `<div class="sec2 pendb"><h3>${ic('clock')}На проверке · ${pend.length}</h3><div class="ol">${pend.slice(0, 6).map((o) => `<div class="oi sm" data-id="${o.id}"><div class="th">${o.photos && o.photos[0] ? `<img src="${esc(photoURL(o.photos[0].t || o.photos[0].b))}" alt="">` : ic('house')}</div><div><b>${o.price ? nf(o.price) + ' ₸' : 'Цена не указана'}</b><div class="t">${esc(otitle(o))}</div><div class="s">№ ${o.id} · ${esc(o.district || '')} · ${esc((team().find((m) => m.id === o.agent) || {}).name || '—')}</div></div><div class="acts"><button class="btn sm pr" data-ap="${o.id}">${ic('check')}Одобрить</button><button class="btn sm gh" data-ed="${o.id}">${ic('edit')}Открыть</button></div></div>`).join('')}</div></div>` : ''}
     <div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? 'on' : ''}">${d} дней</button>`).join('')}</div></div>
@@ -193,7 +193,7 @@ function objTab() {
   const views = it.reduce((s, o) => s + (o.views || 0), 0);
   const nophoto = act.filter((o) => !(o.photos && o.photos.length)).length;
   $('#main').innerHTML = `${ME && !ALL() ? `<div class="hello"><div><b>Здравствуйте, ${esc(String(ME.name).split(' ')[0])}!</b><span>Здесь ваши объекты. ${can('publish') ? 'Добавленный объект сразу появляется на сайте' : 'Новый объект появляется на сайте после проверки руководителем'} — с вашим именем и WhatsApp, клиенты пишут напрямую вам.</span></div>
-    <details><summary>Как добавить объект</summary><ol><li>Нажмите «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей) — первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: в Instagram нажмите «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить» — объект сразу на сайте.</li></ol></details></div>` : ''}<div class="stt"><div><b>${act.length}</b><span>на сайте</span></div><div><b>${it.filter((o) => o.status === 'sold').length}</b><span>продано</span></div><div><b>${nf(views)}</b><span>просмотров всего</span></div><div><b>${nophoto}</b><span>без фото</span></div></div>
+    <details><summary>Как добавить объект</summary><ol><li>Нажмите «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей), можно несколько сразу. Первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: в Instagram нажмите «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить» — объект сразу на сайте.</li></ol></details></div>` : ''}<div class="stt"><div><b>${act.length}</b><span>на сайте</span></div><div><b>${it.filter((o) => o.status === 'sold').length}</b><span>продано</span></div><div><b>${nf(views)}</b><span>просмотров всего</span></div><div><b>${nophoto}</b><span>без фото</span></div></div>
   <div class="tools"><input class="inp" id="q" placeholder="Поиск: район, адрес, №, цена…" value="${esc(A.q)}">
     <select class="inp" id="fs"><option value="">Все статусы</option>${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${A.fs === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <select class="inp" id="fk"><option value="">Все типы</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${A.fk === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -225,7 +225,7 @@ function objTab() {
     const id = +b.closest('.oi').dataset.id, o = A.items.find((x) => x.id === id); if (!o) return;
     const a = b.dataset.a;
     if (a === 'edit') return editor(JSON.parse(JSON.stringify(o)));
-    if (a === 'copy') { const c = JSON.parse(JSON.stringify(o)); delete c.id; c.photos = []; c.status = 'hidden'; c.date = null; return editor(c); }
+    if (a === 'copy') { const c = JSON.parse(JSON.stringify(o)); delete c.id; c.photos = []; c.status = 'hidden'; c.date = null; c._copy = true; return editor(c); }
     try {
       if (a === 'approve') { await api('/admin/object/' + id + '/approve', { method: 'POST' }); toast('Одобрено — объект на сайте'); }
       else if (a === 'del') { if (!confirm(`Удалить объект № ${id} вместе с фото? Это нельзя отменить.`)) return; await api('/admin/object/' + id, { method: 'DELETE' }); toast('Удалено'); }
@@ -249,6 +249,8 @@ const loadLeaflet = () => { if (window.L) return Promise.resolve(window.L); if (
 
 function editor(o) {
   const isNew = !o.id;
+  const DK = 'r7_draft_' + (ME ? ME.id : 'owner') + '_' + (o.id || 'new');
+  let draft = null; if (!o._copy) { try { draft = JSON.parse(LS.get(DK) || 'null'); } catch (e) {} if (draft && Date.now() - draft.ts > 7 * 864e5) { LS.del(DK); draft = null; } }
   const dists = [...new Set(A.items.map((x) => x.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
   const d = document.createElement('div'); d.className = 'ed';
   const f = (name, label, val, attrs = '', hint = '') => `<div class="fl"><label>${label}</label><input class="inp" name="${name}" value="${esc(val ?? '')}" ${attrs}>${hint ? `<small>${hint}</small>` : ''}</div>`;
@@ -256,6 +258,7 @@ function editor(o) {
   const flag = (name, label) => `<label><input type="checkbox" name="${name}" ${o[name] ? 'checked' : ''}>${label}</label>`;
   d.innerHTML = `<div class="eh"><button class="btn gh sm" data-close>${ic('x')}</button><b>${isNew ? 'Новый объект' : 'Объект № ' + o.id}</b>${!isNew ? `<a class="btn gh sm" href="./#/a/${o.id}" target="_blank">${ic('ext')}На сайте</a>` : ''}</div>
   <form class="eb" id="ef" autocomplete="off">
+    ${draft ? `<div class="drf"><span><b>Вернули то, что вы не успели сохранить</b>${draft.photos.length ? 'Фото: ' + draft.photos.length + '. ' : ''}Проверьте и нажмите «Сохранить».</span><button type="button" class="btn gh sm" id="dclr">Начать заново</button></div>` : ''}
     ${!can('publish') ? `<div class="hint" style="margin-bottom:12px">Новый объект появится на сайте после проверки руководителем.</div>` : ''}<div class="sec2"><h3>Основное</h3><div class="g g4">
       <div class="fl"><label>Статус</label><select class="inp" name="status">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="fl"><label>Сделка</label><select class="inp" name="deal"><option value="sale" ${o.deal !== 'rent' ? 'selected' : ''}>Продажа</option><option value="rent" ${o.deal === 'rent' ? 'selected' : ''}>Аренда</option></select></div>
@@ -269,7 +272,10 @@ function editor(o) {
     </div></div>
 
     <div class="sec2"><h3>Фото <small style="font-weight:500;color:var(--mut)">(до 30, первое — обложка)</small></h3>
-      <label class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><b>Выберите фото</b> или перетащите сюда. Фото уменьшатся автоматически, качество сохранится.</label>
+      <div class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><input type="file" multiple hidden id="fi2">
+      <button type="button" class="btn pr lg blk" data-pick="fi">${ic('cam')}Выбрать фото</button>
+      <button type="button" class="btn gh blk" data-pick="fi2">${ic('list')}Выбрать несколько из файлов</button>
+      <small>Галерея даёт отметить только одно фото? Нажмите «Выбрать несколько из файлов», удерживайте первое фото, потом отметьте остальные.</small></div>
       <div class="phs" id="phs"></div></div>
 
     <div class="sec2"><h3>Расположение</h3><div class="g g3">
@@ -313,11 +319,18 @@ function editor(o) {
   <div class="ebar"><button class="btn gh" data-close>Отмена</button><button class="btn pr" id="save">${ic('check')}Сохранить</button></div>`;
   document.body.appendChild(d); document.body.style.overflow = 'hidden';
   const F = $('#ef', d);
-  const photos = (o.photos || []).slice();
-  const uploaded = [];
-  const close = (force) => { if (!force && dirty && !confirm('Закрыть без сохранения?')) return; uploaded.forEach((k) => api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {})); d.remove(); document.body.style.overflow = ''; };
-  let dirty = false;
-  F.addEventListener('input', () => { dirty = true; });
+  const was = new Set((o.photos || []).map((p) => p.b));
+  const photos = (draft ? draft.photos : (o.photos || [])).slice();
+  const uploaded = photos.filter((p) => !was.has(p.b)).flatMap((p) => [p.b, p.t]);
+  if (draft) Object.keys(draft.f).forEach((k) => { const el = F.elements[k]; if (!el || el.type === 'file') return; if (el.type === 'checkbox') el.checked = !!draft.f[k]; else el.value = draft.f[k]; });
+  let dT; const keepNow = () => { clearTimeout(dT); if (!d.isConnected) return; const f = {}; [...F.elements].forEach((el) => { if (el.name) f[el.name] = el.type === 'checkbox' ? el.checked : el.value; }); LS.set(DK, JSON.stringify({ ts: Date.now(), f, photos: photos.filter((p) => p.b).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h })) })); };
+  const keep = () => { dirty = true; clearTimeout(dT); dT = setTimeout(keepNow, 250); };
+  const guard = (e) => { if (dirty && d.isConnected) { keepNow(); e.preventDefault(); e.returnValue = ''; } };
+  addEventListener('beforeunload', guard);
+  const close = (force) => { if (!force && dirty && !confirm('Закрыть без сохранения? Введённое и новые фото удалятся.')) return; clearTimeout(dT); LS.del(DK); removeEventListener('beforeunload', guard); uploaded.forEach((k) => api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {})); d.remove(); document.body.style.overflow = ''; };
+  let dirty = !!draft;
+  F.addEventListener('input', keep); F.addEventListener('change', keep);
+  if ($('#dclr', d)) $('#dclr', d).addEventListener('click', () => { if (!confirm('Стереть введённое и начать заново?')) return; const c = { ...o }; close(true); editor(c); });
   $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => close()));
   // show/hide by kind & deal
   const vis = () => { const k = F.kind.value, dl = F.deal.value; $$('[data-k]', d).forEach((el) => { el.hidden = !el.dataset.k.split(' ').includes(k); }); $$('[data-deal]', d).forEach((el) => { el.hidden = el.dataset.deal !== dl; }); };
@@ -325,30 +338,43 @@ function editor(o) {
   $$('[data-money]', d).forEach((el) => el.addEventListener('input', () => { const v = digits(el.value); el.value = v ? nf(+v) : ''; }));
   // photos
   const drawPh = () => {
-    $('#phs', d).innerHTML = photos.map((p, i) => `<div class="pht">${p.up ? `<div class="pht up">${p.up}</div>` : `<img src="${esc(p.prev || photoURL(p.t || p.b))}" alt="">`}${i === 0 && !p.up ? '<span class="cv">Обложка</span>' : ''}
-      ${p.up ? '' : `<div class="pa"><span style="display:flex;gap:4px"><button type="button" data-pm="${i}" data-d="-1">${ic('l')}</button><button type="button" data-pm="${i}" data-d="1">${ic('r')}</button></span><button type="button" data-pd="${i}">${ic('trash')}</button></div>`}</div>`).join('');
+    $('#phs', d).innerHTML = photos.map((p, i) => `<div class="pht">${p.up ? `${p.prev ? `<img src="${esc(p.prev)}" alt="">` : ''}<div class="upl">${p.up}</div>` : `<img src="${esc(p.prev || photoURL(p.t || p.b))}" alt="">`}${i === 0 && !p.up ? '<span class="cv">Обложка</span>' : ''}
+      ${p.up ? '' : `<div class="pa"><span style="display:flex;gap:4px"><button type="button" data-pm="${i}" data-d="-1">${ic('l')}</button><button type="button" data-pm="${i}" data-d="1">${ic('r')}</button></span><button type="button" data-pd="${i}">${ic('trash')}</button></div>`}</div>`).join('') + (photos.length && photos.length < 30 ? `<button type="button" class="pht more" data-pick="fi">${ic('plus')}Ещё фото</button>` : '');
   };
   drawPh();
   $('#phs', d).addEventListener('click', (e) => {
     const m = e.target.closest('[data-pm]'), x = e.target.closest('[data-pd]');
-    if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d; if (j < 0 || j >= photos.length) return; [photos[i], photos[j]] = [photos[j], photos[i]]; dirty = true; drawPh(); }
-    if (x) { const i = +x.dataset.pd; photos.splice(i, 1); dirty = true; drawPh(); }
+    if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d; if (j < 0 || j >= photos.length) return; [photos[i], photos[j]] = [photos[j], photos[i]]; keep(); drawPh(); }
+    if (x) { const i = +x.dataset.pd; photos.splice(i, 1); keep(); drawPh(); }
   });
-  const handle = async (files) => {
-    const list = [...files].filter((fl) => fl.type.startsWith('image/')).slice(0, 30 - photos.length);
-    for (const file of list) {
-      const slot = { up: 'Загрузка…' }; photos.push(slot); drawPh();
-      try {
-        const big = await resize(file, 1600, 0.85), th = await resize(file, 640, 0.8);
-        const kb = (await api('/admin/photo', { method: 'POST', body: big.blob, headers: { 'Content-Type': 'image/jpeg' } })).key;
-        const kt = (await api('/admin/photo', { method: 'POST', body: th.blob, headers: { 'Content-Type': 'image/jpeg' } })).key;
-        uploaded.push(kb, kt);
-        Object.assign(slot, { b: kb, t: kt, w: big.w, h: big.h, prev: URL.createObjectURL(th.blob) }); delete slot.up; dirty = true;
-      } catch (er) { photos.splice(photos.indexOf(slot), 1); toast('Фото не загрузилось: ' + er.message); }
-      drawPh();
+  const isImg = (fl) => fl.type.startsWith('image/') || (!fl.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(fl.name));
+  const put = async (blob) => {
+    for (let n = 1; ; n++) {
+      try { return await Promise.race([api('/admin/photo', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } }), new Promise((r, j) => setTimeout(() => j(new Error('слабый интернет')), 45000))]).then((r) => r.key); }
+      catch (er) { if (n > 2 || !TOKEN) throw er; await new Promise((r) => setTimeout(r, 1200 * n)); }
     }
   };
-  $('#fi', d).addEventListener('change', (e) => { handle(e.target.files); e.target.value = ''; });
+  const queue = []; let run = 0, waitSave = false;
+  const next = async () => {
+    const job = queue.shift(); if (!job) return; run++;
+    const { file, slot } = job;
+    try {
+      const th = await resize(file, 640, 0.8); slot.prev = URL.createObjectURL(th.blob); slot.up = 'Загружаем…'; drawPh();
+      const big = await resize(file, 1600, 0.85);
+      const [kb, kt] = await Promise.all([put(big.blob), put(th.blob)]);
+      uploaded.push(kb, kt); Object.assign(slot, { b: kb, t: kt, w: big.w, h: big.h }); delete slot.up; keepNow(); dirty = true;
+    } catch (er) { const i = photos.indexOf(slot); if (i >= 0) photos.splice(i, 1); toast('Фото не загрузилось: ' + er.message); }
+    run--; drawPh(); next();
+    if (!run && !queue.length && waitSave) { waitSave = false; $('#save', d).click(); }
+  };
+  const handle = (files) => {
+    const all = [...files], list = all.filter(isImg).slice(0, 30 - photos.length);
+    if (all.length && !list.length) return toast(photos.length >= 30 ? 'Уже 30 фото, это максимум' : 'Выберите фото: JPG, PNG или HEIC');
+    list.forEach((file) => { const slot = { up: 'В очереди' }; photos.push(slot); queue.push({ file, slot }); });
+    drawPh(); while (run < 2 && queue.length) next();
+  };
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) $('#' + b.dataset.pick, d).click(); });
+  ['fi', 'fi2'].forEach((id) => $('#' + id, d).addEventListener('change', (e) => { handle([...e.target.files]); e.target.value = ''; }));
   const dr = $('#drop', d);
   ['dragenter', 'dragover'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.add('ov'); }));
   ['dragleave', 'drop'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.remove('ov'); }));
@@ -359,13 +385,13 @@ function editor(o) {
     const m = L.map($('#pmap', d)).setView(has ? [+F.lat.value, +F.lng.value] : [51.2333, 51.37], has ? 16 : 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     let mk = has ? L.marker([+F.lat.value, +F.lng.value]).addTo(m) : null;
-    m.on('click', (e) => { F.lat.value = e.latlng.lat.toFixed(6); F.lng.value = e.latlng.lng.toFixed(6); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); dirty = true; });
-    $('#clrpt', d).addEventListener('click', () => { F.lat.value = ''; F.lng.value = ''; if (mk) { m.removeLayer(mk); mk = null; } dirty = true; });
+    m.on('click', (e) => { F.lat.value = e.latlng.lat.toFixed(6); F.lng.value = e.latlng.lng.toFixed(6); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); keep(); });
+    $('#clrpt', d).addEventListener('click', () => { F.lat.value = ''; F.lng.value = ''; if (mk) { m.removeLayer(mk); mk = null; } keep(); });
     setTimeout(() => m.invalidateSize(), 200);
   }).catch(() => { $('#pmap', d).innerHTML = '<div class="hint">Карта не загрузилась — проверьте интернет.</div>'; });
   // save
   $('#save', d).addEventListener('click', async () => {
-    if (photos.some((p) => p.up)) return toast('Дождитесь загрузки фото');
+    if (photos.some((p) => p.up)) { waitSave = true; return toast('Фото ещё загружаются. Сохраним сразу, как закончится'); }
     if (!F.district.value.trim()) { F.district.focus(); return toast('Укажите район'); }
     const fd = new FormData(F), b = {};
     for (const [k, v] of fd.entries()) b[k] = v;
