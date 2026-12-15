@@ -22,19 +22,19 @@ def RX(pat, new):
     s = s2
 
 
-KKV = '37'   # версия js/i18n-kk.js (поднять при правке словаря)
+KKV = '38'   # версия js/i18n-kk.js (поднять при правке словаря)
 
 # ---------- head ----------
 R('<html lang="ru">', '<html lang="kk">')
-RX(r'<title>.*?</title>', '<title>Бүкіл Қазақстан бойынша сайт жасау — 6 000 ₸-ден: визитка, дүкен, агенттік сайттары | sitemaker</title>')
-RX(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Бүкіл Қазақстан бойынша сайт жасау: кафе мен мейрамхана, жеткізу, дүкен, қызмет, қонақүй, жылжымайтын мүлік агенттіктері. Шағын бизнеске — 6 000 ₸-ден, 10 сағаттан бастап іске қосу. Командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден: әр қызметкердің беті, әкімшілік панель, WhatsApp пен Telegram-ға өтінімдер.">')
+RX(r'<title>.*?</title>', '<title>Бүкіл Қазақстан бойынша сайт жасау — 25 000 ₸-ден: визитка, дүкен, агенттік сайттары | sitemaker</title>')
+RX(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Бүкіл Қазақстан бойынша сайт жасау: кафе мен мейрамхана, жеткізу, дүкен, қызмет, қонақүй, жылжымайтын мүлік агенттіктері. Шағын бизнеске — 25 000 ₸-ден, 10 сағаттан бастап іске қосу. Командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден: әр қызметкердің беті, әкімшілік панель, WhatsApp пен Telegram-ға өтінімдер.">')
 RX(r'<meta name="keywords" content="[^"]*">', '<meta name="keywords" content="сайт жасау, сайт жасау Қазақстан, сайтқа тапсырыс беру, интернет-дүкен жасау, лендинг жасау, бизнеске сайт, sitemaker">')
 R('<link rel="canonical" href="https://sitemakerkz.com/">', '<link rel="canonical" href="https://sitemakerkz.com/kz/">')
 R('<meta property="og:locale" content="ru_RU">', '<meta property="og:locale" content="kk_KZ">')
 R('<meta property="og:locale:alternate" content="kk_KZ">', '<meta property="og:locale:alternate" content="ru_RU">')
 R('<meta property="og:url" content="https://sitemakerkz.com/">', '<meta property="og:url" content="https://sitemakerkz.com/kz/">')
 R('<meta property="og:title" content="sitemaker — сайты для бизнеса">', '<meta property="og:title" content="sitemaker — бизнеске арналған сайттар">')
-RX(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Шағын бизнеске — 6 000 ₸-ден, командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден. Жұмыс істеп тұрған жобалар: мейрамханалар, жеткізу, қызметтер, жылжымайтын мүлік агенттіктері.">')
+RX(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Шағын бизнеске — 25 000 ₸-ден, командасы бар агенттіктер мен компанияларға — 85 000 ₸-ден. Жұмыс істеп тұрған жобалар: мейрамханалар, жеткізу, қызметтер, жылжымайтын мүлік агенттіктері.">')
 m = re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
 ld = json.loads(m.group(1))
 ld.append({"@context": "https://schema.org", "@type": "WebPage", "@id": "https://sitemakerkz.com/kz/#webpage", "url": "https://sitemakerkz.com/kz/", "name": "Бүкіл Қазақстан бойынша сайт жасау — sitemaker",
@@ -56,7 +56,7 @@ R('<nav class="mnav" id="mnav" aria-label="Меню" hidden><div class="wrap"><a
 R('<b>акция</b><span class="l" id="offL">Все доп. опции бесплатно + хостинг 1 месяц в подарок</span><span class="s" id="offS">Опции бесплатно + хостинг в подарок</span>',
   '<b>акция</b><span class="l" id="offL">Барлық қосымша опциялар тегін + 1 ай хостинг сыйлыққа</span><span class="s" id="offS">Опциялар тегін + хостинг сыйлыққа</span>')
 R('<span class="h1s">создание сайтов по всему Казахстану</span>', '<span class="h1s">бүкіл Қазақстан бойынша сайт жасау</span>')
-R('<p id="heroSub">Сайты для бизнеса, которые приносят заявки.<br>Малому бизнесу — от 6 000 ₸.<br>Агентствам и компаниям — от 85 000 ₸.</p>', '<p id="heroSub">Өтінім әкелетін бизнес сайттары.<br>Шағын бизнеске — 6 000 ₸-ден.<br>Агенттік пен компанияға — 85 000 ₸-ден.</p>')
+R('<p id="heroSub">Сайты для бизнеса, которые приносят заявки.<br>Малому бизнесу — от 25 000 ₸.<br>Агентствам и компаниям — от 85 000 ₸.</p>', '<p id="heroSub">Өтінім әкелетін бизнес сайттары.<br>Шағын бизнеске — 25 000 ₸-ден.<br>Агенттік пен компанияға — 85 000 ₸-ден.</p>')
 R('<a class="pill big" href="#calc">Рассчитать сайт</a>', '<a class="pill big" href="#calc">Сайтты есептеу</a>')
 R('<a class="pill big gh" href="#works">Смотреть работы</a>', '<a class="pill big gh" href="#works">Жұмыстарды көру</a>')
 R('aria-label="К работам"', 'aria-label="Жұмыстарға"')
@@ -129,9 +129,9 @@ RX(r'<section class="seo" aria-labelledby="seoT">.*?</section>', '''<section cla
     <div class="seo-t">
       <p>sitemaker — бүкіл Қазақстан бойынша бизнеске сайт жасау. Кафе мен мейрамханаларға, банкет залдарына, тамақ жеткізуге, дүкендерге, салондарға, қызмет көрсету компаниялары мен қонақүйлерге сайт, сондай-ақ Telegram-боттар жасаймын.</p>
       <p class="seo-links" style="margin-top:14px">Қызметтер: <a href="/kz/lending-jasau/">лендинг жасау</a> · <a href="/kz/internet-dukenin-jasau/">интернет-дүкен жасау</a> · <a href="/kz/biznes-ushin-sait/">бизнеске арналған сайт</a> · <a href="/kz/sait-vizitka/">сайт-визитка</a> · <a href="/kz/korporativtik-sait/">корпоративтік сайт</a> · <a href="/kz/sait-redizainy/">сайт редизайны</a> · <a href="/kz/portfolio/">портфолио</a>.</p>
-      <p>Кафеге онлайн-мәзір мен QR-мәзірі бар сайт — 7&nbsp;000&nbsp;₸-ден, лендинг-визитка — 6&nbsp;000&nbsp;₸-ден, өтінімдерге Telegram-бот — 5&nbsp;500&nbsp;₸-ден, каталог — 15&nbsp;000&nbsp;₸-ден, бизнес-сайт — 25&nbsp;000&nbsp;₸-ден, интернет-дүкен — 20&nbsp;000&nbsp;₸-ден, әкімшілік панелі, Telegram-боты және Frontpad-пен «бәрі кіреді» премиум — 45&nbsp;000&nbsp;₸-ден. Іске қосу — 10 сағаттан бірнеше күнге дейін.</p>
+      <p>Кафеге онлайн-мәзір мен QR-мәзірі бар сайт, лендинг-визитка, өтінімдерге Telegram-бот, каталог, бизнес-сайт және интернет-дүкен — 25&nbsp;000&nbsp;₸-ден, әкімшілік панелі, Telegram-боты және Frontpad-пен «бәрі кіреді» премиум — 45&nbsp;000&nbsp;₸-ден, бүкіл компанияға арналған сайт — 85&nbsp;000&nbsp;₸-ден. Іске қосу — 10 сағаттан бірнеше күнге дейін.</p>
       <p>Әкімшілік панель арқылы баға, мәзір, сурет пен мәтінді телефоннан өзіңіз өзгертесіз. Тапсырыстар мен өтінімдер WhatsApp пен Telegram-ға келеді. Алматы, Астана, Шымкент, Қарағанды, Ақтөбе, Тараз, Павлодар, Өскемен, Семей, Атырау, Қостанай, Қызылорда, Орал, Петропавл, Ақтау, Түркістан, Көкшетау, Талдықорған және басқа қалалармен онлайн жұмыс істеймін. Бәрін WhatsApp не Telegram-да талқылаймыз, төлем Kaspi арқылы. <a href="#works">Жұмыстарымды</a> қарап, <a href="#calc">құнын есептеңіз</a>.</p>
-      <p lang="ru">Создание сайтов для бизнеса по всему Казахстану — от 6&nbsp;000&nbsp;₸. <a href="/" hreflang="ru">Версия сайта на русском</a> · <a href="/blog/" hreflang="ru">блог</a>.</p>
+      <p lang="ru">Создание сайтов для бизнеса по всему Казахстану — от 25&nbsp;000&nbsp;₸. <a href="/" hreflang="ru">Версия сайта на русском</a> · <a href="/blog/" hreflang="ru">блог</a>.</p>
     </div>
   </div>
 </section>''')

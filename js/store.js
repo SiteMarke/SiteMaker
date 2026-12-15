@@ -274,15 +274,22 @@ window.Store = (function () {
     d.pv = Math.max(+d.pv || 0, 19);
   }
 
+  // 15.12.2026 (вечер): минимальная цена тарифа — 25 000 ₸ (кафе, лендинг, бот, каталог, магазин); топовый «сайт для всей компании» — от 85 000 ₸.
+  function merge20(d) {
+    d.types.forEach(function (x) { if ((+x.price || 0) < 25000) x.price = 25000; });
+    d.settings.heroSub = String(d.settings.heroSub || '').replace(/([Оо]т) 6[ \u00a0]000[ \u00a0]₸/, '$1 25 000 ₸');
+    d.pv = Math.max(+d.pv || 0, 20);
+  }
+
   var cache = null;
   function load(force) {
     if (cache && !force) return Promise.resolve(cache);
     return req('/menu').then(function (r) {
       var d = r && r.data;
       if (d && d.settings) {
-        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16, need17 = (+d.pv || 0) < 17, need18 = (+d.pv || 0) < 18, need19 = (+d.pv || 0) < 19;
+        var need12 = (+d.pv || 0) < 12, need15 = (+d.pv || 0) < 15, need16 = (+d.pv || 0) < 16, need17 = (+d.pv || 0) < 17, need18 = (+d.pv || 0) < 18, need19 = (+d.pv || 0) < 19, need20 = (+d.pv || 0) < 20;
         d = normalize(d);
-        if (need12 || need15 || need16 || need17 || need18 || need19) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); if (need17) merge15(d, f, NEW17, [], [], 17); if (need18) merge15(d, f, NEW18, [], [], 18); if (need19) merge19(d, f); ls(LS_DATA, d); return d; }).catch(function () { ls(LS_DATA, d); return d; });
+        if (need12 || need15 || need16 || need17 || need18 || need19 || need20) return fromFile().then(function (f) { if (need12) merge12(d, f); if (need15) merge15(d, f, NEW15, MOVE15, FIX15, 15); if (need16) merge15(d, f, NEW16, [], [], 16); if (need17) merge15(d, f, NEW17, [], [], 17); if (need18) merge15(d, f, NEW18, [], [], 18); if (need19) merge19(d, f); if (need20) merge20(d); ls(LS_DATA, d); return d; }).catch(function () { if (need20) merge20(d); ls(LS_DATA, d); return d; });
         ls(LS_DATA, d); return d;
       }
       return fromFile().then(normalize);
