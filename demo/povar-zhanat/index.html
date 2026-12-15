@@ -165,5 +165,6 @@ window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURICompo
 var G='20–50';document.querySelectorAll('#g button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#g button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');G=b.textContent}});
 document.querySelectorAll('.svc button').forEach(function(b){b.onclick=function(){document.getElementById('s').value=b.dataset.s;document.getElementById('book').scrollIntoView()}});
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value};wa('Здравствуйте! Пишу с сайта Повар Жанат.\nФормат: '+v('s')+'\nГостей: '+G+(v('dt')?'\nДата: '+v('dt').split('-').reverse().join('.'):'')+(v('w')?'\nПожелания: '+v('w'):'')+(v('n')?'\nИмя: '+v('n'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

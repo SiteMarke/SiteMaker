@@ -151,5 +151,6 @@ window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURICompo
 var A={};document.querySelectorAll('.opts').forEach(function(g){[].forEach.call(g.children,function(b){b.onclick=function(){[].forEach.call(g.children,function(x){x.classList.remove('on')});b.classList.add('on');A[g.dataset.k]=b.textContent;r()}})});
 function r(){var t='Выберите ответы выше';if(A.goal){var ref=/Тонус/.test(A.goal)&&A.lvl!=='Никогда не занималась';t=ref?'Пилатес на реформере: быстрый тонус и рельеф':(A.lvl==='Никогда не занималась'?'Начните с пилатеса на матах, а потом переходите на реформер':'Пилатес на матах, а для разнообразия реформер')}document.getElementById('rt').textContent=t}
 document.getElementById('qgo').onclick=function(){wa('Здравствуйте! Хочу записаться на пробное занятие в Bali Pilates.'+(A.goal?'\nЦель: '+A.goal:'')+(A.lvl?'\nОпыт: '+A.lvl:''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

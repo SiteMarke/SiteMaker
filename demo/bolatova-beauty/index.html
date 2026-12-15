@@ -141,5 +141,6 @@ window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURICompo
 var D='',days=document.getElementById('days'),W=['вс','пн','вт','ср','чт','пт','сб'];for(var i=0;i<14;i++){(function(i){var dt=new Date();dt.setDate(dt.getDate()+i);var b=document.createElement('button');b.type='button';b.innerHTML=dt.getDate()+'<small>'+W[dt.getDay()]+'</small>';b.onclick=function(){[].forEach.call(days.children,function(x){x.classList.remove('on')});b.classList.add('on');D=('0'+dt.getDate()).slice(-2)+'.'+('0'+(dt.getMonth()+1)).slice(-2)};days.appendChild(b)})(i)}
 document.querySelectorAll('.go').forEach(function(b){b.onclick=function(){document.getElementById('s').value=b.dataset.s;document.getElementById('book').scrollIntoView()}});
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value};wa('Здравствуйте! Хочу записаться в Bolatova beauty.\nУслуга: '+v('s')+(D?'\nДень: '+D:'')+'\nВремя: '+v('t')+(v('n')?'\nИмя: '+v('n'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

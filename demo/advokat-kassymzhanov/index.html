@@ -109,4 +109,5 @@ $('#f').onsubmit=ev=>{ev.preventDefault();const msg=['Здравствуйте! 
 if(C.ig){try{navigator.clipboard.writeText(msg)}catch(e){};toast('Текст заявки скопирован — вставьте его в сообщение');setTimeout(()=>window.open(C.send,'_blank'),700)}else window.open(C.send+'?text='+encodeURIComponent(msg),'_blank')};
 const sh=$('#sheet'),ov=$('#ov');$('#gearBtn').onclick=()=>{sh.classList.add('on');ov.classList.add('on')};ov.onclick=()=>{sh.classList.remove('on');ov.classList.remove('on')};
 try{if(localStorage.getItem('lt')==='1')document.body.classList.add('light')}catch(e){}
-$('#themeBtn').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('lt',document.body.classList.contains('light')?'1':'0')}catch(e){}};})();</script></body></html>
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('lt',document.body.classList.contains('light')?'1':'0')}catch(e){}};})();</script><script src="/assets/ping.js" defer></script>
+</body></html>

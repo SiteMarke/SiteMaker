@@ -158,5 +158,6 @@ var f=function(n){return n.toLocaleString('ru-RU').replace(/,/g,' ')};
 function upd(){var c=[].slice.call(document.querySelectorAll('.it input:checked')),a=0,b=0,ul=document.getElementById('ul');ul.innerHTML='';c.forEach(function(i){a+=+i.dataset.min;b+=+i.dataset.max;var li=document.createElement('li');li.textContent=i.value;ul.appendChild(li)});document.getElementById('tot').textContent=c.length?f(a)+' – '+f(b)+' ₸':'Выберите услуги'}
 document.querySelectorAll('.it input').forEach(function(i){i.onchange=upd});
 document.getElementById('go').onclick=function(){var c=[].slice.call(document.querySelectorAll('.it input:checked')).map(function(i){return '— '+i.value}),car=document.getElementById('car').value;wa('Здравствуйте! Пишу с сайта Danzzzo Detailing.'+(car?'\nАвто: '+car:'')+(c.length?'\nИнтересует:\n'+c.join('\n'):'\nХочу узнать стоимость детейлинга.')+'\nМогу прислать фото.')};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

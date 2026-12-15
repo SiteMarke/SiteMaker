@@ -629,5 +629,6 @@ document.querySelectorAll('.rv-in').forEach(function(el){io?io.observe(el):el.cl
 var mp=$('map');if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){mp.src=mp.dataset.src;o.disconnect()}},{rootMargin:'400px'}).observe(mp)}else mp.src=mp.dataset.src;
 })();
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

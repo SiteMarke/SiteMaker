@@ -156,5 +156,6 @@ document.querySelectorAll('.reveal').forEach(function(el){io?io.observe(el):el.c
 window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank','noopener')};
 })();
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value};wa('Здравствуйте! Пишу с сайта Patron сервис.'+(v('car')?'\nАвто: '+v('car')+(v('y')?', '+v('y'):''):'')+'\nНужно: '+v('s')+(v('c')?'\nПроблема: '+v('c'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

@@ -153,5 +153,6 @@ window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURICompo
 var cz=document.getElementById('cz'),S=[];['Акне и воспаления','Пигментация','Морщины','Расширенные поры','Тусклый цвет лица','Сухость','Овал лица'].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=function(){b.classList.toggle('on');var i=S.indexOf(x);i<0?S.push(x):S.splice(i,1)};cz.appendChild(b)});
 document.getElementById('d').min=new Date().toISOString().slice(0,10);
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value},d=v('d');wa('Здравствуйте! Хочу записаться в Lumeya.'+(S.length?'\nБеспокоит: '+S.join(', '):'')+'\nПроцедура: '+v('s')+(d?'\nДата: '+d.split('-').reverse().join('.'):'')+(v('n')?'\nИмя: '+v('n'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

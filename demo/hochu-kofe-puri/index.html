@@ -153,5 +153,6 @@ document.querySelectorAll('.reveal').forEach(function(el){io?io.observe(el):el.c
 window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank','noopener')};
 })();
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var s=[].map.call(document.querySelectorAll('.chips input:checked'),function(i){return i.value}),v=function(i){return document.getElementById(i).value};wa('Здравствуйте! Хочу сделать предзаказ в «Хочу Кофе&Пури».'+(s.length?'\nЧто: '+s.join(', '):'')+(v('p')?'\nЧеловек: '+v('p'):'')+(v('t')?'\nК времени: '+v('t'):'')+(v('c')?'\nПожелания: '+v('c'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

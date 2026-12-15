@@ -385,5 +385,6 @@ br.oninput=function(){bv.textContent=(+br.value>=10000000?'от ':'')+fmt(br.val
 document.getElementById('bs').onclick=function(){var s=[].map.call(document.querySelectorAll('#ck .on'),function(b){return b.textContent}).join(', ');var n=document.getElementById('bn').value.trim();
  wa('Здравствуйте! Хочу подобрать мебель под бюджет.\n• Что нужно: '+(s||'—')+'\n• Бюджет: '+bv.textContent+(n?'\n• '+n:''))};
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

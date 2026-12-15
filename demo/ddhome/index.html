@@ -339,5 +339,6 @@ lb.onclick=function(e){if(e.target===lb||e.target.classList.contains('x'))lb.cla
 addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 document.getElementById('fs').onclick=function(){var n=document.getElementById('fn').value.trim();wa('Здравствуйте! Хочу записаться в шоурум D&D Home.\n• '+document.getElementById('fi').value+(n?'\nМеня зовут '+n+'.':''))};
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

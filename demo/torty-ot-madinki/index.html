@@ -161,5 +161,6 @@ document.getElementById('fl').onchange=calc;calc();
 document.getElementById('dt').min=new Date().toISOString().slice(0,10);
 document.getElementById('setbtn').onclick=function(){wa('Здравствуйте! Хочу заказать Чайный сет №3 на 40 человек (39 000 ₸).')};
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var s=document.getElementById('fl'),v=function(i){return document.getElementById(i).value},d=v('dt');wa('Здравствуйте, Мадина! Хочу заказать торт.\nВкус: '+s.options[s.selectedIndex].text.split(' · ')[0]+'\nВес: '+String(W).replace('.',',')+' кг (примерно '+f(calc())+' ₸)'+(d?'\nК дате: '+d.split('-').reverse().join('.'):'')+(v('tx')?'\nНадпись: '+v('tx'):'')+(v('cm')?'\nДекор: '+v('cm'):''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

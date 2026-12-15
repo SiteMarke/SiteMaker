@@ -215,5 +215,6 @@ function C(i){var e=document.querySelector('#'+i+' .on');return e?e.textContent:
 function D(x){return x?x.split('-').reverse().join('.'):''}
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var L=['Здравствуйте! Пишу с сайта '+NAME+'.',"Услуга"+': '+V('s')];L.push(V('dt')?'Дата: '+D(V('dt')):'','Время: '+C('g'),V('w')?'Что беспокоит: '+V('w'):'',V('n')?'Имя: '+V('n'):'');wa(L.filter(Boolean).join('\n'))};
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

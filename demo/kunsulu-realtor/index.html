@@ -146,5 +146,6 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();const a=document.ge
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

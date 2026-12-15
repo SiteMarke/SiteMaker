@@ -396,5 +396,6 @@ addEventListener('hashchange',function(){if(READY)route()});
 })();
 (function(){var b=document.getElementById('setb'),p=document.getElementById('setp');if(!b||!p)return;b.addEventListener('click',function(ev){ev.stopPropagation();p.hidden=!p.hidden});document.addEventListener('click',function(ev){if(!p.hidden&&!p.contains(ev.target))p.hidden=true});document.getElementById('setshare').addEventListener('click',function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:document.title,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){alert('Ссылка скопирована')})})})();
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

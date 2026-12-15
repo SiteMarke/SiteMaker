@@ -157,5 +157,6 @@ window.wa=function(text){window.open('https://wa.me/'+WA+'?text='+encodeURICompo
 var sl=document.getElementById('sl'),t='';['10:00','12:00','14:00','16:00','18:00','19:00'].forEach(function(h){var b=document.createElement('button');b.type='button';b.textContent=h;b.onclick=function(){[].forEach.call(sl.children,function(x){x.classList.remove('on')});b.classList.add('on');t=h};sl.appendChild(b)});
 document.getElementById('d').min=new Date().toISOString().slice(0,10);
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var d=document.getElementById('d').value;wa('Здравствуйте! Хочу записаться в Ashim Barbershop.\nУслуга: '+document.getElementById('s').value+(d?'\nДень: '+d.split('-').reverse().join('.'):'')+(t?'\nВремя: '+t:'')+(document.getElementById('n').value?'\nИмя: '+document.getElementById('n').value:''))};</script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>

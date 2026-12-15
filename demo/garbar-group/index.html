@@ -374,5 +374,6 @@ document.getElementById('cartBtn').onclick=function(){document.getElementById('r
 var sr=document.getElementById('sr'),so=document.getElementById('so');sr.oninput=function(){so.textContent=sr.value+(sr.value=='300'?'+':'')};
 document.querySelectorAll('[data-type]').forEach(function(a){a.addEventListener('click',function(){var t=a.dataset.type;document.querySelectorAll('#ft button').forEach(function(b){b.classList.toggle('on',b.textContent===t)})})});
 </script>
+<script src="/assets/ping.js" defer></script>
 </body>
 </html>
