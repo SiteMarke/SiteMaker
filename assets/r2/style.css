@@ -619,3 +619,5 @@ span.ava{color:#fff}
 .demobar{background:#111827;color:#fff;font-size:13px}
 .demobar .wrap{display:flex;gap:12px;align-items:center;justify-content:center;min-height:36px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px;text-align:center}
 .demobar a{color:var(--acc);font-weight:700}
+.demobar .dl{display:inline-flex;gap:6px 16px;flex-wrap:wrap;justify-content:center}
+.demobar a.cab{color:#fff;text-decoration:underline;text-underline-offset:3px}

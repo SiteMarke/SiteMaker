@@ -1,0 +1,724 @@
+(() => {
+'use strict';
+const API = '';
+const DEF = window.R7_DEF;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const digits = (s) => String(s || '').replace(/\D/g, '');
+const photoURL = (k) => window.R2CAB.photo(k);
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
+let TOKEN = 'demo';
+let ROLE = 'owner', PERMS = [], ME = null, OWNER_LOGIN = ''; // ROLE: owner (руководитель) | admin | agent; ME — сотрудник, если вошёл в кабинет
+const can = (p) => ROLE !== 'agent' || PERMS.includes(p);
+const ALL = () => can('all_objects');
+document.documentElement.dataset.theme = (() => { try { return JSON.parse(localStorage.getItem('r2_theme') || '"light"'); } catch (e) { return 'light'; } })();
+
+const P = {
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', l: '<path d="m15 18-6-6 6-6"/>', r: '<path d="m9 18 6-6-6-6"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', edit: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>', globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>', cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+};
+const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
+const LOGO = window.R2CAB.logo;
+let toastT;
+const toast = (m) => { $$('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600); };
+
+async function api(path, opt = {}) { return window.R2CAB.api(path, opt); }
+function logout() { window.R2CAB.exit(); }
+
+/* ---------------- state ---------------- */
+const A = { items: [], C: null, tab: 'home', q: '', fs: '', fk: '', fa: '', days: 7, team: [], acc: {} };
+const team = () => (A.C && Array.isArray(A.C.team) && A.C.team.length ? A.C.team : DEF.team);
+const KIND = { flat: 'Квартира', house: 'Дом', commercial: 'Коммерция', land: 'Участок', business: 'Бизнес' };
+const STAT = { active: 'Активно', pending: 'На проверке', deposit: 'Задаток', hidden: 'Скрыто', sold: 'Продано' };
+const num = (n) => (n == null ? '' : String(Math.round(n * 10) / 10).replace('.', ','));
+function otitle(o) {
+  const p = [];
+  if (o.kind === 'flat') p.push(o.rooms ? o.rooms + '-комн. квартира' : 'Квартира');
+  else if (o.kind === 'house') p.push(o.title || (o.rooms ? o.rooms + '-комн. дом' : 'Дом'));
+  else p.push(o.title || KIND[o.kind]);
+  if (o.area) p.push(num(o.area) + ' м²');
+  if (o.kind === 'flat' && o.floor) p.push(o.floor + (o.floors ? '/' + o.floors : '') + ' эт.');
+  if ((o.kind === 'house' || o.kind === 'land') && o.land) p.push(num(o.land) + ' сот.');
+  return p.join(' · ');
+}
+
+/* ---------------- login ---------------- */
+function loginView() {
+  $('#root').innerHTML = `<div class="login"><form id="lf"><div class="lgo"><img src="logo.webp" alt="АН Rayony 07"></div>
+    <h1>Вход в кабинет</h1><p>Введите свой логин и пароль — откроется ваш кабинет.</p>
+    <input class="inp" type="tel" name="l" placeholder="Логин — номер телефона" autocomplete="username" inputmode="tel" required autofocus>
+    <input class="inp" type="password" name="p" placeholder="Пароль" autocomplete="current-password" required>
+    <div class="err" id="le"></div><button class="btn pr lg blk" type="submit">Войти</button>
+    <small class="lh">Нет пароля? Его выдаёт руководитель агентства.</small></form></div>`;
+  const F = $('#lf');
+  F.addEventListener('submit', async (e) => {
+    e.preventDefault(); const b = $('button[type=submit]', F); b.disabled = true; $('#le').textContent = '';
+    try {
+      const d = await api('/login', { method: 'POST', json: { login: F.l.value, password: F.p.value } }); TOKEN = d.token; LS.set('r7_admin', TOKEN); start();
+    } catch (er) { $('#le').textContent = er.message; } finally { b.disabled = false; }
+  });
+}
+
+/* ---------------- shell ---------------- */
+async function start() {
+  $('#root').innerHTML = `<div class="loading" style="margin:40px auto;max-width:600px"><div class="skel"></div></div>`;
+  let meR;
+  try { meR = await api('/admin/me'); } catch (e) { if (!TOKEN) return; $('#root').innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
+  ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null; OWNER_LOGIN = meR.login || '';
+  const tabs = [['home', 'chart', 'Обзор'], ['obj', 'list', ALL() ? 'Объекты' : 'Мои объекты']];
+  if (can('team')) tabs.push(['team', 'users', 'Сотрудники']);
+  if (ME && can('mysite')) tabs.push(['site', 'globe', 'Мой сайт']);
+  if (can('texts')) tabs.push(['cont', 'phone', 'Сайт']);
+  tabs.push(['set', 'gear', 'Настройки']);
+  if (!tabs.some((t) => t[0] === A.tab)) A.tab = 'home';
+  $('#root').innerHTML = `<header class="ah"><div class="wrap"><a class="logo" href="./" target="_blank">${LOGO}<span><b>${esc(window.R2CAB.name)}</b><small>${ME ? esc(ME.name) + (ROLE === 'admin' ? ' · администратор' : ' · кабинет') : 'руководитель'}</small></span></a>
+    <nav class="atabs" style="--n:${tabs.length}">${tabs.map(([k, i, l]) => `<button data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
+    <div class="r"><a class="btn gh sm" href="${ME ? esc(miniURL(ME.id)) : './'}" target="_blank">${ic('ext')}<span>${ME ? 'Мой сайт' : 'Сайт'}</span></a><button class="btn gh sm" id="lo">${ic('logout')}<span>Выйти</span></button></div></div></header>
+    <main class="wrap" id="main" style="padding-top:6px;padding-bottom:40px"><div class="loading" style="margin-top:20px"><div class="skel"></div></div></main>`;
+  $('#lo').addEventListener('click', logout);
+  $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { A.tab = b.dataset.tab; tab(); }));
+  try {
+    const [o, c] = await Promise.all([api('/admin/objects'), api('/admin/content')]);
+    A.items = o.items || [];
+    A.C = { ...DEF, ...(c || {}) };
+    ['team', 'reviews'].forEach((k) => { if (!Array.isArray(A.C[k]) || !A.C[k].length) A.C[k] = JSON.parse(JSON.stringify(DEF[k])); });
+    tab();
+  } catch (e) { $('#main').innerHTML = `<div class="empty" style="margin-top:20px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; }
+}
+function tab() {
+  $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === A.tab));
+  ({ home: homeTab, obj: objTab, team: teamTab, site: siteTab, cont: contTab, set: setTab })[A.tab]();
+  window.scrollTo(0, 0);
+}
+async function reloadObjs() { const o = await api('/admin/objects'); A.items = o.items || []; }
+
+/* ---------------- overview ---------------- */
+const fmtD = (d) => { const [y, m, dd] = d.split('-'); return +dd + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][+m - 1]; };
+function barChart(id, title, sub, rows, key, cls) {
+  const vals = rows.map((r) => key.reduce((s, k) => s + (r[k] || 0), 0));
+  const max = Math.max(1, ...vals), W = 100 / rows.length, total = vals.reduce((a, b) => a + b, 0);
+  const nice = max <= 2 ? 2 : max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const bars = rows.map((r, i) => {
+    const h = (vals[i] / nice) * 100;
+    return `<div class="bc" style="width:${W}%" data-t="${esc(fmtD(r.d))}: ${vals[i]}"><i class="${cls}" style="height:${vals[i] ? Math.max(h, 2) : 0}%"></i></div>`;
+  }).join('');
+  const step = Math.ceil(rows.length / 7);
+  const lab = rows.map((r, i) => `<span style="width:${W}%">${i % step === 0 ? esc(fmtD(r.d)) : ''}</span>`).join('');
+  return `<div class="chart" id="${id}"><div class="ch-h"><div><b>${title}</b><small>${sub}</small></div><span class="tot">${nf(total)}</span></div>
+    <div class="plot"><div class="grid"><span>${nice}</span><span>${Math.round(nice / 2)}</span><span>0</span></div><div class="bars">${bars}</div></div><div class="xl">${lab}</div><div class="tip" hidden></div></div>`;
+}
+function bindCharts(root) {
+  $$('.chart', root).forEach((c) => {
+    const tip = $('.tip', c);
+    $$('.bc', c).forEach((b) => {
+      const show = () => { tip.hidden = false; tip.textContent = b.dataset.t; const r = b.getBoundingClientRect(), cr = c.getBoundingClientRect(); tip.style.left = Math.min(Math.max(r.left - cr.left + r.width / 2, 40), cr.width - 40) + 'px'; };
+      b.addEventListener('mouseenter', show); b.addEventListener('click', show);
+      b.addEventListener('mouseleave', () => { tip.hidden = true; });
+    });
+  });
+}
+async function homeTab() {
+  const days = A.days || 7;
+  const pend = A.items.filter((o) => o.status === 'pending');
+  const statsAll = can('stats_all');
+  $('#main').innerHTML = `<div class="hello"><div><b>${ME ? 'Здравствуйте, ' + esc(String(ME.name).split(' ')[0]) + '!' : 'Здравствуйте!'}</b><span>${ME ? 'Ваши объекты, заявки из WhatsApp и посещения вашего мини-сайта — всё здесь.' : 'Всё агентство на одном экране: объекты, сотрудники, посещения сайта и заявки в WhatsApp.'}</span></div>
+    ${ME && !ALL() ? `<details><summary>Как добавить объект</summary><ol><li>Откройте «Мои объекты» → «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей), можно несколько сразу. Первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить»${can('publish') ? ' — объект сразу на сайте' : ' — объект появится на сайте после проверки руководителем'}.</li></ol></details>` : ''}
+    <div class="qa"><button class="btn y" data-q="add">${ic('plus')}Добавить объект</button>${can('team') ? `<button class="btn gl2" data-q="emp">${ic('users')}Новый сотрудник</button>` : ''}${ME && can('mysite') ? `<button class="btn gl2" data-q="site">${ic('globe')}Мой мини-сайт</button>` : ''}<a class="btn gl2" href="./" target="_blank">${ic('ext')}Открыть сайт</a></div></div>
+    ${pend.length && ALL() && can('publish') ? `<div class="sec2 pendb"><h3>${ic('clock')}На проверке · ${pend.length}</h3><div class="ol">${pend.slice(0, 6).map((o) => `<div class="oi sm" data-id="${o.id}"><div class="th">${o.photos && o.photos[0] ? `<img src="${esc(photoURL(o.photos[0].t || o.photos[0].b))}" alt="">` : ic('house')}</div><div><b>${o.price ? nf(o.price) + ' ₸' : 'Цена не указана'}</b><div class="t">${esc(otitle(o))}</div><div class="s">№ ${o.id} · ${esc(o.district || '')} · ${esc((team().find((m) => m.id === o.agent) || {}).name || '—')}</div></div><div class="acts"><button class="btn sm pr" data-ap="${o.id}">${ic('check')}Одобрить</button><button class="btn sm gh" data-ed="${o.id}">${ic('edit')}Открыть</button></div></div>`).join('')}</div></div>` : ''}
+    <div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? 'on' : ''}">${d} дней</button>`).join('')}</div></div>
+    <div id="st"><div class="loading"><div class="skel"></div></div></div>`;
+  $$('[data-q]').forEach((b) => b.addEventListener('click', () => {
+    const q = b.dataset.q;
+    if (q === 'add') { A.tab = 'obj'; tab(); setTimeout(() => $('#add') && $('#add').click(), 50); }
+    if (q === 'emp') { A.tab = 'team'; tab(); setTimeout(() => memberModal(null), 80); }
+    if (q === 'site') { A.tab = 'site'; tab(); }
+  }));
+  $$('[data-days]').forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.days; homeTab(); }));
+  $$('[data-ap]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await api('/admin/object/' + b.dataset.ap + '/approve', { method: 'POST' }); toast('Одобрено — объект на сайте'); await reloadObjs(); homeTab(); } catch (er) { toast(er.message); b.disabled = false; } }));
+  $$('[data-ed]').forEach((b) => b.addEventListener('click', () => { const o = A.items.find((x) => x.id === +b.dataset.ed); if (o) editor(JSON.parse(JSON.stringify(o))); }));
+  let s, lg = null, stor = null;
+  try {
+    [s, lg, stor] = await Promise.all([api('/admin/stats?days=' + days), (ROLE !== 'agent' || statsAll) ? api('/admin/log').catch(() => null) : null, ROLE !== 'agent' ? api('/admin/storage').catch(() => null) : null]);
+  } catch (er) { $('#st').innerHTML = `<div class="empty"><b>${esc(er.message)}</b></div>`; return; }
+  if (A.tab !== 'home') return;
+  const sum = (k) => s.days.reduce((a, r) => a + (r[k] || 0), 0);
+  const visits = ME && !statsAll ? sum('agent') : sum('visit');
+  const kp = [
+    [s.objects.active, 'объектов на сайте'],
+    [s.objects.pending, 'на проверке'],
+    [nf(s.objects.views), 'просмотров объектов'],
+    [sum('wa') + sum('call'), 'WhatsApp и звонков за ' + days + ' дн.'],
+  ];
+  const pct = stor ? Math.min(100, (stor.bytes / stor.limit) * 100) : 0;
+  $('#st').innerHTML = `<div class="stt">${kp.map((k) => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+    <div class="charts">${barChart('c1', ME && !statsAll ? 'Посещения мини-сайта' : 'Посещения сайта', 'по дням, ' + days + ' дн.', s.days, ME && !statsAll ? ['agent'] : ['visit'], 'c-a')}
+    ${barChart('c2', 'Нажатия WhatsApp и «Позвонить»', 'клиенты, которые написали или позвонили', s.days, ['wa', 'call'], 'c-b')}</div>
+    ${s.agents ? `<div class="sec2"><h3>Сотрудники</h3><div class="tbl"><table><thead><tr><th>Сотрудник</th><th>Объектов</th><th>Просмотры</th><th>Мини-сайт</th><th>WhatsApp</th><th>Звонки</th><th>Кабинет</th></tr></thead><tbody>${s.agents.map((a) => `<tr><td><span class="who">${avaH(a, 30)}${esc(a.name)}</span></td><td>${a.objects}</td><td>${nf(a.views)}</td><td>${a.site}</td><td>${a.wa}</td><td>${a.call}</td><td>${a.cabinet ? (a.last ? '<span class="ok">✓</span> ' + fdt(a.last) : '<span class="ok">✓</span> не входил(а)') : '<span class="mut">—</span>'}</td></tr>`).join('')}</tbody></table></div><small class="mut">Мини-сайт, WhatsApp и звонки — за ${days} дн.; просмотры — за всё время.</small></div>` : ''}
+    <div class="g2c">${s.top.length ? `<div class="sec2"><h3>Самые просматриваемые объекты</h3><div class="topl">${s.top.map((o, i) => `<a href="./#/a/${o.id}" target="_blank"><span class="n">${i + 1}</span><span class="tt">${esc(o.t)}<small>${o.price ? nf(o.price) + ' ₸' : ''} · № ${o.id}</small></span><b>${ic('eye')}${nf(o.views)}</b></a>`).join('')}</div></div>` : ''}
+    ${stor ? `<div class="sec2"><h3>Место для фото</h3><div class="stor"><div class="bar"><i style="width:${Math.max(pct, 0.6)}%"></i></div><p><b>${fsz(stor.bytes)}</b> из 10 ГБ · ${nf(stor.files)} файлов</p><small class="mut">Хватит примерно на ${nf(Math.max(0, Math.floor((stor.limit - stor.bytes) / (450 * 1024))))} фото. Фото уменьшаются автоматически без потери качества.</small></div></div>` : ''}
+    ${lg && lg.items.length ? `<div class="sec2"><h3>Последние действия</h3><div class="logl">${lg.items.slice(0, 12).map((x) => `<div><small>${fdt(x.ts)}</small><span><b>${esc(x.who)}</b> ${esc(x.txt)}</span></div>`).join('')}</div></div>` : ''}</div>`;
+  bindCharts($('#st'));
+}
+const fsz = (b) => (b < 1048576 ? (b / 1024).toFixed(0) + ' КБ' : b < 1073741824 ? (b / 1048576).toFixed(1).replace('.', ',') + ' МБ' : (b / 1073741824).toFixed(2).replace('.', ',') + ' ГБ');
+const AVC = ['#1D2442', '#7C3AED', '#2563EB', '#0E9F6E', '#B8862B', '#DB2777', '#0891B2', '#9333EA', '#EA580C', '#16A34A'];
+const hc = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const iniOf = (n) => esc(String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
+const avaH = (m, sz) => m.photo ? `<span class="ava" style="width:${sz}px;height:${sz}px"><img src="${esc(photoURL(m.photo))}" alt=""></span>` : `<span class="ava" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.38)}px;color:#fff;background:${AVC[hc(m.name) % AVC.length]}">${iniOf(m.name)}</span>`;
+
+/* ---------------- objects tab ---------------- */
+function objTab() {
+  const it = A.items;
+  const act = it.filter((o) => o.status === 'active' || o.status === 'deposit');
+  const views = it.reduce((s, o) => s + (o.views || 0), 0);
+  const nophoto = act.filter((o) => !(o.photos && o.photos.length)).length;
+  $('#main').innerHTML = `${ME && !ALL() ? `<div class="hello"><div><b>Здравствуйте, ${esc(String(ME.name).split(' ')[0])}!</b><span>Здесь ваши объекты. ${can('publish') ? 'Добавленный объект сразу появляется на сайте' : 'Новый объект появляется на сайте после проверки руководителем'} — с вашим именем и WhatsApp, клиенты пишут напрямую вам.</span></div>
+    <details><summary>Как добавить объект</summary><ol><li>Нажмите «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей), можно несколько сразу. Первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: в Instagram нажмите «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить» — объект сразу на сайте.</li></ol></details></div>` : ''}<div class="stt"><div><b>${act.length}</b><span>на сайте</span></div><div><b>${it.filter((o) => o.status === 'sold').length}</b><span>продано</span></div><div><b>${nf(views)}</b><span>просмотров всего</span></div><div><b>${nophoto}</b><span>без фото</span></div></div>
+  <div class="tools"><input class="inp" id="q" placeholder="Поиск: район, адрес, №, цена…" value="${esc(A.q)}">
+    <select class="inp" id="fs"><option value="">Все статусы</option>${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${A.fs === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <select class="inp" id="fk"><option value="">Все типы</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${A.fk === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    ${!ALL() ? '' : `<select class="inp" id="fa"><option value="">Все специалисты</option>${team().map((m) => `<option value="${esc(m.id)}" ${A.fa === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`}
+    <button class="btn pr" id="add">${ic('plus')}Добавить объект</button></div>
+  <div class="ol" id="ol"></div>`;
+  const draw = () => {
+    const q = A.q.toLowerCase();
+    const l = A.items.filter((o) => (!A.fs || o.status === A.fs) && (!A.fk || o.kind === A.fk) && (!ALL() || !A.fa || o.agent === A.fa) && (!q || (otitle(o) + ' ' + o.district + ' ' + o.address + ' ' + o.complex + ' №' + o.id + ' ' + o.price).toLowerCase().includes(q)));
+    $('#ol').innerHTML = l.length ? l.map((o) => {
+      const m = team().find((x) => x.id === o.agent);
+      const ph = o.photos && o.photos[0];
+      return `<div class="oi" data-id="${o.id}"><div class="th">${ph ? `<img src="${esc(photoURL(ph.t || ph.b))}" loading="lazy" alt="">` : ic('house')}${o.photos && o.photos.length ? `<span>${o.photos.length}</span>` : ''}</div>
+      <div><b>${o.price ? nf(o.price) + ' ₸' : 'Цена не указана'}</b>${o.price_old && o.price_old > o.price ? ` <s style="color:var(--mut2);font-size:13px">${nf(o.price_old)}</s>` : ''}
+      <div class="t"><span class="st ${o.status}">${STAT[o.status] || o.status}</span>${esc(otitle(o))}${o.deal === 'rent' ? ' · аренда' : ''}</div>
+      <div class="s">№ ${o.id} · ${esc(o.district || 'район не указан')}${o.address ? ', ' + esc(o.address) : ''} · ${m ? esc(m.name) : '—'} · 👁 ${o.views || 0}${o.hot ? ' · 🔥' : ''}${o.urgent ? ' · срочно' : ''}</div></div>
+      <div class="acts">${o.status === 'pending' && ALL() && can('publish') ? `<button class="btn sm y" data-a="approve">${ic('check')}Одобрить</button>` : ''}<button class="btn sm pr" data-a="edit">${ic('edit')}Изменить</button>
+        ${o.status === 'hidden' ? `<button class="btn sm gh" data-a="show">${ic('eye')}Показать</button>` : `<button class="btn sm gh" data-a="hide">${ic('eyeoff')}Скрыть</button>`}
+        ${o.status !== 'sold' ? `<button class="btn sm gh" data-a="sold">${ic('check')}Продано</button>` : ''}
+        <button class="btn sm gh" data-a="copy" title="Копия">${ic('copy')}</button><a class="btn sm gh" href="./#/a/${o.id}" target="_blank" title="Открыть на сайте">${ic('ext')}</a><button class="btn sm gh" data-a="del" title="Удалить">${ic('trash')}</button></div></div>`;
+    }).join('') : `<div class="empty"><b>${!ALL() ? 'У вас пока нет объектов' : 'Объектов нет'}</b>Нажмите «Добавить объект».</div>`;
+  };
+  draw();
+  $('#q').addEventListener('input', (e) => { A.q = e.target.value; draw(); });
+  ['fs', 'fk', 'fa'].forEach((k) => { const el = $('#' + k); if (el) el.addEventListener('change', (e) => { A[k] = e.target.value; draw(); }); });
+  $('#add').addEventListener('click', () => editor({ status: 'active', deal: 'sale', kind: 'flat', agent: !ALL() && ME ? ME.id : (ME ? ME.id : team()[0].id), photos: [] }));
+  $('#ol').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = +b.closest('.oi').dataset.id, o = A.items.find((x) => x.id === id); if (!o) return;
+    const a = b.dataset.a;
+    if (a === 'edit') return editor(JSON.parse(JSON.stringify(o)));
+    if (a === 'copy') { const c = JSON.parse(JSON.stringify(o)); delete c.id; c.photos = []; c.status = 'hidden'; c.date = null; c._copy = true; return editor(c); }
+    try {
+      if (a === 'approve') { await api('/admin/object/' + id + '/approve', { method: 'POST' }); toast('Одобрено — объект на сайте'); }
+      else if (a === 'del') { if (!confirm(`Удалить объект № ${id} вместе с фото? Это нельзя отменить.`)) return; await api('/admin/object/' + id, { method: 'DELETE' }); toast('Удалено'); }
+      else { const st = { hide: 'hidden', show: 'active', sold: 'sold' }[a]; const r = await api('/admin/object/' + id, { method: 'PUT', json: { ...o, status: st } }); toast(r.status === 'pending' ? 'Отправлено на проверку руководителю' : st === 'sold' ? 'Отмечено как продано' : st === 'hidden' ? 'Скрыто с сайта' : 'Показано на сайте'); }
+      await reloadObjs(); draw();
+    } catch (er) { toast(er.message); }
+  });
+}
+
+/* ---------------- object editor ---------------- */
+const MATS = ['', 'кирпич', 'панель', 'монолит', 'газоблок', 'монолитно-кирпичный', 'саман', 'ракушеблок', 'шлакоблок', 'каркасный', 'иное'];
+const CONDS = ['', 'евроремонт', 'свежий ремонт', 'хорошее', 'среднее', 'требует ремонта', 'предчистовая', 'черновая'];
+const BATHS = ['', 'раздельный', 'совмещённый', '2 и более', 'на улице'];
+const BALC = ['', 'балкон', 'лоджия', '2 балкона и более', 'нет'];
+const HEAT = ['', 'центральное', 'автономное', 'своя котельная'];
+const FURN = ['', 'полностью меблирована', 'частично', 'без мебели'];
+const PARK = ['', 'во дворе', 'паркинг', 'гараж', 'рядом охраняемая стоянка'];
+const opt = (arr, v) => arr.map((x) => `<option value="${esc(x)}" ${x === (v || '') ? 'selected' : ''}>${x ? esc(x[0].toUpperCase() + x.slice(1)) : '—'}</option>`).join('');
+let LF = null;
+const loadLeaflet = () => { if (window.L) return Promise.resolve(window.L); if (LF) return LF; LF = new Promise((res, rej) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = () => res(window.L); s.onerror = rej; document.head.appendChild(s); }); return LF; };
+
+function editor(o) {
+  const isNew = !o.id;
+  const DK = 'r7_draft_' + (ME ? ME.id : 'owner') + '_' + (o.id || 'new');
+  let draft = null; if (!o._copy) { try { draft = JSON.parse(LS.get(DK) || 'null'); } catch (e) {} if (draft && Date.now() - draft.ts > 7 * 864e5) { LS.del(DK); draft = null; } }
+  const dists = [...new Set(A.items.map((x) => x.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+  const d = document.createElement('div'); d.className = 'ed';
+  const f = (name, label, val, attrs = '', hint = '') => `<div class="fl"><label>${label}</label><input class="inp" name="${name}" value="${esc(val ?? '')}" ${attrs}>${hint ? `<small>${hint}</small>` : ''}</div>`;
+  const sel = (name, label, arr, val) => `<div class="fl"><label>${label}</label><select class="inp" name="${name}">${opt(arr, val)}</select></div>`;
+  const flag = (name, label) => `<label><input type="checkbox" name="${name}" ${o[name] ? 'checked' : ''}>${label}</label>`;
+  d.innerHTML = `<div class="eh"><button class="btn gh sm" data-close>${ic('x')}</button><b>${isNew ? 'Новый объект' : 'Объект № ' + o.id}</b>${!isNew ? `<a class="btn gh sm" href="./#/a/${o.id}" target="_blank">${ic('ext')}На сайте</a>` : ''}</div>
+  <form class="eb" id="ef" autocomplete="off">
+    ${draft ? `<div class="drf"><span><b>Вернули то, что вы не успели сохранить</b>${draft.photos.length ? 'Фото: ' + draft.photos.length + '. ' : ''}Проверьте и нажмите «Сохранить».</span><button type="button" class="btn gh sm" id="dclr">Начать заново</button></div>` : ''}
+    ${!can('publish') ? `<div class="hint" style="margin-bottom:12px">Новый объект появится на сайте после проверки руководителем.</div>` : ''}<div class="sec2"><h3>Основное</h3><div class="g g4">
+      <div class="fl"><label>Статус</label><select class="inp" name="status">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="fl"><label>Сделка</label><select class="inp" name="deal"><option value="sale" ${o.deal !== 'rent' ? 'selected' : ''}>Продажа</option><option value="rent" ${o.deal === 'rent' ? 'selected' : ''}>Аренда</option></select></div>
+      <div class="fl"><label>Тип</label><select class="inp" name="kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${o.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="fl" data-k="flat house"><label>Комнат</label><input class="inp" name="rooms" inputmode="numeric" value="${o.rooms ?? ''}"></div>
+      <div class="fl"><label>Цена, ₸</label><input class="inp" name="price" inputmode="numeric" data-money value="${o.price ? nf(o.price) : ''}"></div>
+      <div class="fl"><label>Старая цена, ₸</label><input class="inp" name="price_old" inputmode="numeric" data-money value="${o.price_old ? nf(o.price_old) : ''}"><small>Заполните — на сайте будет «Снижена цена»</small></div>
+      <div class="fl" data-deal="rent"><label>Период аренды</label><select class="inp" name="rent_period"><option value="month" ${o.rent_period !== 'day' ? 'selected' : ''}>в месяц</option><option value="day" ${o.rent_period === 'day' ? 'selected' : ''}>посуточно</option></select></div>
+      ${!ALL() ? `<input type="hidden" name="agent" value="${esc(ME ? ME.id : '')}">` : `<div class="fl"><label>Специалист</label><select class="inp" name="agent">${team().map((m) => `<option value="${esc(m.id)}" ${o.agent === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><small>Заявки по объекту придут ему в WhatsApp</small></div>`}
+      <div class="fl" data-k="house commercial business land" style="grid-column:span 2"><label>Название (необязательно)</label><input class="inp" name="title" value="${esc(o.title || '')}" placeholder="Например: Таунхаус, Магазин, Цех"></div>
+    </div></div>
+
+    <div class="sec2"><h3>Фото <small style="font-weight:500;color:var(--mut)">(до 30, первое — обложка)</small></h3>
+      <div class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><input type="file" multiple hidden id="fi2">
+      <button type="button" class="btn pr lg blk" data-pick="fi">${ic('cam')}Выбрать фото</button>
+      <button type="button" class="btn gh blk" data-pick="fi2">${ic('list')}Выбрать несколько из файлов</button>
+      <small>Галерея даёт отметить только одно фото? Нажмите «Выбрать несколько из файлов», удерживайте первое фото, потом отметьте остальные.</small></div>
+      <div class="phs" id="phs"></div></div>
+
+    <div class="sec2"><h3>Расположение</h3><div class="g g3">
+      <div class="fl"><label>Район / микрорайон</label><input class="inp" name="district" list="dl" value="${esc(o.district || '')}" required><datalist id="dl">${dists.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      ${f('address', 'Улица, дом (необязательно)', o.address, 'placeholder="ул. Женис, 21"')}
+      ${f('complex', 'Жилой комплекс', o.complex, 'placeholder="Без «ЖК»"')}
+    </div>
+    <div class="pmap" id="pmap"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><span class="hint" style="flex:1">Нажмите на карту, чтобы поставить точку. Если точки нет — на сайте покажем примерный район.</span>
+      <label class="chk"><input type="checkbox" name="precise" ${o.precise ? 'checked' : ''}>Точный адрес</label><button type="button" class="btn gh sm" id="clrpt">Убрать точку</button></div>
+    <input type="hidden" name="lat" value="${o.lat ?? ''}"><input type="hidden" name="lng" value="${o.lng ?? ''}"></div>
+
+    <div class="sec2"><h3>Параметры</h3><div class="g g4">
+      ${f('area', 'Площадь, м²', num(o.area), 'inputmode="decimal"')}
+      <div data-k="flat house">${f('area_live', 'Жилая, м²', num(o.area_live), 'inputmode="decimal"')}</div>
+      <div data-k="flat house">${f('area_kitchen', 'Кухня, м²', num(o.area_kitchen), 'inputmode="decimal"')}</div>
+      <div data-k="house land flat">${f('land', 'Участок, соток', num(o.land), 'inputmode="decimal"')}</div>
+      <div data-k="flat commercial">${f('floor', 'Этаж', o.floor, 'inputmode="numeric"')}</div>
+      <div data-k="flat house commercial">${f('floors', 'Этажей в доме', o.floors, 'inputmode="numeric"')}</div>
+      <div data-k="flat house commercial business">${f('year', 'Год постройки', o.year, 'inputmode="numeric"')}</div>
+      <div data-k="flat house commercial business">${sel('material', 'Тип дома / материал', MATS, o.material)}</div>
+      <div data-k="flat house commercial">${sel('condition', 'Состояние', CONDS, o.condition)}</div>
+      <div data-k="flat house">${sel('bathroom', 'Санузел', BATHS, o.bathroom)}</div>
+      <div data-k="flat">${sel('balcony', 'Балкон', BALC, o.balcony)}</div>
+      <div data-k="flat house commercial">${f('ceiling', 'Потолки, м', num(o.ceiling), 'inputmode="decimal"')}</div>
+      <div data-k="flat house commercial">${sel('heating', 'Отопление', HEAT, o.heating)}</div>
+      <div data-k="flat house">${sel('furniture', 'Мебель', FURN, o.furniture)}</div>
+      <div data-k="flat house commercial">${sel('parking', 'Парковка', PARK, o.parking)}</div>
+      <div data-k="commercial land business">${f('purpose', 'Назначение', o.purpose, 'placeholder="магазин, офис, ИЖС…"')}</div>
+    </div></div>
+
+    <div class="sec2"><h3>Метки</h3><div class="flags">${flag('hot', '🔥 Горячее')}${flag('urgent', '⚡ Срочно')}${flag('featured', '⭐ В топ')}${flag('mortgage', 'Проходит ипотеку')}${flag('bargain', 'Торг')}${flag('exchange', 'Обмен')}${flag('pledge', 'В залоге')}${flag('newb', 'Новостройка')}</div></div>
+
+    <div class="sec2"><h3>Описание</h3><div class="g">
+      <div class="fl"><label>Описание объекта</label><textarea class="inp" name="descr" rows="6" placeholder="Ремонт, планировка, что остаётся, условия продажи…">${esc(o.descr || '')}</textarea></div>
+      <div class="fl"><label>Что рядом</label><textarea class="inp" name="near" rows="3" placeholder="Школы, детсады, магазины, остановки…">${esc(o.near || '')}</textarea></div>
+      <div class="g g2 m1">${f('video', 'Ссылка на видео в Instagram (или YouTube)', o.video, 'placeholder="https://www.instagram.com/reel/…" inputmode="url"', 'В Instagram: «…» → «Копировать ссылку» и вставьте сюда')}
+      <div class="fl"><label>Заметка (видна только в админке)</label><input class="inp" name="note" value="${esc(o.note || '')}" placeholder="Ключи у собственника, звонить после 18:00…"></div></div>
+    </div></div>
+  </form>
+  <div class="ebar"><button class="btn gh" data-close>Отмена</button><button class="btn pr" id="save">${ic('check')}Сохранить</button></div>`;
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  const F = $('#ef', d);
+  const was = new Set((o.photos || []).map((p) => p.b));
+  const photos = (draft ? draft.photos : (o.photos || [])).slice();
+  const uploaded = photos.filter((p) => !was.has(p.b)).flatMap((p) => [p.b, p.t]);
+  if (draft) Object.keys(draft.f).forEach((k) => { const el = F.elements[k]; if (!el || el.type === 'file') return; if (el.type === 'checkbox') el.checked = !!draft.f[k]; else el.value = draft.f[k]; });
+  let dT; const keepNow = () => { clearTimeout(dT); if (!d.isConnected) return; const f = {}; [...F.elements].forEach((el) => { if (el.name) f[el.name] = el.type === 'checkbox' ? el.checked : el.value; }); LS.set(DK, JSON.stringify({ ts: Date.now(), f, photos: photos.filter((p) => p.b).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h })) })); };
+  const keep = () => { dirty = true; clearTimeout(dT); dT = setTimeout(keepNow, 250); };
+  const guard = (e) => { if (dirty && d.isConnected) { keepNow(); e.preventDefault(); e.returnValue = ''; } };
+  addEventListener('beforeunload', guard);
+  const close = (force) => { if (!force && dirty && !confirm('Закрыть без сохранения? Введённое и новые фото удалятся.')) return; clearTimeout(dT); LS.del(DK); removeEventListener('beforeunload', guard); uploaded.forEach((k) => api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {})); d.remove(); document.body.style.overflow = ''; };
+  let dirty = !!draft;
+  F.addEventListener('input', keep); F.addEventListener('change', keep);
+  if ($('#dclr', d)) $('#dclr', d).addEventListener('click', () => { if (!confirm('Стереть введённое и начать заново?')) return; const c = { ...o }; close(true); editor(c); });
+  $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => close()));
+  // show/hide by kind & deal
+  const vis = () => { const k = F.kind.value, dl = F.deal.value; $$('[data-k]', d).forEach((el) => { el.hidden = !el.dataset.k.split(' ').includes(k); }); $$('[data-deal]', d).forEach((el) => { el.hidden = el.dataset.deal !== dl; }); };
+  F.kind.addEventListener('change', vis); F.deal.addEventListener('change', vis); vis();
+  $$('[data-money]', d).forEach((el) => el.addEventListener('input', () => { const v = digits(el.value); el.value = v ? nf(+v) : ''; }));
+  // photos
+  const drawPh = () => {
+    $('#phs', d).innerHTML = photos.map((p, i) => `<div class="pht">${p.up ? `${p.prev ? `<img src="${esc(p.prev)}" alt="">` : ''}<div class="upl">${p.up}</div>` : `<img src="${esc(p.prev || photoURL(p.t || p.b))}" alt="">`}${i === 0 && !p.up ? '<span class="cv">Обложка</span>' : ''}
+      ${p.up ? '' : `<div class="pa"><span style="display:flex;gap:4px"><button type="button" data-pm="${i}" data-d="-1">${ic('l')}</button><button type="button" data-pm="${i}" data-d="1">${ic('r')}</button></span><button type="button" data-pd="${i}">${ic('trash')}</button></div>`}</div>`).join('') + (photos.length && photos.length < 30 ? `<button type="button" class="pht more" data-pick="fi">${ic('plus')}Ещё фото</button>` : '');
+  };
+  drawPh();
+  $('#phs', d).addEventListener('click', (e) => {
+    const m = e.target.closest('[data-pm]'), x = e.target.closest('[data-pd]');
+    if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d; if (j < 0 || j >= photos.length) return; [photos[i], photos[j]] = [photos[j], photos[i]]; keep(); drawPh(); }
+    if (x) { const i = +x.dataset.pd; photos.splice(i, 1); keep(); drawPh(); }
+  });
+  const isImg = (fl) => fl.type.startsWith('image/') || (!fl.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(fl.name));
+  const put = async (blob) => {
+    for (let n = 1; ; n++) {
+      try { return await Promise.race([api('/admin/photo', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } }), new Promise((r, j) => setTimeout(() => j(new Error('слабый интернет')), 45000))]).then((r) => r.key); }
+      catch (er) { if (n > 2 || !TOKEN) throw er; await new Promise((r) => setTimeout(r, 1200 * n)); }
+    }
+  };
+  const queue = []; let run = 0, waitSave = false;
+  const next = async () => {
+    const job = queue.shift(); if (!job) return; run++;
+    const { file, slot } = job;
+    try {
+      const th = await resize(file, 640, 0.8); slot.prev = URL.createObjectURL(th.blob); slot.up = 'Загружаем…'; drawPh();
+      const big = await resize(file, 1600, 0.85);
+      const [kb, kt] = await Promise.all([put(big.blob), put(th.blob)]);
+      uploaded.push(kb, kt); Object.assign(slot, { b: kb, t: kt, w: big.w, h: big.h }); delete slot.up; keepNow(); dirty = true;
+    } catch (er) { const i = photos.indexOf(slot); if (i >= 0) photos.splice(i, 1); toast('Фото не загрузилось: ' + er.message); }
+    run--; drawPh(); next();
+    if (!run && !queue.length && waitSave) { waitSave = false; $('#save', d).click(); }
+  };
+  const handle = (files) => {
+    const all = [...files], list = all.filter(isImg).slice(0, 30 - photos.length);
+    if (all.length && !list.length) return toast(photos.length >= 30 ? 'Уже 30 фото, это максимум' : 'Выберите фото: JPG, PNG или HEIC');
+    list.forEach((file) => { const slot = { up: 'В очереди' }; photos.push(slot); queue.push({ file, slot }); });
+    drawPh(); while (run < 2 && queue.length) next();
+  };
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) $('#' + b.dataset.pick, d).click(); });
+  ['fi', 'fi2'].forEach((id) => $('#' + id, d).addEventListener('change', (e) => { handle([...e.target.files]); e.target.value = ''; }));
+  const dr = $('#drop', d);
+  ['dragenter', 'dragover'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.add('ov'); }));
+  ['dragleave', 'drop'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.remove('ov'); }));
+  dr.addEventListener('drop', (e) => handle(e.dataTransfer.files));
+  // map
+  loadLeaflet().then((L) => {
+    const has = F.lat.value && F.lng.value;
+    const m = L.map($('#pmap', d)).setView(has ? [+F.lat.value, +F.lng.value] : [51.2333, 51.37], has ? 16 : 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    let mk = has ? L.marker([+F.lat.value, +F.lng.value]).addTo(m) : null;
+    m.on('click', (e) => { F.lat.value = e.latlng.lat.toFixed(6); F.lng.value = e.latlng.lng.toFixed(6); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); keep(); });
+    $('#clrpt', d).addEventListener('click', () => { F.lat.value = ''; F.lng.value = ''; if (mk) { m.removeLayer(mk); mk = null; } keep(); });
+    setTimeout(() => m.invalidateSize(), 200);
+  }).catch(() => { $('#pmap', d).innerHTML = '<div class="hint">Карта не загрузилась — проверьте интернет.</div>'; });
+  // save
+  $('#save', d).addEventListener('click', async () => {
+    if (photos.some((p) => p.up)) { waitSave = true; return toast('Фото ещё загружаются. Сохраним сразу, как закончится'); }
+    if (!F.district.value.trim()) { F.district.focus(); return toast('Укажите район'); }
+    const fd = new FormData(F), b = {};
+    for (const [k, v] of fd.entries()) b[k] = v;
+    ['hot', 'urgent', 'featured', 'mortgage', 'bargain', 'exchange', 'pledge', 'newb', 'precise'].forEach((k) => { b[k] = !!F[k].checked; });
+    ['price', 'price_old'].forEach((k) => { b[k] = digits(b[k]); });
+    b.photos = photos.map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h }));
+    if (o.date) b.date = o.date;
+    const btn = $('#save', d); btn.disabled = true;
+    try {
+      const r = isNew ? await api('/admin/object', { method: 'POST', json: b }) : await api('/admin/object/' + o.id, { method: 'PUT', json: b });
+      // photos removed from an existing object → delete files
+      const keep = new Set(b.photos.flatMap((p) => [p.b, p.t]));
+      (o.photos || []).forEach((p) => [p.b, p.t].forEach((k) => { if (k && !keep.has(k)) api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {}); }));
+      uploaded.length = 0;
+      toast(r.status === 'pending' ? 'Сохранено — объект появится на сайте после проверки руководителем' : 'Сохранено — уже на сайте'); dirty = false; close(true);
+      await reloadObjs(); if (A.tab === 'obj') objTab(); else if (A.tab === 'home') homeTab();
+    } catch (er) { toast(er.message); } finally { btn.disabled = false; }
+  });
+}
+async function resize(file, max, q) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('не удалось прочитать фото')); i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, max / Math.max(w0, h0));
+  const w = Math.round(w0 * k), h = Math.round(h0 * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', q));
+  return { blob, w, h };
+}
+
+async function saveContent(msg) { await api('/admin/content', { method: 'POST', json: A.C }); toast(msg || 'Сохранено — уже на сайте'); }
+/* ---------------- сотрудники ---------------- */
+const PERM = [['objects', 'Добавлять и менять свои объекты'], ['publish', 'Публиковать объекты сразу, без проверки'], ['mysite', 'Наполнять свой мини-сайт'], ['all_objects', 'Менять объекты всех сотрудников'], ['stats_all', 'Видеть статистику всего агентства'], ['texts', 'Менять тексты и контакты сайта'], ['team', 'Добавлять сотрудников и выдавать кабинеты']];
+const DEFP = ['objects', 'publish', 'mysite'];
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+const miniURL = (id) => window.R2CAB.mini(id);
+const cabURL = () => BASE + 'admin.html';
+const fdt = (ts) => { const d = new Date(ts); const p2 = (n) => String(n).padStart(2, '0'); return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const waNum = (s) => { let d = digits(s); if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if (d.length === 10) d = '7' + d; return d; };
+function genPw() {
+  const r = crypto.getRandomValues(new Uint32Array(3));
+  const L = 'abcdefghjkmnpqrstuvwxyz';
+  return 'AN-' + String(r[0] % 10000).padStart(4, '0') + L[r[1] % L.length] + L[r[2] % L.length];
+}
+async function copyTxt(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Скопировано'); }
+function modal(html, cls = '') {
+  const d = document.createElement('div'); d.className = 'mdl';
+  d.innerHTML = `<div class="mbox ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  const close = () => { d.remove(); if (!$('.mdl') && !$('.ed')) document.body.style.overflow = ''; };
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) close(); });
+  return { el: d, close };
+}
+async function loadTeam() {
+  const r = await api('/admin/team');
+  A.team = r.team || []; A.acc = r.acc || {};
+  A.C.team = A.team;
+}
+async function teamTab() {
+  $('#main').innerHTML = `<div class="loading" style="margin-top:20px"><div class="skel"></div></div>`;
+  try { await loadTeam(); } catch (er) { $('#main').innerHTML = `<div class="empty"><b>${esc(er.message)}</b></div>`; return; }
+  if (A.tab !== 'team') return;
+  const cnt = {}; A.items.forEach((o) => { if (o.status !== 'sold') cnt[o.agent] = (cnt[o.agent] || 0) + 1; });
+  const withCab = A.team.filter((m) => A.acc[m.id]).length;
+  $('#main').innerHTML = `<div class="sec-h" style="margin-top:18px"><div><h2>Сотрудники · ${A.team.length}</h2><p>У каждого сотрудника автоматически есть свой мини-сайт. Личный кабинет открывается кнопкой «Открыть кабинет»: сотрудник входит по своему логину (номеру телефона) и паролю и сам добавляет свои объекты. Кабинеты открыты: ${withCab} из ${A.team.length}.</p></div><button class="btn pr" id="addm">${ic('plus')}Новый сотрудник</button></div>
+  <div class="emps" id="ml">${A.team.map((m, i) => {
+    const a = A.acc[m.id];
+    const login = m.phone || m.wa;
+    const cab = !a ? (digits(login).length >= 10 ? `<span class="ak off">${ic('key')}Кабинета нет</span>` : `<span class="ak off">${ic('key')}Укажите телефон — это логин</span>`)
+      : `<span class="ak on">${ic('key')}${a.role === 'admin' ? 'Администратор' : 'Кабинет открыт'} · ${a.last ? 'вход ' + fdt(a.last) : 'ещё не входил(а)'}</span>`;
+    return `<div class="emp${m.hidden ? ' hid' : ''}" data-i="${i}"><div class="eh2">${avaH(m, 56)}<div class="nm"><b>${esc(m.name)}</b><span>${esc(m.role || 'Риелтор')}${m.phone ? ' · ' + esc(m.phone) : ''}${m.hidden ? ' · скрыт(а) с сайта' : ''}</span>${cab}</div>
+      <div class="mv"><button class="btn sm gh" data-mv="-1" title="Выше">${ic('up')}</button><button class="btn sm gh" data-mv="1" title="Ниже">${ic('down')}</button></div></div>
+      <div class="ms"><span>${ic('globe')}<a href="${esc(miniURL(m.id))}" target="_blank" rel="noopener">${esc(miniURL(m.id).replace(/^https?:\/\//, ''))}</a></span><button class="btn sm gh" data-a="cpurl">${ic('copy')}</button></div>
+      <div class="acts"><span class="cn">${cnt[m.id] || 0} объектов</span><button class="btn sm gh" data-a="edit">${ic('edit')}Изменить</button><button class="btn sm gh" data-a="site">${ic('globe')}Мини-сайт</button>
+      ${!a ? `<button class="btn sm pr" data-a="open">${ic('key')}Открыть кабинет</button>` : `<button class="btn sm gh" data-a="reset">Новый пароль</button>${ROLE !== 'agent' ? `<button class="btn sm gh" data-a="perm">${ic('shield')}Права</button>` : ''}<button class="btn sm gh" data-a="close">Закрыть кабинет</button>`}
+      <button class="btn sm gh" data-a="del" title="Удалить">${ic('trash')}</button></div></div>`;
+  }).join('')}</div>`;
+  $('#addm').addEventListener('click', () => memberModal(null));
+  $('#ml').addEventListener('click', async (e) => {
+    const card = e.target.closest('.emp'); if (!card) return;
+    const i = +card.dataset.i, m = A.team[i];
+    const mv = e.target.closest('[data-mv]');
+    if (mv) { const j = i + +mv.dataset.mv; if (j < 0 || j >= A.team.length) return; [A.team[i], A.team[j]] = [A.team[j], A.team[i]]; try { await api('/admin/team/order', { method: 'POST', json: { ids: A.team.map((x) => x.id) } }); teamTab(); } catch (er) { toast(er.message); } return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const act = b.dataset.a;
+    if (act === 'cpurl') return copyTxt(miniURL(m.id));
+    if (act === 'edit') return memberModal(m);
+    if (act === 'site') return siteModal(m);
+    if (act === 'perm') return permsModal(m);
+    if (act === 'del') return delMember(m, cnt[m.id] || 0);
+    accAction(m, act, b);
+  });
+}
+async function accAction(m, act, btn) {
+  try {
+    if (act === 'close') {
+      if (!confirm('Закрыть доступ в кабинет для ' + m.name + '? Объекты и мини-сайт останутся.')) return;
+      await api('/admin/account/' + encodeURIComponent(m.id), { method: 'DELETE' });
+      toast('Кабинет закрыт'); teamTab(); return;
+    }
+    if (act === 'reset' && !confirm('Выдать ' + m.name + ' новый пароль? Старый перестанет работать.')) return;
+    if (digits(m.phone || m.wa).length < 10) { toast('Сначала укажите телефон — это логин'); return memberModal(m); }
+    btn.disabled = true;
+    const pw = genPw();
+    await api('/admin/account', { method: 'POST', json: { id: m.id, password: pw } });
+    teamTab(); credsModal(m, pw);
+  } catch (er) { toast(er.message); if (btn) btn.disabled = false; }
+}
+function credsModal(m, pw) {
+  const login = m.phone || m.wa;
+  const first = String(m.name).trim().split(/\s+/)[0];
+  const txt = 'Здравствуйте, ' + first + '! Ваш личный кабинет «' + window.R2CAB.name + '»:\n' + cabURL() + '\nЛогин: ' + login + '\nПароль: ' + pw +
+    '\n\nВаш мини-сайт: ' + miniURL(m.id) + '\n\nВ кабинете вы добавляете свои объекты с фото и ссылкой на видео из Instagram, а клиенты пишут вам в WhatsApp.';
+  const md = modal(`<h3>${ic('key')}Кабинет для ${esc(m.name)}</h3>
+    <div class="cred"><div><small>Логин</small><b>${esc(login)}</b></div><div><small>Пароль</small><b>${esc(pw)}</b></div></div>
+    <p class="hint">Пароль показан один раз. Отправьте его сотруднику — он сможет сменить пароль в «Настройках» кабинета.</p>
+    <textarea class="inp" rows="8" readonly>${esc(txt)}</textarea>
+    <div class="mb2"><a class="btn wa" href="https://wa.me/${waNum(m.wa || m.phone)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Отправить в WhatsApp</a><button class="btn gh" data-cp>${ic('copy')}Скопировать</button><button class="btn pr" data-x>Готово</button></div>`);
+  $('[data-cp]', md.el).addEventListener('click', () => copyTxt(txt));
+}
+function permsBox(perms, isAdm) {
+  return `<label class="perm adm"><input type="checkbox" data-adm ${isAdm ? 'checked' : ''}><span><b>Администратор</b><small>Полный доступ ко всему, как у руководителя (кроме пароля руководителя)</small></span></label>
+    <div class="perms" ${isAdm ? 'hidden' : ''}>${PERM.map(([k, l]) => `<label class="perm"><input type="checkbox" data-p="${k}" ${perms.includes(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+}
+function bindPerms(root) {
+  const adm = $('[data-adm]', root), box = $('.perms', root);
+  if (adm) adm.addEventListener('change', () => { box.hidden = adm.checked; });
+  return () => ({ admin: !!(adm && adm.checked), perms: $$('[data-p]', root).filter((x) => x.checked).map((x) => x.dataset.p) });
+}
+function permsModal(m) {
+  const a = A.acc[m.id]; if (!a) return;
+  const md = modal(`<h3>${ic('shield')}Права: ${esc(m.name)}</h3><p class="hint">Что сотрудник может делать в своём кабинете.</p>${permsBox(a.perms || DEFP, a.role === 'admin')}
+    <div class="mb2"><button class="btn gh" data-x>Отмена</button><button class="btn pr" data-sv>${ic('check')}Сохранить</button></div>`);
+  const read = bindPerms(md.el);
+  $('[data-sv]', md.el).addEventListener('click', async () => {
+    try { await api('/admin/account/' + encodeURIComponent(m.id), { method: 'PUT', json: read() }); md.close(); toast('Права сохранены'); teamTab(); } catch (er) { toast(er.message); }
+  });
+}
+async function uploadSmall(file) {
+  const r = await resize(file, 600, 0.86);
+  return (await api('/admin/photo', { method: 'POST', body: r.blob, headers: { 'Content-Type': 'image/jpeg' } })).key;
+}
+function memberModal(m) {
+  const isNew = !m;
+  const v = m ? { ...m } : { role: 'Менеджер по продажам недвижимости', role_kz: 'Жылжымайтын мүлік сату менеджері' };
+  const md = modal(`<h3>${ic(isNew ? 'plus' : 'edit')}${isNew ? 'Новый сотрудник' : esc(m.name)}</h3>
+    <div class="prof"><button type="button" class="ava big" data-ph>${v.photo ? `<img src="${esc(photoURL(v.photo))}" alt="">` : ic('cam')}</button><input type="file" accept="image/*" hidden><div><b>Фото</b><span>Портрет на светлом фоне — будет на сайте, в мини-сайте и в карточках объектов.</span></div></div>
+    <form class="g g2 m1" autocomplete="off">
+      <div class="fl"><label>Имя и фамилия *</label><input class="inp" name="name" value="${esc(v.name || '')}" required></div>
+      <div class="fl"><label>Должность</label><input class="inp" name="role" value="${esc(v.role || '')}" placeholder="Риелтор"></div>
+      <div class="fl"><label>Телефон *</label><input class="inp" name="phone" type="tel" value="${esc(v.phone || '')}" placeholder="+7 7__ ___ __ __"><small>Это логин для входа в кабинет</small></div>
+      <div class="fl"><label>WhatsApp, если другой номер</label><input class="inp" name="wa" type="tel" value="${esc(v.wa || '')}"></div>
+      <div class="fl"><label>Instagram (без @)</label><input class="inp" name="insta" value="${esc(v.insta || '')}"></div>
+      <div class="fl"><label>Должность (каз.)</label><input class="inp" name="role_kz" value="${esc(v.role_kz || '')}" placeholder="Риелтор"></div>
+      <div class="fl" style="grid-column:1/-1"><label>О себе</label><textarea class="inp" name="about" rows="3" placeholder="Опыт, районы, в чём помогает клиентам…">${esc(v.about || '')}</textarea></div>
+    </form>
+    ${isNew ? `<label class="perm adm"><input type="checkbox" data-cab checked><span><b>Сразу открыть личный кабинет</b><small>Пароль придумается сам — отправите его сотруднику в WhatsApp</small></span></label>${ROLE !== 'agent' ? `<details class="pd"><summary>Права в кабинете</summary>${permsBox(DEFP, false)}</details>` : ''}`
+      : `<label class="chk" style="margin-top:4px"><input type="checkbox" data-hid ${v.hidden ? 'checked' : ''}>Скрыть с сайта (уволился, в отпуске)</label>`}
+    <div class="mb2"><button class="btn gh" data-x>Отмена</button><button class="btn pr" data-sv>${ic('check')}${isNew ? 'Добавить' : 'Сохранить'}</button></div>`, 'wide');
+  const F = $('form', md.el), fi = $('input[type=file]', md.el);
+  const read = ROLE !== 'agent' && isNew ? bindPerms(md.el) : () => ({});
+  $('[data-ph]', md.el).addEventListener('click', () => fi.click());
+  fi.addEventListener('change', async () => {
+    if (!fi.files[0]) return;
+    try { toast('Загружаю фото…'); v.photo = await uploadSmall(fi.files[0]); $('[data-ph]', md.el).innerHTML = `<img src="${esc(photoURL(v.photo))}" alt="">`; toast('Фото загружено'); } catch (er) { toast(er.message); }
+  });
+  $('[data-sv]', md.el).addEventListener('click', async (e) => {
+    const b = { photo: v.photo || '' };
+    ['name', 'role', 'role_kz', 'phone', 'wa', 'insta', 'about'].forEach((k) => { b[k] = F[k].value.trim(); });
+    if (!b.name) { F.name.focus(); return toast('Укажите имя'); }
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      if (isNew) {
+        const cab = $('[data-cab]', md.el).checked;
+        if (cab && digits(b.phone).length < 10) { btn.disabled = false; F.phone.focus(); return toast('Укажите телефон полностью — это логин для кабинета'); }
+        const pw = genPw();
+        const r = await api('/admin/member', { method: 'POST', json: { ...b, cabinet: cab, password: pw, ...read() } });
+        md.close(); await teamTab();
+        if (cab) credsModal(r.member, pw); else toast('Сотрудник добавлен, мини-сайт создан');
+      } else {
+        b.hidden = $('[data-hid]', md.el).checked;
+        await api('/admin/member/' + encodeURIComponent(m.id), { method: 'PUT', json: b });
+        md.close(); toast('Сохранено — уже на сайте'); teamTab();
+      }
+    } catch (er) { toast(er.message); btn.disabled = false; }
+  });
+}
+function delMember(m, n) {
+  const others = A.team.filter((x) => x.id !== m.id);
+  const md = modal(`<h3>${ic('trash')}Удалить ${esc(m.name)}?</h3><p class="hint">Удалится карточка на сайте, мини-сайт и кабинет.${n ? ' Объекты сотрудника (' + n + ') перейдут другому специалисту:' : ''}</p>
+    ${n ? `<select class="inp" data-to>${others.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>` : ''}
+    <p class="hint">Если сотрудник просто ушёл в отпуск — лучше нажмите «Изменить» → «Скрыть с сайта».</p>
+    <div class="mb2"><button class="btn gh" data-x>Отмена</button><button class="btn pr" data-del style="background:var(--urg)">${ic('trash')}Удалить</button></div>`);
+  $('[data-del]', md.el).addEventListener('click', async () => {
+    const to = n ? $('[data-to]', md.el).value : '';
+    try { await api('/admin/member/' + encodeURIComponent(m.id) + (to ? '?to=' + encodeURIComponent(to) : ''), { method: 'DELETE' }); md.close(); toast('Удалено'); await reloadObjs(); teamTab(); } catch (er) { toast(er.message); }
+  });
+}
+
+/* ---------------- мини-сайт сотрудника ---------------- */
+const DEF_STEPS = [['Знакомство', 'Созваниваемся или встречаемся в офисе: обсуждаем задачу, бюджет, район и сроки.'], ['Подбор', 'Подбираю варианты под ваш запрос и присылаю фото и видео — смотрите, не выходя из дома.'], ['Показы', 'Едем только на те объекты, которые вам действительно понравились.'], ['Проверка документов', 'Проверяю юридическую чистоту объекта до задатка.'], ['Сделка и ключи', 'Торг, задаток, ипотека, нотариус — сопровождаю до передачи ключей.']];
+function siteEditor(site) {
+  const S = JSON.parse(JSON.stringify(site || {}));
+  ['steps', 'prices', 'reviews'].forEach((k) => { if (!Array.isArray(S[k])) S[k] = []; });
+  const wrap = document.createElement('div');
+  const rows = (k, cols, ph) => S[k].map((r, i) => `<div class="rrow c${cols.length}" data-k="${k}" data-i="${i}">${cols.map((c, j) => c === 'ta' ? `<textarea class="inp" data-j="${j}" rows="2" placeholder="${esc(ph[j])}">${esc(r[j] || '')}</textarea>` : `<input class="inp" data-j="${j}" value="${esc(r[j] || '')}" placeholder="${esc(ph[j])}">`).join('')}<button type="button" class="btn sm gh" data-rm="${k}:${i}" title="Удалить">${ic('trash')}</button></div>`).join('');
+  const sync = () => {
+    $$('[data-s]', wrap).forEach((el) => { S[el.dataset.s] = el.type === 'checkbox' ? el.checked : el.value; });
+    $$('.rrow', wrap).forEach((r) => { const k = r.dataset.k, i = +r.dataset.i; S[k][i] = $$('[data-j]', r).map((x) => x.value.trim()); });
+  };
+  const draw = () => {
+    wrap.innerHTML = `<div class="sec2"><h3>Главный экран мини-сайта</h3><div class="g g2 m1">
+      <div class="fl" style="grid-column:1/-1"><label>Чем занимаетесь (подзаголовок)</label><input class="inp" data-s="spec" value="${esc(S.spec || '')}" placeholder="Покупка и продажа квартир — от подбора до ключей"></div>
+      <div class="fl" style="grid-column:1/-1"><label>Девиз или цитата</label><input class="inp" data-s="quote" value="${esc(S.quote || '')}" placeholder="Найду квартиру, в которую захочется вернуться"></div>
+      <div class="fl"><label>Опыт</label><input class="inp" data-s="exp" value="${esc(S.exp || '')}" placeholder="7 лет"></div>
+      <div class="fl"><label>Сделок</label><input class="inp" data-s="deals" value="${esc(S.deals || '')}" placeholder="150+"></div>
+      <div class="fl" style="grid-column:1/-1"><label>Районы, где работаете</label><input class="inp" data-s="area" value="${esc(S.area || '')}" placeholder="Строитель, Кадыр, Северо-Восток"></div></div></div>
+      <div class="sec2"><h3>Как я работаю <small>(шаги)</small></h3>${S.steps.length ? '' : `<p class="hint">Пока не заполнено — на мини-сайте будут стандартные 5 шагов. <button type="button" class="linkb2" data-def>Вставить и отредактировать</button></p>`}${rows('steps', ['in', 'ta'], ['Шаг', 'Что делаете на этом шаге'])}<button type="button" class="btn gh sm" data-add="steps">${ic('plus')}Добавить шаг</button></div>
+      <div class="sec2"><h3>Услуги и цены</h3>${rows('prices', ['in', 'in', 'in'], ['Услуга', 'Что входит', 'Цена'])}<button type="button" class="btn gh sm" data-add="prices">${ic('plus')}Добавить услугу</button></div>
+      <div class="sec2"><h3>Отзывы клиентов</h3>${rows('reviews', ['in', 'ta'], ['Имя клиента', 'Текст отзыва'])}<button type="button" class="btn gh sm" data-add="reviews">${ic('plus')}Добавить отзыв</button></div>
+      <div class="sec2"><label class="chk"><input type="checkbox" data-s="off" ${S.off ? 'checked' : ''}>Временно скрыть мини-сайт</label></div>`;
+  };
+  draw();
+  wrap.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-add]'), r = e.target.closest('[data-rm]'), d = e.target.closest('[data-def]');
+    if (!a && !r && !d) return;
+    sync();
+    if (a) S[a.dataset.add].push(a.dataset.add === 'prices' ? ['', '', ''] : ['', '']);
+    if (r) { const [k, i] = r.dataset.rm.split(':'); S[k].splice(+i, 1); }
+    if (d) S.steps = DEF_STEPS.map((x) => x.slice());
+    draw();
+  });
+  return { el: wrap, read: () => { sync(); const o = { ...S }; ['steps', 'prices', 'reviews'].forEach((k) => { o[k] = S[k].filter((x) => x[0]); }); return o; } };
+}
+function siteModal(m) {
+  const d = document.createElement('div'); d.className = 'ed';
+  d.innerHTML = `<div class="eh"><button class="btn gh sm" data-close>${ic('x')}</button><b>Мини-сайт: ${esc(m.name)}</b><a class="btn gh sm" href="${esc(miniURL(m.id))}" target="_blank">${ic('ext')}Открыть</a></div><div class="eb" id="sb"></div>
+    <div class="ebar"><button class="btn gh" data-close>Отмена</button><button class="btn pr" id="ssv">${ic('check')}Сохранить</button></div>`;
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  const ed = siteEditor(m.site);
+  $('#sb', d).appendChild(ed.el);
+  const close = () => { d.remove(); document.body.style.overflow = ''; };
+  $$('[data-close]', d).forEach((b) => b.addEventListener('click', close));
+  $('#ssv', d).addEventListener('click', async () => {
+    try { await api('/admin/member/' + encodeURIComponent(m.id), { method: 'PUT', json: { site: ed.read() } }); toast('Мини-сайт сохранён'); close(); teamTab(); } catch (er) { toast(er.message); }
+  });
+}
+function siteTab() {
+  const m = { ...ME };
+  $('#main').innerHTML = `<div class="sec2" style="margin-top:18px"><div class="sec-h" style="margin:0 0 12px"><div><h2 style="font-size:20px">Мой мини-сайт</h2><p>Ваша личная страница: фото, о себе, услуги, отзывы и все ваши объекты. Отправляйте ссылку клиентам и ставьте в Instagram.</p></div></div>
+    <div class="ms big"><span>${ic('globe')}<a href="${esc(miniURL(m.id))}" target="_blank" rel="noopener">${esc(miniURL(m.id).replace(/^https?:\/\//, ''))}</a></span><button class="btn sm gh" id="cpu">${ic('copy')}Скопировать</button><a class="btn sm pr" href="${esc(miniURL(m.id))}" target="_blank">${ic('ext')}Открыть</a></div></div>
+    <div class="sec2"><h3>Профиль</h3><div class="prof"><button type="button" class="ava big" id="pav" title="Загрузить фото">${m.photo ? `<img src="${esc(photoURL(m.photo))}" alt="">` : ic('cam')}</button><input type="file" accept="image/*" hidden id="pfi"><div><b>${esc(m.name)}</b><span>${esc(m.role || 'Риелтор')} · фото будет на сайте и в мини-сайте</span></div></div>
+      <form class="g g2 m1" id="pf" autocomplete="off" style="margin-top:14px">
+        <div class="fl"><label>Имя на сайте</label><input class="inp" name="name" value="${esc(m.name || '')}" required></div>
+        <div class="fl"><label>Телефон</label><input class="inp" name="phone" type="tel" value="${esc(m.phone || '')}" required><small>Это и ваш логин для входа в кабинет</small></div>
+        <div class="fl"><label>WhatsApp, если другой номер</label><input class="inp" name="wa" type="tel" value="${esc(m.wa || '')}"></div>
+        <div class="fl"><label>Instagram (без @)</label><input class="inp" name="insta" value="${esc(m.insta || '')}" placeholder="например, roza.realtor"></div>
+        <div class="fl" style="grid-column:1/-1"><label>О себе</label><textarea class="inp" name="about" rows="4" maxlength="1000" placeholder="Опыт, районы, в чём помогаете клиентам…">${esc(m.about || '')}</textarea></div>
+      </form></div><div id="sed"></div>
+    <div class="savebar"><button class="btn pr lg" id="psv">${ic('check')}Сохранить</button></div>`;
+  const ed = siteEditor(m.site); $('#sed').appendChild(ed.el);
+  $('#cpu').addEventListener('click', () => copyTxt(miniURL(m.id)));
+  $('#pav').addEventListener('click', () => $('#pfi').click());
+  $('#pfi').addEventListener('change', async (e) => {
+    if (!e.target.files[0]) return;
+    try { toast('Загружаю фото…'); m.photo = await uploadSmall(e.target.files[0]); $('#pav').innerHTML = `<img src="${esc(photoURL(m.photo))}" alt="">`; toast('Фото загружено — нажмите «Сохранить»'); } catch (er) { toast(er.message); }
+  });
+  $('#psv').addEventListener('click', async () => {
+    const F = $('#pf'), b = { photo: m.photo || '', site: ed.read() };
+    ['name', 'phone', 'wa', 'insta', 'about'].forEach((k) => { b[k] = F[k].value.trim(); });
+    const btn = $('#psv'); btn.disabled = true;
+    try {
+      const old = ME.photo;
+      const r = await api('/admin/me', { method: 'PUT', json: b });
+      ME = r.member;
+      const i = A.C.team.findIndex((x) => x.id === ME.id); if (i >= 0) A.C.team[i] = ME;
+      if (old && old !== ME.photo) api('/admin/photo?k=' + encodeURIComponent(old), { method: 'DELETE' }).catch(() => {});
+      toast('Сохранено — уже на сайте');
+    } catch (er) { toast(er.message); } finally { btn.disabled = false; }
+  });
+}
+
+
+/* ---------------- contacts tab ---------------- */
+function contTab() {
+  const c = A.C;
+  const f = (k, label, ph = '') => `<div class="fl"><label>${label}</label><input class="inp" data-c="${k}" value="${esc(c[k] ?? '')}" placeholder="${esc(ph)}"></div>`;
+  $('#main').innerHTML = `<div id="ctw"><div class="sec2" style="margin-top:18px"><h3>Контакты агентства</h3><div class="g g2 m1">
+    ${f('phone', 'Главный телефон', '+7 702 628 96 89')}${f('wa', 'WhatsApp для заявок с сайта', '77026289689')}
+    ${f('address', 'Адрес')}${f('address_kz', 'Адрес (каз.)')}
+    ${f('hours', 'Режим работы')}${f('hours_kz', 'Режим работы (каз.)')}
+    ${f('insta', 'Instagram (без @)')}${f('insta2', 'Второй Instagram (без @)')}
+    ${f('gis', 'Ссылка на 2ГИС')}${f('map_q', 'Адрес для карты в контактах', 'Уральск, улица Женис 21')}
+    ${f('rating', 'Рейтинг 2ГИС', '5.0')}${f('reviews_n', 'Количество отзывов в 2ГИС', '45')}
+  </div></div>
+  <div class="sec2"><h3>Отзывы на сайте</h3><div id="rv">${(c.reviews || []).map((r, i) => `<div class="rvi" data-i="${i}"><input class="inp" data-r="name" value="${esc(r.name)}" placeholder="Имя"><select class="inp" data-r="stars">${[5, 4, 3].map((s) => `<option ${+r.stars === s ? 'selected' : ''}>${s}</option>`).join('')}</select><button class="btn sm gh" data-rd>${ic('trash')}</button><textarea class="inp" data-r="text" rows="3">${esc(r.text)}</textarea></div>`).join('')}</div>
+    <button class="btn gh sm" id="addr" style="margin-top:10px">${ic('plus')}Добавить отзыв</button></div>
+  <div class="savebar"><button class="btn pr lg" id="savec">${ic('check')}Сохранить</button></div></div>`;
+  $('#ctw').addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.dataset.c) c[el.dataset.c] = el.dataset.c === 'reviews_n' ? +digits(el.value) || 0 : el.value;
+    if (el.dataset.r) { const r = c.reviews[+el.closest('.rvi').dataset.i]; r[el.dataset.r] = el.dataset.r === 'stars' ? +el.value : el.value; }
+  });
+  $('#ctw').addEventListener('change', (e) => { const el = e.target; if (el.dataset.r === 'stars') c.reviews[+el.closest('.rvi').dataset.i].stars = +el.value; });
+  $('#rv').addEventListener('click', (e) => { const b = e.target.closest('[data-rd]'); if (!b) return; c.reviews.splice(+b.closest('.rvi').dataset.i, 1); contTab(); });
+  $('#addr').addEventListener('click', () => { c.reviews.push({ name: '', text: '', stars: 5 }); contTab(); });
+  $('#savec').addEventListener('click', async () => { c.reviews = c.reviews.filter((r) => r.name.trim() && r.text.trim()); try { await saveContent(); } catch (er) { toast(er.message); } });
+}
+
+/* ---------------- settings tab ---------------- */
+function setTab() {
+  $('#main').innerHTML = `${ROLE === 'owner' ? `<div class="sec2" style="margin-top:18px;max-width:520px"><h3>Логин руководителя</h3><p class="hint" style="margin:0 0 10px">Сейчас: <b>${esc(OWNER_LOGIN ? '+7 ' + OWNER_LOGIN.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4') : '')}</b></p><form class="g" id="ol"><div class="fl"><label>Новый логин — номер телефона</label><input class="inp" type="tel" name="login" required></div><div class="fl"><label>Текущий пароль</label><input class="inp" type="password" name="password" autocomplete="current-password" required></div><button class="btn gh" type="submit">Сменить логин</button></form></div>` : ''}<div class="sec2" style="${ROLE === 'owner' ? '' : 'margin-top:18px;'}max-width:520px"><h3>Сменить пароль</h3><form class="g" id="pw">
+    <div class="fl"><label>Текущий пароль</label><input class="inp" type="password" name="old" autocomplete="current-password" required></div>
+    <div class="fl"><label>Новый пароль</label><input class="inp" type="password" name="new" autocomplete="new-password" minlength="6" required></div>
+    <div class="fl"><label>Повторите новый пароль</label><input class="inp" type="password" name="new2" autocomplete="new-password" required></div>
+    <button class="btn pr" type="submit">Сменить пароль</button></form></div>
+  ${ROLE === 'agent' ? '' : `<div class="sec2" style="max-width:520px"><h3>Хранилище фото</h3><p id="stor" style="margin:0 0 12px;color:var(--mut)">Считаю…</p><button class="btn gh" id="clean">Удалить неиспользуемые фото</button></div>`}
+  <div class="sec2" style="max-width:520px"><h3>Тема админки</h3><div class="seg" style="max-width:260px"><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div></div>
+  <a class="promo" href="https://wa.me/77476128411?text=${encodeURIComponent('Здравствуйте! Хочу такой сайт с кабинетами для агентства «' + window.R2CAB.name + '»')}" target="_blank" rel="noopener" style="max-width:520px"><b>Хотите похожий сайт для бизнеса? Нужна помощь с сайтом?</b><span>8 747 612 84 11</span></a>`;
+  $$('[data-th]').forEach((b) => { b.classList.toggle('on', document.documentElement.dataset.theme === b.dataset.th); b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.th; try { localStorage.setItem('r2_theme', JSON.stringify(b.dataset.th)); } catch (e) {} setTab(); }); });
+  if ($('#ol')) $('#ol').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    try { const r = await api('/admin/owner-login', { method: 'POST', json: { login: f.login.value, password: f.password.value } }); OWNER_LOGIN = r.login; toast('Логин изменён'); setTab(); } catch (er) { toast(er.message); }
+  });
+  $('#pw').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (f.new.value !== f.new2.value) return toast('Новые пароли не совпадают');
+    try { await api(ME ? '/admin/me/password' : '/admin/password', { method: 'POST', json: { old: f.old.value, new: f.new.value } }); f.reset(); toast('Пароль изменён'); } catch (er) { toast(er.message); }
+  });
+  if (ROLE === 'agent') return;
+  api('/admin/storage').then((s) => { $('#stor').textContent = `${fsz(s.bytes)} из 10 ГБ · ${nf(s.files)} файлов`; }).catch(() => { $('#stor').textContent = '—'; });
+  $('#clean').addEventListener('click', async () => { try { const r = await api('/admin/cleanup', { method: 'POST' }); toast('Удалено файлов: ' + r.deleted); setTab(); } catch (er) { toast(er.message); } });
+}
+
+window.R2CAB.restart = () => { $$('.ed,.mdl').forEach((x) => x.remove()); document.body.style.overflow = ''; A.tab = 'home'; start(); };
+window.R2CAB.title = otitle;
+start();
+})();

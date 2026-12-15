@@ -269,7 +269,11 @@ function applyData(d) {
   S.loaded = true; S.failed = false;
 }
 async function load() {
-  if (STATIC) { applyData({ items: R2.items || [], sold: R2.sold || [], content: null }); render(); return; }
+  if (STATIC) {
+    let it = R2.items || [], sold = R2.sold || [], content = null;
+    if (CFG.demo) { try { const j = JSON.parse(localStorage.getItem('r2cab:' + CFG.slug) || 'null'); if (j && j.v === 2 && Array.isArray(j.items)) { const ok = (o) => ({ ...o, photos: (o.photos || []).filter((p) => !/^blob:/.test(p.b || '')) }); it = j.items.filter((o) => o.status === 'active' || o.status === 'deposit').map(ok); sold = j.items.filter((o) => o.status === 'sold').map(ok).concat(sold); content = { ...(j.C || {}), team: j.team }; } } catch (e) {} }
+    applyData({ items: it, sold, content }); render(); return;
+  }
   const cached = LS('r2c_' + CFG.slug, null);
   if (cached && cached.items) { applyData(cached); render(); }
   try {
@@ -1012,7 +1016,7 @@ document.addEventListener('click', (e) => {
 function shell() {
   const c = C();
   const brand = `<a class="logo" href="#/" aria-label="${esc(NAME)}"><span class="lg">${LOGO}</span><span><b>${esc(NAME)}</b><small>${t('agency')}</small></span></a>`;
-  if (CFG.demo && !$('#demobar')) { const db = document.createElement('div'); db.id = 'demobar'; db.className = 'demobar'; db.innerHTML = `<div class="wrap"><span>${S.lang === 'kz' ? 'Бұл «' + esc(NAME) + '» үшін сайттың тегін үлгісі' : 'Это бесплатный пример сайта для «' + esc(NAME) + '»'}</span><a href="${waHref(SM.wa, 'Здравствуйте! Хочу такой сайт для ' + NAME)}" target="_blank" rel="noopener">${S.lang === 'kz' ? 'Осындай сайт керек' : 'Хочу такой сайт'} →</a></div>`; document.body.prepend(db); }
+  if (CFG.demo && !$('#demobar')) { const db = document.createElement('div'); db.id = 'demobar'; db.className = 'demobar'; db.innerHTML = `<div class="wrap"><span>${S.lang === 'kz' ? 'Бұл «' + esc(NAME) + '» үшін сайттың тегін үлгісі' : 'Это бесплатный пример сайта для «' + esc(NAME) + '»'}</span><span class="dl"><a class="cab" href="admin.html">${S.lang === 'kz' ? 'Басшы кабинеті' : 'Кабинет руководителя'}</a><a href="${waHref(SM.wa, 'Здравствуйте! Хочу такой сайт для ' + NAME)}" target="_blank" rel="noopener">${S.lang === 'kz' ? 'Осындай сайт керек' : 'Хочу такой сайт'} →</a></span></div>`; document.body.prepend(db); }
   $('#hdr').innerHTML = `<div class="wrap">
     ${brand}
     <span class="city">${ic('pin')}${t('cities')}</span>
