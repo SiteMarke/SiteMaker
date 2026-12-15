@@ -1,7 +1,7 @@
 /* Avangard Realty — каталог, карточка объекта, формы в WhatsApp, ипотечный калькулятор, избранное, настройки */
 (function () {
   'use strict';
-  var A = window.AV, O = window.OBJ || [];
+  var A = window.AV, O = (window.OBJ || []).filter(function (o) { return !o.status || o.status === 'active'; }), ADDR0 = 'Павлодар, ул. Академика Сатпаева, 136, каб. 320, 3 этаж';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -13,9 +13,26 @@
   var wa = function (text, num) { return 'https://wa.me/' + (num || A.wa) + '?text=' + encodeURIComponent(text); };
   var TYPE = { flat: 'Квартира', 'new': 'Новостройка', house: 'Дом', com: 'Коммерция' };
   var agent = function (id) { return A.team.filter(function (t) { return t.id === id; })[0] || A.team[0]; };
-  var pics = function (o, s) { var r = []; if (o.photos) for (var i = 1; i <= o.photos.n; i++) r.push('img/' + o.photos.dir + '/' + i + (s ? '-s' : '') + '.webp'); return r; };
+  var PU = function (k) { return k.indexOf('/') > -1 ? k : (window.AV_API || '') + '/p/' + k; };
+  var pics = function (o, s) { var r = []; if (Array.isArray(o.photos)) return o.photos.map(function (p) { return PU(s ? (p.t || p.b) : p.b); }); if (o.photos) for (var i = 1; i <= o.photos.n; i++) r.push('img/' + o.photos.dir + '/' + i + (s ? '-s' : '') + '.webp'); return r; };
   var roomsTxt = function (o) { return o.type === 'com' ? 'Коммерция' : (o.rooms ? o.rooms + (o.type === 'house' ? ' комн.' : '-комн.') : (TYPE[o.type])); };
   var toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2200); };
+
+  /* ---------- тексты и контакты из админки ---------- */
+  var T = A.t || {};
+  $$('[data-t]').forEach(function (el) { var v = T[el.getAttribute('data-t')]; if (v) el.textContent = v; });
+  $$('a[href^="tel:"]').forEach(function (x) { x.href = tel(A.phone); });
+  (function () {
+    var hp = $('#hdrPh'), rt = $('#rate'), sc = $('#score'), ig = $('#cIg'), mp = $('#map'), rev = String(A.gis || '').replace(/\/$/, '') + '/tab/reviews';
+    if (hp) hp.textContent = A.phone;
+    if (rt) { rt.href = rev; rt.innerHTML = '<b>★ ' + esc(A.rating) + '</b> · ' + esc(A.reviews_n) + ' оценок в 2ГИС'; }
+    if (sc) { sc.href = rev; sc.innerHTML = '<b>' + esc(A.rating) + '</b><span>★★★★★<br>' + esc(A.reviews_n) + ' оценок в 2ГИС →</span>'; }
+    if (ig && A.insta) { ig.href = 'https://instagram.com/' + A.insta; ig.textContent = '@' + A.insta; }
+    if (mp && A.address && A.address !== ADDR0) mp.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(A.address) + '&z=16&output=embed';
+  })();
+  var HIT = function (k) { try { if (window.AV_API && navigator.sendBeacon) navigator.sendBeacon(window.AV_API + '/hit', JSON.stringify({ k: k })); } catch (e) {} };
+  try { if (!sessionStorage.getItem('av_v')) { sessionStorage.setItem('av_v', '1'); HIT('visit'); } } catch (e) {}
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('a[href]'); if (!x) return; if (x.href.indexOf('wa.me/') > -1) HIT('wa'); else if (x.href.indexOf('tel:') === 0) HIT('call'); }, true);
 
   /* ---------- общие ссылки ---------- */
   $$('[data-wa]').forEach(function (a) { a.href = wa(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; });
@@ -110,7 +127,7 @@
       if (s === 'cheap') return (a.price || 9e12) - (b.price || 9e12);
       if (s === 'exp') return (b.price || 0) - (a.price || 0);
       if (s === 'area') return (b.area || 0) - (a.area || 0);
-      return (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.photos ? 1 : 0) - (a.photos ? 1 : 0);
+      return (b.top ? 1 : 0) - (a.top ? 1 : 0) || (pics(b).length ? 1 : 0) - (pics(a).length ? 1 : 0);
     });
     return r;
   }
@@ -132,6 +149,7 @@
   function payment(p) { var loan = p * 0.8, r = 0.16 / 12, n = 15 * 12; return loan * r / (1 - Math.pow(1 + r, -n)); }
   function openObj(id) {
     var o = O.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    HIT('obj');
     cur = o; gi = 0;
     var ph = pics(o), ag = agent(o.agent), sp = [];
     var add = function (k, v) { if (v) sp.push('<div><span>' + k + '</span><b>' + v + '</b></div>'); };
@@ -225,41 +243,28 @@
     e.preventDefault(); var f = this;
     var t = 'Здравствуйте! Хочу подборку с сайта Avangard Realty.\nИщу: ' + segVal(f, 'what') + ', комнат: ' + segVal(f, 'rooms') +
       (f.budget.value ? '\nБюджет до: ' + f.budget.value + ' млн ₸' : '') + (f.area.value ? '\nРайон / ЖК: ' + f.area.value : '') + (f.name.value ? '\nМеня зовут: ' + f.name.value : '');
-    open(wa(t), '_blank');
+    HIT('wa'); open(wa(t), '_blank');
   };
   $('#sellForm').onsubmit = function (e) {
     e.preventDefault(); var f = this;
     var t = 'Здравствуйте! Хочу продать ' + segVal(f, 'what').toLowerCase() + ' — нужна оценка.' + (f.addr.value ? '\nАдрес: ' + f.addr.value : '') +
       (f.area.value ? '\nПлощадь: ' + f.area.value + ' м²' : '') + (f.price.value ? '\nЖелаемая цена: ' + f.price.value + ' млн ₸' : '');
-    open(wa(t), '_blank');
+    HIT('wa'); open(wa(t), '_blank');
   };
 
   /* ---------- услуги, команда, отзывы, вопросы ---------- */
-  var SV = [
-    ['🔑', 'Покупка квартиры', 'Подберём варианты под бюджет и район, организуем показы и проверим документы до задатка.', 'Хочу купить квартиру'],
-    ['📈', 'Продажа недвижимости', 'Оценим, снимем видео-обзор, дадим рекламу, сами проведём показы и доведём до сделки.', 'Хочу продать недвижимость'],
-    ['🏦', 'Ипотека', 'Подберём банк и программу, поможем собрать документы и пройти одобрение.', 'Нужна помощь с ипотекой'],
-    ['⚖️', 'Проверка юр. чистоты', 'Собственники, обременения, планировка, история объекта — всё проверяем до передачи денег.', 'Нужна проверка документов на квартиру'],
-    ['🔄', 'Обмен и альтернатива', 'Продадим вашу квартиру и сразу купим новую — одной цепочкой, без съёма жилья.', 'Хочу обменять квартиру'],
-    ['🏢', 'Коммерция и аренда', 'Базы, склады, офисы и аренда жилья в Павлодаре — подберём и сопроводим.', 'Интересует коммерческая недвижимость / аренда'],
-  ];
-  $('#svc').innerHTML = SV.map(function (s) { return '<div class="sv rv-in"><i>' + s[0] + '</i><b>' + s[1] + '</b><p>' + s[2] + '</p><a target="_blank" rel="noopener" href="' + wa('Здравствуйте! ' + s[3]) + '">Обсудить в WhatsApp →</a></div>'; }).join('');
+  var SV = A.sv || [];
+  $('#svc').innerHTML = SV.map(function (s) { return '<div class="sv rv-in"><i>' + esc(s[0]) + '</i><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p><a target="_blank" rel="noopener" href="' + wa('Здравствуйте! ' + s[3]) + '">Обсудить в WhatsApp →</a></div>'; }).join('');
   $('#teamGrid').innerHTML = A.team.map(function (t) {
-    return '<div class="tm rv-in"><div class="av">' + t.name[0] + '</div><div><b>' + esc(t.name) + '</b><small>' + esc(t.role) + '</small><p>' + esc(t.note) + '</p>' +
+    return '<div class="tm rv-in"><div class="av">' + (t.photo ? '<img src="' + esc(PU(t.photo)) + '" alt="">' : esc(String(t.name || '?').charAt(0))) + '</div><div><b>' + esc(t.name) + '</b><small>' + esc(t.role) + '</small><p>' + esc(t.note) + '</p>' +
       '<div class="tl"><a href="' + tel(t.phone) + '"><svg><use href="#i-ph"/></svg>' + esc(t.phone) + '</a></div></div></div>';
   }).join('');
   $('#revs').innerHTML = A.reviews.map(function (r) {
     var ini = r.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
     return '<div class="rv rv-in"><span class="st">★★★★★</span><q>' + esc(r.text) + '</q><div class="who"><i>' + ini + '</i><div>' + esc(r.name) + '<small>отзыв в 2ГИС</small></div></div></div>';
   }).join('');
-  var FAQ = [
-    ['Сколько стоят ваши услуги?', 'Зависит от задачи и объекта. Первая консультация бесплатная: расскажем, как пройдёт сделка и сколько это будет стоить, ещё до начала работы.'],
-    ['Помогаете с ипотекой?', 'Да. Подскажем программу и банк — Отбасы банк, Halyk Bank, БЦК и другие, поможем собрать документы и пройти одобрение.'],
-    ['Проверяете документы на квартиру?', 'Обязательно. До задатка проверяем собственников, основания права, обременения, соответствие планировки и площади документам.'],
-    ['Можно продать квартиру, если я в другом городе?', 'Да. Показы проводим сами и держим вас в курсе. Приезжать нужно только на подписание, а иногда и это не обязательно.'],
-    ['Объекты на сайте актуальны?', 'Мы обновляем каталог, но хорошие квартиры уходят быстро. Напишите в WhatsApp — подтвердим наличие и пришлём похожие варианты.'],
-  ];
-  $('#faqList').innerHTML = FAQ.map(function (f) { return '<details><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>'; }).join('');
+  var FAQ = A.faq || [];
+  $('#faqList').innerHTML = FAQ.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('');
 
   /* ---------- ипотечный калькулятор ---------- */
   var cP = $('#cP'), cD = $('#cD'), cT = $('#cT'), cR = $('#cR');
