@@ -163,17 +163,17 @@
 
     var md = $('#md');
     function openObj(i) {
-      var x = M[i]; if (!x) return; var o = x.o, P = x.ph, k = 0; hit('obj', a.id);
+      var x = M[i]; if (!x) return; var o = x.o, P = x.ph, k = 0, vOk = !!(window.R7V && window.R7V.ok(o.video)); hit('obj', a.id);
       try { var vk = 'r7v' + o.id; if (!sessionStorage.getItem(vk)) { sessionStorage.setItem(vk, 1); fetch(API + '/view/' + o.id, { method: 'POST' }).catch(function () {}); } } catch (er) {}
       var t = []; if (o.area) t.push(['Площадь', num(o.area) + ' м²']); if (o.area_kitchen) t.push(['Кухня', num(o.area_kitchen) + ' м²']); if (o.floor) t.push(['Этаж', o.floor + (o.floors ? ' из ' + o.floors : '')]); if (o.year) t.push(['Год постройки', o.year]); if (o.material) t.push(['Дом', o.material]); if (o.condition) t.push(['Состояние', o.condition]); if (o.land) t.push(['Участок', num(o.land) + ' сот.']);
-      md.innerHTML = '<div class="mb' + (P.length ? '' : ' np') + '"><button class="mx" type="button" aria-label="Закрыть">×</button>' +
+      md.innerHTML = '<div class="mb' + (P.length || vOk ? '' : ' np') + '"><button class="mx" type="button" aria-label="Закрыть">×</button>' +
         (P.length ? '<div class="gal"><div class="gm"><img alt="' + e(otitle(o)) + '">' + (P.length > 1 ? '<button class="gp" type="button" aria-label="Назад">‹</button><button class="gn" type="button" aria-label="Вперёд">›</button>' : '') + '<span class="gc"></span></div>' +
-          (P.length > 1 ? '<div class="gt">' + P.map(function (p, j) { return '<button type="button" data-i="' + j + '"><img src="' + e(p.t) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>' : '') +
+          (P.length > 1 ? '<div class="gt">' + P.map(function (p, j) { return '<button type="button" data-i="' + j + '"><img src="' + e(p.t) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>' : (vOk ? '<div class="gal gv">' + window.R7V.html(o.video, 'Видео-обзор') + '</div>' : '')) +
         '<div class="mc"><span class="op">' + fm(o) + '</span><h3>' + e(otitle(o)) + '</h3><p class="oa">' + e(oaddr(o)) + '</p><div class="mt">' + t.map(function (y) { return '<div><small>' + y[0] + '</small><b>' + e(y[1]) + '</b></div>'; }).join('') + '</div>' +
         (o.descr ? '<p class="mn">' + e(o.descr.length > 420 ? o.descr.slice(0, 420) + '…' : o.descr) + '</p>' : '') +
         '<a class="btn wa" data-wa="obj" target="_blank" rel="noopener" href="' + waLink('Здравствуйте' + (wa ? ', ' + first : '') + '! Хочу посмотреть объект № ' + o.id + ': ' + otitle(o) + ', ' + oaddr(o) + (o.price ? ', ' + fm(o) : '') + '. Пишу с сайта АН Rayony 07.') + '">' + ICON.wa + 'Записаться на показ</a>' +
         (tel ? '<a class="btn ln" href="tel:+' + tel + '" data-call="1">' + ICON.tel + 'Позвонить</a>' : '') +
-        (o.video ? '<a class="lnk" href="' + e(o.video) + '" target="_blank" rel="noopener">' + ICON.play + 'Смотреть видео-обзор</a><br>' : '') +
+        (vOk && P.length ? '<div class="vin">' + window.R7V.html(o.video, 'Видео-обзор') + '</div>' : '') + (o.video && !vOk ? '<a class="lnk" href="' + e(o.video) + '" target="_blank" rel="noopener">' + ICON.play + 'Смотреть видео-обзор</a><br>' : '') +
         '<a class="lnk" href="./#/a/' + o.id + '">Подробнее на сайте агентства →</a></div></div>';
       md.classList.add('on'); document.body.style.overflow = 'hidden';
       if (P.length) {
@@ -188,7 +188,7 @@
       }
       $('.mx', md).onclick = closeObj;
     }
-    function closeObj() { md.classList.remove('on'); md._go = null; document.body.style.overflow = ''; }
+    function closeObj() { md.classList.remove('on'); $$('iframe', md).forEach(function (f) { f.remove(); }); md._go = null; document.body.style.overflow = ''; }
     md.addEventListener('click', function (ev) { if (ev.target === md) closeObj(); });
     addEventListener('keydown', function (ev) { if (!md.classList.contains('on')) return; if (ev.key === 'Escape') closeObj(); if (md._go && ev.key === 'ArrowLeft') md._go(-1); if (md._go && ev.key === 'ArrowRight') md._go(1); });
 
