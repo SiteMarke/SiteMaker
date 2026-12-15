@@ -1021,7 +1021,7 @@ function shell() {
       <a class="hphone" href="${telHref(c.phone)}">${esc(c.phone)}<small>${esc(S.lang === 'kz' && c.hours_kz ? c.hours_kz : c.hours)}</small></a>
       <a class="ib" href="#/fav" data-nav="fav" aria-label="${t('nav_fav')}">${ic('heart')}<span class="cnt favcnt" hidden></span></a>
       <button class="ib" data-settings aria-label="${t('settings')}">${ic('gear')}</button>
-      <a class="btn pr" href="#/ipoteka">${t('cta_mort')}</a>
+      ${CFG.hide_mband ? `<a class="btn pr" href="#" data-pick>${t('pick_t')}</a>` : `<a class="btn pr" href="#/ipoteka">${t('cta_mort')}</a>`}
     </div></div>`;
   $('#tabbar').innerHTML = `<a href="#/" data-nav="home">${ic('home')}${t('tab_home')}</a><a href="#/search" data-nav="search">${ic('search')}${t('tab_search')}</a><a href="#/ipoteka" data-nav="mort">${ic('pct')}${t('tab_mort')}</a><a href="#/fav" data-nav="fav">${ic('heart')}<span class="cnt favcnt" hidden></span>${t('tab_fav')}</a><a href="#" data-more>${ic('more')}${t('tab_more')}</a>`;
   $('#ftr').innerHTML = `<div class="wrap"><div class="fgrid">
