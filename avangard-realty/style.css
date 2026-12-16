@@ -434,3 +434,23 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   .ico-btn,.burger{width:38px;height:38px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* --- заявки, проданные объекты (16.12) --- */
+.sf-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}
+.ob-cb{margin-top:16px}
+.ob-cb label{display:block;font-size:13.5px;color:var(--mut);margin-bottom:8px}
+.ob-cb div{display:flex;gap:8px}
+.ob-cb input{flex:1;min-width:0;height:48px;padding:0 14px;border:0;border-radius:var(--r);background:var(--fld);font:inherit;color:var(--tx)}
+.ob-cb input:focus{outline:2px solid var(--ol);outline-offset:0}
+.ob-cb .btn{height:48px;padding:0 20px}
+.ob-cb.ok div{display:none}
+.ob-cb.ok label{color:var(--ol);font-weight:500;margin:0}
+.sold{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 24px}
+.sd-img{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);background:var(--card)}
+.sd-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.75)}
+.sd-img .bdg{position:absolute;left:10px;top:10px;background:var(--ol);color:var(--bg)}
+.sd b{display:block;margin-top:12px;font-weight:500;font-size:15.5px}
+.sd small{display:block;margin-top:4px;font-size:14px;color:var(--mut)}
+.c-soc a{margin-right:14px}
+@media(max-width:1000px){.sold{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.sold{grid-template-columns:repeat(2,1fr);gap:24px 14px}.sf-row2{grid-template-columns:1fr}.ob-cb div{flex-direction:column}.sec-h.row .btn{width:100%}}

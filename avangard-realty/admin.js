@@ -19,6 +19,7 @@ const P = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>', phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
 };
 const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
@@ -35,7 +36,11 @@ async function api(path, opt = {}) {
   return d;
 }
 const photoURL = (k) => (!k ? '' : /^blob:|\//.test(k) ? k : API + '/p/' + k);
-const A = { cfg: null, objs: [], hits: [], today: '', tab: 'home', sub: 'contacts', days: 7, q: '', ft: '', fs: '' };
+const A = { cfg: null, objs: [], hits: [], leads: null, oh: null, today: '', tab: 'home', sub: 'contacts', days: 7, q: '', ft: '', fs: '', lf: '' };
+const isRent = (o) => (o.tags || []).includes('Аренда');
+// счётчики по объекту за выбранный период: { id: { obj, wa, call } }
+const ohMap = () => { const m = {}; ((A.oh || {})[A.days] || []).forEach((r) => { (m[r.o] = m[r.o] || { obj: 0, wa: 0, call: 0 })[r.k] = r.n; }); return m; };
+const newLeads = () => (A.leads || []).filter((x) => x.st === 'new').length;
 const TYPE = { flat: 'Квартира', 'new': 'Новостройка', house: 'Дом', com: 'Коммерция' }, STAT = { active: 'На сайте', hidden: 'Скрыт', sold: 'Продан' };
 const phs = (o) => (Array.isArray(o.photos) ? o.photos : o.photos && o.photos.dir ? Array.from({ length: o.photos.n || 0 }, (_, i) => ({ b: `img/${o.photos.dir}/${i + 1}.webp`, t: `img/${o.photos.dir}/${i + 1}-s.webp` })) : []);
 const otitle = (o) => [o.title || TYPE[o.type], o.area ? String(o.area).replace('.', ',') + ' м²' : '', o.floor ? o.floor + (o.floors ? '/' + o.floors : '') + ' эт.' : ''].filter(Boolean).join(' · ');
@@ -54,11 +59,15 @@ function loginView(msg) {
 }
 
 /* ---------------- каркас ---------------- */
-const TABS = [['home', 'chart', 'Обзор'], ['obj', 'list', 'Объекты'], ['site', 'globe', 'Сайт'], ['txt', 'text', 'Тексты'], ['set', 'gear', 'Настройки']];
+const TABS0 = [['home', 'chart', 'Обзор'], ['leads', 'inbox', 'Заявки'], ['obj', 'list', 'Объекты'], ['site', 'globe', 'Сайт'], ['txt', 'text', 'Тексты'], ['set', 'gear', 'Настройки']];
+let TABS = TABS0;
+const leadBadge = () => { const b = $('[data-tab="leads"] span'), n = newLeads(); if (b) b.innerHTML = 'Заявки' + (n ? ` <i class="nb">${n}</i>` : ''); };
 async function start() {
   root.innerHTML = `<div class="loading" style="margin:40px auto;max-width:600px"><div class="skel"></div></div>`;
   let d; try { d = await api('/admin/all'); } catch (e) { if (!TOKEN) return; root.innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
   A.hits = d.hits || []; A.today = d.today || '';
+  A.leads = Array.isArray(d.leads) ? d.leads : null; A.oh = d.oh && d.oh[7] ? d.oh : null;
+  TABS = TABS0.filter((t) => t[0] !== 'leads' || A.leads);
   const first = !d.cfg || !d.objs;
   A.cfg = { ...clone(DEF.cfg), ...(d.cfg || {}) }; if (!A.cfg.t) A.cfg.t = {}; adsFromT(A.cfg);
   A.objs = d.objs || DEF.objs.map((o) => ({ status: 'active', ...o }));
@@ -69,12 +78,12 @@ async function start() {
     <main class="wrap" id="main" style="padding-top:6px;padding-bottom:110px"></main>`;
   $('#lo').addEventListener('click', () => logout());
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { A.tab = b.dataset.tab; tab(); }));
-  tab();
+  leadBadge(); tab();
 }
 function tab() {
   $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === A.tab));
   scrollTo(0, 0);
-  ({ home: homeTab, obj: objTab, site: siteTab, txt: txtTab, set: setTab })[A.tab]();
+  ({ home: homeTab, leads: leadsTab, obj: objTab, site: siteTab, txt: txtTab, set: setTab })[A.tab]();
 }
 const adLink = (v) => { let u = String(v || '').trim().slice(0, 300); if (!u) return ''; if (/^@?[\w.]{2,40}$/.test(u) && u.indexOf('.') < 0) u = 'https://instagram.com/' + u.replace(/^@/, ''); else if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.indexOf('.') > 0 ? x.href.slice(0, 300) : ''; } catch (e) { return ''; } };
 const adsToT = (c) => { c.t = c.t || {}; Object.keys(c.t).forEach((k) => { if (/^ad\d+$/.test(k)) delete c.t[k]; }); c.ads = (c.ads || []).filter((x) => x && String(x.title || '').trim()).slice(0, 30).map((x, i) => ({ id: x.id || 'a' + Date.now().toString(36) + i, tag: String(x.tag || '').trim().slice(0, 40), title: String(x.title).trim().slice(0, 100), text: String(x.text || '').trim().slice(0, 600), phone: String(x.phone || '').trim().slice(0, 30), url: adLink(x.url), photo: /^[0-9a-f-]{36}\.jpg$/.test(x.photo || '') ? x.photo : '' })); c.ads.forEach((x, i) => { c.t['ad' + i] = JSON.stringify(x); }); };
@@ -98,11 +107,49 @@ function homeTab() {
   $('#main').innerHTML = `<div class="hello"><div><b>Здравствуйте!</b><span>Здесь вы управляете сайтом агентства: объекты и фото, цены, контакты, команда, отзывы и все тексты.</span></div>
     <div class="qa"><button class="btn y" id="hAdd">${ic('plus')}Добавить объект</button><a class="btn gl2" href="./" target="_blank">${ic('ext')}Открыть сайт</a></div></div>
     <div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((n) => `<button data-d="${n}" class="${n === days ? 'on' : ''}">${n} дней</button>`).join('')}</div></div>
-    <div class="stt">${[[act, 'объектов на сайте'], [nop, 'без фото'], [nf(sum('visit')), 'посещений за ' + days + ' дн.'], [sum('wa') + sum('call'), 'WhatsApp и звонков за ' + days + ' дн.']].map((k) => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+    <div class="stt">${[[act, 'объектов на сайте'], A.leads ? [newLeads(), 'новых заявок', 'leads'] : [nop, 'без фото'], [nf(sum('visit')), 'посещений за ' + days + ' дн.'], [sum('wa') + sum('call'), 'WhatsApp и звонков за ' + days + ' дн.']].map((k) => `<div${k[2] ? ` data-go="${k[2]}" style="cursor:pointer"` : ''}><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     <div class="charts">${barChart('Посещения сайта', 'по дням, ' + days + ' дн.', rows, ['visit'], 'c-a')}${barChart('Нажатия WhatsApp и «Позвонить»', 'клиенты, которые написали или позвонили', rows, ['wa', 'call'], 'c-b')}</div>
-    <div class="sec2" style="margin-top:16px"><h3>Объекты и партнёры</h3><p class="hint">За ${days} дн. карточки объектов открыли <b>${nf(sum('obj'))}</b> раз, на кнопки партнёров нажали <b>${nf(sum('ad'))}</b> раз.</p></div>`;
+    <div class="sec2" style="margin-top:16px"><h3>Объекты и партнёры</h3><p class="hint">За ${days} дн. карточки объектов открыли <b>${nf(sum('obj'))}</b> раз, на кнопки партнёров нажали <b>${nf(sum('ad'))}</b> раз.</p>${topObjs()}</div>`;
+  $$('[data-go]').forEach((el) => el.addEventListener('click', () => { A.tab = el.dataset.go; tab(); }));
   $('#hAdd').addEventListener('click', () => { A.tab = 'obj'; tab(); editor(null); });
   $$('.per [data-d]').forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.d; homeTab(); }));
+}
+
+function topObjs() {
+  if (!A.oh) return '';
+  const m = ohMap(), l = A.objs.filter((o) => m[o.id] && (m[o.id].obj || m[o.id].wa || m[o.id].call)).sort((a, b) => m[b.id].obj - m[a.id].obj || (m[b.id].wa + m[b.id].call) - (m[a.id].wa + m[a.id].call)).slice(0, 7);
+  if (!l.length) return `<p class="hint" style="margin-top:8px">Статистика по каждому объекту появится здесь, когда посетители начнут открывать карточки.</p>`;
+  return `<h3 style="margin-top:16px">Самые просматриваемые за ${A.days} дн.</h3><div class="ol" style="margin-top:10px">${l.map((o) => { const ph = phs(o)[0], s = m[o.id]; return `<div class="oi sm"><div class="th">${ph ? `<img src="${esc(photoURL(ph.t || ph.b))}" loading="lazy" alt="">` : ic('house')}</div><div><div class="t">${esc(otitle(o))}</div><div class="s">${esc(o.addr || '')}</div></div><div class="oh"><span title="Открыли карточку">${ic('eye')}${nf(s.obj)}</span><span title="Нажали WhatsApp">WhatsApp ${s.wa}</span><span title="Нажали «Позвонить»">${ic('phone')}${s.call}</span></div></div>`; }).join('')}</div>`;
+}
+
+/* ---------------- заявки ---------------- */
+const LK = { pick: 'Подбор жилья', sell: 'Продажа — оценка', view: 'Объект — перезвонить', call: 'Звонок', mort: 'Ипотека' }, LSTAT = { new: 'Новая', work: 'В работе', done: 'Закрыта' }, LCLS = { new: 'pending', work: 'active', done: 'hidden' };
+const waNum = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 10) d = '7' + d; return d.replace(/^8(\d{10})$/, '7$1'); };
+const fmtTs = (ts) => { try { return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+function leadsTab() {
+  const L = A.leads || [], cnt = (s) => L.filter((x) => x.st === s).length, l = L.filter((x) => !A.lf || x.st === A.lf);
+  $('#main').innerHTML = `<div class="stt" style="margin-top:18px">${[[cnt('new'), 'новых'], [cnt('work'), 'в работе'], [cnt('done'), 'закрыто'], [L.length, 'всего заявок']].map((k) => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+    <div class="per"><span>Показать:</span><div class="seg">${[['', 'Все'], ['new', 'Новые'], ['work', 'В работе'], ['done', 'Закрытые']].map(([k, t]) => `<button data-lf="${k}" class="${A.lf === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div id="ll">${l.length ? l.map((x) => { const o = x.obj && A.objs.find((y) => y.id === x.obj), w = waNum(x.phone); return `<div class="ld" data-id="${x.id}">
+      <div class="ld-h"><span class="st ${LCLS[x.st] || 'hidden'}">${LSTAT[x.st] || ''}</span><b>${esc(LK[x.kind] || 'Заявка')}</b><time>${esc(fmtTs(x.ts))}</time></div>
+      <div class="ld-c"><span>${esc(x.name || 'Имя не указано')}</span><a href="tel:+${esc(w)}">${esc(x.phone)}</a></div>
+      ${x.msg ? `<p class="ld-m">${esc(x.msg)}</p>` : ''}${o ? `<a class="ld-o" href="./#/o/${esc(o.id)}" target="_blank">${ic('house')}${esc(otitle(o))}${o.addr ? ' · ' + esc(o.addr) : ''}</a>` : ''}
+      <textarea class="inp" rows="1" data-note placeholder="Заметка: о чём договорились, когда перезвонить">${esc(x.note || '')}</textarea>
+      <div class="ld-a"><a class="btn sm pr" href="tel:+${esc(w)}">${ic('phone')}Позвонить</a><a class="btn sm gh" href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>
+        ${x.st !== 'work' ? `<button class="btn sm gh" data-st="work">В работу</button>` : ''}${x.st !== 'done' ? `<button class="btn sm gh" data-st="done">${ic('check')}Закрыть</button>` : ''}${x.st !== 'new' ? `<button class="btn sm gh" data-st="new">Вернуть в новые</button>` : ''}
+        <span style="flex:1"></span><button class="btn sm gh" data-del title="Удалить">${ic('trash')}</button></div></div>`; }).join('')
+      : `<div class="empty"><b>${L.length ? 'В этом списке пусто' : 'Заявок пока нет'}</b>Сюда попадают заявки с сайта: подбор жилья, оценка для продажи и «перезвоните мне» из карточки объекта.</div>`}</div>`;
+  $$('[data-lf]').forEach((b) => b.addEventListener('click', () => { A.lf = b.dataset.lf; leadsTab(); }));
+  const put = async (x, msg) => { await api('/admin/lead', { method: 'PUT', json: { id: x.id, st: x.st, note: x.note || '' } }); if (msg) toast(msg); leadBadge(); };
+  $('#ll').addEventListener('click', async (e) => {
+    const c = e.target.closest('.ld'); if (!c) return; const x = L.find((y) => String(y.id) === c.dataset.id); if (!x) return;
+    const sb = e.target.closest('[data-st]'), db = e.target.closest('[data-del]');
+    try {
+      if (sb) { const was = x.st; x.st = sb.dataset.st; x.note = $('[data-note]', c).value.trim(); try { await put(x, 'Статус: ' + LSTAT[x.st].toLowerCase()); } catch (er) { x.st = was; throw er; } leadsTab(); }
+      if (db) { if (!confirm('Удалить заявку от ' + (x.name || x.phone) + '? Это нельзя отменить.')) return; await api('/admin/lead?id=' + x.id, { method: 'DELETE' }); A.leads.splice(A.leads.indexOf(x), 1); toast('Заявка удалена'); leadBadge(); leadsTab(); }
+    } catch (er) { toast(er.message); }
+  });
+  $('#ll').addEventListener('change', async (e) => { if (!e.target.matches('[data-note]')) return; const c = e.target.closest('.ld'), x = L.find((y) => String(y.id) === c.dataset.id); if (!x) return; x.note = e.target.value.trim(); try { await put(x, 'Заметка сохранена'); } catch (er) { toast(er.message); } });
 }
 
 /* ---------------- объекты ---------------- */
@@ -112,15 +159,18 @@ function objTab() {
     <div class="tools"><input class="inp" id="q" placeholder="Поиск: адрес, ЖК, цена…" value="${esc(A.q)}">
       <select class="inp" id="fs"><option value="">Все статусы</option>${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${A.fs === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <select class="inp" id="ft"><option value="">Все типы</option>${Object.entries(TYPE).map(([k, v]) => `<option value="${k}" ${A.ft === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <button class="btn pr" id="add">${ic('plus')}Добавить объект</button></div><div class="ol" id="ol"></div>`;
+      <button class="btn pr" id="add">${ic('plus')}Добавить объект</button></div>
+    <div class="per" style="margin:10px 0 12px">${A.oh ? `<span>Просмотры за:</span><div class="seg">${[7, 30, 90].map((n) => `<button data-d="${n}" class="${n === A.days ? 'on' : ''}">${n} дней</button>`).join('')}</div>` : ''}<span class="ordh">Порядок на сайте — как в этом списке, отмеченные ⭐ идут первыми. Стрелки ${ic('up')}${ic('down')} двигают объект.</span></div><div class="ol" id="ol"></div>`;
+  $$('.per [data-d]').forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.d; objTab(); }));
   const draw = () => {
-    const q = A.q.toLowerCase();
+    const q = A.q.toLowerCase(), m = ohMap(), free = !q && !A.fs && !A.ft;
     const l = A.objs.filter((o) => (!A.fs || o.status === A.fs) && (!A.ft || o.type === A.ft) && (!q || (otitle(o) + ' ' + (o.jk || '') + ' ' + (o.addr || '') + ' ' + o.price).toLowerCase().includes(q)));
     $('#ol').innerHTML = l.length ? l.map((o) => { const ph = phs(o)[0]; return `<div class="oi" data-id="${esc(o.id)}"><div class="th">${ph ? `<img src="${esc(photoURL(ph.t || ph.b))}" loading="lazy" alt="">` : ic('house')}${phs(o).length ? `<span>${phs(o).length}</span>` : ''}</div>
       <div><b>${o.price ? nf(o.price) + ' ₸' : 'Цена по запросу'}</b><div class="t"><span class="st ${o.status === 'active' ? 'active' : o.status === 'sold' ? 'sold' : 'hidden'}">${STAT[o.status] || ''}</span>${esc(otitle(o))}</div>
-      <div class="s">${esc(TYPE[o.type])}${o.jk ? ' · ' + esc(o.jk) : ''}${o.addr ? ' · ' + esc(o.addr) : ''}${o.top ? ' · ⭐ в топе' : ''}${o.video ? ' · видео' : ''}</div></div>
+      <div class="s">${isRent(o) ? 'Аренда · ' : ''}${esc(TYPE[o.type])}${o.jk ? ' · ' + esc(o.jk) : ''}${o.addr ? ' · ' + esc(o.addr) : ''}${o.top ? ' · ⭐ в топе' : ''}${o.video ? ' · видео' : ''}</div>
+      ${A.oh ? `<div class="oh"><span title="Открыли карточку">${ic('eye')}${nf((m[o.id] || {}).obj || 0)}</span><span title="Нажали WhatsApp">WhatsApp ${(m[o.id] || {}).wa || 0}</span><span title="Нажали «Позвонить»">${ic('phone')}${(m[o.id] || {}).call || 0}</span></div>` : ''}</div>
       <div class="acts"><button class="btn sm pr" data-a="edit">${ic('edit')}Изменить</button>${o.status === 'hidden' ? `<button class="btn sm gh" data-a="show">${ic('eye')}Показать</button>` : `<button class="btn sm gh" data-a="hide">${ic('eyeoff')}Скрыть</button>`}
-        ${o.status !== 'sold' ? `<button class="btn sm gh" data-a="sold">${ic('check')}Продано</button>` : ''}<button class="btn sm gh" data-a="copy" title="Копия">${ic('copy')}</button><a class="btn sm gh" href="./#/o/${esc(o.id)}" target="_blank" title="Открыть на сайте">${ic('ext')}</a><button class="btn sm gh" data-a="del" title="Удалить">${ic('trash')}</button></div></div>`; }).join('') : `<div class="empty"><b>Объектов нет</b>Нажмите «Добавить объект».</div>`;
+        ${o.status !== 'sold' ? `<button class="btn sm gh" data-a="sold">${ic('check')}Продано</button>` : ''}${free ? `<button class="btn sm gh" data-a="up" title="Выше">${ic('up')}</button><button class="btn sm gh" data-a="down" title="Ниже">${ic('down')}</button>` : ''}<button class="btn sm gh" data-a="copy" title="Копия">${ic('copy')}</button><a class="btn sm gh" href="./#/o/${esc(o.id)}" target="_blank" title="Открыть на сайте">${ic('ext')}</a><button class="btn sm gh" data-a="del" title="Удалить">${ic('trash')}</button></div></div>`; }).join('') : `<div class="empty"><b>Объектов нет</b>Нажмите «Добавить объект».</div>`;
   };
   draw();
   $('#q').addEventListener('input', (e) => { A.q = e.target.value; draw(); });
@@ -132,6 +182,7 @@ function objTab() {
     if (a === 'edit') return editor(o);
     if (a === 'copy') return editor({ ...clone(o), id: '', photos: [], title: o.title }, true);
     try {
+      if (a === 'up' || a === 'down') { const j = i + (a === 'up' ? -1 : 1); if (j < 0 || j >= A.objs.length) return; const prev = A.objs.slice(); [A.objs[i], A.objs[j]] = [A.objs[j], A.objs[i]]; try { await saveObjs('Порядок сохранён'); } catch (er) { A.objs = prev; throw er; } draw(); return; }
       if (a === 'del') { if (!confirm('Удалить объект «' + otitle(o) + '» вместе с фото? Это нельзя отменить.')) return; A.objs.splice(i, 1); await saveObjs('Удалено'); }
       else { o.status = { hide: 'hidden', show: 'active', sold: 'sold' }[a]; await saveObjs(a === 'sold' ? 'Отмечено как продано — снято с сайта' : a === 'hide' ? 'Скрыто с сайта' : 'Показано на сайте'); }
       objTab();
@@ -155,7 +206,8 @@ function editor(o, isCopy) {
     <div class="sec2"><h3>Основное</h3><div class="g g2 m1">
       <div class="fl"><label>Тип</label><select class="inp" name="type">${Object.entries(TYPE).map(([k, l]) => `<option value="${k}" ${o.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="fl"><label>Статус</label><select class="inp" name="status">${Object.entries(STAT).map(([k, l]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      ${fl('Название *', 'title', '2-комнатная квартира')}${fl('Цена, ₸ (пусто — «по запросу»)', 'price', '35000000', 'inputmode="numeric"')}
+      <div class="fl"><label>Сделка</label><select class="inp" name="deal"><option value="sale">Продажа</option><option value="rent" ${isRent(o) ? 'selected' : ''}>Аренда — цена за месяц</option></select></div>
+      ${fl('Название *', 'title', '2-комнатная квартира')}${fl('Цена, ₸ (аренда — за месяц; пусто — «по запросу»)', 'price', '35000000', 'inputmode="numeric"')}
       ${fl('Комнат', 'rooms', '2', 'inputmode="numeric"')}${fl('ЖК', 'jk', 'ЖК «Столичный»')}
       ${fl('Адрес', 'addr', 'ул. Сатпаева, 136')}<div class="fl"><label>Специалист</label><select class="inp" name="agent">${A.cfg.team.map((t) => `<option value="${esc(t.id)}" ${o.agent === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
     </div></div>
@@ -166,7 +218,7 @@ function editor(o, isCopy) {
       <div class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><b>Фото объекта без надписей</b><span>Можно выбрать сразу несколько. Сжимаются сами.</span><button type="button" class="btn pr" id="pick">${ic('plus')}Выбрать фото</button></div>
       <div class="phs" id="phs"></div></div>
     <div class="sec2"><h3>Описание</h3><div class="g" style="grid-template-columns:1fr">
-      <div class="fl"><label>Короткие метки на карточке — через запятую</label><input class="inp" name="tags" value="${esc((o.tags || []).join(', '))}" placeholder="С ремонтом, Вид на Иртыш"></div>
+      <div class="fl"><label>Короткие метки на карточке — через запятую</label><input class="inp" name="tags" value="${esc((o.tags || []).filter((t) => t !== 'Аренда').join(', '))}" placeholder="С ремонтом, Вид на Иртыш"></div>
       <div class="fl"><label>Преимущества — каждое с новой строки</label><textarea class="inp" name="feat" rows="6" placeholder="Современный ремонт&#10;Мебель и техника остаются">${esc((o.feat || []).join('\n'))}</textarea></div>
       <div class="fl"><label>Описание объекта</label><textarea class="inp" name="text" rows="5" placeholder="Расскажите об объекте своими словами">${v('text')}</textarea></div></div></div>
   </form><div class="ebar"><button class="btn gh" data-close>Отмена</button><button class="btn pr" id="save">${ic('check')}Сохранить</button></div>`;
@@ -197,7 +249,7 @@ function editor(o, isCopy) {
     const num = (k) => Number(String(F[k].value).replace(',', '.').replace(/[^\d.]/g, '')) || 0, vid = (F.video.value.match(/(?:reels?|p)\/([A-Za-z0-9_-]+)/) || [])[1] || F.video.value.trim().replace(/[^A-Za-z0-9_-]/g, '');
     const b = { id: isNew ? 'o' + Date.now().toString(36) : o.id, type: F.type.value, status: F.status.value, title: F.title.value.trim(), price: num('price'), rooms: num('rooms'), jk: F.jk.value.trim(), addr: F.addr.value.trim(), agent: F.agent.value,
       area: num('area'), kitchen: num('kitchen'), floor: F.floor.value.trim(), floors: num('floors'), year: num('year'), wall: F.wall.value.trim(), land: num('land'), video: vid, top: F.top.checked,
-      tags: F.tags.value.split(',').map((s) => s.trim()).filter(Boolean), feat: F.feat.value.split('\n').map((s) => s.trim()).filter(Boolean), text: F.text.value.trim(), photos: photos.map((p) => ({ b: p.b, t: p.t })) };
+      tags: (F.deal.value === 'rent' ? ['Аренда'] : []).concat(F.tags.value.split(',').map((s) => s.trim()).filter((s) => s && s !== 'Аренда')).slice(0, 8), feat: F.feat.value.split('\n').map((s) => s.trim()).filter(Boolean), text: F.text.value.trim(), photos: photos.map((p) => ({ b: p.b, t: p.t })) };
     const btn = $('#save', d); btn.disabled = true;
     const prev = clone(A.objs);
     try { if (isNew) A.objs.unshift(b); else A.objs[A.objs.findIndex((x) => x.id === o.id)] = b; await saveObjs(); close(true); objTab(); } catch (er) { A.objs = prev; toast(er.message); btn.disabled = false; }
@@ -205,8 +257,37 @@ function editor(o, isCopy) {
 }
 
 /* ---------------- сайт: контакты, команда, отзывы, услуги, вопросы ---------------- */
-const SUBS = [['contacts', 'Контакты'], ['team', 'Команда'], ['reviews', 'Отзывы'], ['sv', 'Услуги'], ['faq', 'Вопросы'], ['ads', 'Партнёры']];
+const SUBS = [['contacts', 'Контакты'], ['team', 'Команда'], ['reviews', 'Отзывы'], ['sv', 'Услуги'], ['faq', 'Вопросы'], ['ads', 'Партнёры'], ['opts', 'Настройки сайта']];
+const SECT = [['pick', 'Подбор жилья'], ['sell', 'Продажа'], ['services', 'Услуги'], ['check', 'Мысли риэлтора'], ['mortgage', 'Ипотека'], ['team', 'Команда'], ['reviews', 'Отзывы'], ['sold', 'Проданные объекты'], ['faq', 'Вопросы']];
+function optsTab() {
+  const t = A.cfg.t = A.cfg.t || {}, hid = String(t.x_hide || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const f = (l, k, ph, extra) => `<div class="fl"><label>${l}</label><input class="inp" data-x="${k}" value="${esc(t[k] || '')}" placeholder="${esc(ph || '')}" ${extra || ''}></div>`;
+  $('#main').innerHTML = `<div class="subt">${SUBS.map(([s, l]) => `<button data-s="${s}" class="${s === 'opts' ? 'on' : ''}">${l}</button>`).join('')}</div><p class="hint">Ипотечный калькулятор, заголовок для Google, соцсети и какие разделы показывать на сайте.</p>
+    <div class="sec2"><h3>Ипотечный калькулятор</h3><p class="hint">С этими значениями калькулятор открывается, и по ним считается подсказка «В ипотеку — примерно…» у каждого объекта. Пустое поле — значение по умолчанию.</p>
+      <div class="g g2 m1">${f('Ставка, % годовых', 'x_rate', '16', 'inputmode="decimal"')}${f('Первоначальный взнос, %', 'x_down', '20', 'inputmode="numeric"')}${f('Срок, лет', 'x_years', '15', 'inputmode="numeric"')}</div></div>
+    <div class="sec2"><h3>Поиск в Google</h3><p class="hint">Заголовок и описание, которые поисковик показывает в результатах. Пустое поле — как сейчас.</p>
+      <div class="g" style="grid-template-columns:1fr">${f('Заголовок сайта', 'x_seo_t', 'Avangard Realty — недвижимость в Павлодаре: купить, продать, ипотека', 'maxlength="110"')}
+      <div class="fl"><label>Описание сайта</label><textarea class="inp" data-x="x_seo_d" rows="3" maxlength="300" placeholder="Агентство недвижимости Avangard Realty в Павлодаре: квартиры, новостройки, дома и коммерция…">${esc(t.x_seo_d || '')}</textarea></div></div></div>
+    <div class="sec2"><h3>Соцсети</h3><p class="hint">Ссылки появятся в блоке «Контакты». Instagram задаётся во вкладке «Контакты».</p>
+      <div class="g g2 m1">${f('TikTok', 'x_tt', 'tiktok.com/@…')}${f('YouTube', 'x_yt', 'youtube.com/@…')}${f('Telegram', 'x_tg', 't.me/…')}${f('Facebook', 'x_fb', 'facebook.com/…')}</div></div>
+    <div class="sec2"><h3>Разделы сайта</h3><p class="hint">Снимите галочку — раздел и его пункт в меню исчезнут с сайта. Каталог объектов и контакты показываются всегда. «Проданные объекты» видны, когда есть объекты со статусом «Продан».</p>
+      <div class="flags">${SECT.map(([k, l]) => `<label><input type="checkbox" data-sec="${k}" ${(k === 'sold' ? t.x_sold !== '0' : !hid.includes(k)) ? 'checked' : ''}> ${l}</label>`).join('')}</div></div>
+    <div class="bar2"><button class="btn pr lg" id="osv">${ic('check')}Сохранить</button></div>`;
+  $$('.subt [data-s]').forEach((b) => b.addEventListener('click', () => { A.sub = b.dataset.s; siteTab(); }));
+  $('#osv').addEventListener('click', async (e) => {
+    const val = (k) => ($(`[data-x="${k}"]`) || {}).value.trim(), num = (k, lo, hi, name) => { const s = val(k); if (!s) return ''; const n = parseFloat(s.replace(',', '.')); if (!isFinite(n) || n < lo || n > hi) throw new Error(`${name}: укажите число от ${lo} до ${hi}`); return String(n); };
+    const t = A.cfg.t = A.cfg.t || {}, prev = clone(t);
+    try {
+      const nx = { x_rate: num('x_rate', 1, 40, 'Ставка'), x_down: num('x_down', 0, 90, 'Первоначальный взнос'), x_years: num('x_years', 1, 30, 'Срок'), x_seo_t: val('x_seo_t'), x_seo_d: val('x_seo_d') };
+      for (const k of ['x_tt', 'x_yt', 'x_tg', 'x_fb']) { const s = val(k); nx[k] = s ? adLink(s) : ''; if (s && !nx[k]) throw new Error('Проверьте ссылку: ' + s); }
+      nx.x_hide = $$('[data-sec]').filter((c) => c.dataset.sec !== 'sold' && !c.checked).map((c) => c.dataset.sec).join(','); nx.x_sold = $('[data-sec="sold"]').checked ? '' : '0';
+      Object.keys(nx).forEach((k) => { if (nx[k]) t[k] = nx[k]; else delete t[k]; });
+      e.target.disabled = true; await saveCfg(); optsTab();
+    } catch (er) { A.cfg.t = prev; toast(er.message); e.target.disabled = false; }
+  });
+}
 function siteTab() {
+  if (A.sub === 'opts') return optsTab();
   const c = A.cfg, inp = (l, k, ph) => `<div class="fl"><label>${l}</label><input class="inp" data-k="${k}" value="${esc(c[k] == null ? '' : c[k])}" placeholder="${esc(ph || '')}"></div>`;
   const rows = { team: (t) => `<div class="g g2 m1"><input class="inp" data-f="name" value="${esc(t.name || '')}" placeholder="Имя и фамилия"><input class="inp" data-f="role" value="${esc(t.role || '')}" placeholder="Должность"><input class="inp" data-f="phone" value="${esc(t.phone || '')}" placeholder="+7 7__ ___ __ __"></div><textarea class="inp" data-f="note" rows="2" placeholder="Чем занимается — одна-две фразы">${esc(t.note || '')}</textarea>`,
     reviews: (r) => `<input class="inp" data-f="name" value="${esc(r.name || '')}" placeholder="Имя клиента"><textarea class="inp" data-f="text" rows="3" placeholder="Текст отзыва">${esc(r.text || '')}</textarea>`,
@@ -239,7 +320,7 @@ function siteTab() {
 }
 
 /* ---------------- тексты сайта ---------------- */
-const SECN = { hero: 'Первый экран', objects: 'Каталог', pick: 'Подбор жилья', sell: 'Продажа', services: 'Услуги', check: 'Блок «Мысли риэлтора»', mortgage: 'Ипотека', team: 'Команда', reviews: 'Отзывы', faq: 'Вопросы', contacts: 'Контакты', partners: 'Партнёры' };
+const SECN = { hero: 'Первый экран', objects: 'Каталог', pick: 'Подбор жилья', sell: 'Продажа', services: 'Услуги', check: 'Блок «Мысли риэлтора»', mortgage: 'Ипотека', team: 'Команда', reviews: 'Отзывы', faq: 'Вопросы', contacts: 'Контакты', partners: 'Партнёры', sold: 'Проданные объекты' };
 let TXT = null;
 async function txtTab() {
   $('#main').innerHTML = `<div class="loading" style="margin-top:20px"><div class="skel"></div></div>`;
@@ -251,6 +332,7 @@ async function txtTab() {
     <div class="bar2"><button class="btn pr lg" id="tsv">${ic('check')}Сохранить тексты</button></div>`;
   $('#tsv').addEventListener('click', async (e) => {
     const o = {}; $$('textarea[data-t]').forEach((el) => { const x = TXT.find((y) => y.k === el.dataset.t), val = el.value.trim(); if (val && x && val !== x.d) o[x.k] = val; });
+    Object.keys(A.cfg.t || {}).forEach((k) => { if (!TXT.some((y) => y.k === k)) o[k] = A.cfg.t[k]; });
     A.cfg.t = o; e.target.disabled = true; try { await saveCfg('Тексты сохранены — уже на сайте'); txtTab(); } catch (er) { toast(er.message); e.target.disabled = false; }
   });
 }

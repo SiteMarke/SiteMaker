@@ -1,7 +1,7 @@
 /* Avangard Realty — каталог, карточка объекта, формы в WhatsApp, ипотечный калькулятор, избранное, настройки */
 (function () {
   'use strict';
-  var A = window.AV, O = (window.OBJ || []).filter(function (o) { return !o.status || o.status === 'active'; }), ADDR0 = 'Павлодар, ул. Академика Сатпаева, 136, каб. 320, 3 этаж';
+  var A = window.AV, ALL = window.OBJ || [], O = ALL.filter(function (o) { return !o.status || o.status === 'active'; }), SOLD = ALL.filter(function (o) { return o.status === 'sold'; }), ADDR0 = 'Павлодар, ул. Академика Сатпаева, 136, каб. 320, 3 этаж';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -21,6 +21,12 @@
 
   /* ---------- тексты и контакты из админки ---------- */
   var T = A.t || {};
+  var XN = function (k, d, lo, hi) { var v = parseFloat(String(T[k] || '').replace(',', '.')); return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  var M_RATE = XN('x_rate', 16, 1, 40), M_DOWN = XN('x_down', 20, 0, 90), M_YEARS = XN('x_years', 15, 1, 30);
+  var DOC_T = T.x_seo_t || document.title;
+  if (T.x_seo_t) document.title = DOC_T;
+  if (T.x_seo_d) { var md = $('meta[name="description"]'); if (md) md.setAttribute('content', T.x_seo_d); }
+  String(T.x_hide || '').split(',').forEach(function (id) { id = id.trim(); if (!/^[a-z]{2,12}$/.test(id) || id === 'objects' || id === 'contacts') return; var sc = document.getElementById(id); if (sc && sc.tagName === 'SECTION') { sc.hidden = true; sc.setAttribute('data-off', '1'); $$('a[href="#' + id + '"]').forEach(function (a) { a.hidden = true; a.style.display = 'none'; }); } });
   $$('[data-t]').forEach(function (el) { var v = T[el.getAttribute('data-t')]; if (v) el.textContent = v; });
   $$('a[href^="tel:"]').forEach(function (x) { x.href = tel(A.phone); });
   (function () {
@@ -31,9 +37,12 @@
     if (ig && A.insta) { ig.href = 'https://instagram.com/' + A.insta; ig.textContent = '@' + A.insta; }
     if (mp && A.address && A.address !== ADDR0) mp.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(A.address) + '&z=16&output=embed';
   })();
-  var HIT = function (k) { try { if (window.AV_API && navigator.sendBeacon) navigator.sendBeacon(window.AV_API + '/hit', JSON.stringify({ k: k })); } catch (e) {} };
+  var HIT = function (k, o) { try { if (window.AV_API && navigator.sendBeacon) navigator.sendBeacon(window.AV_API + '/hit', JSON.stringify(o ? { k: k, o: o } : { k: k })); } catch (e) {} };
+  // заявка в админку: true — сохранена на сервере, false — сервер недоступен (тогда остаётся WhatsApp)
+  var LEAD = function (d) { if (!window.AV_API || !window.fetch) return Promise.resolve(false); return fetch(window.AV_API + '/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), keepalive: true }).then(function (r) { return r.ok; }).catch(function () { return false; }); };
+  var phoneOk = function (inp) { var n = String(inp.value).replace(/\D/g, '').length; if (n >= 10 && n <= 15) return true; inp.focus(); toast('Укажите номер телефона полностью'); return false; };
   try { if (!sessionStorage.getItem('av_v')) { sessionStorage.setItem('av_v', '1'); HIT('visit'); } } catch (e) {}
-  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('a[href]'); if (!x) return; if (x.closest('.ad')) HIT('ad'); else if (x.href.indexOf('wa.me/') > -1) HIT('wa'); else if (x.href.indexOf('tel:') === 0) HIT('call'); }, true);
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('a[href]'); if (!x) return; var oid = cur && x.closest('#objModal') ? cur.id : ''; if (x.closest('.ad')) HIT('ad'); else if (x.href.indexOf('wa.me/') > -1) HIT('wa', oid); else if (x.href.indexOf('tel:') === 0) HIT('call', oid); }, true);
 
   /* ---------- общие ссылки ---------- */
   $$('[data-wa]').forEach(function (a) { a.href = wa(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; });
@@ -160,10 +169,11 @@
 
   /* ---------- карточка объекта ---------- */
   var cur = null, gi = 0, lastY = 0;
-  function payment(p) { var loan = p * 0.8, r = 0.16 / 12, n = 15 * 12; return loan * r / (1 - Math.pow(1 + r, -n)); }
+  function payment(p) { var loan = p * (1 - M_DOWN / 100), r = M_RATE / 1200, n = M_YEARS * 12; return loan * r / (1 - Math.pow(1 + r, -n)); }
+  var yrs = function (t) { return t + ' ' + (t % 10 === 1 && t !== 11 ? 'год' : (t % 10 > 1 && t % 10 < 5 && (t < 10 || t > 20) ? 'года' : 'лет')); };
   function openObj(id) {
     var o = O.filter(function (x) { return x.id === id; })[0]; if (!o) return;
-    HIT('obj');
+    HIT('obj', o.id);
     cur = o; gi = 0;
     var ph = pics(o), ag = agent(o.agent), sp = [];
     var add = function (k, v) { if (v) sp.push('<div><span>' + k + '</span><b>' + v + '</b></div>'); };
@@ -186,20 +196,31 @@
       '<div class="specs">' + sp.join('') + '</div>' +
       (o.text ? '<p class="ob-txt">' + esc(o.text) + '</p>' : '') +
       '<ul class="feat">' + (o.feat || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-      (o.price && o.type !== 'com' && !rent ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос 20%, 15 лет, 16%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:600">посчитать свой вариант</a></div>' : '') +
+      (o.price && o.type !== 'com' && !rent ? '<div class="ob-mort">В ипотеку — примерно <b>' + nf(payment(o.price)) + ' ₸/мес</b> <span class="muted">(взнос ' + M_DOWN + '%, ' + yrs(M_YEARS) + ', ' + String(M_RATE).replace('.', ',') + '%)</span> · <a href="#mortgage" data-mort="' + o.price + '" style="color:var(--ac);font-weight:600">посчитать свой вариант</a></div>' : '') +
       '<div class="ob-btns"><a class="btn btn-g w2" target="_blank" rel="noopener" href="' + wa(msg) + '"><svg><use href="#i-wa"/></svg>Записаться на просмотр</a>' +
       '<a class="btn btn-o" href="' + tel(ag.phone) + '"><svg><use href="#i-ph"/></svg>Позвонить</a>' +
-      (o.video ? '<a class="btn btn-o" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Видео-обзор</a>' : '<a class="btn btn-o" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Пришлите, пожалуйста, фото и подробности: ' + o.title + ', ' + o.addr) + '">Запросить фото</a>') + '</div>' +
+      (o.video ? '<a class="btn btn-o" target="_blank" rel="noopener" href="https://www.instagram.com/reel/' + o.video + '/"><svg><use href="#i-play"/></svg>Видео-обзор</a>' : ph.length ? '' : '<a class="btn btn-o" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Пришлите, пожалуйста, фото и подробности: ' + o.title + ', ' + o.addr) + '">Запросить фото</a>') + '</div>' +
+      '<form class="ob-cb" id="obCb"><label>Или оставьте номер — перезвоним по этому объекту</label><div><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" aria-label="Ваш телефон"><button class="btn btn-o" type="submit">Жду звонка</button></div></form>' +
       '<div class="ob-ag"><i>' + ag.name[0] + '</i><div><b>' + esc(ag.name) + '</b><small>' + esc(ag.role) + ' · Avangard Realty</small></div></div>' +
       '<div class="ob-sm"><button data-fav="' + o.id + '" class="' + (favs.indexOf(o.id) >= 0 ? 'on' : '') + '">♥ В избранное</button><button data-share>↗ Поделиться</button></div>' +
       '</div></div>';
     var m = $('#objModal'); m.hidden = false; document.body.style.overflow = 'hidden';
     $('.obj-box').scrollTop = 0;
     document.title = o.title + ', ' + o.addr + ' — Avangard Realty';
+    $('#obCb').onsubmit = function (e) {
+      e.preventDefault(); var f = this, btn = $('button', f); if (!phoneOk(f.phone)) return;
+      var txt = 'Перезвоните по объекту: ' + o.title + (o.jk ? ', ' + o.jk : '') + ', ' + o.addr + (o.price ? ' — ' + money(o.price) : '');
+      btn.disabled = true;
+      LEAD({ kind: 'view', phone: f.phone.value, obj: o.id, msg: txt }).then(function (ok) {
+        btn.disabled = false;
+        if (ok) { f.classList.add('ok'); $('label', f).textContent = 'Заявка принята. Перезвоним вам в рабочее время.'; }
+        else { HIT('wa', o.id); open(wa('Здравствуйте! ' + txt + '. Мой номер: ' + f.phone.value), '_blank'); }
+      });
+    };
   }
   function closeObj() {
     $('#objModal').hidden = true; document.body.style.overflow = ''; cur = null;
-    document.title = 'Avangard Realty — недвижимость в Павлодаре: купить, продать, ипотека';
+    document.title = DOC_T;
   }
   function setG(i) {
     var ph = pics(cur); if (!ph.length) return; gi = (i + ph.length) % ph.length;
@@ -258,13 +279,17 @@
     e.preventDefault(); var f = this;
     var t = 'Здравствуйте! Хочу подборку с сайта Avangard Realty.\nИщу: ' + segVal(f, 'what') + ', комнат: ' + segVal(f, 'rooms') +
       (f.budget.value ? '\nБюджет до: ' + f.budget.value + ' млн ₸' : '') + (f.area.value ? '\nРайон / ЖК: ' + f.area.value : '') + (f.name.value ? '\nМеня зовут: ' + f.name.value : '');
-    HIT('wa'); open(wa(t), '_blank');
+    if (!phoneOk(f.phone)) return;
+    LEAD({ kind: 'pick', name: f.name.value, phone: f.phone.value, msg: t.replace(/^Здравствуйте! /, '') }).then(function (ok) { if (ok) toast('Заявка принята. Мы свяжемся с вами'); });
+    HIT('wa'); open(wa(t + '\nМой номер: ' + f.phone.value), '_blank');
   };
   $('#sellForm').onsubmit = function (e) {
     e.preventDefault(); var f = this;
     var t = 'Здравствуйте! Хочу продать ' + segVal(f, 'what').toLowerCase() + ' — нужна оценка.' + (f.addr.value ? '\nАдрес: ' + f.addr.value : '') +
-      (f.area.value ? '\nПлощадь: ' + f.area.value + ' м²' : '') + (f.price.value ? '\nЖелаемая цена: ' + f.price.value + ' млн ₸' : '');
-    HIT('wa'); open(wa(t), '_blank');
+      (f.area.value ? '\nПлощадь: ' + f.area.value + ' м²' : '') + (f.price.value ? '\nЖелаемая цена: ' + f.price.value + ' млн ₸' : '') + (f.name.value ? '\nМеня зовут: ' + f.name.value : '');
+    if (!phoneOk(f.phone)) return;
+    LEAD({ kind: 'sell', name: f.name.value, phone: f.phone.value, msg: t.replace(/^Здравствуйте! /, '') }).then(function (ok) { if (ok) toast('Заявка принята. Мы свяжемся с вами'); });
+    HIT('wa'); open(wa(t + '\nМой номер: ' + f.phone.value), '_blank');
   };
 
   /* ---------- услуги, команда, отзывы, вопросы ---------- */
@@ -292,16 +317,32 @@
     }).join('');
     var fl = $('#ftrLinks'), pl = document.createElement('a'); pl.href = '#partners'; pl.textContent = 'Партнёры'; fl.insertBefore(pl, fl.lastElementChild);
   }
+  /* ---------- проданные объекты ---------- */
+  if (SOLD.length && T.x_sold !== '0' && !$('#sold').hasAttribute('data-off')) {
+    $('#sold').hidden = false;
+    $('#soldGrid').innerHTML = SOLD.slice(0, 12).map(function (o) {
+      var ph = pics(o, true)[0];
+      return '<div class="sd rv-in"><div class="sd-img">' + (ph ? '<img src="' + esc(ph) + '" alt="' + esc(o.title) + '" loading="lazy">' : cover(o)) + '<span class="bdg">Продано</span></div><b>' + esc(o.title) + '</b><small>' + esc([o.jk, o.addr].filter(Boolean).join(' · ')) + '</small></div>';
+    }).join('');
+  }
+  /* ---------- соцсети из админки ---------- */
+  (function () {
+    var L = [['x_tt', 'TikTok'], ['x_yt', 'YouTube'], ['x_tg', 'Telegram'], ['x_fb', 'Facebook']].filter(function (s) { return /^https?:\/\/[^\s"<>]+$/i.test(T[s[0]] || ''); });
+    if (!L.length) return; $('#cSoc').hidden = false; $('#cSocL').className = 'c-soc';
+    $('#cSocL').innerHTML = L.map(function (s) { return '<a target="_blank" rel="noopener" href="' + esc(T[s[0]]) + '">' + s[1] + '</a>'; }).join('');
+  })();
   var FAQ = A.faq || [];
   $('#faqList').innerHTML = FAQ.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('');
 
   /* ---------- ипотечный калькулятор ---------- */
   var cP = $('#cP'), cD = $('#cD'), cT = $('#cT'), cR = $('#cR');
+  if ((M_RATE * 10) % 5) cR.step = 0.1; if (M_DOWN % 5) cD.step = 1;
+  cR.max = Math.max(+cR.max, Math.ceil(M_RATE)); cR.value = M_RATE; cD.min = Math.min(+cD.min, M_DOWN); cD.value = M_DOWN; cT.max = Math.max(+cT.max, M_YEARS); cT.value = M_YEARS;
   function fill(r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
   function calc() {
     var p = +cP.value, d = +cD.value, t = +cT.value, rate = +cR.value, loan = p * (1 - d / 100), r = rate / 1200, n = t * 12;
     var m = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n;
-    $('#cPv').textContent = mln(p); $('#cDv').textContent = d + '% · ' + mln(p * d / 100); $('#cTv').textContent = t + ' ' + (t % 10 === 1 && t !== 11 ? 'год' : (t % 10 > 1 && t % 10 < 5 && (t < 10 || t > 20) ? 'года' : 'лет'));
+    $('#cPv').textContent = mln(p); $('#cDv').textContent = d + '% · ' + mln(p * d / 100); $('#cTv').textContent = yrs(t);
     $('#cRv').textContent = String(rate).replace('.', ',') + '%';
     $('#cRes').textContent = nf(m) + ' ₸';
     $('#cSub').textContent = 'Кредит ' + mln(loan) + ' · переплата ' + mln(m * n - loan);

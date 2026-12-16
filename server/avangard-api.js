@@ -3,6 +3,8 @@
 //   CREATE TABLE IF NOT EXISTS av_kv (k TEXT PRIMARY KEY, v TEXT);
 //   CREATE TABLE IF NOT EXISTS av_rl (k TEXT PRIMARY KEY, n INTEGER, t INTEGER);
 //   CREATE TABLE IF NOT EXISTS av_hits (d TEXT, k TEXT, n INTEGER, PRIMARY KEY (d, k));
+//   CREATE TABLE IF NOT EXISTS av_oh (d TEXT, o TEXT, k TEXT, n INTEGER, PRIMARY KEY (d, o, k));   — счётчики по каждому объекту
+//   CREATE TABLE IF NOT EXISTS av_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, phone TEXT, msg TEXT, obj TEXT, st TEXT, note TEXT);   — заявки с сайта
 // Пароль: строка av_kv с k='pass', v='<соль>:<pbkdf2-sha256, 100000 итераций, hex>'.
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '86400' };
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -11,7 +13,10 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 const S = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 const N = (v, lo, hi) => { const x = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.-]/g, '')); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0; };
 const day = (off = 0) => new Date(Date.now() + 5 * 36e5 - off * 864e5).toISOString().slice(0, 10);
-const TYPES = ['flat', 'new', 'house', 'com'], STAT = ['active', 'hidden', 'sold'], HITS = ['visit', 'wa', 'call', 'obj', 'ad'];
+const TYPES = ['flat', 'new', 'house', 'com'], STAT = ['active', 'hidden', 'sold'], HITS = ['visit', 'wa', 'call', 'obj', 'ad'], OHITS = ['obj', 'wa', 'call'];
+const LKIND = ['pick', 'sell', 'view', 'call', 'mort'], LST = ['new', 'work', 'done'], OIDRE = /^[A-Za-z0-9_-]{1,60}$/;
+// таблицы заявок и счётчиков по объектам могут быть ещё не созданы — тогда отдаём null, а не ошибку
+const soft = async (f) => { try { return await f(); } catch (x) { return null; } };
 const KEYRE = /^[0-9a-f-]{36}\.jpg$/, PATHRE = /^[a-zA-Z0-9_\-./]{1,120}$/;
 async function pbk(pw, salt) { const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, k, 256)); }
 async function mac(sec, t) { const k = await crypto.subtle.importKey('raw', enc.encode(sec), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, enc.encode(t))); }
@@ -62,7 +67,21 @@ export default {
     try {
       if (p === '/data' && m === 'GET') { const [cfg, objs] = await Promise.all([kvJson(env, 'cfg'), kvJson(env, 'objs')]); return J({ cfg, objs: objs ? objs.filter((o) => o.status !== 'hidden') : null }); }
       if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3); const o = KEYRE.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
-      if (p === '/hit' && m === 'POST') { const b = (await body(req, 200)) || {}; if (HITS.includes(b.k) && !(await limited(env, 'h' + ip, 150, 36e5))) await env.DB.prepare('INSERT INTO av_hits(d,k,n) VALUES(?,?,1) ON CONFLICT(d,k) DO UPDATE SET n=n+1').bind(day(), b.k).run(); return J({ ok: 1 }); }
+      if (p === '/hit' && m === 'POST') {
+        const b = (await body(req, 300)) || {};
+        if (HITS.includes(b.k) && !(await limited(env, 'h' + ip, 150, 36e5))) {
+          await env.DB.prepare('INSERT INTO av_hits(d,k,n) VALUES(?,?,1) ON CONFLICT(d,k) DO UPDATE SET n=n+1').bind(day(), b.k).run();
+          if (OHITS.includes(b.k) && OIDRE.test(b.o || '')) await soft(() => env.DB.prepare('INSERT INTO av_oh(d,o,k,n) VALUES(?,?,?,1) ON CONFLICT(d,o,k) DO UPDATE SET n=n+1').bind(day(), b.o, b.k).run());
+        }
+        return J({ ok: 1 });
+      }
+      if (p === '/lead' && m === 'POST') {
+        const b = await body(req, 6000); if (!b) return J({ error: 'Слишком длинное сообщение' }, 400);
+        const phone = S(b.phone, 30), dg = phone.replace(/\D/g, ''); if (dg.length < 10 || dg.length > 15) return J({ error: 'Укажите номер телефона полностью' }, 400);
+        if (await limited(env, 'q' + ip, 8, 36e5)) return J({ error: 'Слишком много заявок. Позвоните нам, пожалуйста' }, 429);
+        await env.DB.prepare('INSERT INTO av_leads(ts,kind,name,phone,msg,obj,st,note) VALUES(?,?,?,?,?,?,?,?)').bind(Date.now(), LKIND.includes(b.kind) ? b.kind : 'call', S(b.name, 80), phone, S(b.msg, 1500), OIDRE.test(b.obj || '') ? b.obj : '', 'new', '').run();
+        return J({ ok: 1 });
+      }
       if (p === '/login' && m === 'POST') {
         if (await limited(env, 'l' + ip, 8, 9e5)) return J({ error: 'Много попыток. Подождите 15 минут' }, 429);
         const b = (await body(req, 2000)) || {}, st = await kvGet(env, 'pass'); if (!st) return J({ error: 'Пароль ещё не задан' }, 503);
@@ -72,8 +91,10 @@ export default {
       if (!p.startsWith('/admin')) return J({ error: 'Не найдено' }, 404);
       if (!(await authed(req, env))) return J({ error: 'Войдите снова' }, 401);
       if (p === '/admin/all' && m === 'GET') {
-        const [cfg, objs, h] = await Promise.all([kvJson(env, 'cfg'), kvJson(env, 'objs'), env.DB.prepare('SELECT d,k,n FROM av_hits WHERE d>=? ORDER BY d').bind(day(89)).all()]);
-        return J({ cfg, objs, hits: h.results || [], today: day() });
+        const ohq = (n) => soft(async () => (await env.DB.prepare('SELECT o,k,SUM(n) AS n FROM av_oh WHERE d>=? GROUP BY o,k').bind(day(n - 1)).all()).results || []);
+        const [cfg, objs, h, leads, o7, o30, o90] = await Promise.all([kvJson(env, 'cfg'), kvJson(env, 'objs'), env.DB.prepare('SELECT d,k,n FROM av_hits WHERE d>=? ORDER BY d').bind(day(89)).all(),
+          soft(async () => (await env.DB.prepare('SELECT id,ts,kind,name,phone,msg,obj,st,note FROM av_leads ORDER BY id DESC LIMIT 500').all()).results || []), ohq(7), ohq(30), ohq(90)]);
+        return J({ cfg, objs, hits: h.results || [], today: day(), leads, oh: o7 && o30 && o90 ? { 7: o7, 30: o30, 90: o90 } : null });
       }
       if (p === '/admin/cfg' && m === 'PUT') { const b = await body(req); if (!b) return J({ error: 'Слишком большой объём данных' }, 400); const c = cleanCfg(b), old = await kvJson(env, 'cfg'), keep = r2keys(await kvJson(env, 'objs'), c); for (const k of r2keys([], old)) if (!keep.has(k)) await env.PHOTOS.delete(k); await kvSet(env, 'cfg', JSON.stringify(c)); return J({ ok: 1, cfg: c }); }
       if (p === '/admin/objs' && m === 'PUT') {
@@ -82,6 +103,8 @@ export default {
         const old = await kvJson(env, 'objs'), keep = r2keys(objs, await kvJson(env, 'cfg')); for (const k of r2keys(old, null)) if (!keep.has(k)) await env.PHOTOS.delete(k);
         await kvSet(env, 'objs', JSON.stringify(objs)); return J({ ok: 1, objs });
       }
+      if (p === '/admin/lead' && m === 'PUT') { const b = (await body(req, 4000)) || {}, id = Math.round(N(b.id, 0, 1e12)); if (!id || !LST.includes(b.st)) return J({ error: 'Неверные данные' }, 400); await env.DB.prepare('UPDATE av_leads SET st=?, note=? WHERE id=?').bind(b.st, S(b.note, 600), id).run(); return J({ ok: 1 }); }
+      if (p === '/admin/lead' && m === 'DELETE') { const id = Math.round(N(u.searchParams.get('id'), 0, 1e12)); if (id) await env.DB.prepare('DELETE FROM av_leads WHERE id=?').bind(id).run(); return J({ ok: 1 }); }
       if (p === '/admin/photo' && m === 'POST') { const a = await req.arrayBuffer(), h = new Uint8Array(a.slice(0, 3)); if (a.byteLength > 3e6 || h[0] !== 0xff || h[1] !== 0xd8) return J({ error: 'Нужно фото JPEG до 3 МБ' }, 400); const k = crypto.randomUUID() + '.jpg'; await env.PHOTOS.put(k, a, { httpMetadata: { contentType: 'image/jpeg' } }); return J({ key: k }); }
       if (p === '/admin/photo' && m === 'DELETE') { const k = u.searchParams.get('k') || ''; if (KEYRE.test(k)) await env.PHOTOS.delete(k); return J({ ok: 1 }); }
       if (p === '/admin/password' && m === 'POST') { const b = (await body(req, 2000)) || {}, st = await kvGet(env, 'pass'), [salt, h] = (st || ':').split(':'); if (!same(h, await pbk(S(b.old, 100), salt))) return J({ error: 'Текущий пароль неверный' }, 400); if (S(b.new, 100).length < 8) return J({ error: 'Новый пароль: минимум 8 символов' }, 400); const ns = hex(crypto.getRandomValues(new Uint8Array(16))); await kvSet(env, 'pass', ns + ':' + (await pbk(S(b.new, 100), ns))); return J({ ok: 1 }); }
