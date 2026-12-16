@@ -348,6 +348,7 @@ function vHome() {
   const dists = countBy(sale.filter((o) => (o.city || MAINC) === (HS.city || MAINC)), (o) => o.district);
   const distOpts = Object.keys(dists).sort(dsortK).map((d) => `<option value="${esc(d)}" ${HS.d === d ? 'selected' : ''}>${esc(kzAddr(d))}</option>`).join('');
   const kinds = KINDS.filter((k) => it.some((o) => o.kind === k));
+  if (kinds.length && !kinds.includes(HS.kind)) HS.kind = kinds.includes('house') ? 'house' : kinds[0];
   const cities = [...new Set(it.map((o) => o.city || MAINC))];
   const hot = sortL(it.filter((o) => o.hot || o.featured || o.urgent), 'new').slice(0, 10);
   const down = sortL(it.filter(isDown), 'new').slice(0, 10);
@@ -365,7 +366,7 @@ function vHome() {
       <div class="hstats">${C().rating ? `<span><b>${esc(C().rating)} ★</b>${t('st_rating')}</span>` : ''}<span><b>${it.length}</b>${t('st_objs')}</span><span><b>${esc(t('st3_b'))}</b>${t('st3')}</span></div>
     </div>
     <div class="sbox">
-      <div class="sbt">${ic('search')}${S.lang === 'kz' ? 'Пәтер іздеу' : 'Поиск квартиры'}</div>
+      <div class="sbt">${ic('search')}${HS.kind === 'house' ? (S.lang === 'kz' ? 'Үй іздеу' : 'Поиск дома') : (S.lang === 'kz' ? 'Пәтер іздеу' : 'Поиск квартиры')}</div>
       <div class="srow">
         ${cities.length > 1 ? `<div class="sf"><label>${t('city')}</label><select id="hC"><option value="">${t('any')}</option>${cities.map((c) => `<option value="${c}" ${HS.city === c ? 'selected' : ''}>${cityName(c)}</option>`).join('')}</select></div>` : ''}
         ${kinds.length > 1 ? `<div class="sf ${cities.length > 1 ? '' : 'full'}"><label>${t('what')}</label><select id="hKind">${kindOpts}</select></div>` : ''}
