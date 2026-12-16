@@ -11,7 +11,7 @@
 :root{--bg:#F6F7F8;--card:#FFFFFF;--ink:#0F1720;--ink2:#2A3441;--mut:#5E6873;--line:#DCE0E5;--blue:#1D5FD0;--blue2:#E8EFFC;--red:#B3261E;--ok:#16794A;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Onest',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;font-feature-settings:'tnum' 1}
+body{font-family:'Onest',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:calc(17px * var(--fs,1));line-height:1.55;font-feature-settings:'tnum' 1}
 html[data-l=ru] [lang=kk],html[data-l=kk] [lang=ru]{display:none}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
@@ -139,6 +139,17 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 footer a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 /* mobile bar */
 .mbar{display:none}
+.gear{border:1px solid var(--line);background:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.gear svg{width:19px;height:19px}
+.sheet{position:fixed;inset:0;z-index:50;display:none}.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(10,14,20,.45)}
+.sheet .pn{position:absolute;right:16px;top:74px;width:min(360px,calc(100% - 32px));background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:grid;gap:18px}
+.sheet h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.sheet .x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--mut)}
+.sheet .grp{display:grid;gap:8px}.sheet .grp>span{font-size:13px;color:var(--mut);font-weight:600}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 0;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.promo{border-top:1px solid var(--line);padding-top:16px}.promo b{display:block;font-size:15px}.promo a{display:inline-flex;margin-top:8px;color:var(--blue);font-weight:700}
 /* subpages */
 .crumbs{font-size:14px;color:var(--mut);padding-top:26px}
 .crumbs a{color:var(--blue)}
@@ -155,11 +166,11 @@ footer a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
  .row .out{grid-column:1/-1}
 }
 @media (max-width:620px){
- body{font-size:16px}
+ body{font-size:calc(16px * var(--fs,1))}
  .w{padding:0 16px}
  .hd .w{height:60px;gap:10px}
  .hd .btn{display:none}
- .brand small{display:none}
+ .brand small,.mono{display:none}
  .hero{padding:38px 0 40px}
  .lead{font-size:17px}
  .cta .btn{flex:1 1 100%}
@@ -176,6 +187,7 @@ footer a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 <nav class="nav"><a href="../#results"><span lang="ru">Результаты</span><span lang="kk">Нәтижелер</span></a><a href="../#practice"><span lang="ru">Направления</span><span lang="kk">Бағыттар</span></a><a href="../#reviews"><span lang="ru">Отзывы</span><span lang="kk">Пікірлер</span></a><a href="../#contacts"><span lang="ru">Контакты</span><span lang="kk">Байланыс</span></a></nav>
 <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-set="kk">ҚАЗ</button><button type="button" data-set="ru">РУС</button></div>
 <a class="btn pr" href="tel:+77011922957"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>+7 701 192 29 57</a>
+<button class="gear" type="button" data-open aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </div></header>
 <main><div class="w"><p class="crumbs"><a href="../"><span lang="ru">Главная</span><span lang="kk">Басты бет</span></a> / <span lang="ru">Алименты и гражданские дела</span><span lang="kk">Алимент және азаматтық істер</span></p></div>
 <section class="hero"><div class="w"><div>
@@ -196,12 +208,26 @@ footer a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 <span>© 2026 <span lang="ru">Адвокат Илисбаев Мирзаахмад Узакбаевич · Шымкент, ул. Байтурсынова, 86/10</span><span lang="kk">Адвокат Илисбаев Мирзаахмад Узакбаевич · Шымкент, Байтұрсынов к-сі, 86/10</span></span>
 <span><span lang="ru">Сайт сделан в</span><span lang="kk">Сайтты жасаған</span> <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a> · <span lang="ru">Хотите похожий сайт для бизнеса?</span><span lang="kk">Бизнесіңізге осындай сайт керек пе?</span> <a href="https://wa.me/77476128411" target="_blank" rel="noopener">8 747 612 84 11</a></span>
 </div></footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Настройки"><div class="bg" data-close></div><div class="pn">
+<h3><span lang="ru">Настройки</span><span lang="kk">Баптаулар</span><button class="x" type="button" data-close aria-label="Закрыть">×</button></h3>
+<div class="grp"><span><span lang="ru">Язык</span><span lang="kk">Тіл</span></span><div class="seg" data-g="l"><button type="button" data-v="kk">ҚАЗ</button><button type="button" data-v="ru">РУС</button></div></div>
+<div class="grp"><span><span lang="ru">Размер текста</span><span lang="kk">Мәтін өлшемі</span></span><div class="seg" data-g="fs"><button type="button" data-v="1">A</button><button type="button" data-v="1.12">A+</button><button type="button" data-v="1.25">A++</button></div></div>
+<div class="promo"><b><span lang="ru">Хотите похожий сайт для бизнеса?</span><span lang="kk">Бизнесіңізге осындай сайт керек пе?</span></b><a href="https://wa.me/77476128411" target="_blank" rel="noopener">8 747 612 84 11</a></div>
+</div></div>
 <div class="mbar"><a class="btn pr" href="tel:+77011922957"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span lang="ru">Позвонить</span><span lang="kk">Қоңырау</span></a><a class="btn wa" href="https://wa.me/77011922957" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a></div>
 <script>
 (function(){var H=document.documentElement,k='il_lang';function set(l){H.setAttribute('data-l',l);H.lang=l==='kk'?'kk':'ru';try{localStorage.setItem(k,l)}catch(e){}
 document.querySelectorAll('[data-ph-ru]').forEach(function(el){el.placeholder=el.getAttribute('data-ph-'+l)});
 document.querySelectorAll('option[data-kk]').forEach(function(o){if(!o.dataset.ru)o.dataset.ru=o.textContent;o.textContent=l==='kk'?o.dataset.kk:o.dataset.ru})}
-var s=null;try{s=localStorage.getItem(k)}catch(e){}set(s||'ru');
+function sel(g,v){document.querySelectorAll('[data-g='+g+'] button').forEach(function(b){b.classList.toggle('on',b.dataset.v==v)})}
+var s0=set;set=function(l){s0(l);sel('l',l)};
+function setF(v){H.style.setProperty('--fs',v);try{localStorage.setItem('il_fs',v)}catch(e){}sel('fs',v)}
+var s=null,fs=null;try{s=localStorage.getItem(k);fs=localStorage.getItem('il_fs')}catch(e){}set(s||'ru');setF(fs||'1');
+document.querySelectorAll('[data-g=l] button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.v)})});
+document.querySelectorAll('[data-g=fs] button').forEach(function(b){b.addEventListener('click',function(){setF(b.dataset.v)})});
+var S=document.getElementById('sheet');document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){S.classList.add('on')})});
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){S.classList.remove('on')})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')S.classList.remove('on')});
 document.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-set'))})});
 var f=document.getElementById('cf');if(f)f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f),kk=H.getAttribute('data-l')==='kk';
 var t=(kk?'Сәлеметсіз бе! Сайттан жазып отырмын.':'Здравствуйте! Пишу с сайта.')+'\n'+(kk?'Іс түрі: ':'Тип дела: ')+d.get('type')+'\n'+(kk?'Шұғылдығы: ':'Срочность: ')+d.get('urg')+(d.get('msg')?'\n'+d.get('msg'):'')+'\n'+(kk?'Аты: ':'Имя: ')+(d.get('name')||'')+'\n'+(kk?'Телефон: ':'Телефон: ')+(d.get('phone')||'');
