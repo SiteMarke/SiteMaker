@@ -1,9 +1,17 @@
-/* Алина Кабышева — риелтор в Астане. Контакты и объекты.
-   Как добавить объект: скопируйте любой блок { ... } в списке OBJ и поменяйте поля.
-   type: flat | house | com   (квартира, дом, коммерция);  rent: true — аренда
-   price: 0 — «Цена по запросу»;  photos: ['папка', количество];  video: код Reels */
+/* Алина Кабышева — запасная копия данных сайта.
+   Настоящие объекты, цены и тексты меняются в админке (admin.html) и лежат на сервере.
+   Этот файл показывается, только если сервер не ответил. */
+var ph = function (d, n) { var r = []; for (var i = 1; i <= n; i++) r.push({ b: 'img/' + d + '/' + i + '.webp', t: 'img/' + d + '/' + i + '-s.webp' }); return r; };
+window.AV_API = 'https://alina-api.tamerlankajrolla2.workers.dev';
 window.AV = {
-  name: 'Алина', phone: '+7 777 280 00 68', wa: '77772800068', insta: 'kabysheva_alina',
+  phone: '+7 777 280 00 68', wa: '77772800068', insta: 'kabysheva_alina', portrait: '', rate: 16,
+  hero_t: 'Квартиры в Астане без стресса',
+  hero_p: 'Продаю и подбираю квартиры, дома и помещения для бизнеса. Работаю с новостройками и вторичным рынком больше 5 лет.',
+  about: 'Меня зовут Алина Кабышева. Занимаюсь недвижимостью в Астане и помогаю купить, продать или сдать.',
+  quote: 'Каждая сделка — это не просто документы и ключи. Это чья-то мечта, которая стала реальностью',
+  exp: '5+ лет', exp_t: 'опыта на рынке недвижимости Астаны',
+  mate: 'Ахан Абдрахманов', mate_tel: '+7 771 015 88 80',
+  stories: [{ t: 'Новосёлы из Жезказгана', u: 'https://www.instagram.com/reel/DaR2EnaseB7/' }, { t: 'Ещё одна история о доверии', u: 'https://www.instagram.com/reel/Dc-eZk0I2OV/' }],
   faq: [
     ['Как узнать, сколько стоит моя квартира?', 'Напишите ЖК, площадь и этаж. Посмотрю похожие предложения и назову реальную рыночную стоимость.'],
     ['Можно ли купить в ипотеку?', 'Зависит от объекта и программы банка. Напишите, какая квартира понравилась, и я уточню условия.'],
@@ -13,21 +21,21 @@ window.AV = {
   ],
 };
 window.OBJ = [
-  { id: 'tulga', type: 'flat', rooms: 2, title: 'Евродвушка с ремонтом и мебелью', jk: 'ЖК Tulga', area: 40, floor: 4, floors: 9, price: 0, dev: 'BI Group', photos: ['tulga', 7],
+  { id: 'tulga', type: 'flat', rooms: 2, title: 'Евродвушка с ремонтом и мебелью', jk: 'ЖК Tulga', area: 40, floor: 4, floors: 9, price: 0, dev: 'BI Group', photos: ph('tulga', 7),
     text: 'Квартира полностью упакована и готова к заселению.', feat: ['Ремонт, мебель и техника', 'Рядом школа Binom и детский сад', 'Остановки и магазины рядом'] },
-  { id: 'taraz-60', type: 'flat', rooms: 2, title: 'Двухкомнатная, переделана из однокомнатной', jk: 'ЖК Тараз', addr: 'Абая, 63', area: 60, floor: 4, floors: 10, price: 27500000, photos: ['taraz-60', 4],
+  { id: 'taraz-60', type: 'flat', rooms: 2, title: 'Двухкомнатная, переделана из однокомнатной', jk: 'ЖК Тараз', addr: 'Абая, 63', area: 60, floor: 4, floors: 10, price: 27500000, photos: ph('taraz-60', 4),
     text: 'Продаётся без мебели.', feat: ['Закрытый двор', 'Перепланирована в две комнаты'] },
-  { id: 'bosaga', type: 'flat', rooms: 2, title: 'Евродвушка с планировкой-распашонкой', jk: 'ЖК Bosaga', addr: 'Есильский район', area: 44, floor: 7, floors: 9, price: 0, dev: 'BI Group', photos: ['bosaga', 6],
+  { id: 'bosaga', type: 'flat', rooms: 2, title: 'Евродвушка с планировкой-распашонкой', jk: 'ЖК Bosaga', addr: 'Есильский район', area: 44, floor: 7, floors: 9, price: 0, dev: 'BI Group', photos: ph('bosaga', 6),
     text: 'Квартира готова к заселению.', feat: ['Чистовой ремонт', 'Планировка распашонка', 'Подземный паркинг'] },
-  { id: 'celinograd-4', type: 'flat', rooms: 3, title: 'Трёхкомнатная под ваш ремонт', jk: 'ЖК Целиноград 4', area: 95, floor: 5, price: 38475000, photos: ['celinograd', 3],
+  { id: 'celinograd-4', type: 'flat', rooms: 3, title: 'Трёхкомнатная под ваш ремонт', jk: 'ЖК Целиноград 4', area: 95, floor: 5, price: 38475000, photos: ph('celinograd', 3),
     text: 'Просторная квартира в предчистовой отделке: ремонт можно сделать под свой вкус.', feat: ['405 000 ₸ за м²', '2 санузла', 'Предчистовая отделка', 'Всего 3 квартиры на площадке'] },
-  { id: 'taraz-156', type: 'flat', rooms: 3, title: 'Двухуровневая трёхкомнатная', jk: 'ЖК Тараз', addr: 'Абая, 63', area: 156, price: 0, photos: ['taraz-156', 6],
+  { id: 'taraz-156', type: 'flat', rooms: 3, title: 'Двухуровневая трёхкомнатная', jk: 'ЖК Тараз', addr: 'Абая, 63', area: 156, price: 0, photos: ph('taraz-156', 6),
     text: 'Продаётся без мебели, можно создать собственный дизайн.', feat: ['2 уровня'] },
-  { id: 'dom-1200', type: 'house', rooms: 5, title: 'Дом с действующим бизнесом', addr: 'Астана', area: 1200, levels: 2, price: 700000000, photos: ['dom', 6],
+  { id: 'dom-1200', type: 'house', rooms: 5, title: 'Дом с действующим бизнесом', addr: 'Астана', area: 1200, levels: 2, price: 700000000, photos: ph('dom', 6),
     text: 'Дом на 1 200 м² вместе с работающим бизнесом.', feat: ['Полностью меблирован', 'Бизнес с доходом до 10 млн ₸ в месяц', 'Мангальная зона и место для отдыха на заднем дворе'] },
-  { id: 'deluxe-town', type: 'flat', rent: true, rooms: 3, title: 'Трёхкомнатная в аренду надолго', jk: 'ЖК Deluxe Town', area: 140, price: 0, photos: ['deluxe', 8],
+  { id: 'deluxe-town', type: 'flat', rent: true, rooms: 3, title: 'Трёхкомнатная в аренду надолго', jk: 'ЖК Deluxe Town', area: 140, price: 0, photos: ph('deluxe', 8),
     text: 'Просторная квартира в доме премиум-класса. Сдаётся на длительный срок.', feat: ['Закрытая территория', 'Охрана 24/7'] },
-  { id: 'kamal-3', type: 'com', rent: true, title: 'Помещение 110 м² с отдельным входом', jk: 'ЖК Kamal 3', area: 110, ceil: '4 м', price: 800000, photos: ['kamal', 4],
+  { id: 'kamal-3', type: 'com', rent: true, title: 'Помещение 110 м² с отдельным входом', jk: 'ЖК Kamal 3', area: 110, ceil: '4 м', price: 800000, photos: ph('kamal', 4),
     text: 'Подойдёт для магазина, салона красоты, офиса, кофейни или студии.', feat: ['Отдельный выход на улицу и второй выход в подъезд', 'Витражное остекление', 'Обжитой район с хорошей проходимостью', 'Есть место для вывески'] },
   { id: 'bi-city-seoul', type: 'flat', title: 'Квартира 94 м² на 11 этаже', jk: 'BI City Seoul', area: 94, floor: 11, price: 84000000, dev: 'BI Group', video: 'DYNNfuBIdrw', text: 'Современная квартира в комплексе от BI Group.', feat: [] },
   { id: 'greenline-silva', type: 'flat', rooms: 2, title: 'Евродвушка с потолками 3 метра', jk: 'ЖК Greenline Silva', area: 50, floor: 4, floors: 9, ceil: '3 м', price: 44500000, dev: 'BI Group', video: 'DYFQ_HlocQ5', text: '', feat: ['Дом класса «комфорт плюс»'] },

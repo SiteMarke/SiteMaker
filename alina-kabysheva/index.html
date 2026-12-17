@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Алина Кабышева, риелтор в Астане: продажа квартир, домов и коммерции</title>
-<meta name="description" content="Риелтор Алина Кабышева, Астана. Квартиры в ЖК Tulga, Bosaga, Тараз, Evolution и других, дома, помещения для бизнеса, аренда. Оценка и продажа вашей квартиры. WhatsApp +7 777 280 00 68.">
+<meta name="description" content="Риелтор Алина Кабышева, Астана. Квартиры в ЖК Tulga, Bosaga, Тараз, Evolution и других, дома, помещения для бизнеса, аренда. Оценка и продажа вашей квартиры.">
 <link rel="canonical" href="https://sitemakerkz.com/alina-kabysheva/">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
@@ -15,7 +15,8 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="preconnect" href="https://alina-api.tamerlankajrolla2.workers.dev" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"Алина Кабышева, риелтор","telephone":"+7 777 280 00 68","url":"https://sitemakerkz.com/alina-kabysheva/","image":"https://sitemakerkz.com/alina-kabysheva/img/og.jpg","areaServed":"Астана","address":{"@type":"PostalAddress","addressLocality":"Астана","addressCountry":"KZ"},"sameAs":["https://www.instagram.com/kabysheva_alina/"]}</script>
 </head>
 <body>
@@ -39,9 +40,9 @@
 <main>
 <section class="hero" id="top"><div class="w">
   <div class="ht">
-    <h1>Квартиры в Астане без стресса</h1>
-    <p>Продаю и подбираю квартиры, дома и помещения для бизнеса. Работаю с новостройками и вторичным рынком больше 5 лет.</p>
-    <div class="bt"><a class="btn" href="#objects">Смотреть <b id="cntAll">19</b> объектов</a><a class="btn ln" href="#sell">Продать квартиру</a></div>
+    <h1 data-c="hero_t">Квартиры в Астане без стресса</h1>
+    <p data-c="hero_p">Продаю и подбираю квартиры, дома и помещения для бизнеса. Работаю с новостройками и вторичным рынком больше 5 лет.</p>
+    <div class="bt"><a class="btn" href="#objects">Смотреть <span id="cntAll">объекты</span></a><a class="btn ln" href="#sell">Продать квартиру</a></div>
   </div>
   <a class="hp" id="heroPic" href="#objects"><img src="img/tulga/1.webp" alt="Гостиная в ЖК Tulga: светлый диван, терракотовые шторы" width="1080" height="804" fetchpriority="high"><span>ЖК Tulga, 40 м²</span></a>
 </div></section>
@@ -56,7 +57,7 @@
       <label class="fl gw"><span>ЖК или адрес</span><input id="fQ" type="search" placeholder="Например, Evolution"></label>
     </div>
   </div>
-  <p class="fd" id="found" aria-live="polite"></p>
+  <p class="fd" id="found" aria-live="polite">Загружаю объекты…</p>
   <div class="gr" id="grid"></div>
   <button class="btn ln mr" id="more" type="button" hidden></button>
 </div></section>
@@ -77,8 +78,9 @@
     <label>ЖК или адрес<input name="addr" required placeholder="Например, ЖК Evolution"></label>
     <label>Площадь, м²<input name="area" inputmode="decimal" placeholder="65"></label>
     <label>Ваше имя<input name="name" autocomplete="name"></label>
+    <label>Телефон, если удобнее звонок<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
     <button class="btn" type="submit"><svg><use href="#i-wa"/></svg>Отправить в WhatsApp</button>
-    <small>Откроется WhatsApp с готовым сообщением, останется нажать «Отправить».</small>
+    <small>Откроется WhatsApp с готовым сообщением. Если оставите телефон, Алина сможет перезвонить сама.</small>
   </form>
 </div></section>
 
@@ -101,13 +103,14 @@
 <section class="sc" id="about"><div class="w sp2">
   <div>
     <h2>Обо мне</h2>
-    <p class="ld">Меня зовут Алина Кабышева. Занимаюсь недвижимостью в Астане и помогаю купить, продать или сдать.</p>
+    <p class="ld" data-c="about">Меня зовут Алина Кабышева. Занимаюсь недвижимостью в Астане и помогаю купить, продать или сдать.</p>
+    <img class="por" id="por" alt="Алина Кабышева" hidden>
   </div>
   <div class="rw">
-    <blockquote>«Каждая сделка — это не просто документы и ключи. Это чья-то мечта, которая стала реальностью».</blockquote>
-    <div><b>5+ лет</b><p>опыта на рынке недвижимости Астаны</p></div>
-    <div><b>В команде</b><p>Работаю вместе с Аханом Абдрахмановым, <a href="tel:+77710158880">+7 771 015 88 80</a></p></div>
-    <div><b>Истории покупателей</b><p><a target="_blank" rel="noopener" href="https://www.instagram.com/reel/DaR2EnaseB7/">Новосёлы из Жезказгана</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/reel/Dc-eZk0I2OV/">Ещё одна история о доверии</a></p></div>
+    <blockquote id="quote">«Каждая сделка — это не просто документы и ключи. Это чья-то мечта, которая стала реальностью»</blockquote>
+    <div id="rExp"><b data-c="exp">5+ лет</b><p data-c="exp_t">опыта на рынке недвижимости Астаны</p></div>
+    <div id="rMate"><b>В команде</b><p><span data-c="mate">Ахан Абдрахманов</span><br><a id="mateTel" href="tel:+77710158880">+7 771 015 88 80</a></p></div>
+    <div id="rSt"><b>Истории покупателей</b><p id="stL"></p></div>
   </div>
 </div></section>
 
@@ -117,13 +120,14 @@
   <div>
     <h2>Подберу вариант под вас</h2>
     <p class="ld">На сайте не всё, что есть в продаже. Напишите, что ищете, и я предложу варианты.</p>
-    <p class="ct"><a href="tel:+77772800068">+7 777 280 00 68</a><a target="_blank" rel="noopener" href="https://www.instagram.com/kabysheva_alina/">@kabysheva_alina</a></p>
+    <p class="ct"><a id="tel" href="tel:+77772800068">+7 777 280 00 68</a><a id="ins" target="_blank" rel="noopener" href="https://www.instagram.com/kabysheva_alina/">@kabysheva_alina</a></p>
   </div>
   <form class="fm" id="pickF">
     <label>Что ищете<select name="what"><option>Квартира: купить</option><option>Квартира: снять</option><option>Дом</option><option>Помещение для бизнеса</option></select></label>
     <label>Бюджет<input name="budget" placeholder="Например, до 45 млн ₸"></label>
     <label>Пожелания<input name="wish" placeholder="Район, комнаты, этаж"></label>
     <label>Ваше имя<input name="name" autocomplete="name"></label>
+    <label>Телефон, если удобнее звонок<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
     <button class="btn" type="submit"><svg><use href="#i-wa"/></svg>Отправить в WhatsApp</button>
   </form>
 </div></section>
@@ -142,5 +146,5 @@
   <div class="pm"><b>Хотите похожий сайт для бизнеса?</b><a href="https://wa.me/77476128411?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B8%D0%B9%20%D1%81%D0%B0%D0%B9%D1%82" target="_blank" rel="noopener">8 747 612 84 11</a></div>
 </div></dialog>
 <div class="tt" id="toast" role="status"></div>
-<script src="data.js?v=1"></script><script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>
