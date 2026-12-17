@@ -71,6 +71,12 @@
     if (o.area) p.push(num(o.area) + ' м²');
     return p.join(' · ');
   }
+  var MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  function rel(ts) { if (!ts) return ''; var d = new Date(ts), n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); if (ts >= d0) return 'сегодня'; if (ts >= d0 - 864e5) return 'вчера'; return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function ppm(o) { return o.price && o.area && o.deal === 'sale' && /^(flat|house|commercial)$/.test(o.kind) ? Math.round(o.price / o.area) : 0; }
+  function isDown(o) { return o.price_old && o.price && o.price_old > o.price; }
+  function bdgs(o, max) { var b = []; if (o.status === 'deposit') b.push('<span class="rb dep">Задаток</span>'); if (o.hot) b.push('<span class="rb hot">🔥 Горячее</span>'); if (o.urgent) b.push('<span class="rb urg">⚡ Срочно</span>'); if (isDown(o)) b.push('<span class="rb down">↓ Цена снижена</span>'); if (o.kind === 'flat' && (o.newb || (o.year && o.year >= new Date().getFullYear() - 1))) b.push('<span class="rb new">Новостройка</span>'); return b.slice(0, max || 3).join(''); }
+  var SVG = { pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>', cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
   function oaddr(o) { return ['Уральск', o.complex ? 'ЖК ' + o.complex : '', o.district, o.address].filter(Boolean).join(', '); }
 
   function fail(msg) {
@@ -94,7 +100,7 @@
     var wa = waN(a.wa || a.phone), tel = waN(a.phone || a.wa), agencyWa = waN(S.wa || S.phone), waTo = wa || agencyWa, photo = pu(a.photo);
     var ig = String(a.insta || '').replace(/[^\w.]/g, '');
     var role = a.role || 'Риелтор';
-    var objs = items.filter(function (o) { return o.agent === a.id; });
+    var objs = items.filter(function (o) { return o.agent === a.id; }).sort(function (x, y) { return (y.created || 0) - (x.created || 0) || (y.id || 0) - (x.id || 0); });
     var R = RK[roleKind(role)] || {};
     var steps = (s.steps && s.steps.length) ? s.steps : (R.steps || DEF_STEPS);
     var prices = s.prices || [];
@@ -133,7 +139,7 @@
     if (reviews.length) h += '<section id="reviews"><div class="w"><div class="sh"><div><p class="eye">Отзывы</p><h2 class="h2">Что говорят <em>клиенты</em></h2></div></div><div class="rvw">' +
       reviews.map(function (r) { return '<figure class="rt rv"><div class="stars">★★★★★</div><p>' + e(r[1]) + '</p><b>' + e(r[0] || 'Клиент') + '</b></figure>'; }).join('') + '</div></div></section>';
     if (objs.length || !R.goals) h += '<section id="objects"' + (reviews.length ? ' class="soft"' : '') + '><div class="w"><div class="sh"><div><p class="eye">Объекты</p><h2 class="h2">' + (objs.length ? 'Мои объекты <em>на сайте</em>' : 'Объекты') + '</h2></div><a class="btn ln" href="./#/search">Все объекты агентства</a></div>' +
-      (objs.length ? '<div class="grid" id="grid"></div>' + (objs.length > 9 ? '<div class="more"><button class="btn ln" id="moreO" type="button">Показать все · ' + objs.length + '</button></div>' : '')
+      (objs.length ? '<div class="lst" id="grid"></div>' + (objs.length > 9 ? '<div class="more"><button class="btn ln" id="moreO" type="button">Показать все · ' + objs.length + '</button></div>' : '')
         : '<div class="empty"><b>Сейчас объектов на сайте нет</b>Напишите мне — подберу варианты под ваш запрос, в том числе те, которых ещё нет на сайте.<br><br><a class="btn wa sm" data-wa="empty" href="' + waLink(hello + ' Помогите подобрать недвижимость.') + '" target="_blank" rel="noopener">' + ICON.wa + 'Подобрать вариант</a></div>') + '</div></section>';
     h += '<section id="contact"><div class="w cont"><div><p class="eye">Контакты</p><h2 class="h2">Свяжитесь <em>со мной</em></h2><p class="lead">' + (R.lead || 'Опишите задачу — отвечу в WhatsApp и пришлю подходящие варианты.') + '</p><div class="info" style="margin-top:22px">' +
       (tel ? '<div><small>Телефон</small><a href="tel:+' + tel + '" data-call="1">' + telFmt(tel) + '</a></div>' : '') +
@@ -154,23 +160,52 @@
     /* объекты */
     var M = objs.map(function (o) { return { o: o, ph: (o.photos || []).map(function (p) { return { s: pu(p.t || p.b), b: pu(p.b), t: pu(p.t || p.b) }; }) }; });
     function card(x, i) {
-      var o = x.o, fl = o.floor ? o.floor + (o.floors ? '/' + o.floors : '') + ' этаж' : '';
-      return '<button class="obj rv in" type="button" data-o="' + i + '"' + (i >= 9 ? ' hidden' : '') + '><div class="im">' + (x.ph.length ? '<img src="' + e(x.ph[0].s) + '" alt="' + e(otitle(o)) + '" loading="lazy"><span class="pc">📷 ' + x.ph.length + '</span>' : '<div class="ph0"><img src="logo-mark.png" alt=""></div>') + (o.video ? '<span class="vid">▶ Видео-обзор</span>' : '') + '</div>' +
-        '<div class="bd"><span class="op">' + fm(o) + '</span><h3>' + e(otitle(o)) + '</h3><span class="oa">' + e(oaddr(o)) + '</span><div class="tg">' + (fl ? '<span>' + e(fl) + '</span>' : '') + (o.year ? '<span>' + e(o.year) + ' г.</span>' : '') + (o.mortgage ? '<span>Ипотека</span>' : '') + (o.deal === 'rent' ? '<span>Аренда</span>' : '') + '</div></div></button>';
+      var o = x.o, P = x.ph, p = ppm(o), tg = [];
+      if (o.mortgage) tg.push('<span class="rt2 g">' + SVG.ok + 'Ипотека</span>');
+      if (o.bargain) tg.push('<span class="rt2">Торг</span>');
+      if (o.furniture && !/без/i.test(o.furniture)) tg.push('<span class="rt2">' + e(o.furniture) + '</span>');
+      if (o.condition) tg.push('<span class="rt2">' + e(o.condition) + '</span>');
+      if (o.material) tg.push('<span class="rt2">' + e(o.material) + '</span>');
+      if (o.year) tg.push('<span class="rt2">' + e(o.year) + ' г.</span>');
+      var snip = (o.descr || o.near || '').replace(/\s+/g, ' ').slice(0, 220), n = Math.min(P.length, 6);
+      var msg = 'Здравствуйте' + (wa ? ', ' + first : '') + '! Интересует объект № ' + o.id + ': ' + otitle(o) + (o.price ? ', ' + fm(o) : '') + '. Пишу с вашего сайта.';
+      return '<article class="ro" data-o="' + i + '"' + (i >= 9 ? ' hidden' : '') + '><div class="rph">' +
+        (P.length ? '<img src="' + e(P[0].s) + '" alt="' + e(otitle(o)) + '" loading="lazy" decoding="async">' + (n > 1 ? '<div class="rz">' + P.slice(0, n).map(function (_, j) { return '<span data-z="' + j + '"></span>'; }).join('') + '</div><div class="rd">' + P.slice(0, n).map(function (_, j) { return '<i' + (j ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '<span class="rpc">' + SVG.cam + P.length + '</span>'
+          : '<div class="rph0"><img src="logo-mark.png" alt=""><span>' + (o.video ? '▶ Видео-обзор' : 'Фото скоро') + '</span></div>') +
+        '<div class="rbs">' + bdgs(o) + (o.video && P.length ? '<span class="rb vid">▶ Видео</span>' : '') + '</div></div>' +
+        '<div class="rcb"><div class="rpr">' + fm(o) + (isDown(o) ? '<s>' + nf(o.price_old) + '</s>' : '') + '</div>' + (p ? '<div class="rppm">' + nf(p) + ' ₸/м²</div>' : '') +
+        '<h3 class="rtt">' + e(otitle(o)) + '</h3><div class="rad">' + SVG.pin + '<span>' + e(oaddr(o)) + '</span></div>' +
+        (snip ? '<p class="rsn">' + e(snip) + '</p>' : '') + (tg.length ? '<div class="rtg">' + tg.slice(0, 5).join('') + '</div>' : '') +
+        '<div class="rbt"><div class="rme">' + SVG.clock + rel(o.created) + (o.views ? ' <span>' + SVG.eye + o.views + '</span>' : '') + ' <span class="rno">№ ' + o.id + '</span></div>' +
+        '<div class="rac">' + (tel ? '<a class="rbn" href="tel:+' + tel + '" data-call="1" aria-label="Позвонить">' + ICON.tel + '</a>' : '') + '<a class="rbn wa" data-wa="card" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + ICON.wa + '<span>WhatsApp</span></a></div></div></div></article>';
     }
-    var g = $('#grid'); if (g) { g.innerHTML = M.map(card).join(''); g.onclick = function (ev) { var b = ev.target.closest('[data-o]'); if (b) openObj(+b.dataset.o); }; }
+    var g = $('#grid'); if (g) { g.innerHTML = M.map(card).join(''); g.onclick = function (ev) { if (ev.target.closest('a')) return; var b = ev.target.closest('[data-o]'); if (b) openObj(+b.dataset.o); };
+      var zs = function (el, j) { var r = el.closest('.ro'), x = M[+r.dataset.o], im = $('.rph img', r); if (!x || !im || !x.ph[j]) return; im.src = x.ph[j].s; $$('.rd i', r).forEach(function (d, k) { d.classList.toggle('on', k === j); }); };
+      g.addEventListener('mouseover', function (ev) { var z = ev.target.closest('[data-z]'); if (z) zs(z, +z.dataset.z); });
+      g.addEventListener('mouseout', function (ev) { var r = ev.target.closest('.rz'); if (r && !r.contains(ev.relatedTarget)) zs(r, 0); });
+      var tx = null, tr = null, tk = 0;
+      g.addEventListener('touchstart', function (ev) { var r = ev.target.closest('.rph'); tr = r && $('.rz', r) ? r : null; if (tr) { tx = ev.touches[0].clientX; tk = Math.max(0, [].indexOf.call($$('.rd i', tr), $('.rd i.on', tr))); } }, { passive: true });
+      g.addEventListener('touchend', function (ev) { if (!tr || tx === null) return; var dx = ev.changedTouches[0].clientX - tx, n = $$('.rd i', tr).length; if (Math.abs(dx) > 35) { zs(tr, (tk + (dx < 0 ? 1 : -1) + n) % n); tr._sw = Date.now(); } tx = null; }, { passive: true });
+      g.addEventListener('click', function (ev) { var r = ev.target.closest('.rph'); if (r && r._sw && Date.now() - r._sw < 400) { ev.stopPropagation(); } }, true); }
     var mo = $('#moreO'); if (mo) mo.onclick = function () { $$('#grid [hidden]').forEach(function (x) { x.hidden = false; }); mo.parentNode.remove(); };
 
     var md = $('#md');
     function openObj(i) {
       var x = M[i]; if (!x) return; var o = x.o, P = x.ph, k = 0, vOk = !!(window.R7V && window.R7V.ok(o.video)); hit('obj', a.id);
       try { var vk = 'r7v' + o.id; if (!sessionStorage.getItem(vk)) { sessionStorage.setItem(vk, 1); fetch(API + '/view/' + o.id, { method: 'POST' }).catch(function () {}); } } catch (er) {}
-      var t = []; if (o.area) t.push(['Площадь', num(o.area) + ' м²']); if (o.area_kitchen) t.push(['Кухня', num(o.area_kitchen) + ' м²']); if (o.floor) t.push(['Этаж', o.floor + (o.floors ? ' из ' + o.floors : '')]); if (o.year) t.push(['Год постройки', o.year]); if (o.material) t.push(['Дом', o.material]); if (o.condition) t.push(['Состояние', o.condition]); if (o.land) t.push(['Участок', num(o.land) + ' сот.']);
+      var t = [['Город', 'Уральск'], ['Район', o.district], ['Жилой комплекс', o.complex], ['Адрес', o.address], ['Комнат', o.kind === 'flat' || o.kind === 'house' ? o.rooms : ''], ['Тип дома', o.material], ['Год постройки', o.year],
+        ['Этаж', o.floor ? (o.floors ? o.floor + ' из ' + o.floors : o.floor) : (o.floors && o.kind === 'house' ? o.floors : '')],
+        ['Площадь', o.area ? num(o.area) + ' м²' + (o.area_live ? ', жилая ' + num(o.area_live) : '') + (o.area_kitchen ? ', кухня ' + num(o.area_kitchen) : '') : ''], ['Участок', o.land ? num(o.land) + ' сот.' : ''],
+        ['Состояние', o.condition], ['Санузел', o.bathroom], ['Балкон', o.balcony], ['Потолки', o.ceiling ? num(o.ceiling) + ' м' : ''], ['Отопление', o.heating], ['Парковка', o.parking], ['Мебель', o.furniture], ['Назначение', o.purpose],
+        ['Ипотека', o.mortgage ? 'Можно в ипотеку' : ''], ['Торг', o.bargain ? 'Возможен' : ''], ['Обмен', o.exchange ? 'Возможен' : '']].filter(function (y) { return y[1] !== '' && y[1] != null && y[1] !== 0; }), pm = ppm(o);
       md.innerHTML = '<div class="mb' + (P.length || vOk ? '' : ' np') + '"><button class="mx" type="button" aria-label="Закрыть">×</button>' +
         (P.length ? '<div class="gal"><div class="gm"><img alt="' + e(otitle(o)) + '">' + (P.length > 1 ? '<button class="gp" type="button" aria-label="Назад">‹</button><button class="gn" type="button" aria-label="Вперёд">›</button>' : '') + '<span class="gc"></span></div>' +
           (P.length > 1 ? '<div class="gt">' + P.map(function (p, j) { return '<button type="button" data-i="' + j + '"><img src="' + e(p.t) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>' : (vOk ? '<div class="gal gv">' + window.R7V.html(o.video, 'Видео-обзор') + '</div>' : '')) +
-        '<div class="mc"><span class="op">' + fm(o) + '</span><h3>' + e(otitle(o)) + '</h3><p class="oa">' + e(oaddr(o)) + '</p><div class="mt">' + t.map(function (y) { return '<div><small>' + y[0] + '</small><b>' + e(y[1]) + '</b></div>'; }).join('') + '</div>' +
-        (o.descr ? '<p class="mn">' + e(o.descr.length > 420 ? o.descr.slice(0, 420) + '…' : o.descr) + '</p>' : '') +
+        '<div class="mc"><span class="op">' + fm(o) + '</span>' + (isDown(o) ? '<div class="mdrop">↓ Цена снижена на ' + nf(o.price_old - o.price) + ' ₸ · <s>' + nf(o.price_old) + ' ₸</s></div>' : '') + (pm ? '<div class="rppm">' + nf(pm) + ' ₸/м²</div>' : '') +
+        '<h3>' + e(otitle(o)) + '</h3><p class="oa">' + e(oaddr(o)) + '</p><div class="msub">№ ' + o.id + (o.created ? ' · опубликовано ' + rel(o.created) : '') + (o.views ? ' · ' + o.views + ' просм.' : '') + '</div>' +
+        (bdgs(o, 6) ? '<div class="mbd">' + bdgs(o, 6) + '</div>' : '') +
+        '<h4 class="mh">Характеристики</h4><dl class="mch">' + t.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + e(y[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        (o.descr ? '<h4 class="mh">Описание</h4><p class="mn">' + e(o.descr.trim()) + '</p>' : '') + (o.near ? '<h4 class="mh">Рядом</h4><p class="mn">' + e(o.near) + '</p>' : '') +
         '<a class="btn wa" data-wa="obj" target="_blank" rel="noopener" href="' + waLink('Здравствуйте' + (wa ? ', ' + first : '') + '! Хочу посмотреть объект № ' + o.id + ': ' + otitle(o) + ', ' + oaddr(o) + (o.price ? ', ' + fm(o) : '') + '. Пишу с сайта АН Rayony 07.') + '">' + ICON.wa + 'Записаться на показ</a>' +
         (tel ? '<a class="btn ln" href="tel:+' + tel + '" data-call="1">' + ICON.tel + 'Позвонить</a>' : '') +
         (vOk && P.length ? '<div class="vin">' + window.R7V.html(o.video, 'Видео-обзор') + '</div>' : '') + (o.video && !vOk ? '<a class="lnk" href="' + e(o.video) + '" target="_blank" rel="noopener">' + ICON.play + 'Смотреть видео-обзор</a><br>' : '') +
