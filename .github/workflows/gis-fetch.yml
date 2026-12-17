@@ -1,0 +1,25 @@
+name: gis-fetch
+on:
+  push:
+    paths: ['_tools/gis_fetch.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: gis-fetch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests
+      - run: python -u _tools/gis_fetch.py
+        continue-on-error: true
+      - if: always()
+        run: |
+          git config user.name "sitemaker-bot"
+          git config user.email "bot@sitemakerkz.com"
+          git add -A _tools/gis_out.json _tools/gis_dbg_*.txt
+          git diff --cached --quiet || (git commit -m "2ГИС: список фирм" && git pull --rebase && git push)
