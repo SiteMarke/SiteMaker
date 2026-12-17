@@ -52,8 +52,8 @@ for slug, posts in DATA.items():
                 print('ERR', slug, code, e, flush=True); bad += 1; continue
             for im in ims:
                 n += 1; ok += 1
-                if im.width > 1080:
-                    im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+                if im.width > 1440:
+                    im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
                 im.save(f'{dst}/{n}.webp', 'WEBP', quality=78, method=5)
                 for sfx, w in (('-s', 560), ('-t', 160)):
                     im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{dst}/{n}{sfx}.webp', 'WEBP', quality=74, method=5)
