@@ -100,4 +100,4 @@ window.AV.faq = [
 
 /* Адрес сервера админки. Пока пусто — сайт работает на данных из этого файла. */
 window.AV.ads = [];
-window.AV_API = '';
+window.AV_API = 'https://assem-api.tamerlankajrolla2.workers.dev';
