@@ -156,5 +156,5 @@
     logo: '<span class="lm" style="display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--pr);color:#fff;font-weight:800;font-size:18px">' + esc(cfg.mono || String(cfg.name).charAt(0)) + '</span>',
   };
   bar();
-  const s = document.createElement('script'); s.src = '/assets/r2/cab/admin.js?v=1'; document.body.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/r2/cab/admin.js?v=2'; document.body.appendChild(s);
 })();

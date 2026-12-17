@@ -238,6 +238,9 @@ const opt = (arr, v) => arr.map((x) => `<option value="${esc(x)}" ${x === (v || 
 let LF = null;
 const loadLeaflet = () => { if (window.L) return Promise.resolve(window.L); if (LF) return LF; LF = new Promise((res, rej) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = () => res(window.L); s.onerror = rej; document.head.appendChild(s); }); return LF; };
 
+const MIB = /MiuiBrowser|XiaoMi\/|MintBrowser|Mint Browser/i.test(navigator.userAgent), AND = /Android/i.test(navigator.userAgent);
+const chromeURL = () => 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+const phHint = () => `<div class="drf" id="phint" ${MIB ? '' : 'hidden'} style="margin:10px 0 0;text-align:left"><span><b>${MIB ? 'Mi Браузер может не передать фото' : 'Фото не дошли до сайта'}</b>${MIB ? 'Этот браузер часто теряет выбранные фото. Надёжнее добавлять объекты в Google Chrome — войдите там тем же логином и паролем.' : 'Если вы отметили фото, а они не появились — браузер их не передал. Добавьте через «Выбрать фото» по одному' + (AND ? ' или откройте кабинет в Google Chrome (вход тем же логином).' : '.')}</span>${AND ? `<a class="btn gh sm" href="${chromeURL()}">Открыть в Chrome</a>` : ''}</div>`;
 function editor(o) {
   const isNew = !o.id;
   const DK = 'r7_draft_' + (ME ? ME.id : 'owner') + '_' + (o.id || 'new');
@@ -266,7 +269,7 @@ function editor(o) {
       <div class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><input type="file" multiple hidden id="fi2">
       <button type="button" class="btn pr lg blk" data-pick="fi">${ic('cam')}Выбрать фото</button>
       <button type="button" class="btn gh blk" data-pick="fi2">${ic('list')}Выбрать несколько из файлов</button>
-      <small>Галерея даёт отметить только одно фото? Нажмите «Выбрать несколько из файлов», удерживайте первое фото, потом отметьте остальные.</small></div>
+      <small>Галерея даёт отметить только одно фото? Нажмите «Выбрать несколько из файлов», удерживайте первое фото, потом отметьте остальные.</small>${phHint()}</div>
       <div class="phs" id="phs"></div></div>
 
     <div class="sec2"><h3>Расположение</h3><div class="g g3">
@@ -364,8 +367,14 @@ function editor(o) {
     list.forEach((file) => { const slot = { up: 'В очереди' }; photos.push(slot); queue.push({ file, slot }); });
     drawPh(); while (run < 2 && queue.length) next();
   };
-  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) $('#' + b.dataset.pick, d).click(); });
-  ['fi', 'fi2'].forEach((id) => $('#' + id, d).addEventListener('change', (e) => { handle([...e.target.files]); e.target.value = ''; }));
+  let pk = false, pkT;
+  const miss = () => { const h = $('#phint', d); if (h) { h.hidden = false; h.scrollIntoView({ block: 'nearest' }); } };
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { pk = true; clearTimeout(pkT); $('#' + b.dataset.pick, d).click(); } });
+  ['fi', 'fi2'].forEach((id) => { const inp = $('#' + id, d);
+    inp.addEventListener('change', (e) => { pk = false; clearTimeout(pkT); const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return miss(); const h = $('#phint', d); if (h && !MIB) h.hidden = true; handle(fs); });
+    inp.addEventListener('cancel', () => { pk = false; clearTimeout(pkT); }); });
+  const onVis = () => { if (!d.isConnected) return document.removeEventListener('visibilitychange', onVis); if (document.visibilityState === 'visible' && pk) { clearTimeout(pkT); pkT = setTimeout(() => { if (pk && d.isConnected) { pk = false; miss(); } }, 2500); } };
+  document.addEventListener('visibilitychange', onVis);
   const dr = $('#drop', d);
   ['dragenter', 'dragover'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.add('ov'); }));
   ['dragleave', 'drop'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.remove('ov'); }));
