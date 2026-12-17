@@ -36,7 +36,7 @@ for slug, posts in DATA.items():
             continue
         os.makedirs(dst, exist_ok=True)
         n = 0
-        for u in urls[:12]:
+        for u in urls[:20]:
             if time.time() - T0 > 50 * 60:
                 break
             try:
