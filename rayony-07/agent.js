@@ -87,7 +87,7 @@
   fetch(API + '/objects', ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     clearTimeout(tm);
     var C = {}, k; for (k in DEF) C[k] = DEF[k]; var c = d.content || {}; for (k in c) C[k] = c[k];
-    var team = (c.team && c.team.length) ? c.team : (DEF.team || []);
+    var team = ((c.team && c.team.length) ? c.team : (DEF.team || [])).filter(function (m) { return m && !m.hidden && m.id !== 'tamerlan' && String(m.phone || '').replace(/\D/g, '').slice(-10) !== '7476128411'; });
     var slug = slugFromUrl();
     var a = team.filter(function (x) { return x.id === slug; })[0];
     if (!a) { fail(slug ? 'Специалист не найден' : 'Выберите специалиста'); return; }

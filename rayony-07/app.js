@@ -44,7 +44,9 @@ const ava = (m, cls = '') => m && m.photo ? `<span class="ava ${cls}"><img src="
 let toastT;
 const toast = (m) => { $$('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2200); };
 const C = () => S.C;
-const team = () => (Array.isArray(C().team) && C().team.length ? C().team : DEF.team);
+// служебные аккаунты (разработчик сайта) — только в админке, на сайте не показываются
+const isStaff = (m) => !m || m.hidden || m.id === 'tamerlan' || String(m.phone || '').replace(/\D/g, '').slice(-10) === '7476128411';
+const team = () => (Array.isArray(C().team) && C().team.length ? C().team : DEF.team).filter((m) => !isStaff(m));
 const agentOf = (o) => team().find((m) => m.id === o.agent) || team()[0];
 const siteURL = () => location.href.split('#')[0];
 const objURL = (o) => siteURL() + '#/a/' + o.id;
