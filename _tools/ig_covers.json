@@ -1,10 +1,4 @@
 {
- "adal-uralsk": [
-  "DhAPUngxZfT",
-  "DhAG6egOPY2",
-  "Dg9XDZuOAPX",
-  "Dg7LVXGOnU_"
- ],
  "admiral-karaganda": [
   "CqXbvryjfd6",
   "CqXZtLSDJdo",
@@ -15,20 +9,6 @@
   "CpmHTenqTJN",
   "CpR_gtyjRrA"
  ],
- "demetra-almaty": [
-  "DhFKEOkthVF",
-  "DhFG_awtiz6",
-  "DhFFPUfNVsC",
-  "DhFEXvqtrzG",
-  "Dg7GKX2Nw3N",
-  "Dg7E2rwtnOF",
-  "Dg7DrQFtDF5",
-  "Dg7DFJNN343",
-  "Dg7B-BGN7YL",
-  "Dg6_a1FtFtE",
-  "Dgzpu17tD6l",
-  "DgzpM4NNj17"
- ],
  "isker-aktobe": [
   "CZtzUmCMq0G",
   "CZtw-5cshgg",
@@ -36,13 +16,10 @@
   "CZtpO60Mukk"
  ],
  "karagandarielt": [
-  "Dg-DbrZNQO5",
   "DgPYWJ4jXWT",
   "Dee1pHzjdOr",
   "DaTGzoNDWjM",
-  "DZb279ANHxM",
   "DZbyt-bjZDl",
-  "DZPgVgnNoVV",
   "DYpJ-XJNsfy"
  ],
  "kerege-astana": [
@@ -58,36 +35,10 @@
   "C4aYsXEsI4I",
   "CvAt1_QOhzB"
  ],
- "qyzyljar-rielt-petropavl": [
-  "DgvFyz9kyqy",
-  "DgUnnK6kX1W",
-  "DgMoeTFxQGV",
-  "DgIXbP0KGoL",
-  "DfJyxvnRqTd"
- ],
  "shanyraq-company-aktobe": [
   "DebuKfvIj0q",
   "Debs3bBsZr6",
   "DebrxslMyMa",
-  "DebqOsauh7s",
-  "DSmnApIjIIQ"
- ],
- "tanvek-pavlodar": [
-  "DezYnDzDvJR",
-  "Deiz-q6CATJ",
-  "Dehk6u4oNLk",
-  "DeeG5l7o8tQ",
-  "DedabAsIcGb",
-  "DeRNjYcjn8r",
-  "DeQ7SpFOg8o"
- ],
- "territoriya-pavlodar": [
-  "Dgeu0bdtDH9",
-  "DgeB3zkiABI",
-  "DgC7e66iMPL",
-  "DgCyuWZCPJm",
-  "DgAREFNCJ8s",
-  "DfwU7ZciMrq",
-  "DfmJksLiFUo"
+  "DebqOsauh7s"
  ]
 }
