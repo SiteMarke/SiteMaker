@@ -339,7 +339,7 @@ function vHome() {
   ${Object.keys(dists).length ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('dist_t')}</h2><p>${t('dist_p')}</p></div></div><div class="dcloud">${Object.entries(dists).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<a href="#/search${buildQ({ deal: 'sale', d })}">${esc(d)} <small>${n}</small></a>`).join('')}</div></div></section>` : ''}
   ${whyBlock()}
   <section class="sec"><div class="wrap">${sellBlock()}</div></section>
-  ${teamBlock()}
+  ${teamBlock(true, true)}
   ${S.sold.length ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('sold_t')}</h2><p>${t('sold_p')}</p></div></div><div class="hscroll">${S.sold.map(card).join('')}</div></div></section>` : ''}
   ${revBlock()}
   ${faqBlock()}
@@ -356,9 +356,9 @@ function sellBlock() {
   return `<div class="sell"><div><h2>${t('sell_t')}</h2><p>${t('sell_p')}</p><ul>${['sell_l1', 'sell_l2', 'sell_l3', 'sell_l4'].map((k) => `<li>${ic('check')}${t(k)}</li>`).join('')}</ul></div>
   <div class="sbtns"><div class="zero">${t('zero')}<small>${t('zero_s')}</small></div><a class="btn pr lg blk" href="#/sell">${t('free_eval')}</a><a class="btn wa lg blk" href="${waHref(C().wa || C().phone, t('wa_sell'))}" target="_blank" rel="noopener">${ic('wa')}${t('write_wa')}</a></div></div>`;
 }
-function teamBlock(title = true) {
+function teamBlock(title = true, strip = false) {
   const cnts = countBy(S.items, (o) => o.agent);
-  return `<section class="sec"><div class="wrap">${title ? `<div class="sec-h"><div><h2>${t('team_t')}</h2><p>${t('team_p')}</p></div></div>` : ''}<div class="team">${team().map((m) => `<div class="mem">${m.site && m.site.off ? `${ava(m)}<b>${esc(m.name)}</b>` : `<a class="ml" href="agent.html?a=${encodeURIComponent(m.id)}">${ava(m)}<b>${esc(m.name)}</b></a>`}<span>${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : (S.lang === 'kz' && m.role === 'Риелтор' ? 'Риелтор' : m.role || ''))}</span>
+  return `<section class="sec"><div class="wrap">${title ? `<div class="sec-h"><div><h2>${t('team_t')}</h2><p>${t('team_p')}</p></div></div>` : ''}<div class="team${strip ? ' strip' : ''}">${team().map((m) => `<div class="mem">${m.site && m.site.off ? `${ava(m)}<b>${esc(m.name)}</b>` : `<a class="ml" href="agent.html?a=${encodeURIComponent(m.id)}">${ava(m)}<b>${esc(m.name)}</b></a>`}<span>${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : (S.lang === 'kz' && m.role === 'Риелтор' ? 'Риелтор' : m.role || ''))}</span>
     <div class="mb"><a href="${telHref(m.phone || C().phone)}" aria-label="${t('call')}">${ic('phone')}</a><a class="w" href="${waHref(m.wa || m.phone || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic('wa')}</a></div>
     ${m.site && m.site.off ? '' : `<a class="mls" href="agent.html?a=${encodeURIComponent(m.id)}">${S.lang === 'kz' ? 'Жеке сайты' : 'Личный сайт'}</a>`}
     ${cnts[m.id] ? `<a class="cnt" href="#/agent/${esc(m.id)}">${nObj(cnts[m.id])}</a>` : ''}</div>`).join('')}</div></div></section>`;
@@ -580,7 +580,7 @@ function vDetail(id) {
   const descr = (o.descr || '').trim();
   return `<div class="wrap page-d">
   <div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind })}">${esc(sTitle({ deal: o.deal, kind: o.kind }))}</a>${o.district ? `<i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind, d: o.district })}">${esc(o.district)}</a>` : ''}</div>
-  <div class="dh"><h1>${esc(ttl)}</h1><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views} ${t('views')}</span>` : ''}</div></div>
+  <div class="dh"><h1>${esc(ttl)}</h1><div class="dprice"><b>${priceTxt(o)}</b>${isDown(o) ? `<s>${money(o.price_old)}</s>` : ''}${p ? `<span>${nf(p)} ${t('per_m2')}</span>` : ''}</div><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views} ${t('views')}</span>` : ''}</div></div>
   <div class="dlay"><div>
     <div class="gal">${!ph.length && R7V.ok(o.video) ? `<div class="gvid">${R7V.html(o.video, t('video_h'))}</div>` : `<div class="gmain" id="gmain">${ph.length ? `<img id="gimg" src="${esc(photoURL(ph[0].b))}" alt="${esc(ttl)}">${ph.length > 1 ? `<button class="garr l" data-g="-1" aria-label="prev">${ic('l')}</button><button class="garr r" data-g="1" aria-label="next">${ic('r')}</button>` : ''}<span class="gcnt" id="gcnt">1 / ${ph.length}</span>` : `<div class="nophoto">${ic('house')}<span>${t('photos_soon')}</span>${o.video ? `<a class="btn pr" href="${esc(o.video)}" target="_blank" rel="noopener">${ic('play')}${t('watch_video')}</a>` : ''}</div>`}</div>`}
       ${ph.length > 1 ? `<div class="gthumbs" id="gth">${ph.map((x, i) => `<button data-gi="${i}" class="${i ? '' : 'on'}"><img src="${esc(photoURL(x.t || x.b))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}

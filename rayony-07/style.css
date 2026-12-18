@@ -544,3 +544,17 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .hero:before{background:radial-gradient(circle,rgba(201,160,74,.20) 0%,transparent 70%)}
 @media (max-width:1400px){.hdr .city{display:none}.hdr .wrap{gap:14px}}
 @media (max-width:1240px){.hdr .hphone{display:none}}
+
+/* мобильные улучшения */
+.dprice{display:none}
+@media (max-width:1000px){
+  .dprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:8px 0 2px}
+  .dprice b{font-size:24px;font-weight:800}
+  .dprice s{color:var(--mut2);font-size:14px}
+  .dprice span{color:var(--mut);font-size:13px}
+}
+@media (max-width:700px){
+  .team.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none}
+  .team.strip::-webkit-scrollbar{display:none}
+  .team.strip .mem{flex:0 0 44%;scroll-snap-align:start}
+}
