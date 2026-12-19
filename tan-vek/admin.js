@@ -48,13 +48,19 @@ function logout(msg) { TOKEN = null; LS.del('tv_admin'); $$('.ed,.mdl').forEach(
 
 /* ---------------- вход ---------------- */
 function loginView(msg) {
-  root.innerHTML = `<div class="login"><form id="lf"><div class="lgo"><img src="img/logo-mark.webp" alt="" style="height:54px;width:auto;margin:0 auto 6px;display:block"></div>
-    <h1>Админ-панель</h1><p>Агентство «Тан-век». Введите пароль — откроется управление сайтом.</p>
+  root.innerHTML = `<div class="login"><form id="lf"><div class="lgo"><img src="icon-192.png" alt="" style="height:60px;width:60px;border-radius:14px;margin:0 auto 8px;display:block"></div>
+    <h1>Админ-панель</h1><p id="lp">Агентство «Тан-век». Введите пароль — откроется управление сайтом.</p>
     <input class="inp" type="password" name="p" placeholder="Пароль" autocomplete="current-password" required autofocus>
+    <input class="inp" type="password" name="p2" placeholder="Повторите пароль" autocomplete="new-password" hidden style="margin-top:10px">
     <div class="err" id="le">${esc(msg || (API ? '' : 'Сервер админки ещё не подключён'))}</div><button class="btn pr lg blk" type="submit">Войти</button></form></div>`;
+  let create = false;
+  const setMode = () => { create = true; const f = $('#lf'); $('#lp').textContent = 'Первый вход: придумайте пароль для админки (минимум 8 символов). Запомните его — по нему вы будете входить.'; f.p.placeholder = 'Новый пароль'; f.p.autocomplete = 'new-password'; f.p2.hidden = false; f.p2.required = true; $('button', f).textContent = 'Создать пароль и войти'; };
+  if (API) api('/status').then((d) => { if (d && d.pass === false) setMode(); }).catch(() => {});
   $('#lf').addEventListener('submit', async (e) => {
-    e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; $('#le').textContent = '';
-    try { const d = await api('/login', { method: 'POST', json: { password: f.p.value } }); TOKEN = d.token; LS.set('tv_admin', TOKEN); start(); } catch (er) { $('#le').textContent = er.message; } finally { b.disabled = false; }
+    e.preventDefault(); const f = e.target, b = $('button', f); $('#le').textContent = '';
+    if (create) { if (f.p.value.length < 8) { $('#le').textContent = 'Пароль: минимум 8 символов'; return; } if (f.p.value !== f.p2.value) { $('#le').textContent = 'Пароли не совпадают'; return; } }
+    b.disabled = true;
+    try { const d = await api('/login', { method: 'POST', json: { password: f.p.value, create } }); TOKEN = d.token; LS.set('tv_admin', TOKEN); start(); } catch (er) { $('#le').textContent = er.message; } finally { b.disabled = false; }
   });
 }
 

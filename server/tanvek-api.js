@@ -60,9 +60,15 @@ function cleanObj(b, i) {
 }
 const r2keys = (objs, cfg) => { const s = new Set(); (objs || []).forEach((o) => { if (Array.isArray(o.photos)) o.photos.forEach((p) => { [p.b, p.t].forEach((k) => { if (KEYRE.test(k)) s.add(k); }); }); }); ((cfg && cfg.team) || []).concat((cfg && cfg.ads) || []).forEach((t) => { if (KEYRE.test(t.photo || '')) s.add(t.photo); }); return s; };
 
+// таблицы создаются сами при первом запросе
+const DDL = ['CREATE TABLE IF NOT EXISTS tv_kv (k TEXT PRIMARY KEY, v TEXT)', 'CREATE TABLE IF NOT EXISTS tv_rl (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)', 'CREATE TABLE IF NOT EXISTS tv_hits (d TEXT, k TEXT, n INTEGER, PRIMARY KEY (d, k))', 'CREATE TABLE IF NOT EXISTS tv_oh (d TEXT, o TEXT, k TEXT, n INTEGER, PRIMARY KEY (d, o, k))', 'CREATE TABLE IF NOT EXISTS tv_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, phone TEXT, msg TEXT, obj TEXT, st TEXT, note TEXT)'];
+let READY = false;
+const ensure = async (e) => { if (READY) return; await e.DB.batch(DDL.map((q) => e.DB.prepare(q))); READY = true; };
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    await ensure(env);
     const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', m = req.method, ip = req.headers.get('CF-Connecting-IP') || '0';
     try {
       if (p === '/data' && m === 'GET') { const [cfg, objs] = await Promise.all([kvJson(env, 'cfg'), kvJson(env, 'objs')]); return J({ cfg, objs: objs ? objs.filter((o) => o.status !== 'hidden') : null }); }
@@ -82,9 +88,11 @@ export default {
         await env.DB.prepare('INSERT INTO tv_leads(ts,kind,name,phone,msg,obj,st,note) VALUES(?,?,?,?,?,?,?,?)').bind(Date.now(), LKIND.includes(b.kind) ? b.kind : 'call', S(b.name, 80), phone, S(b.msg, 1500), OIDRE.test(b.obj || '') ? b.obj : '', 'new', '').run();
         return J({ ok: 1 });
       }
+      if (p === '/status' && m === 'GET') return J({ pass: !!(await kvGet(env, 'pass')) });
       if (p === '/login' && m === 'POST') {
         if (await limited(env, 'l' + ip, 8, 9e5)) return J({ error: 'Много попыток. Подождите 15 минут' }, 429);
-        const b = (await body(req, 2000)) || {}, st = await kvGet(env, 'pass'); if (!st) return J({ error: 'Пароль ещё не задан' }, 503);
+        const b = (await body(req, 2000)) || {}, st = await kvGet(env, 'pass');
+        if (!st) { const pw = S(b.password, 100); if (!b.create) return J({ error: 'Пароль ещё не задан', setup: 1 }, 503); if (pw.length < 8) return J({ error: 'Пароль: минимум 8 символов' }, 400); const ns = hex(crypto.getRandomValues(new Uint8Array(16))); await kvSet(env, 'pass', ns + ':' + (await pbk(pw, ns))); return J({ token: await token(env) }); }
         const [salt, h] = st.split(':'); if (!same(h, await pbk(S(b.password, 100), salt))) return J({ error: 'Неверный пароль' }, 401);
         await env.DB.prepare('DELETE FROM tv_rl WHERE k=?').bind('l' + ip).run(); return J({ token: await token(env) });
       }

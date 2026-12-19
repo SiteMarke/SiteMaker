@@ -114,4 +114,4 @@ window.AV.faq = [
  [ "Как записаться на просмотр?", "Откройте объект и нажмите «Записаться на просмотр» — откроется WhatsApp с готовым сообщением. Или оставьте номер, и мы перезвоним." ]
 ];
 window.AV.ads = [];
-window.AV_API = "";
+window.AV_API = "https://tanvek-api.tamerlankajrolla2.workers.dev";
