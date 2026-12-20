@@ -1,132 +1,98 @@
-# Скачивает ВСЕ фото поста Instagram (включая карусель) через официальную страницу embed — без аккаунта.
-# Видео-слайды пропускаются (кадры из видео на сайты не ставим).
+# Скачивает фото поста Instagram (включая все слайды карусели) через официальную страницу embed — без аккаунта.
+# Страница embed рисуется скриптом, поэтому открываем её в Chromium (Playwright), листаем карусель
+# и сохраняем картинки, которые страница сама загрузила с CDN Instagram.
 # Вход: _tools/ig_embed.json = {"<папка сайта>": ["CODE", ...], "_handles": ["profile", ...]}
 # Выход: <папка>/g/<CODE>/<n>.webp (до 1440px), <n>-s.webp (560px), <n>-t.webp (160px)
-#        _tools/probe/ig_embed.json — отчёт: сколько фото, подпись поста, ошибки; био профилей.
-import io, json, os, re, time
-import requests
+#        _tools/probe/ig_embed.json — отчёт (подписи, размеры), _tools/probe/<CODE>.jpg — как выглядела страница.
+import asyncio, io, json, os, re
 from PIL import Image
+from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = json.load(open(os.path.join(ROOT, '_tools/ig_embed.json'), encoding='utf-8'))
 OUT = os.path.join(ROOT, '_tools/probe'); os.makedirs(OUT, exist_ok=True)
-UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
-      'Accept-Language': 'ru,en;q=0.8'}
-IMG_H = dict(UA, Referer='https://www.instagram.com/')
+CDN = re.compile(r'https://[^/]*(cdninstagram\.com|fbcdn\.net)/')
 
 
-def get(u, h=UA):
-    for a in range(4):
+async def post(ctx, folder, code, rep):
+    pg = await ctx.new_page()
+    got = {}  # имя файла на CDN -> (байты, ширина, высота, порядок)
+
+    async def on_resp(r):
         try:
-            r = requests.get(u, headers=h, timeout=40)
-            if r.status_code == 200:
-                return r
-            print('  ', r.status_code, u[:90], flush=True)
-        except Exception as e:
-            print('  err', u[:70], e, flush=True)
-        time.sleep(3 + a * 4)
-    return None
-
-
-def norm(s):
-    # снимаем экранирование вложенного JSON (contextJSON внутри JSON)
-    for _ in range(4):
-        s = s.replace('\\\\', '\\').replace('\\/', '/').replace('\\"', '"')
-    return re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), s)
-
-
-def best(node):
-    rs = node.get('display_resources') or []
-    if rs:
-        return max(rs, key=lambda x: x.get('config_width', 0)).get('src')
-    return node.get('display_url')
-
-
-def parse(html):
-    s = norm(html)
-    dec = json.JSONDecoder()
-    urls, cap, kinds = [], '', []
-    i = s.find('"shortcode_media":')
-    if i >= 0:
+            if not CDN.match(r.url) or not r.headers.get('content-type', '').startswith('image'):
+                return
+            b = await r.body()
+            im = Image.open(io.BytesIO(b))
+            key = r.url.split('?')[0].rsplit('/', 1)[-1]
+            if im.width >= 480 and (key not in got or im.width > got[key][1]):
+                got[key] = (b, im.width, im.height, got[key][3] if key in got else len(got))
+        except Exception:
+            pass
+    pg.on('response', lambda r: asyncio.ensure_future(on_resp(r)))
+    rec = {'folder': folder}
+    try:
+        await pg.goto(f'https://www.instagram.com/p/{code}/embed/captioned/', wait_until='load', timeout=60000)
+        try: await pg.wait_for_load_state('networkidle', timeout=15000)
+        except Exception: pass
+        await pg.wait_for_timeout(2500)
+        await pg.screenshot(path=os.path.join(OUT, code + '.jpg'), type='jpeg', quality=60)
+        for _ in range(20):
+            nx = pg.locator('button[aria-label="Next"], button[aria-label="Далее"], .coreSpriteRightChevron').first
+            if not await nx.count() or not await nx.is_visible():
+                break
+            await nx.click()
+            await pg.wait_for_timeout(1400)
+        await pg.wait_for_timeout(2000)
         try:
-            m, _ = dec.raw_decode(s, i + len('"shortcode_media":'))
-            try:
-                cap = m['edge_media_to_caption']['edges'][0]['node']['text']
-            except Exception:
-                pass
-            kids = (m.get('edge_sidecar_to_children') or {}).get('edges') or []
-            if kids:
-                for e in kids:
-                    n = e.get('node', {})
-                    kinds.append('v' if n.get('is_video') else 'p')
-                    if not n.get('is_video'):
-                        urls.append(best(n))
-            else:
-                kinds.append('v' if m.get('is_video') else 'p')
-                if not m.get('is_video'):
-                    urls.append(best(m))
-        except Exception as e:
-            print('  json fail', e, flush=True)
-    if not urls and not kinds:
-        # запасной путь: srcset первой картинки
-        m = re.search(r'class="EmbeddedMediaImage"[^>]*srcset="([^"]+)"', html)
-        if m:
-            parts = [p.strip().split(' ') for p in m.group(1).replace('&amp;', '&').split(',')]
-            parts = [(p[0], int(p[1].rstrip('w')) if len(p) > 1 and p[1].rstrip('w').isdigit() else 0) for p in parts if p and p[0]]
-            if parts:
-                urls.append(max(parts, key=lambda x: x[1])[0]); kinds.append('p?')
-    seen, out = set(), []
-    for u in urls:
-        if u and u.split('?')[0] not in seen:
-            seen.add(u.split('?')[0]); out.append(u)
-    return out, cap, kinds, ('shortcode_media' in s)
+            rec['caption'] = (await pg.locator('.Caption').first.inner_text(timeout=3000))[:1500]
+        except Exception:
+            rec['caption'] = ''
+        rec['videos'] = await pg.locator('video').count()
+    except Exception as e:
+        rec['err'] = str(e)[:200]
+    await pg.wait_for_timeout(1500)
+    await pg.close()
+    dst = os.path.join(ROOT, folder, 'g', code)
+    items = sorted(got.values(), key=lambda x: x[3])
+    if items:
+        os.makedirs(dst, exist_ok=True)
+    for n, (b, w, h, _) in enumerate(items, 1):
+        im = Image.open(io.BytesIO(b)).convert('RGB')
+        if im.width > 1440:
+            im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
+        im.save(f'{dst}/{n}.webp', 'WEBP', quality=82, method=5)
+        for sfx, ww in (('-s', 560), ('-t', 160)):
+            im.resize((ww, round(im.height * ww / im.width)), Image.LANCZOS).save(f'{dst}/{n}{sfx}.webp', 'WEBP', quality=76, method=5)
+    rec['saved'] = len(items)
+    rec['sizes'] = [f'{w}x{h}' for _, w, h, _ in items]
+    rep[code] = rec
+    print(code, rec.get('saved'), rec.get('sizes'), rec.get('err', ''), flush=True)
 
 
-report = {}
-for folder, codes in DATA.items():
-    if folder.startswith('_'):
-        continue
-    for code in codes:
-        rec = {'folder': folder}
-        report[code] = rec
-        r = get(f'https://www.instagram.com/p/{code}/embed/captioned/')
-        if not r:
-            rec['err'] = 'embed not loaded'; continue
-        urls, cap, kinds, has = parse(r.text)
-        rec.update(caption=cap[:1500], kinds=''.join(k[0] for k in kinds), found=len(urls), gql=has, html=len(r.text))
-        dst = os.path.join(ROOT, folder, 'g', code); os.makedirs(dst, exist_ok=True)
-        n = 0
-        for u in urls:
-            x = get(u, IMG_H)
-            if not x or not x.headers.get('content-type', '').startswith('image'):
+async def main():
+    rep, prof = {}, {}
+    async with async_playwright() as p:
+        br = await p.chromium.launch()
+        ctx = await br.new_context(viewport={'width': 1100, 'height': 1300}, device_scale_factor=2, locale='ru-RU',
+                                   user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36')
+        for folder, codes in DATA.items():
+            if folder.startswith('_'):
                 continue
+            for c in codes:
+                await post(ctx, folder, c, rep)
+        for h in DATA.get('_handles', []):
+            pg = await ctx.new_page()
             try:
-                im = Image.open(io.BytesIO(x.content)).convert('RGB')
-            except Exception:
-                continue
-            n += 1
-            rec.setdefault('sizes', []).append(f'{im.width}x{im.height}')
-            if im.width > 1440:
-                im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
-            im.save(f'{dst}/{n}.webp', 'WEBP', quality=80, method=5)
-            for sfx, w in (('-s', 560), ('-t', 160)):
-                im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{dst}/{n}{sfx}.webp', 'WEBP', quality=76, method=5)
-        rec['saved'] = n
-        if not n:
-            try: os.rmdir(dst)
-            except OSError: pass
-        print(code, rec.get('kinds'), 'saved', n, flush=True)
-        time.sleep(2)
+                await pg.goto(f'https://www.instagram.com/{h}/embed/', wait_until='load', timeout=60000)
+                await pg.wait_for_timeout(3000)
+                hrefs = await pg.eval_on_selector_all('a[href]', 'els => els.map(e => e.href)')
+                prof[h] = {'codes': list(dict.fromkeys(m.group(1) for u in hrefs for m in [re.search(r'/(?:p|reel)/([A-Za-z0-9_-]{8,14})', u)] if m))}
+                await pg.screenshot(path=os.path.join(OUT, h + '.jpg'), type='jpeg', quality=60)
+            except Exception as e:
+                prof[h] = {'err': str(e)[:200]}
+            await pg.close()
+        await br.close()
+    json.dump({'posts': rep, 'profiles': prof}, open(os.path.join(OUT, 'ig_embed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
-bios = {}
-for h in DATA.get('_handles', []):
-    r = get(f'https://www.instagram.com/{h}/embed/')
-    if not r:
-        continue
-    s = norm(r.text)
-    m = re.search(r'"biography":"(.*?)","', s)
-    codes = list(dict.fromkeys(re.findall(r'/(?:p|reel)/([A-Za-z0-9_-]{8,14})/', s)))
-    bios[h] = {'bio': m.group(1) if m else '', 'codes': codes[:30]}
-
-json.dump({'posts': report, 'profiles': bios}, open(os.path.join(OUT, 'ig_embed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('done')
+asyncio.run(main())
