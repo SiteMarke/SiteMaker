@@ -155,6 +155,23 @@ h3{font-size:1.5rem;line-height:1.15}
 .igc p{opacity:.8;margin-top:6px}
 .igc .btn{align-self:flex-start;margin-top:18px;background:#f6e4c4;color:#4a1a10;min-height:46px}
 @media(max-width:820px){.wgrid{grid-template-columns:1fr}.wi.a{grid-row:auto;min-height:0;aspect-ratio:5/4}}
+.gal{columns:3;column-gap:14px;margin-top:8px}
+.gi{display:block;width:100%;break-inside:avoid;margin:0 0 14px;border-radius:18px;overflow:hidden;position:relative;cursor:zoom-in;background:var(--bg2);text-align:left}
+.gi img{width:100%;height:auto;transition:transform .7s}
+.gi:hover img{transform:scale(1.04)}
+.gi span{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,rgba(20,12,8,.78));color:#fff;font-size:.85rem;font-weight:600;line-height:1.3}
+.gi.hide{display:none}
+.gmore{display:flex;justify-content:center;margin:8px 0 22px}.gmore[hidden]{display:none}
+.igc.wide{flex-direction:row;align-items:center;min-height:0;gap:14px 22px;flex-wrap:wrap}
+.igc.wide .btn{margin:0 0 0 auto}
+@media(max-width:900px){.gal{columns:2;column-gap:10px}.gi{margin-bottom:10px;border-radius:14px}.gi span{font-size:.78rem;padding:28px 9px 8px}}
+@media(max-width:560px){.igc.wide .btn{margin:0}}
+.mwrap{display:grid;grid-template-columns:.78fr 1.22fr;gap:16px;align-items:start}
+.mwrap .dishes{grid-template-columns:1fr}
+.mban{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;background:var(--bg2)}
+.mban img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.mban b{position:absolute;left:0;right:0;bottom:0;padding:50px 20px 18px;background:linear-gradient(transparent,rgba(20,12,8,.8));color:#fff;font-family:var(--fh);font-size:1.7rem;line-height:1.1}
+@media(max-width:860px){.mwrap{grid-template-columns:1fr}.mban{aspect-ratio:16/10}.mban img{object-position:center 60%}}
 /* about */
 .about{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:center}
 .about .ph{border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:var(--bg2);position:relative}
@@ -316,7 +333,7 @@ body.mb .fwa{transform:translateY(-78px)}
     </div>
   </div>
   <div class="arch rv">
-    <div class="ph"><img src="img/stol-blyuda.webp" alt="Праздничный дастархан от повара Жанат" fetchpriority="high"></div>
+    <div class="ph"><img src="img/zal-stol-s.webp" srcset="img/zal-stol-s.webp 640w, img/zal-stol.webp 1440w" sizes="(max-width:900px) 92vw, 500px" width="640" height="800" alt="Праздничный дастархан от повара Жанат в банкетном зале" fetchpriority="high"></div>
     <div class="stamp"><svg><use href="#s-hat"/></svg><div><b data-i="st_b">Своя команда поваров</b><small data-i="st_s">Готовим и накрываем на месте</small></div></div>
   </div>
 </div></section>
@@ -346,19 +363,18 @@ body.mb .fwa{transform:translateY(-78px)}
   <h2 class="rv" data-i="m_t">Соберите своё меню</h2>
   <p class="lead rv" data-i="m_l">Блюда с наших дастарханов и курсов. Отметьте, что хотите видеть на столе, — подберём меню и посчитаем цену под ваш праздник.</p>
   <div class="mtabs rv" id="mtabs"></div>
-  <div class="dishes" id="dishes"></div>
+  <div class="mwrap"><div class="mban" id="mban"><img id="mbanI" alt="" width="640" height="800"><b id="mbanT"></b></div><div class="dishes" id="dishes"></div></div>
   <p class="mnote" data-i="m_note">Не нашли нужное блюдо? Напишите в пожеланиях к заявке — приготовим по вашему запросу.</p>
 </div></section>
 
 <section class="wk" id="works"><div class="w">
   <span class="kick rv" data-i="w_kick">Наши работы</span>
   <h2 class="rv" data-i="w_t">Дастарханы, которые запоминают</h2>
-  <p class="lead rv" data-i="w_l">Настоящие столы, которые накрыла наша команда. Нажмите на фото, чтобы рассмотреть ближе.</p>
-  <div class="wgrid">
-    <div class="wi a rv" data-lb="0"><img src="img/stol-50-gostey-s.webp" srcset="img/stol-50-gostey-s.webp 640w, img/stol-50-gostey.webp 1440w" sizes="(max-width:820px) 100vw, 680px" alt="Дастархан на 50 гостей" loading="lazy"><div class="cap"><b data-i="w1">Дастархан на 50 гостей</b><span data-i="w1s">22 тыс. лайков в Instagram</span></div></div>
-    <div class="wi b rv" data-lb="1"><img src="img/stol-servirovka-s.webp" srcset="img/stol-servirovka-s.webp 640w, img/stol-servirovka.webp 1080w" sizes="(max-width:820px) 100vw, 460px" alt="Сервировка праздничного стола" loading="lazy"><div class="cap"><span data-i="w2">Сервировка и подача</span></div></div>
-    <a class="igc rv" href="https://instagram.com/povar.almaty.zhanat" target="_blank" rel="noopener"><svg class="big"><use href="#i-ig"/></svg><div><b>1 174</b><p data-i="w_ig">публикации с нашими тоями, блюдами и рецептами</p></div><span class="btn"><svg><use href="#i-ig"/></svg><span data-i="w_igb">Смотреть в Instagram</span></span></a>
-  </div>
+  <p class="lead rv" data-i="w_l">Настоящие столы и блюда нашей команды — без стоковых картинок. Нажмите на фото, чтобы рассмотреть ближе.</p>
+  <div class="mtabs rv" id="gtabs"></div>
+  <div class="gal" id="gal"></div>
+  <div class="gmore"><button class="btn b-line" id="gMore" type="button" data-i="g_more">Показать все фото</button></div>
+  <a class="igc wide rv" href="https://instagram.com/povar.almaty.zhanat" target="_blank" rel="noopener"><svg class="big"><use href="#i-ig"/></svg><div><b>1 174</b><p data-i="w_ig">публикации с нашими тоями, блюдами и рецептами</p></div><span class="btn"><svg><use href="#i-ig"/></svg><span data-i="w_igb">Смотреть в Instagram</span></span></a>
 </div></section>
 
 <section id="about"><div class="w about">
@@ -491,34 +507,36 @@ const SVC=[
  {k:'posuda',ic:'s-plate',ru:['Посуда и сервировка','Красивая посуда, бокалы и приборы для большого праздничного стола.'],kk:['Ыдыс және безендіру','Үлкен мерекелік дастарханға әдемі ыдыс-аяқ, бокалдар мен ас құралдары.']},
  {k:'kurs',ic:'s-hat',ru:['Кулинарные курсы','Аспаздық курс №1 и офлайн мастер-классы с шеф-поваром: более 2000 учеников.'],kk:['Аспаздық курстар','№1 аспаздық курс және шеф-повармен офлайн шеберлік сабақтары: 2000-нан астам шәкірт.']}
 ];
+const GAL=[{f:'zal-krasnyy',c:'t',w:640,h:853,b:1080,ru:'Дастархан в банкетном зале',kk:'Банкет залындағы дастархан'},{f:'krevetki',c:'d',w:640,h:853,b:1440,ru:'Креветки на праздничном столе',kk:'Мерекелік дастархандағы асшаяндар'},{f:'stol-50-gostey',c:'t',w:640,h:516,b:1440,ru:'Дастархан на 50 гостей',kk:'50 қонаққа арналған дастархан'},{f:'furshet-1',c:'f',w:640,h:853,b:1440,ru:'Фуршет: мини-бургеры и закуски',kk:'Фуршет: шағын бургерлер мен тіскебасарлар'},{f:'perepela',c:'d',w:640,h:800,b:1080,ru:'Перепёлки с апельсином',kk:'Апельсин қосылған бөдене'},{f:'zal-dlinnyy-stol',c:'t',w:640,h:800,b:1440,ru:'Длинный стол на той',kk:'Тойдағы ұзын дастархан'},{f:'rolly',c:'d',w:640,h:853,b:1215,ru:'Закусочные рулеты',kk:'Тіскебасар рулеттері'},{f:'stol-cvety',c:'t',w:640,h:800,b:1440,ru:'Стол с цветами и фруктами',kk:'Гүл мен жемістер қойылған дастархан'},{f:'salat-rukola',c:'d',w:640,h:853,b:1215,ru:'Салат с рукколой и свёклой',kk:'Руккола мен қызылша салаты'},{f:'narezka',c:'d',w:640,h:800,b:1440,ru:'Мясная нарезка',kk:'Ет тілімдері'},{f:'stol-dlinnyy',c:'t',w:640,h:853,b:1440,ru:'Закуски и салаты на тое',kk:'Тойдағы тіскебасар мен салаттар'},{f:'furshet-2',c:'f',w:640,h:853,b:1440,ru:'Закуски в стаканчиках',kk:'Стақандағы тіскебасарлар'},{f:'vypechka-rozy',c:'d',w:640,h:800,b:1440,ru:'Выпечка «розочки»',kk:'«Раушан» пісірмесі'},{f:'stol-frukty',c:'t',w:640,h:853,b:1440,ru:'Фрукты и закуски на столе',kk:'Дастархандағы жеміс пен тіскебасар'},{f:'myaso-ovoshchi',c:'d',w:640,h:853,b:1440,ru:'Мясо с овощами',kk:'Көкөніс қосылған ет'},{f:'avokado-krevetki',c:'d',w:640,h:853,b:1440,ru:'Креветки в авокадо',kk:'Авокадодағы асшаян'},{f:'stol-servirovka',c:'t',w:640,h:622,b:1080,ru:'Сервировка и подача',kk:'Дастархан жаю және тағам беру'},{f:'salat-govyadina',c:'d',w:640,h:853,b:1080,ru:'Салат с говядиной',kk:'Сиыр етінен салат'},{f:'furshet-3',c:'f',w:640,h:853,b:1080,ru:'Канапе на фуршете',kk:'Фуршеттегі канапе'},{f:'stol-krasnyy',c:'t',w:640,h:849,b:1080,ru:'Праздничный стол',kk:'Мерекелік дастархан'},{f:'salat-snezhki',c:'d',w:640,h:853,b:1215,ru:'Салаты к банкету',kk:'Банкетке арналған салаттар'},{f:'vypechka',c:'d',w:640,h:853,b:1080,ru:'Выпечка к столу',kk:'Дастарханға пісірмелер'},{f:'bauyrsak',c:'d',w:640,h:853,b:1440,ru:'Бауырсаки и закуски',kk:'Бауырсақ пен тіскебасарлар'},{f:'stol-blyuda',c:'t',w:640,h:604,b:1440,ru:'Блюда на праздничном столе',kk:'Мерекелік дастархандағы тағамдар'},{f:'fruktovaya-bashnya',c:'d',w:640,h:853,b:1440,ru:'Фруктовая композиция',kk:'Жеміс композициясы'}];
+const GT=[{k:'all',ru:'Все',kk:'Барлығы'},{k:'t',ru:'Дастарханы',kk:'Дастархандар'},{k:'d',ru:'Блюда',kk:'Тағамдар'},{k:'f',ru:'Фуршет',kk:'Фуршет'}];
 const EVENTS={ru:['Құдалық','Қыз ұзату','Беташар','Сүндет той','Тұсаукесер','Юбилей','Қоныс той','Корпоратив','Фуршет'],kk:['Құдалық','Қыз ұзату','Беташар','Сүндет той','Тұсаукесер','Мерейтой','Қоныс той','Корпоратив','Фуршет']};
 const CATS=[
- {k:'nat',ru:'Национальные',kk:'Ұлттық тағамдар',d:[
+ {k:'nat',img:'bauyrsak',ru:'Национальные',kk:'Ұлттық тағамдар',d:[
   ['et','Ет — бешбармак','Ет (бешбармақ)','Мясо, тесто, сорпа','Ет, қамыр, сорпа'],
   ['kazy','Қазы, қарта, жал-жая','Қазы, қарта, жал-жая','Нарезка из конины','Жылқы етінен тілімдер'],
   ['baur','Бауырсаки','Бауырсақ','Пышные, к чаю и к столу','Шайға да, дастарханға да'],
   ['saukele','Хлеб «Сәукеле»','Сәукеле нан','Праздничный плетёный хлеб','Мерекелік өрме нан'],
   ['samsa','Самса','Самса','Слоёная, с мясом','Етті, қатпарлы']]},
- {k:'hot',ru:'Горячее',kk:'Ыстық тағамдар',d:[
+ {k:'hot',img:'perepela',ru:'Горячее',kk:'Ыстық тағамдар',d:[
   ['kalbi','Говядина кальби','Кальби сиыр еті','В фирменном маринаде','Фирмалық маринадта'],
   ['chick','Курица в маринаде','Маринадталған тауық','Фирменный маринад шефа','Шефтің фирмалық маринады'],
   ['salmon','Сёмга в маринаде','Маринадталған сёмга','Запечённая рыба','Пісірілген балық']]},
- {k:'cold',ru:'Закуски',kk:'Тіскебасарлар',d:[
+ {k:'cold',img:'rolly',ru:'Закуски',kk:'Тіскебасарлар',d:[
   ['kolb','Домашние колбаски','Үй шұжықтары','С соусом','Соуспен'],
   ['rulet','Куриный рулет','Тауық рулеті','С копчёным сыром','Ысталған ірімшікпен'],
   ['sudak','Жареный судак','Қуырылған көксерке','Рыбная закуска','Балық тіскебасары'],
   ['bakl','Роллы из баклажанов','Баклажан роллдары','Овощная закуска','Көкөніс тіскебасары'],
   ['narez','Мясная нарезка','Ет тілімдері','Ассорти на большое блюдо','Үлкен табаққа ассорти']]},
- {k:'sal',ru:'Салаты',kk:'Салаттар',d:[
+ {k:'sal',img:'salat-rukola',ru:'Салаты',kk:'Салаттар',d:[
   ['mango','Манговый салат','Манго салаты','С шариками','Шариктермен'],
   ['fresh','Fresh-салат','Fresh салаты','Свежая зелень и овощи','Жас көк пен көкөніс'],
   ['grill','Гриль-салат','Гриль салаты','С овощами на гриле','Грильдегі көкөніспен'],
   ['dolce','Салат «Dolcetto»','«Dolcetto» салаты','Фирменный салат','Фирмалық салат']]},
- {k:'bake',ru:'Выпечка',kk:'Пісірмелер',d:[
+ {k:'bake',img:'vypechka',ru:'Выпечка',kk:'Пісірмелер',d:[
   ['kish','Киш с сёмгой','Сёмгалы киш','Открытый пирог','Ашық бәліш'],
   ['pizza','Пицца по-итальянски','Итальянша пицца','Тонкое тесто','Жұқа қамыр'],
   ['bread','Хлебная корзина','Нан себеті','Бауырсаки, косички, лепёшки','Бауырсақ, өрме нан, таба нан']]},
- {k:'fruit',ru:'Фрукты и соусы',kk:'Жеміс және соустар',d:[
+ {k:'fruit',img:'fruktovaya-bashnya',ru:'Фрукты и соусы',kk:'Жеміс және соустар',d:[
   ['fruits','Фруктовая подача','Жеміс табағы','Красивая нарезка на стол','Дастарханға әдемі тілім'],
   ['sauce','Соусы: медовый и манговый','Бал және манго соустары','К горячему и закускам','Ыстық тағам мен тіскебасарға']]}
 ];
@@ -545,7 +563,7 @@ const KK={
  s_kick:'Қызметтер',s_t:'Кез келген салтанатқа',s_l:'Бағасын жеке есептейміз: ол мәзірге, қонақ санына және қызмет көрсетуге байланысты. Күнін жазыңыз — есебін жібереміз.',
  i_kick:'Толық дайын',i_t:'Сіз қонақ күтесіз —<br>қалғанын біз жасаймыз',i1t:'Бюджетке сай мәзір',i1d:'Мерекеңізге тағам таңдап, өнімдерді артық шығынсыз есептейміз.',i2t:'Орнында әзірлейміз',i2d:'Командамызбен келіп, салтанат басталғанға дейін әзірлейміз — бәрі жаңа әрі ыстық.',i3t:'Әдемі безендіреміз',i3d:'Біздің суреттердегідей дастархан жаю мен тағам беру: суретке түсіргің келетін дастархан.',i4t:'Ыдыс пен даяшылар',i4d:'Мерекеңізге қажет болса, ыдыс әкеліп, даяшылар береміз.',
  m_kick:'Мәзір',m_t:'Өз мәзіріңізді құрастырыңыз',m_l:'Дастархандарымыз бен курстарымыздағы тағамдар. Дастарханда не болғанын қалайтыныңызды белгілеңіз — мерекеңізге мәзір құрып, бағасын есептейміз.',m_note:'Қажетті тағамды таппадыңыз ба? Өтінімдегі тілектерге жазыңыз — сұрауыңыз бойынша әзірлейміз.',
- w_kick:'Жұмыстарымыз',w_t:'Есте қалатын дастархандар',w_l:'Командамыз жайған нақты дастархандар. Жақынырақ көру үшін суретті басыңыз.',w1:'50 қонаққа арналған дастархан',w1s:'Instagram-да 22 мың лайк',w2:'Дастархан жаю және тағам беру',w_ig:'тойларымыз, тағамдарымыз бен рецепттеріміз бар жазба',w_igb:'Instagram-да көру',
+ w_kick:'Жұмыстарымыз',w_t:'Есте қалатын дастархандар',w_l:'Командамыздың нақты дастархандары мен тағамдары — сток суреттерсіз. Жақынырақ көру үшін суретті басыңыз.',g_more:'Барлық суретті көрсету',w_ig:'тойларымыз, тағамдарымыз бен рецепттеріміз бар жазба',w_igb:'Instagram-да көру',
  a_ph:'Біздің команда',a_kick:'Біз туралы',a_t:'Жанат Темірханқызы және команда',a_l:'Жүздеген қонаққа дастархан жайып, оны басқаларға да үйрететін алматылық шеф-повар. Әр тойдың артында — талай жолды бірге жүріп өткен аспаздар командасы тұр.',a1:'10-нан 500 қонаққа дейінгі той — кез келген көлемге үлгереміз',a2:'Қазақтың ұлттық және еуропалық асханасы бір дастарханда',a3:'№1 аспаздық курс: 2000-нан астам түлек',a_q:'Сіздердің сенімдеріңіз — бізге шабыт, ал алғыстарыңыз — бізге үлкен мотивация.',a_qs:'Жанат Темірханқызы, клиенттерге алғыс хаттан',
  c_kick:'Оқыту',c_l:'Кәсіби шеф-повармен офлайн шеберлік сабақтары: таңнан кешке дейін тәжірибе, ыстық тағамнан пісірмеге дейін. Шеберлік сабақтарынан кейін практикаға шығу мүмкіндігі бар.',c_ph:'Шеберлік сабағы бағдарламасының үлгісі',c_pp:'Бір күн, таңнан кешке дейін. Бағдарлама әр топта өзгеріп отырады.',c_btn:'Күні мен бағасын білу',c_num:'шәкірт курсымызды бітірді',
  p_kick:'Қалай тапсырыс беру',p_t:'Мерекеге дейін төрт қадам',p1t:'WhatsApp-қа жазасыз',p1d:'Күні, қонақ саны және түрі: той, мерейтой, фуршет немесе отбасылық кешкі ас.',p2t:'Мәзір және есеп',p2d:'Бюджетіңізге сай тағам таңдап, бағасын есептейміз.',p3t:'Күнді бекітеміз',p3d:'Күніңізді жазып алып, мерекенің барлық егжей-тегжейін келісеміз.',p4t:'Әзірлеп, дастархан жаямыз',p4d:'Командамызбен келіп, ас әзірлеп, дастарханды әдемі жаямыз.',
@@ -578,7 +596,11 @@ function renderSvc(){
 }
 function renderMq(){const s=EVENTS[L].map(e=>`<span>${e}</span>`).join('');$('#mq').innerHTML=s+s}
 function renderTabs(){$('#mtabs').innerHTML=CATS.map(c=>{const n=c.d.filter(d=>sel.has(d[0])).length;return `<button type="button" data-t="${c.k}" class="${c.k===tab?'on':''}">${c[L]}${n?`<i>${n}</i>`:''}</button>`}).join('')}
-function renderDishes(){const c=CATS.find(x=>x.k===tab);const k=L==='kk';$('#dishes').innerHTML=c.d.map(d=>`<button type="button" class="dish${sel.has(d[0])?' on':''}" data-d="${d[0]}" aria-pressed="${sel.has(d[0])}"><span class="bx"><svg><use href="#i-ok"/></svg></span><span><b>${k?d[2]:d[1]}</b><small>${k?d[4]:d[3]}</small></span></button>`).join('')}
+function renderBan(){const c=CATS.find(x=>x.k===tab);const i=$('#mbanI');if(!i.src.endsWith(c.img+'-s.webp')){i.src='img/'+c.img+'-s.webp';i.srcset='img/'+c.img+'-s.webp 640w, img/'+c.img+'.webp 1440w';i.sizes='(max-width:860px) 92vw, 460px'}i.alt=c[L];$('#mbanT').textContent=c[L]}
+let gt='all',gAll=false;
+function galList(){return GAL.filter(g=>gt==='all'||g.c===gt)}
+function renderGal(){$('#gtabs').innerHTML=GT.map(t=>`<button type="button" data-g="${t.k}" class="${t.k===gt?'on':''}">${t[L]}</button>`).join('');const lst=galList(),lim=(gt==='all'&&!gAll)?9:99;$('#gal').innerHTML=lst.map((g,i)=>`<button type="button" class="gi${i>=lim?' hide':''}" data-n="${i}"><img src="img/${g.f}-s.webp" srcset="img/${g.f}-s.webp 640w, img/${g.f}.webp ${g.b}w" sizes="(max-width:900px) 46vw, 370px" width="${g.w}" height="${g.h}" alt="${g[L]}" loading="lazy"><span>${g[L]}</span></button>`).join('');$('#gMore').parentElement.hidden=!(lst.length>lim)}
+function renderDishes(){renderBan();const c=CATS.find(x=>x.k===tab);const k=L==='kk';$('#dishes').innerHTML=c.d.map(d=>`<button type="button" class="dish${sel.has(d[0])?' on':''}" data-d="${d[0]}" aria-pressed="${sel.has(d[0])}"><span class="bx"><svg><use href="#i-ok"/></svg></span><span><b>${k?d[2]:d[1]}</b><small>${k?d[4]:d[3]}</small></span></button>`).join('')}
 const dn=id=>{const d=DISH[id];return L==='kk'?d[2]:d[1]};
 function renderSel(){
  const n=sel.size;$('#mbC').textContent=T[L].dish(n);$('#mbar').classList.toggle('show',n>0&&!mbHide);document.body.classList.toggle('mb',n>0&&!mbHide);
@@ -590,7 +612,7 @@ function setLang(l){L=l;ls.s('lang',l);document.documentElement.lang=l==='kk'?'k
  $$('[data-i]').forEach(e=>{const k=e.dataset.i;const v=l==='kk'?KK[k]:RU[k];if(v!=null)e.innerHTML=v});
  $$('[data-ip]').forEach(e=>{e.placeholder=l==='kk'?(KK[e.dataset.ip]||RUP[e.dataset.ip]):RUP[e.dataset.ip]});
  $$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
- renderSvc();renderMq();renderTabs();renderDishes();renderSel();renderProg();renderFaq();bindWa();
+ renderSvc();renderMq();renderTabs();renderDishes();renderSel();renderProg();renderFaq();renderGal();bindWa();
 }
 // events
 $('#svc').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;$('#fFmt').value=b.dataset.s;document.getElementById('order').scrollIntoView({behavior:'smooth'})});
@@ -617,12 +639,14 @@ $('#form').onsubmit=e=>{e.preventDefault();const t=T[L],v=id=>$(id).value.trim()
 const ham=$('#ham'),mn=$('#mnav');ham.onclick=()=>{mn.hidden=!mn.hidden;ham.setAttribute('aria-expanded',!mn.hidden)};mn.onclick=e=>{if(e.target.closest('a'))mn.hidden=true};
 addEventListener('scroll',()=>$('#hdr').classList.toggle('sc',scrollY>8),{passive:true});
 // lightbox
-const PH=['img/stol-50-gostey.webp','img/stol-servirovka.webp','img/stol-blyuda.webp'];let li=0;const lb=$('#lb');
-function openLb(i){li=(i+PH.length)%PH.length;$('#lbi').src=PH[li];$('#lbi').alt=(T[L].photo[li]||'');$('#lbc').textContent=(T[L].photo[li]?T[L].photo[li]+' · ':'')+(li+1)+' / '+PH.length;lb.hidden=false;document.body.style.overflow='hidden'}
-T.ru.photo[2]='Блюда на праздничном столе';T.kk.photo[2]='Мерекелік дастархандағы тағамдар';
+let PH=[],li=0;const lb=$('#lb');
+function openLb(i,list){if(list)PH=list;li=(i+PH.length)%PH.length;const g=PH[li];$('#lbi').src='img/'+g.f+'.webp';$('#lbi').alt=g[L];$('#lbc').textContent=g[L]+' · '+(li+1)+' / '+PH.length;lb.hidden=false;document.body.style.overflow='hidden'}
 const closeLb=()=>{lb.hidden=true;document.body.style.overflow=''};
-$$('[data-lb]').forEach(el=>el.onclick=()=>openLb(+el.dataset.lb));
-$('.arch .ph').style.cursor='zoom-in';$('.arch .ph').onclick=()=>openLb(2);
+$('#gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(b)openLb(+b.dataset.n,galList())});
+$('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gt=b.dataset.g;renderGal()});
+$('#gMore').onclick=()=>{gAll=true;renderGal()};
+const HERO={f:'zal-stol',ru:'Дастархан в банкетном зале',kk:'Банкет залындағы дастархан'};
+$('.arch .ph').style.cursor='zoom-in';$('.arch .ph').onclick=()=>openLb(0,[HERO,...GAL]);
 $('#lbx').onclick=closeLb;lb.onclick=e=>{if(e.target===lb)closeLb()};$('#lbp').onclick=()=>openLb(li-1);$('#lbn').onclick=()=>openLb(li+1);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();$('#smOv').hidden=true}if(lb.hidden)return;if(e.key==='ArrowLeft')openLb(li-1);if(e.key==='ArrowRight')openLb(li+1)});
 let tx=0;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)openLb(li+(d>0?-1:1))});
