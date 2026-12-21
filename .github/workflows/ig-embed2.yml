@@ -1,0 +1,23 @@
+name: ig-embed2
+on:
+  push:
+    paths: ['_tools/ig_embed2.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ig-embed2
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python -u _tools/ig_embed2.py
+      - run: |
+          git config user.name "sitemaker-bot"
+          git config user.email "bot@sitemakerkz.com"
+          git add -A demo _tools/probe/ig_embed2.json
+          git diff --cached --quiet || (git commit -m "Демо агентств: фото объектов и подписи из Instagram (embed)" && for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done)
