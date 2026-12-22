@@ -3,6 +3,7 @@
   python3 _tools/an/seen.py 77774103326 @apart_expert_astana1 "Apart-Expert"
 Можно передать много значений сразу; строки «нет» означают, что совпадений не найдено."""
 import glob, os, re, sys
+from drop import H, load            # отпечатки компаний, чьи демо уже убраны с сайта
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 tel, ig, nm = {}, {}, {}
 norm = lambda s: re.sub(r'[\W_]+', '', s.lower())
@@ -14,6 +15,7 @@ for p in glob.glob(ROOT + '/demo/*/index.html') + glob.glob(ROOT + '/*/index.htm
         if x not in ('p', 'reel', 'reels', 'explore', 'stories'): ig.setdefault(x.lower().rstrip('.'), set()).add(d)
     m = re.search(r'<title>(.*?)</title>', h, re.S)
     if m: nm[d] = m[1].strip()
+arc = set(load()['k'])
 OWN = {'7476128411'}                      # номер владельца SiteMaker стоит на всех сайтах
 for q in sys.argv[1:]:
     n = re.sub(r'\D', '', q); r = set()
@@ -21,5 +23,6 @@ for q in sys.argv[1:]:
     elif q.startswith('@') or re.fullmatch(r'[a-z0-9_.]{4,30}', q): r = ig.get(q.lstrip('@').lower(), set())
     if not r and re.search(r'[A-Za-zА-Яа-яӘ-ӿ]{4,}', q) and not q.startswith('@'):
         k = norm(q); r = {d for d, x in nm.items() if len(k) > 4 and k in norm(x)}
-    print(q, '→', ', '.join(sorted(r)[:6]) if r else 'нет')
+    old = not r and ((len(n) >= 10 and n[-10:] not in OWN and H('t', n[-10:]) in arc) or H('i', q.lstrip('@').lower()) in arc or (len(norm(q)) > 3 and H('n', norm(q)) in arc))
+    print(q, '→', ', '.join(sorted(r)[:6]) if r else 'уже работали, демо убрано' if old else 'нет')
 if len(sys.argv) < 2: print(f'в базе: {len(nm)} сайтов, {len(tel)} телефонов, {len(ig)} аккаунтов Instagram')
