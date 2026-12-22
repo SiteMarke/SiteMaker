@@ -50,6 +50,8 @@ const ava = (m, cls = '') => m && m.photo ? `<span class="ava ${cls}"><img src="
 let toastT;
 const toast = (m) => { $$('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2200); };
 const C = () => S.C;
+/* optional page extension (assets/r2/x.js), empty for ordinary sites */
+const X = {};
 const team = () => (Array.isArray(C().team) && C().team.length ? C().team : DEF.team);
 const agentOf = (o) => team().find((m) => m.id === o.agent) || team()[0];
 const siteURL = () => location.href.split('#')[0];
@@ -83,6 +85,8 @@ const P = {
   flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/>',
   bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   down: '<path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/>',
+  up: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+  swap: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   spark: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0Z"/>',
   cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
@@ -169,7 +173,7 @@ function phBlock(o, big = false) {
   const big1 = o.kind === 'flat' && o.rooms ? (S.lang === 'kz' ? o.rooms + ' бөлме' : o.rooms + '-комн.') : (o.title || t(o.kind));
   const img = ph.length
     ? `<img src="${esc(photoURL(big ? ph[0].b : ph[0].t || ph[0].b))}" alt="${esc(otitle(o))}" loading="lazy" decoding="async" data-i="0">`
-    : `<div class="nophoto bs${hashCode('n' + o.id) % 4}"><svg class="roof" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 26 32 4l28 22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(big1)}</b><span>${o.area ? num(o.area) + ' м²' : ''}${o.area && o.floor ? ' · ' : ''}${o.floor ? (o.floors ? o.floor + '/' + o.floors : o.floor) + (S.lang === 'kz' ? ' қабат' : ' эт.') : ''}</span><small>${esc(kzAddr(o.district) || cityName(o.city))}</small>${o.video ? `<em>${ic('play')}${t('vid')}</em>` : ''}</div>`;
+    : X.np ? X.np(o) : `<div class="nophoto bs${hashCode('n' + o.id) % 4}"><svg class="roof" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 26 32 4l28 22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(big1)}</b><span>${o.area ? num(o.area) + ' м²' : ''}${o.area && o.floor ? ' · ' : ''}${o.floor ? (o.floors ? o.floor + '/' + o.floors : o.floor) + (S.lang === 'kz' ? ' қабат' : ' эт.') : ''}</span><small>${esc(kzAddr(o.district) || cityName(o.city))}</small>${o.video ? `<em>${ic('play')}${t('vid')}</em>` : ''}</div>`;
   const zones = ph.length > 1 ? `<div class="zones">${ph.slice(0, 6).map((_, i) => `<span data-z="${i}"></span>`).join('')}</div><div class="dots">${ph.slice(0, 6).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '';
   const pc = ph.length ? `<span class="pc">${ic('cam')}${ph.length}${o.video ? ' · ' + ic('play') : ''}</span>` : '';
   return `<div class="ph" data-ph="${o.id}">${img}${zones}<div class="badges">${badges(o)}</div>${sold ? '' : favBtn(o.id)}${pc}</div>`;
@@ -343,6 +347,7 @@ const dsortK = (a, b) => (parseInt(a, 10) || 999) - (parseInt(b, 10) || 999) || 
 function homeCount() { const f = { deal: 'sale', kind: HS.kind }; if (HS.city) f.city = HS.city; if (HS.rooms.length) f.rooms = HS.rooms.join('|'); if (HS.pmax) f.pmax = HS.pmax; if (HS.d) f.d = HS.d; return { f, n: S.items.filter((o) => match(o, f)).length }; }
 function vHome() {
   setMeta(CFG.meta_t, CFG.meta_d);
+  if (X.home) return X.home();
   const it = S.items, sale = it.filter((o) => o.deal === 'sale');
   const cnt = (f) => it.filter((o) => match(o, f)).length;
   const dists = countBy(sale.filter((o) => (o.city || MAINC) === (HS.city || MAINC)), (o) => o.district);
@@ -437,7 +442,7 @@ function whyBlock() {
   const c = C();
   const svc = [['s_mort', 's_mort_p', 'pct', '#/ipoteka'], ['s_appr', 's_appr_p', 'shield', '#/ipoteka'], ['s_buy', 's_buy_p', 'bld', '#/search'], ['s_sell', 's_sell_p', 'tag', '#/sell'], ['s_check', 's_check_p', 'doc', '#/sell'], ['s_deal', 's_deal_p', 'key', '#/ipoteka']].map((x, i) => (Array.isArray(CFG.svc_links) && CFG.svc_links[i] ? [x[0], x[1], x[2], CFG.svc_links[i]] : x));
   return `<section class="sec band"><div class="wrap why"><div><h2>${t('why_t')}</h2><p class="lead">${t('why_p')}</p>
-    <div class="stats">${c.rating ? `<div class="stat"><b>${esc(c.rating)} ★</b><span>${t('st_rating')}</span></div>` : ''}<div class="stat"><b>${S.items.length}</b><span>${t('st_objs')}</span></div><div class="stat"><b>${esc(t('st3_b'))}</b><span>${t('st3')}</span></div></div></div>
+    <div class="stats">${c.rating ? `<div class="stat"><b>${esc(c.rating)} ★</b><span>${t('st_rating')}</span></div>` : ''}${S.items.length ? `<div class="stat"><b>${S.items.length}</b><span>${t('st_objs')}</span></div>` : ''}<div class="stat"><b>${esc(t('st3_b'))}</b><span>${t('st3')}</span></div></div></div>
     <div class="svc">${svc.map(([a, b, i, h]) => `<a href="${h}"><i>${ic(i)}</i><div><b>${t(a)}</b><span>${t(b)}</span></div></a>`).join('')}</div></div></section>`;
 }
 function pledgeBlock() {
@@ -951,7 +956,7 @@ function after(p0, R) {
   const root = app();
   bindPh(root);
   bindMort(root);
-  if (p0 === '' ) bindHome();
+  if (p0 === '' ) { if (X.home) X.after(root); else bindHome(); }
   if (p0 === 'search') { bindSearch(); sUpdate(false); }
   if (p0 === 'a' && G.o && $('#gmain')) {
     const o = G.o;
@@ -1035,11 +1040,13 @@ function shell() {
     <div><h4>${t('f_srv')}</h4><ul><li><a href="${(Array.isArray(CFG.svc_links) && CFG.svc_links[0]) || '#/ipoteka'}">${t('s_mort')}</a></li><li><a href="${(Array.isArray(CFG.svc_links) && CFG.svc_links[3]) || '#/sell'}">${t('s_sell')}</a></li>${CFG.hide_pledge ? '' : `<li><a href="#/sell?pl=1">${t('pl_t')}</a></li>`}<li><a href="#/agency">${t('nav_agency')}</a></li></ul></div>
     <div><h4>${t('f_cont')}</h4><ul><li><a href="${telHref(c.phone)}">${esc(c.phone)}</a></li><li><a href="${waHref(c.wa || c.phone)}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://instagram.com/${esc(c.insta)}" target="_blank" rel="noopener">@${esc(c.insta)}</a></li>${offices().map((f) => `<li>${esc(S.lang === 'kz' && f.city_kz ? f.city_kz : f.city)}: ${esc(S.lang === 'kz' && f.address_kz ? f.address_kz : f.address)}</li>`).join('')}</ul></div>
   </div><div class="fbot"><span>© ${new Date().getFullYear()} ${esc(NAME)} · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
+  if (X.shell) X.shell();
   hdrState(route().parts[0] || '');
 }
 
 /* ---------------- start ---------------- */
 document.documentElement.dataset.theme = S.theme;
+if (window.R2X) Object.assign(X, window.R2X({ S, CFG, C, t, ic, esc, nf, num, card, match, buildQ, sortL, waHref, telHref, sendLead, leadDone, toast, telOk, digits, $, $$, HS, homeCount, bindHome, kzAddr, plural, nObj, mortWidget, mortBand, teamBlock, sellBlock, faqBlock, contBlock }));
 shell();
 render();
 load().then(() => shell());
