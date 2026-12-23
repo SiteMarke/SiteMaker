@@ -103,6 +103,8 @@ async function start() {
     A.items = o.items || [];
     A.C = { ...DEF, ...(c || {}) };
     ['team', 'reviews'].forEach((k) => { if (!Array.isArray(A.C[k]) || !A.C[k].length) A.C[k] = JSON.parse(JSON.stringify(DEF[k])); });
+    let back = null; try { back = JSON.parse(LS.get(OPENK) || 'null'); } catch (e) {} LS.del(OPENK);
+    if (back && back.u === (ME ? ME.id : 'owner') && Date.now() - back.ts < 18e5) { const it = back.id ? A.items.find((x) => x.id === back.id) : newObj(); if (it) { A.tab = 'obj'; tab(); return editor(JSON.parse(JSON.stringify(it)), back); } }
     tab();
   } catch (e) { $('#main').innerHTML = `<div class="empty" style="margin-top:20px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; }
 }
@@ -187,6 +189,7 @@ const iniOf = (n) => esc(String(n || '?').trim().split(/\s+/).slice(0, 2).map((w
 const avaH = (m, sz) => m.photo ? `<span class="ava" style="width:${sz}px;height:${sz}px"><img src="${esc(photoURL(m.photo))}" alt=""></span>` : `<span class="ava" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.38)}px;color:#fff;background:${AVC[hc(m.name) % AVC.length]}">${iniOf(m.name)}</span>`;
 
 /* ---------------- objects tab ---------------- */
+const newObj = () => ({ status: 'active', deal: 'sale', kind: 'flat', agent: ME ? ME.id : team()[0].id, photos: [] });
 function objTab() {
   const it = A.items;
   const act = it.filter((o) => o.status === 'active' || o.status === 'deposit');
@@ -219,7 +222,7 @@ function objTab() {
   draw();
   $('#q').addEventListener('input', (e) => { A.q = e.target.value; draw(); });
   ['fs', 'fk', 'fa'].forEach((k) => { const el = $('#' + k); if (el) el.addEventListener('change', (e) => { A[k] = e.target.value; draw(); }); });
-  $('#add').addEventListener('click', () => editor({ status: 'active', deal: 'sale', kind: 'flat', agent: !ALL() && ME ? ME.id : (ME ? ME.id : team()[0].id), photos: [] }));
+  $('#add').addEventListener('click', () => editor(newObj()));
   $('#ol').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const id = +b.closest('.oi').dataset.id, o = A.items.find((x) => x.id === id); if (!o) return;
@@ -247,10 +250,17 @@ const opt = (arr, v) => arr.map((x) => `<option value="${esc(x)}" ${x === (v || 
 let LF = null;
 const loadLeaflet = () => { if (window.L) return Promise.resolve(window.L); if (LF) return LF; LF = new Promise((res, rej) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = () => res(window.L); s.onerror = rej; document.head.appendChild(s); }); return LF; };
 
-const MIB = /MiuiBrowser|XiaoMi\/|MintBrowser|Mint Browser/i.test(navigator.userAgent), AND = /Android/i.test(navigator.userAgent);
+const UA = navigator.userAgent, AND = /Android/i.test(UA), MIB = /MiuiBrowser|XiaoMi\/|MintBrowser|Mint Browser/i.test(UA), ONE = MIB || /; wv\)|GSA\/|Instagram|FBA[NV]/i.test(UA); // ONE: браузеры, которые отдают сайту по одному фото
 const chromeURL = () => 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
-const phHint = () => `<div class="drf" id="phint" ${MIB ? '' : 'hidden'} style="margin:10px 0 0;text-align:left"><span><b>${MIB ? 'Mi Браузер может не передать фото' : 'Фото не дошли до сайта'}</b>${MIB ? 'Этот браузер часто теряет выбранные фото. Надёжнее добавлять объекты в Google Chrome — войдите там тем же логином и паролем.' : 'Если вы отметили фото, а они не появились — браузер их не передал. Добавьте через «Выбрать фото» по одному' + (AND ? ' или откройте кабинет в Google Chrome (вход тем же логином).' : '.')}</span>${AND ? `<a class="btn gh sm" href="${chromeURL()}">Открыть в Chrome</a>` : ''}</div>`;
-function editor(o) {
+const OPENK = 'r7_open', MAXP = 30; // что было открыто, если телефон закрыл вкладку, пока выбирали фото
+// журнал загрузки фото: хранится только в телефоне, уходит разработчику, если сотрудник сам нажмёт «Отправить отчёт»
+let DEV = UA;
+try { navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion', 'fullVersionList']).then((h) => { DEV = [h.model, h.platform + ' ' + h.platformVersion, (h.fullVersionList || []).filter((b) => !/not.?a.?brand/i.test(b.brand)).map((b) => b.brand + ' ' + b.version).join(', ')].filter(Boolean).join(' · ') + (MIB ? ' · Mi Браузер' : ''); }).catch(() => {}); } catch (e) {}
+const dg = (t) => { try { const l = JSON.parse(LS.get('r7_diag') || '[]'), d = new Date(); l.push([d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, '0')).join(':') + ' ' + t); LS.set('r7_diag', JSON.stringify(l.slice(-40))); } catch (e) {} };
+const report = () => { let l = []; try { l = JSON.parse(LS.get('r7_diag') || '[]'); } catch (e) {} return 'https://wa.me/77476128411?text=' + encodeURIComponent('Кабинет Rayony 07, не получается с фото. ' + (ME ? ME.name : 'Руководитель') + '\n' + DEV + (navigator.deviceMemory ? ' · память ' + navigator.deviceMemory + ' ГБ' : '') + '\n' + l.slice(-18).join('\n')); };
+const oneHint = () => (ONE && AND && !LS.get('r7_multi') ? `<div class="drf"><span><b>Здесь фото добавляются только по одному</b>${MIB ? 'Mi Браузер' : 'Этот браузер'} отдаёт сайту одно фото за раз. Чтобы добавить сразу все, откройте кабинет в Google Chrome: логин и пароль те же.</span><a class="btn pr sm" href="${chromeURL()}">Открыть в Chrome</a></div>` : '');
+const phHint = () => `<div class="drf" id="phint" hidden style="margin:10px 0 0;text-align:left"><span><b id="pht1"></b><i id="pht2" style="font-style:normal"></i></span><a class="btn gh sm" id="phrep" href="#" target="_blank" rel="noopener">Отправить отчёт</a></div>`;
+function editor(o, back) {
   const isNew = !o.id;
   const DK = 'r7_draft_' + (ME ? ME.id : 'owner') + '_' + (o.id || 'new');
   let draft = null; if (!o._copy) { try { draft = JSON.parse(LS.get(DK) || 'null'); } catch (e) {} if (draft && Date.now() - draft.ts > 7 * 864e5) { LS.del(DK); draft = null; } }
@@ -261,7 +271,7 @@ function editor(o) {
   const flag = (name, label) => `<label><input type="checkbox" name="${name}" ${o[name] ? 'checked' : ''}>${label}</label>`;
   d.innerHTML = `<div class="eh"><button class="btn gh sm" data-close>${ic('x')}</button><b>${isNew ? 'Новый объект' : 'Объект № ' + o.id}</b>${!isNew ? `<a class="btn gh sm" href="./#/a/${o.id}" target="_blank">${ic('ext')}На сайте</a>` : ''}</div>
   <form class="eb" id="ef" autocomplete="off">
-    ${draft ? `<div class="drf"><span><b>Вернули то, что вы не успели сохранить</b>${draft.photos.length ? 'Фото: ' + draft.photos.length + '. ' : ''}Проверьте и нажмите «Сохранить».</span><button type="button" class="btn gh sm" id="dclr">Начать заново</button></div>` : ''}
+    ${oneHint()}${draft ? `<div class="drf"><span><b>Вернули то, что вы не успели сохранить</b>${draft.photos.length ? 'Фото: ' + draft.photos.length + '. ' : ''}Проверьте и нажмите «Сохранить».</span><button type="button" class="btn gh sm" id="dclr">Начать заново</button></div>` : ''}
     ${!can('publish') ? `<div class="hint" style="margin-bottom:12px">Новый объект появится на сайте после проверки руководителем.</div>` : ''}<div class="sec2"><h3>Основное</h3><div class="g g4">
       <div class="fl"><label>Статус</label><select class="inp" name="status">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="fl"><label>Сделка</label><select class="inp" name="deal"><option value="sale" ${o.deal !== 'rent' ? 'selected' : ''}>Продажа</option><option value="rent" ${o.deal === 'rent' ? 'selected' : ''}>Аренда</option></select></div>
@@ -274,11 +284,12 @@ function editor(o) {
       <div class="fl" data-k="house commercial business land" style="grid-column:span 2"><label>Название (необязательно)</label><input class="inp" name="title" value="${esc(o.title || '')}" placeholder="Например: Таунхаус, Магазин, Цех"></div>
     </div></div>
 
-    <div class="sec2"><h3>Фото <small style="font-weight:500;color:var(--mut)">(до 30, первое — обложка)</small></h3>
+    <div class="sec2"><h3>Фото <small style="font-weight:500;color:var(--mut)">(до ${MAXP}, первое — обложка)</small></h3>
       <div class="drop" id="drop"><input type="file" accept="image/*" multiple hidden id="fi"><input type="file" multiple hidden id="fi2">
       <button type="button" class="btn pr lg blk" data-pick="fi">${ic('cam')}Выбрать фото</button>
-      <button type="button" class="btn gh blk" data-pick="fi2">${ic('list')}Выбрать несколько из файлов</button>
-      <small>Галерея даёт отметить только одно фото? Нажмите «Выбрать несколько из файлов», удерживайте первое фото, потом отметьте остальные.</small>${phHint()}</div>
+      <small>Отметьте сразу все нужные фото, до ${MAXP}. Пока они загружаются, заполняйте остальное.</small>
+      <button type="button" class="btn gh blk" data-pick="fi2">${ic('list')}Выбрать через Файлы</button>
+      <small>Галерея зависла или даёт отметить только одно? Нажмите «Выбрать через Файлы», подержите палец на первом фото и отметьте остальные.</small>${phHint()}</div>
       <div class="phs" id="phs"></div></div>
 
     <div class="sec2"><h3>Расположение</h3><div class="g g3">
@@ -319,18 +330,20 @@ function editor(o) {
       <div class="fl"><label>Заметка (видна только в админке)</label><input class="inp" name="note" value="${esc(o.note || '')}" placeholder="Ключи у собственника, звонить после 18:00…"></div></div>
     </div></div>
   </form>
-  <div class="ebar"><button class="btn gh" data-close>Отмена</button><button class="btn pr" id="save">${ic('check')}Сохранить</button></div>`;
+  <div class="ebar"><div class="pst" id="pst" hidden><b id="ps1"></b><small id="ps2"></small><i id="psi"><u id="psu"></u></i></div><button class="btn gh" data-close id="esc">Отмена</button><button type="button" class="btn gh" id="psn" style="margin-right:auto" hidden>Сохранить без них</button><button type="button" class="btn gh" id="psr" hidden>Повторить</button><button class="btn pr" id="save" data-w="false">${ic('check')}Сохранить</button></div>`;
   document.body.appendChild(d); document.body.style.overflow = 'hidden';
   const F = $('#ef', d);
   const was = new Set((o.photos || []).map((p) => p.b));
-  const photos = (draft ? draft.photos : (o.photos || [])).slice();
+  const photos = (draft ? draft.photos : (o.photos || [])).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h }));
   const uploaded = photos.filter((p) => !was.has(p.b)).flatMap((p) => [p.b, p.t]);
   if (draft) Object.keys(draft.f).forEach((k) => { const el = F.elements[k]; if (!el || el.type === 'file') return; if (el.type === 'checkbox') el.checked = !!draft.f[k]; else el.value = draft.f[k]; });
-  let dT; const keepNow = () => { clearTimeout(dT); if (!d.isConnected) return; const f = {}; [...F.elements].forEach((el) => { if (el.name) f[el.name] = el.type === 'checkbox' ? el.checked : el.value; }); LS.set(DK, JSON.stringify({ ts: Date.now(), f, photos: photos.filter((p) => p.b).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h })) })); };
+  let pk = '', pkT; const mark = (on) => LS.set(OPENK, JSON.stringify({ u: ME ? ME.id : 'owner', id: o.id || 0, pk: on ? 1 : 0, ts: Date.now() }));
+  let dT; const keepNow = () => { clearTimeout(dT); if (!d.isConnected) return; const f = {}; [...F.elements].forEach((el) => { if (el.name) f[el.name] = el.type === 'checkbox' ? el.checked : el.value; }); LS.set(DK, JSON.stringify({ ts: Date.now(), f, photos: photos.filter((p) => p.b).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h })) })); mark(!!pk); };
   const keep = () => { dirty = true; clearTimeout(dT); dT = setTimeout(keepNow, 250); };
   const guard = (e) => { if (dirty && d.isConnected) { keepNow(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', guard);
-  const close = (force) => { if (!force && dirty && !confirm('Закрыть без сохранения? Введённое и новые фото удалятся.')) return; clearTimeout(dT); LS.del(DK); removeEventListener('beforeunload', guard); uploaded.forEach((k) => api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {})); d.remove(); document.body.style.overflow = ''; };
+  const delKey = (k) => api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {});
+  const close = (force) => { if (!force && dirty && !confirm('Закрыть без сохранения? Введённое и новые фото удалятся.')) return; clearTimeout(dT); LS.del(DK); LS.del(OPENK); removeEventListener('beforeunload', guard); document.removeEventListener('visibilitychange', onVis); stopAll(); uploaded.forEach(delKey); d.remove(); document.body.style.overflow = ''; };
   let dirty = !!draft;
   F.addEventListener('input', keep); F.addEventListener('change', keep);
   if ($('#dclr', d)) $('#dclr', d).addEventListener('click', () => { if (!confirm('Стереть введённое и начать заново?')) return; const c = { ...o }; close(true); editor(c); });
@@ -339,55 +352,101 @@ function editor(o) {
   const vis = () => { const k = F.kind.value, dl = F.deal.value; $$('[data-k]', d).forEach((el) => { el.hidden = !el.dataset.k.split(' ').includes(k); }); $$('[data-deal]', d).forEach((el) => { el.hidden = el.dataset.deal !== dl; }); };
   F.kind.addEventListener('change', vis); F.deal.addEventListener('change', vis); vis();
   $$('[data-money]', d).forEach((el) => el.addEventListener('input', () => { const v = digits(el.value); el.value = v ? nf(+v) : ''; }));
-  // photos
-  const drawPh = () => {
-    $('#phs', d).innerHTML = photos.map((p, i) => `<div class="pht">${p.up ? `${p.prev ? `<img src="${esc(p.prev)}" alt="">` : ''}<div class="upl">${p.up}</div>` : `<img src="${esc(p.prev || photoURL(p.t || p.b))}" alt="">`}${i === 0 && !p.up ? '<span class="cv">Обложка</span>' : ''}
-      ${p.up ? '' : `<div class="pa"><span style="display:flex;gap:4px"><button type="button" data-pm="${i}" data-d="-1">${ic('l')}</button><button type="button" data-pm="${i}" data-d="1">${ic('r')}</button></span><button type="button" data-pd="${i}">${ic('trash')}</button></div>`}</div>`).join('') + (photos.length && photos.length < 30 ? `<button type="button" class="pht more" data-pick="fi">${ic('plus')}Ещё фото</button>` : '');
+  // photos: читаем по одному и уменьшаем в отдельном потоке (photo.js), отправляем по два; форма при этом не ждёт
+  let dead = false, waitSave = false, slow = false, asks = false, ms = 20000, run = 0, chain = Promise.resolve(), wl = null; const ready = [];
+  const box = $('#phs', d), more = document.createElement('button'); more.type = 'button'; more.className = 'pht more'; more.dataset.pick = 'fi'; more.innerHTML = ic('plus') + 'Ещё фото';
+  const live = (p) => !dead && d.isConnected && photos.includes(p);
+  const left = () => photos.filter((p) => p.st).length, bad = () => photos.filter((p) => p.bad).length;
+  const paint = (p) => {
+    if (!p.el) { p.el = document.createElement('div'); p.el.className = 'pht'; }
+    const src = p.prev || (p.b ? photoURL(p.t || p.b) : '');
+    p.el.innerHTML = `${src ? `<img src="${esc(src)}" alt="">` : ''}${p.st ? `<div class="upl">${p.st}</div>` : p.bad ? '<button type="button" class="upl bad" data-pr>Не загрузилось<u>Повторить</u></button>' : ''}<span class="cv" hidden>Обложка</span>
+      <div class="pa"><span style="display:flex;gap:4px"${p.b ? '' : ' hidden'}><button type="button" data-pm="-1" aria-label="Левее">${ic('l')}</button><button type="button" data-pm="1" aria-label="Правее">${ic('r')}</button></span><button type="button" data-pd aria-label="Удалить фото" style="margin-left:auto">${ic('trash')}</button></div>`;
+    cover();
   };
-  drawPh();
-  $('#phs', d).addEventListener('click', (e) => {
-    const m = e.target.closest('[data-pm]'), x = e.target.closest('[data-pd]');
-    if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d; if (j < 0 || j >= photos.length) return; [photos[i], photos[j]] = [photos[j], photos[i]]; keep(); drawPh(); }
-    if (x) { const i = +x.dataset.pd; photos.splice(i, 1); keep(); drawPh(); }
-  });
-  const isImg = (fl) => fl.type.startsWith('image/') || (!fl.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(fl.name));
-  const put = async (blob) => {
-    for (let n = 1; ; n++) {
-      try { return await Promise.race([api('/admin/photo', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } }), new Promise((r, j) => setTimeout(() => j(new Error('слабый интернет')), 45000))]).then((r) => r.key); }
-      catch (er) { if (n > 2 || !TOKEN) throw er; await new Promise((r) => setTimeout(r, 1200 * n)); }
-    }
+  const cover = () => photos.forEach((p, i) => { const c = p.el && $('.cv', p.el); if (c) c.hidden = i > 0 || !p.b; });
+  const drawPh = () => { photos.forEach((p) => { if (!p.el) paint(p); }); more.hidden = !photos.length || photos.length >= MAXP; box.replaceChildren(...photos.map((p) => p.el), more); cover(); };
+  const drawSt = () => {
+    const l = left(), b = bad(), tot = photos.filter((p) => p.on).length; if (!l) photos.forEach((p) => { delete p.on; });
+    const w = asks && !l, t = (a, c, k) => { $('#ps1', d).textContent = a; $('#ps2', d).textContent = c; $('#psi', d).hidden = k == null; $('#psu', d).style.width = (k || 0) + '%'; };
+    if (w) t('Ждём фото от телефона…', 'Если отметили много, это займёт несколько секунд.');
+    else if (l) t(`Загружаем фото: ${tot - l} из ${tot}`, waitSave ? 'Сохраним сами, как закончим. Не закрывайте страницу.' : slow ? 'Связь слабая, но фото идут.' : 'Можно заполнять остальное.', Math.round(((tot - l + photos.reduce((x, p) => x + (p.st ? p.pc || 0 : 0), 0)) / Math.max(1, tot)) * 100));
+    else if (b) t('Не загрузились фото: ' + b, 'Нажмите «Повторить» или удалите их.');
+    const ask = waitSave && (l > 0 || b > 0), re = !l && b > 0 && !w;
+    $('#pst', d).hidden = !l && !b && !w; $('#psr', d).hidden = !re; $('#psr', d).className = 'btn ' + (ask ? 'pr' : 'gh'); $('#psn', d).hidden = !ask; $('#esc', d).hidden = ask || re;
+    const sv = $('#save', d), wt = ask && l > 0; sv.hidden = ask && !l; if (sv.dataset.w !== String(wt)) { sv.dataset.w = wt; sv.disabled = wt; sv.innerHTML = wt ? 'Сохраняем…' : ic('check') + 'Сохранить'; }
+    awake(l > 0);
   };
-  const queue = []; let run = 0, waitSave = false;
-  const next = async () => {
-    const job = queue.shift(); if (!job) return; run++;
-    const { file, slot } = job;
+  const awake = async (on) => { try { if (on && !wl && navigator.wakeLock) { wl = 1; const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wl === w) wl = null; }); wl = w; if (dead || !left()) { wl = null; w.release(); } } else if (!on && wl && wl.release) { const w = wl; wl = null; w.release(); } } catch (e) { wl = null; } }; // экран не гаснет, пока идут фото
+  const hint = (t1, t2, go) => { const h = $('#phint', d); $('#pht1', d).textContent = t1; $('#pht2', d).textContent = t2; h.hidden = false; if (go) h.scrollIntoView({ block: 'center' }); };
+  const setSt = (p, t) => { p.st = t; const u = p.el && $('.upl', p.el); if (u && !p.bad) u.textContent = t; else paint(p); };
+  const fail = (p, e) => {
+    if (!live(p)) return; if (e.status === 401) return logout();
+    delete p.st; p.bad = e.code || 'x'; p.pc = 0; paint(p); dg(`сбой: ${e.code || ''} ${e.message}`);
+    if (e.code === 'read') ms = 6000;
+    if (e.code === 'read') hint('Телефон не отдал часть фото', 'Так бывает, если фото лежат в облаке или галерея зависла. Нажмите «Выбрать через Файлы» и отметьте их ещё раз, лучше по 5–7 штук.');
+    else if (e.code === 'heic' || e.code === 'decode') hint('Не открылась часть фото', e.message[0].toUpperCase() + e.message.slice(1) + '.');
+    else if (e.code === 'net') hint('Интернет слишком слабый', 'Подключитесь к Wi-Fi и нажмите «Повторить». Загруженные фото не пропадут.');
+    else toast('Фото не загрузилось: ' + e.message);
+    after();
+  };
+  const after = () => { drawSt(); if (waitSave && !left() && !bad()) { waitSave = false; drawSt(); save(); } };
+  const prep = async (p) => {
+    if (!live(p) || !p.st) return; setSt(p, 'Готовим…'); const t = Date.now();
     try {
-      const th = await resize(file, 640, 0.8); slot.prev = URL.createObjectURL(th.blob); slot.up = 'Загружаем…'; drawPh();
-      const big = await resize(file, 1600, 0.85);
-      const [kb, kt] = await Promise.all([put(big.blob), put(th.blob)]);
-      uploaded.push(kb, kt); Object.assign(slot, { b: kb, t: kt, w: big.w, h: big.h }); delete slot.up; keepNow(); dirty = true;
-    } catch (er) { const i = photos.indexOf(slot); if (i >= 0) photos.splice(i, 1); toast('Фото не загрузилось: ' + er.message); }
-    run--; drawPh(); next();
-    if (!run && !queue.length && waitSave) { waitSave = false; $('#save', d).click(); }
+      const r = await CabPhoto.shrink(p.file, { ms }); ms = 20000; if (!live(p) || !p.st) return;
+      dg(`фото ${(p.file.size / 1048576).toFixed(1)} МБ → ${Math.round(r.big.size / 1024)} КБ, ${r.how}, ${Date.now() - t} мс`);
+      delete p.file; p.r = r; p.w = r.w; p.h = r.h; p.prev = URL.createObjectURL(r.thumb); p.pc = 0.3; p.st = 'Отправляем…'; paint(p); drawSt(); ready.push(p); pump();
+    } catch (e) { fail(p, e); }
   };
-  const handle = (files) => {
-    const all = [...files], list = all.filter(isImg).slice(0, 30 - photos.length);
-    if (all.length && !list.length) return toast(photos.length >= 30 ? 'Уже 30 фото, это максимум' : 'Выберите фото: JPG, PNG или HEIC');
-    list.forEach((file) => { const slot = { up: 'В очереди' }; photos.push(slot); queue.push({ file, slot }); });
-    drawPh(); while (run < 2 && queue.length) next();
+  const pump = () => { while (run < (slow ? 1 : 2) && ready.length) { const p = ready.shift(); if (!live(p) || !p.st) continue; run++; ship(p).finally(() => { run--; pump(); }); } };
+  const ship = async (p) => {
+    const r = p.r, all = r.big.size + r.thumb.size, up = [0, 0], t = Date.now(); p.ab = new AbortController(); p.k = p.k || [];
+    const go = async (blob, i) => { if (p.k[i]) return p.k[i]; const x = await CabPhoto.send(API + '/admin/photo', blob, { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'image/jpeg' }, (n) => { up[i] = n; p.pc = 0.3 + 0.7 * (up[0] + up[1]) / all; if (live(p) && p.st) { setSt(p, Math.round(p.pc * 100) + '%'); drawSt(); } }, p.ab.signal, (e) => { slow = true; dg('повтор: ' + e.message); }); if (!x.key) throw new Error('сервер не ответил'); return (p.k[i] = x.key); };
+    const rs = await Promise.allSettled([go(r.big, 0), go(r.thumb, 1)]), er = rs.find((x) => x.status === 'rejected');
+    if (!live(p) || !p.st) { p.k.forEach((k) => k && delKey(k)); p.k = []; return; }
+    if (er) return fail(p, er.reason);
+    uploaded.push(p.k[0], p.k[1]); p.b = p.k[0]; p.t = p.k[1]; delete p.st; delete p.r; delete p.ab; dg(`отправлено, ${Date.now() - t} мс`);
+    paint(p); keepNow(); dirty = true; after();
   };
-  let pk = false, pkT;
-  const miss = () => { const h = $('#phint', d); if (h) { h.hidden = false; h.scrollIntoView({ block: 'nearest' }); } };
-  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { pk = true; clearTimeout(pkT); $('#' + b.dataset.pick, d).click(); } });
-  ['fi', 'fi2'].forEach((id) => { const inp = $('#' + id, d);
-    inp.addEventListener('change', (e) => { pk = false; clearTimeout(pkT); const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return miss(); const h = $('#phint', d); if (h && !MIB) h.hidden = true; handle(fs); });
-    inp.addEventListener('cancel', () => { pk = false; clearTimeout(pkT); }); });
-  const onVis = () => { if (!d.isConnected) return document.removeEventListener('visibilitychange', onVis); if (document.visibilityState === 'visible' && pk) { clearTimeout(pkT); pkT = setTimeout(() => { if (pk && d.isConnected) { pk = false; miss(); } }, 2500); } };
+  const queue = (p) => { delete p.bad; p.on = 1; p.pc = 0; p.st = 'В очереди'; if (p.r) { p.st = 'Отправляем…'; paint(p); ready.push(p); pump(); } else { paint(p); chain = chain.then(() => prep(p)); } };
+  const stopAll = () => { dead = true; photos.forEach((p) => { if (p.ab) p.ab.abort(); if (p.prev) URL.revokeObjectURL(p.prev); }); awake(false); };
+  const again = () => { photos.filter((p) => p.bad).forEach(queue); $('#phint', d).hidden = true; drawSt(); };
+  drawPh();
+  box.addEventListener('click', (e) => {
+    const el = e.target.closest('.pht'), i = photos.findIndex((p) => p.el === el), p = photos[i]; if (!p) return;
+    const m = e.target.closest('[data-pm]');
+    if (m) { const j = i + +m.dataset.pm; if (j < 0 || j >= photos.length) return; [photos[i], photos[j]] = [photos[j], photos[i]]; keep(); drawPh(); }
+    else if (e.target.closest('[data-pd]')) { photos.splice(i, 1); if (p.ab) p.ab.abort(); delete p.st; keep(); drawPh(); after(); }
+    else if (e.target.closest('[data-pr]')) { queue(p); drawSt(); }
+  });
+  $('#psr', d).addEventListener('click', again);
+  $('#psn', d).addEventListener('click', () => { photos.filter((p) => !p.b).forEach((p) => { photos.splice(photos.indexOf(p), 1); if (p.ab) p.ab.abort(); delete p.st; }); waitSave = false; drawPh(); drawSt(); save(); });
+  $('#phrep', d).addEventListener('click', (e) => { e.currentTarget.href = report(); });
+  const isImg = (fl) => /^image\//.test(fl.type) || ((!fl.type || fl.type === 'application/octet-stream') && !/\.(mp4|mov|3gp|mkv|avi|webm|pdf|docx?|xlsx?|zip|rar|mp3|m4a|ogg|opus|txt|apk)$/i.test(fl.name));
+  const handle = (files, via) => {
+    const all = [...files], ok = all.filter(isImg), list = ok.slice(0, Math.max(0, MAXP - photos.length));
+    dg(`выбрано ${all.length} (${via}), ${(all.reduce((s, x) => s + x.size, 0) / 1048576).toFixed(0)} МБ`);
+    if (all.length > 1) LS.set('r7_multi', '1');
+    if (all.length && !list.length) return toast(photos.length >= MAXP ? `Уже ${MAXP} фото, это максимум` : 'Выберите фото: JPG или PNG');
+    if (ok.length > list.length) toast(`Взяли первые ${list.length}: больше ${MAXP} фото нельзя`);
+    list.forEach((file) => { const p = { file }; photos.push(p); queue(p); });
+    drawPh(); drawSt();
+  };
+  // выбор фото: ждём ответа телефона; если он молчит — подсказка вместо тишины
+  const got = () => { pk = ''; clearTimeout(pkT); mark(false); if (asks) { asks = false; drawSt(); } };
+  const miss = () => { got(); dg('телефон не передал фото'); hint('Телефон не передал фото', AND ? 'Попробуйте кнопку «Выбрать через Файлы» и отметьте 5–7 фото за раз. Если Chrome зависает, обновите его в Google Play и перезагрузите телефон.' : 'Попробуйте ещё раз или выберите через «Файлы».', true); };
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (!b) return; pk = b.dataset.pick === 'fi' ? 'галерея' : 'файлы'; clearTimeout(pkT); keepNow(); mark(true); dg('открыт выбор: ' + pk); $('#' + b.dataset.pick, d).click(); });
+  ['fi', 'fi2'].forEach((id) => { const inp = $('#' + id, d), via = id === 'fi' ? 'галерея' : 'файлы';
+    inp.addEventListener('change', () => { got(); const fs = [...inp.files]; inp.value = ''; if (!fs.length) return miss(); $('#phint', d).hidden = true; handle(fs, via); });
+    inp.addEventListener('cancel', () => { got(); dg('выбор закрыт без фото'); }); });
+  const onVis = () => { if (!d.isConnected) return; if (document.visibilityState === 'visible' && pk) { clearTimeout(pkT); pkT = setTimeout(() => { asks = true; drawSt(); pkT = setTimeout(() => { if (pk && d.isConnected) miss(); }, 6000); }, 600); } };
   document.addEventListener('visibilitychange', onVis);
+  if (back) { mark(false); dg('страница перезапустилась' + (back.pk ? ' во время выбора фото' : '')); if (back.pk) setTimeout(() => hint('Телефон закрыл страницу, пока вы выбирали фото', 'Всё введённое на месте. Закройте лишние приложения и выберите фото ещё раз, по 5–7 штук.', true), 300); }
   const dr = $('#drop', d);
   ['dragenter', 'dragover'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.add('ov'); }));
   ['dragleave', 'drop'].forEach((ev) => dr.addEventListener(ev, (e) => { e.preventDefault(); dr.classList.remove('ov'); }));
-  dr.addEventListener('drop', (e) => handle(e.dataTransfer.files));
+  dr.addEventListener('drop', (e) => handle(e.dataTransfer.files, 'мышкой'));
   // map
   loadLeaflet().then((L) => {
     const has = F.lat.value && F.lng.value;
@@ -399,37 +458,26 @@ function editor(o) {
     setTimeout(() => m.invalidateSize(), 200);
   }).catch(() => { $('#pmap', d).innerHTML = '<div class="hint">Карта не загрузилась — проверьте интернет.</div>'; });
   // save
-  $('#save', d).addEventListener('click', async () => {
-    if (photos.some((p) => p.up)) { waitSave = true; return toast('Фото ещё загружаются. Сохраним сразу, как закончится'); }
+  $('#save', d).addEventListener('click', () => { if (F.district.value.trim() && (left() || bad())) { waitSave = true; return drawSt(); } save(); });
+  async function save() {
     if (!F.district.value.trim()) { F.district.focus(); return toast('Укажите район'); }
     const fd = new FormData(F), b = {};
     for (const [k, v] of fd.entries()) b[k] = v;
     ['hot', 'urgent', 'featured', 'mortgage', 'bargain', 'exchange', 'pledge', 'newb', 'precise'].forEach((k) => { b[k] = !!F[k].checked; });
     ['price', 'price_old'].forEach((k) => { b[k] = digits(b[k]); });
-    b.photos = photos.map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h }));
+    b.photos = photos.filter((p) => p.b).map((p) => ({ b: p.b, t: p.t, w: p.w, h: p.h }));
     if (o.date) b.date = o.date;
     const btn = $('#save', d); btn.disabled = true;
     try {
       const r = isNew ? await api('/admin/object', { method: 'POST', json: b }) : await api('/admin/object/' + o.id, { method: 'PUT', json: b });
       // photos removed from an existing object → delete files
       const keep = new Set(b.photos.flatMap((p) => [p.b, p.t]));
-      (o.photos || []).forEach((p) => [p.b, p.t].forEach((k) => { if (k && !keep.has(k)) api('/admin/photo?k=' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {}); }));
+      (o.photos || []).flatMap((p) => [p.b, p.t]).concat(uploaded).forEach((k) => { if (k && !keep.has(k)) delKey(k); });
       uploaded.length = 0;
       toast(r.status === 'pending' ? 'Сохранено — объект появится на сайте после проверки руководителем' : 'Сохранено — уже на сайте'); dirty = false; close(true);
       await reloadObjs(); if (A.tab === 'obj') objTab(); else if (A.tab === 'home') homeTab();
     } catch (er) { toast(er.message); } finally { btn.disabled = false; }
-  });
-}
-async function resize(file, max, q) {
-  let bmp;
-  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('не удалось прочитать фото')); i.src = URL.createObjectURL(file); }); }
-  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, max / Math.max(w0, h0));
-  const w = Math.round(w0 * k), h = Math.round(h0 * k);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
-  const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', q));
-  return { blob, w, h };
+  }
 }
 
 async function saveContent(msg) { await api('/admin/content', { method: 'POST', json: A.C }); toast(msg || 'Сохранено — уже на сайте'); }
@@ -541,8 +589,8 @@ function permsModal(m) {
   });
 }
 async function uploadSmall(file) {
-  const r = await resize(file, 600, 0.86);
-  return (await api('/admin/photo', { method: 'POST', body: r.blob, headers: { 'Content-Type': 'image/jpeg' } })).key;
+  const r = await CabPhoto.shrink(file, { big: 600, q: 0.86, th: 0 });
+  return (await CabPhoto.send(API + '/admin/photo', r.big, { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'image/jpeg' })).key;
 }
 function memberModal(m) {
   const isNew = !m;
