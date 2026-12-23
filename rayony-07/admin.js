@@ -450,11 +450,17 @@ function editor(o, back) {
   // map
   loadLeaflet().then((L) => {
     const has = F.lat.value && F.lng.value;
-    const m = L.map($('#pmap', d)).setView(has ? [+F.lat.value, +F.lng.value] : [51.2333, 51.37], has ? 16 : 12);
+    const box = $('#pmap', d), touch = matchMedia('(pointer:coarse)').matches; // на телефоне карта не перехватывает прокрутку, пока её не нажали
+    const m = L.map(box, { dragging: !touch }).setView(has ? [+F.lat.value, +F.lng.value] : [51.2333, 51.37], has ? 16 : 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     let mk = has ? L.marker([+F.lat.value, +F.lng.value]).addTo(m) : null;
     m.on('click', (e) => { F.lat.value = e.latlng.lat.toFixed(6); F.lng.value = e.latlng.lng.toFixed(6); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); keep(); });
     $('#clrpt', d).addEventListener('click', () => { F.lat.value = ''; F.lng.value = ''; if (mk) { m.removeLayer(mk); mk = null; } keep(); });
+    if (touch) {
+      const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'mlock'; lk.innerHTML = '<span>Нажмите, чтобы двигать карту</span>'; box.appendChild(lk); L.DomEvent.disableClickPropagation(lk);
+      lk.addEventListener('click', () => { lk.hidden = true; m.dragging.enable(); });
+      new IntersectionObserver((l) => { if (!l[l.length - 1].isIntersecting) { lk.hidden = false; m.dragging.disable(); } }).observe(box);
+    }
     setTimeout(() => m.invalidateSize(), 200);
   }).catch(() => { $('#pmap', d).innerHTML = '<div class="hint">Карта не загрузилась — проверьте интернет.</div>'; });
   // save
