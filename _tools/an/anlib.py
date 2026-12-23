@@ -195,6 +195,7 @@ def build(slug, v, work, root=ROOT):
     off += [dict(city=CITY[x][0], city_kz=CITY[x][1], address=a, address_kz=a, map_q=f'{CITY[x][0]}, {a}', g=CITY[x][5]) for x, a in v.get('offices') or []]
     what = v.get('what') or ('ипотека и недвижимость' if v.get('broker') else 'недвижимость')
     mt = f"{v['name']}: {what} в {inru}"; md = v['T']['hero_p']['ru']
+    if dl == 'kz': mt = f"{v['name']}: {T['kz']['agency'].replace(' · ', ', ')}"; md = v['T']['hero_p']['kz']   # превью ссылки на языке сайта
     x = dict(hero=v['hero'], home=[[k, o] for k, o in v['home']])
     for k in ('broker', 'rent'):
         if v.get(k): x[k] = 1
