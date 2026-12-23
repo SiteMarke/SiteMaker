@@ -582,7 +582,7 @@ function vDetail(id) {
   const descr = (o.descr || '').trim();
   return `<div class="wrap page-d">
   <div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind })}">${esc(sTitle({ deal: o.deal, kind: o.kind }))}</a>${o.district ? `<i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind, d: o.district })}">${esc(o.district)}</a>` : ''}</div>
-  <div class="dh"><h1>${esc(ttl)}</h1><div class="dprice"><b>${priceTxt(o)}</b>${isDown(o) ? `<s>${money(o.price_old)}</s>` : ''}${p ? `<span>${nf(p)} ${t('per_m2')}</span>` : ''}</div><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views} ${t('views')}</span>` : ''}</div></div>
+  <div class="dh"><h1>${esc(ttl)}</h1><div class="dprice"><b>${priceTxt(o)}</b>${isDown(o) ? `<s>${money(o.price_old)}</s>` : ''}${p ? `<span>${nf(p)} ${t('per_m2')}</span>` : ''}</div><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views} ${t('views')}</span>` : ''}</div><button class="btn shr" data-share>${ic('share')}${t('share')}</button></div>
   <div class="dlay"><div>
     <div class="gal">${!ph.length && R7V.ok(o.video) ? `<div class="gvid">${R7V.html(o.video, t('video_h'))}</div>` : `<div class="gmain" id="gmain">${ph.length ? `<img id="gimg" src="${esc(photoURL(ph[0].b))}" alt="${esc(ttl)}">${ph.length > 1 ? `<button class="garr l" data-g="-1" aria-label="prev">${ic('l')}</button><button class="garr r" data-g="1" aria-label="next">${ic('r')}</button>` : ''}<span class="gcnt" id="gcnt">1 / ${ph.length}</span>` : `<div class="nophoto">${ic('house')}<span>${t('photos_soon')}</span>${o.video ? `<a class="btn pr" href="${esc(o.video)}" target="_blank" rel="noopener">${ic('play')}${t('watch_video')}</a>` : ''}</div>`}</div>`}
       ${ph.length > 1 ? `<div class="gthumbs" id="gth">${ph.map((x, i) => `<button data-gi="${i}" class="${i ? '' : 'on'}"><img src="${esc(photoURL(x.t || x.b))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
@@ -607,7 +607,7 @@ function vDetail(id) {
         <button class="btn ln blk" id="bookV">${ic('cal')}${t('book_view')}</button>
       </div>
       ${mPay ? `<div class="mini-mort"><div>${t('mort_from')}<br><b>${nf(mPay)} ${t('per_mo')}</b><br><small style="color:var(--mut)">${t('mort_hint')}</small></div><a href="#/ipoteka?p=${o.price}">${t('calc')} →</a></div>` : ''}
-      <div style="display:flex;gap:8px;margin-top:12px">${o.status !== 'sold' ? `<button class="btn gh sm" data-fav2="${o.id}" style="flex:1">${ic('heart')}<span>${S.fav.has(o.id) ? '✓ ' : ''}${t('nav_fav')}</span></button>` : ''}<button class="btn gh sm" id="shareB" style="flex:1">${ic('share')}${t('share')}</button></div>
+      <div style="display:flex;gap:8px;margin-top:12px">${o.status !== 'sold' ? `<button class="btn gh sm" data-fav2="${o.id}" style="flex:1">${ic('heart')}<span>${S.fav.has(o.id) ? '✓ ' : ''}${t('nav_fav')}</span></button>` : ''}<button class="btn shr sm" data-share style="flex:1">${ic('share')}${t('share')}</button></div>
     </div>
     <div class="safe">${ic('shield')}<span>${t('safe')}</span></div>
   </aside></div>
@@ -835,7 +835,7 @@ function after(p0, R) {
     const sp = $('#showPh'); if (sp) sp.addEventListener('click', (e) => { if (!sp.dataset.shown) { e.preventDefault(); sp.dataset.shown = 1; $('span', sp).textContent = sp.dataset.ph; } });
     const dt = $('#dscT'); if (dt) dt.addEventListener('click', () => { const d = $('#dsc'); const c = d.classList.toggle('clip'); dt.textContent = c ? t('show_all') : t('hide'); });
     $('#bookV').addEventListener('click', () => bookSheet(o));
-    $('#shareB').addEventListener('click', async () => { const u = objURL(o); try { if (navigator.share) await navigator.share({ title: otitle(o), text: priceTxt(o), url: u }); else { await navigator.clipboard.writeText(u); toast(t('copied')); } } catch (e) {} });
+    $$('[data-share]').forEach((b) => b.addEventListener('click', async () => { const u = objURL(o); try { if (navigator.share) await navigator.share({ title: otitle(o), text: priceTxt(o), url: u }); else { await navigator.clipboard.writeText(u); toast(t('copied')); } } catch (e) {} }));
     drawDetailMap(o);
   }
   if (p0 === 'fav') { const b = $('#favClr'); if (b) b.addEventListener('click', () => { S.fav.clear(); LSset('r7_fav', []); render(); }); }

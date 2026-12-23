@@ -74,6 +74,10 @@ h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
 .btn.ln:hover{border-color:var(--mut2)}
 .btn.wa{background:#22B35E;color:#fff}
 .btn.wa:hover{background:#1C9C51}
+.btn.shr{background:var(--gl2);color:#1D2442}
+.btn.shr:hover{background:var(--gl)}
+.dh .btn.shr{margin-top:14px}
+@media(max-width:760px){.dh .btn.shr{width:100%;height:48px;font-size:16px}}
 .btn.sm{height:36px;padding:0 13px;font-size:14px;border-radius:9px}
 .btn.lg{height:52px;padding:0 24px;font-size:16px}
 .btn.blk{width:100%}
