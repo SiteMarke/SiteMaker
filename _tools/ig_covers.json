@@ -1,186 +1,57 @@
 {
- "imperiya-oskemen": [
-  "g1|https://i0.photo.2gis.com/photo-gallery/0d98b567-b335-4016-a396-1d87ce5c010d_1280x.jpg",
-  "g2|https://i9.photo.2gis.com/photo-gallery/ea37142e-9de6-4634-99eb-8954f780f45d_1280x.jpg",
-  "g3|https://i8.photo.2gis.com/photo-gallery/e1d7953a-a6b4-4312-b630-b01b711289f9_1280x.jpg",
-  "g4|https://i5.photo.2gis.com/photo-gallery/dba20d0b-dfa8-4b6b-965b-b3e4e1d2adba_1280x.jpg",
-  "g5|https://i1.photo.2gis.com/photo-gallery/ee9849f0-c10a-4a1d-b9df-2a195da12b28_1280x.jpg",
-  "g6|https://i6.photo.2gis.com/photo-gallery/b2a897e4-b2d6-4a48-b434-1f658aafd195_1280x.jpg",
-  "g7|https://i1.photo.2gis.com/photo-gallery/45c33dd5-d808-4611-89af-a7b91a061865_1280x.jpg",
-  "g8|https://i5.photo.2gis.com/photo-gallery/3967c6c0-e767-4211-8026-e5b28e4078c7_1280x.jpg",
-  "g9|https://i2.photo.2gis.com/photo-gallery/0853f08c-c21a-4ec4-9779-655a76298bac_1280x.jpg"
+ "prospekt-nedvizhimost-astana": [
+  "g0|https://i9.photo.2gis.com/photo-gallery/8805d82a-ba8c-43e5-a9f1-4cc0fe3eecb1.jpg",
+  "g2|https://i6.photo.2gis.com/photo-gallery/3e36867f-fa99-4e6a-9b36-548b2f5e90ea.jpg",
+  "g3|https://i4.photo.2gis.com/photo-gallery/6d2818be-ca82-433d-b28a-6500029e163a.jpg",
+  "g4|https://i6.photo.2gis.com/photo-gallery/b50e275b-ca21-4a52-81cc-36afd1e829ec.jpg",
+  "g7|https://i2.photo.2gis.com/photo-gallery/fdf73018-237b-4a1e-b9ff-0e8b2eaa9360.jpg"
  ],
- "uyli-bol-oskemen": [
-  "g1|https://i1.photo.2gis.com/photo-gallery/8e9c07c4-06e5-48b8-9a7d-6318f7e44055_1280x.jpg",
-  "g2|https://i4.photo.2gis.com/photo-gallery/db6fcd42-5e17-402f-9a1a-1a3a40afd7fd_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/cc3e0918-de0a-4328-b2bb-a5bf19fe831c_1280x.jpg",
-  "g4|https://i3.photo.2gis.com/photo-gallery/062bda4f-44f4-429f-81d4-81cabaa7b2b7_1280x.jpg",
-  "g5|https://i4.photo.2gis.com/photo-gallery/7d5be73b-4e9d-47ef-a687-78e7e00601f7_1280x.jpg",
-  "g6|https://i3.photo.2gis.com/photo-gallery/1704413f-55e1-47c5-8a93-0263e1be7b3d_1280x.jpg",
-  "g7|https://i6.photo.2gis.com/photo-gallery/a7b9dced-2c5b-4773-a4e3-2aa70d42770e_1280x.jpg",
-  "g8|https://i7.photo.2gis.com/photo-gallery/99105eed-b09a-4bf4-81ef-f4b35b8c1ccb_1280x.jpg"
+ "menin-uyim-semey": [
+  "g5|https://i6.photo.2gis.com/photo-gallery/cbed0912-c40e-4c7c-9146-745d2517b221.jpg",
+  "g8|https://i2.photo.2gis.com/photo-gallery/6de573b9-bb20-492b-b3e8-93309f8fcd17.jpg",
+  "g15|https://i8.photo.2gis.com/photo-gallery/27ff7fa6-e3fe-45b0-9e22-5b91c2b0369d.jpg"
  ],
- "reshenie-oskemen": [
-  "g1|https://i5.photo.2gis.com/photo-gallery/dbf101fd-ae16-4a98-8525-2637ab0fb925_1280x.jpg"
+ "adem-ipoteka-astana": [
+  "g2|https://i3.photo.2gis.com/photo-gallery/a3049071-cbea-41dd-8127-02b4bf0e27ba.jpg",
+  "g3|https://i6.photo.2gis.com/photo-gallery/219258c9-da23-49e6-b908-769369c2a0a2.jpg",
+  "g4|https://i1.photo.2gis.com/photo-gallery/c7f2712e-a250-4213-801b-09430aaa533b.jpg",
+  "g7|https://i8.photo.2gis.com/photo-gallery/19e89a9c-1926-4b61-9804-e43b343108f5.jpg"
  ],
- "shanyraq-turkestan": [
-  "g1|https://i3.photo.2gis.com/photo-gallery/ccf1ca6e-7409-4f59-a1dd-99884cda880f_1280x.jpg",
-  "g2|https://i1.photo.2gis.com/photo-gallery/b1bf067f-e3e4-4d8e-b4d3-1714ca1fe5ab_1280x.jpg",
-  "g3|https://i0.photo.2gis.com/photo-gallery/7a3d82a6-076e-4a48-a580-6482f6f7237e_1280x.jpg",
-  "g4|https://i4.photo.2gis.com/photo-gallery/86aac39d-3b20-4a5f-a31c-56820b475581_1280x.jpg",
-  "g5|https://i1.photo.2gis.com/photo-gallery/a0b316b6-49e4-49ab-bce6-bc4003a08cde_1280x.jpg"
+ "pro100r-almaty": [
+  "g1|https://i0.photo.2gis.com/photo-gallery/8d70e21f-f008-4894-8e74-3bdc9d942d3b.jpg",
+  "g2|https://i1.photo.2gis.com/photo-gallery/357f79fc-fc61-4f66-9f5c-05116c49091f.jpg"
  ],
- "ui-al-like-aktau": [
-  "g1|https://i8.photo.2gis.com/photo-gallery/6824b666-141d-45b8-844d-f47cce0496e0_1280x.jpg",
-  "g2|https://i5.photo.2gis.com/photo-gallery/adb3dfb5-8169-4226-8ced-7944468d68c2_1280x.jpg",
-  "g3|https://i2.photo.2gis.com/photo-gallery/3d8bf72a-7beb-491d-94d1-0cf7d251054e_1280x.jpg"
+ "zhana-pater-astana": [
+  "g2|https://i6.photo.2gis.com/photo-gallery/bd26fb7a-b739-48a6-a355-0d9d5b062eae.jpg",
+  "g5|https://i9.photo.2gis.com/photo-gallery/426f18ce-3bbb-44dd-bfae-8a329d0bf7d8.jpg"
  ],
- "uy-plus-aktau": [
-  "g1|https://i5.photo.2gis.com/photo-gallery/993fbb96-cf6e-4d34-8b8c-3a96744f1650_1280x.jpg",
-  "g2|https://i0.photo.2gis.com/photo-gallery/4d0b3470-4c55-4523-841e-e4e42c96f33b_1280x.jpg",
-  "g3|https://i0.photo.2gis.com/photo-gallery/2f944f64-5289-4df7-ba3e-25355b20dc1d_1280x.jpg",
-  "g4|https://i6.photo.2gis.com/photo-gallery/32b5b0b9-db96-49d7-a286-bc02dc17cece_1280x.jpg",
-  "g5|https://i8.photo.2gis.com/photo-gallery/7be8f66d-6844-49e5-8c00-c9c4d5d5add3_1280x.jpg",
-  "g6|https://i0.photo.2gis.com/photo-gallery/0fc94819-6480-47c1-b4d9-35abefc3a794_1280x.jpg",
-  "g7|https://i1.photo.2gis.com/photo-gallery/cd229732-1f6d-464b-aaa1-b735aad30f38_1280x.jpg",
-  "g8|https://i7.photo.2gis.com/photo-gallery/0338f479-20e1-4e92-b7c7-9c71ea96b6a9_1280x.jpg",
-  "g9|https://i1.photo.2gis.com/photo-gallery/0020985d-11e1-4f50-80e9-54b046b576c5_1280x.jpg",
-  "g10|https://i3.photo.2gis.com/photo-gallery/9dd900cb-1ac0-4caa-8e1b-f2cc410a2e66_1280x.jpg",
-  "g11|https://i4.photo.2gis.com/photo-gallery/0416d314-dd89-4dfd-bf83-1c4b344e719c_1280x.jpg"
+ "100-kvadratov-oskemen": [
+  "g6|https://i5.photo.2gis.com/photo-gallery/0cd0d8a3-5975-4a82-acc8-8d320f54a820.jpg"
  ],
- "baspana-market-shymkent": [
-  "g1|https://i3.photo.2gis.com/photo-gallery/34a5a6bc-e9d0-4670-ae38-21f00b1ab066_1280x.jpg",
-  "g2|https://i6.photo.2gis.com/photo-gallery/e8c84889-0156-4df0-8633-875fed940dd8_1280x.jpg"
+ "krysha-konaev": [
+  "g4|https://i8.photo.2gis.com/photo-gallery/c068c5b8-29e5-4146-a391-89047220c995.jpg",
+  "g5|https://i5.photo.2gis.com/photo-gallery/ec45365d-8dfd-48e3-872f-0860e6ecf1d8.jpg",
+  "g9|https://i7.photo.2gis.com/photo-gallery/4895db9d-637c-4985-9c15-023729b82f9f.jpg",
+  "g11|https://i1.photo.2gis.com/images/branch/0/30258560105942841_c8b5.jpg"
  ],
- "svoy-dom-ekibastuz": [
-  "g1|https://i4.photo.2gis.com/photo-gallery/7c5b68ba-78a3-487c-89ea-58c78054b2ed_1280x.jpg",
-  "g2|https://i1.photo.2gis.com/photo-gallery/41f63cb0-c400-4711-b3cb-92cfbd59af44_1280x.jpg"
+ "leader-group-astana": [
+  "g0|https://i2.photo.2gis.com/images/branch/0/30258560131001254_c66c.jpg",
+  "g2|https://i6.photo.2gis.com/photo-gallery/6e634017-b4dc-47b5-8891-48dc58a4854b.jpg",
+  "g7|https://i3.photo.2gis.com/images/branch/0/30258560131001253_e809.jpg",
+  "g9|https://i8.photo.2gis.com/photo-gallery/41de80de-12c5-4215-9591-5c83f642beb1.jpg",
+  "g10|https://i4.photo.2gis.com/photo-gallery/ade2de9f-f385-4a09-bca9-825fb194dbf9.jpg",
+  "g11|https://i5.photo.2gis.com/photo-gallery/e015ec45-c8a0-4e27-ad8f-d05448b170f8.jpg"
  ],
- "kvadrat-group-almaty": [
-  "g1|https://i8.photo.2gis.com/photo-gallery/1959b416-c441-40b9-a6f3-8ee85de96332_1280x.jpg",
-  "g2|https://i8.photo.2gis.com/photo-gallery/32af9a8d-f883-43dc-9121-4d9378d39d42_1280x.jpg",
-  "g3|https://i6.photo.2gis.com/photo-gallery/a79cfff3-44dd-41e5-bdc0-98c5a2b2399c_1280x.jpg",
-  "g4|https://i7.photo.2gis.com/photo-gallery/a8b05da2-6874-4dea-9a28-6955a1f01901_1280x.jpg",
-  "g5|https://i8.photo.2gis.com/photo-gallery/c01d4463-6d65-4359-9a3b-0f539a04df01_1280x.jpg",
-  "g6|https://i8.photo.2gis.com/photo-gallery/8b265b6d-43d5-465e-9276-ef2428f2a05e_1280x.jpg",
-  "g7|https://i0.photo.2gis.com/photo-gallery/3d69eb3f-3982-442a-84a7-5b4d72cdd26c_1280x.jpg",
-  "g8|https://i4.photo.2gis.com/photo-gallery/8c1f9d21-e2e0-40b6-bc2a-b51c34854585_1280x.jpg",
-  "g9|https://i6.photo.2gis.com/photo-gallery/fe211147-fc4b-4011-b7c2-e25adee7d3fd_1280x.jpg",
-  "g10|https://i2.photo.2gis.com/photo-gallery/b2a81099-66b0-4ce4-9ab4-3beaf2be6348_1280x.jpg",
-  "g11|https://i9.photo.2gis.com/photo-gallery/882fbdce-d2ff-4851-97bc-57b4c92491e0_1280x.jpg",
-  "g12|https://i5.photo.2gis.com/photo-gallery/996c3411-6ef6-4cc0-a77e-c185e4c1933f_1280x.jpg",
-  "g13|https://i9.photo.2gis.com/photo-gallery/91d1d6a5-34c6-4bbf-81ed-a8e4138ddc2b_1280x.jpg",
-  "g14|https://i6.photo.2gis.com/photo-gallery/08751f5e-bc3e-45f5-b31e-78043337eb44_1280x.jpg",
-  "g15|https://i7.photo.2gis.com/photo-gallery/c4293257-286f-4d5a-9322-4595e4568567_1280x.jpg",
-  "g16|https://i1.photo.2gis.com/photo-gallery/ef135ce1-e212-4476-ab72-94d4af4f875b_1280x.jpg"
+ "ipoteka-home-astana": [
+  "g1|https://i1.photo.2gis.com/photo-gallery/d2eccca4-9b95-4e86-ad37-d671aaaaafa6.jpg",
+  "g3|https://i0.photo.2gis.com/photo-gallery/83f5a979-1e99-4729-ba3b-e723138621fe.jpg",
+  "g4|https://i6.photo.2gis.com/photo-gallery/18cf0812-ee86-47f9-8353-afd2e95bca87.jpg",
+  "g5|https://i9.photo.2gis.com/photo-gallery/575423ce-3e7b-4f8a-8149-57a941cf1809.jpg",
+  "g10|https://i0.photo.2gis.com/photo-gallery/357b72ae-095e-45ee-9cf8-6cdecbc9e52b.jpg"
  ],
- "trust-estate-almaty": [
-  "g1|https://i9.photo.2gis.com/photo-gallery/5e9141aa-10f2-4d83-ba58-f12bba708c05_1280x.jpg",
-  "g2|https://i3.photo.2gis.com/photo-gallery/e6a5bc91-9a32-4fc1-b792-e3cd715cd73d_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/e6c9b87e-b788-425f-8f0b-356d473b47a2_1280x.jpg",
-  "g4|https://i2.photo.2gis.com/photo-gallery/3cb12af9-8e52-4b59-87bd-512940dca89a_1280x.jpg",
-  "g5|https://i0.photo.2gis.com/photo-gallery/d0c05780-0627-421b-b7e2-775943a70913_1280x.jpg",
-  "g6|https://i4.photo.2gis.com/photo-gallery/082a4e5c-9665-4a26-a7dd-04a77241cf38_1280x.jpg",
-  "g7|https://i6.photo.2gis.com/photo-gallery/8bce83f3-72f1-4cc6-899f-0b082c899e41_1280x.jpg",
-  "g8|https://i0.photo.2gis.com/photo-gallery/a1a31c70-28f8-4200-b8c0-1f58a89bd34b_1280x.jpg",
-  "g9|https://i7.photo.2gis.com/photo-gallery/4859874f-76c3-45f9-8333-40872196c025_1280x.jpg",
-  "g10|https://i9.photo.2gis.com/photo-gallery/10b5ec6b-72c6-462a-ac43-dc4d6f4f284c_1280x.jpg",
-  "g11|https://i4.photo.2gis.com/photo-gallery/213396a5-1497-4283-8365-5e0bb755a025_1280x.jpg",
-  "g12|https://i6.photo.2gis.com/photo-gallery/4742a911-4f49-498e-82d5-42617f27dcaa_1280x.jpg",
-  "g13|https://i4.photo.2gis.com/photo-gallery/5866a65c-58fc-48ab-bc91-ef139e401951_1280x.jpg",
-  "g14|https://i8.photo.2gis.com/photo-gallery/1861bafd-a874-4da1-b00a-f9c640a70d54_1280x.jpg",
-  "g15|https://i3.photo.2gis.com/photo-gallery/6bb60490-614d-4195-972a-6f4c768c0878_1280x.jpg",
-  "g16|https://i2.photo.2gis.com/photo-gallery/4fdc25c1-0c60-4897-a6e9-ad0504b1ef7d_1280x.jpg",
-  "g17|https://i5.photo.2gis.com/photo-gallery/c3c527c3-a6c6-494e-b5ee-486949f120af_1280x.jpg",
-  "g18|https://i6.photo.2gis.com/photo-gallery/6d19277a-162f-42d0-8d5b-ee9f725a3711_1280x.jpg",
-  "g19|https://i6.photo.2gis.com/photo-gallery/933d4541-3d76-4432-a63b-343c91eede6a_1280x.jpg"
- ],
- "doverie-almaty": [
-  "g1|https://i1.photo.2gis.com/photo-gallery/abe6bcdd-75a4-4b2e-a26c-49935729cc2a_1280x.jpg",
-  "g2|https://i6.photo.2gis.com/photo-gallery/2d9f6f83-239d-470e-bc48-76c60a727155_1280x.jpg",
-  "g3|https://i0.photo.2gis.com/photo-gallery/295cc1a6-f9df-4959-b778-b7478a2eebf8_1280x.jpg",
-  "g4|https://i4.photo.2gis.com/photo-gallery/f1b7506b-9734-4a62-bee4-842d24b59897_1280x.jpg",
-  "g5|https://i8.photo.2gis.com/photo-gallery/5e37fe67-d5de-457a-b157-11db7507b0a5_1280x.jpg"
- ],
- "aestate-almaty": [
-  "g1|https://i3.photo.2gis.com/photo-gallery/96fb4034-6c99-4113-85ae-c828c155c090_1280x.jpg",
-  "g2|https://i1.photo.2gis.com/photo-gallery/381e8a10-ba9f-4a0d-bca2-8958edfabf88_1280x.jpg",
-  "g3|https://i7.photo.2gis.com/photo-gallery/068fa94f-ca7d-464a-8572-46d22f2d1d56_1280x.jpg",
-  "g4|https://i2.photo.2gis.com/photo-gallery/ed9838c8-9c69-4e50-8069-fc4a4cbdfffd_1280x.jpg"
- ],
- "konys-invest-almaty": [
-  "g1|https://i1.photo.2gis.com/photo-gallery/20f0c3b4-cd5c-4a04-aba8-0144c09ec836_1280x.jpg",
-  "g2|https://i8.photo.2gis.com/photo-gallery/4000a444-01f6-4cb1-ad19-5e793b0fb566_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/929a900f-4092-470e-ad6d-8e0c10a75023_1280x.jpg",
-  "g4|https://i1.photo.2gis.com/photo-gallery/8fa6c429-853f-49be-9ef7-61d2aa4d509e_1280x.jpg",
-  "g5|https://i2.photo.2gis.com/photo-gallery/4308f060-916c-4b76-958a-de784817378a_1280x.jpg",
-  "g6|https://i2.photo.2gis.com/photo-gallery/74b1fcb1-4741-4d78-ab57-ee3202594f28_1280x.jpg",
-  "g7|https://i3.photo.2gis.com/photo-gallery/cc5f1bf6-e64f-42af-9ac4-e59b08410cdb_1280x.jpg",
-  "g8|https://i2.photo.2gis.com/photo-gallery/49358248-3a73-49bc-b4fd-e5d6c73d20d1_1280x.jpg",
-  "g9|https://i3.photo.2gis.com/photo-gallery/331d5553-8e6f-41e5-ab25-d43da20da9ed_1280x.jpg",
-  "g10|https://i0.photo.2gis.com/photo-gallery/f846f1c9-5a34-443e-8a22-549ff55de81f_1280x.jpg",
-  "g11|https://i3.photo.2gis.com/photo-gallery/aad6eb1d-2d05-4f85-94d3-4b410f0da0d0_1280x.jpg"
- ],
- "expert-astana": [
-  "g1|https://i4.photo.2gis.com/photo-gallery/a45abd7d-020b-4d3d-9c83-c7d513c0fb8a_1280x.jpg"
- ],
- "svoi-lyudi-astana": [
-  "g1|https://i5.photo.2gis.com/photo-gallery/1707f4fb-5dc8-47fa-9b67-9cad96099c6f_1280x.jpg",
-  "g2|https://i3.photo.2gis.com/photo-gallery/38a921a2-fbaa-491a-a507-da15bfd6fd2b_1280x.jpg",
-  "g3|https://i1.photo.2gis.com/photo-gallery/be998073-dcd0-4815-bc1d-65c85b953907_1280x.jpg"
- ],
- "capital-key-astana": [
-  "g1|https://i9.photo.2gis.com/photo-gallery/31fb45ae-69de-4d7b-9822-af73f9cf5c4b_1280x.jpg",
-  "g2|https://i1.photo.2gis.com/photo-gallery/96190b46-a94e-4c55-bb56-0f348d58f50c_1280x.jpg",
-  "g3|https://i7.photo.2gis.com/photo-gallery/23f08351-5a80-46e2-9183-1766d5b71c7e_1280x.jpg"
- ],
- "alterra-estate-astana": [
-  "g1|https://i2.photo.2gis.com/photo-gallery/298aa681-d485-44bc-900b-3aa88b0852d0_1280x.jpg",
-  "g2|https://i8.photo.2gis.com/photo-gallery/470dcd16-6bb8-424f-85f6-5806206a7024_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/f3de7368-e8a8-426b-b9f7-8c1a39473bac_1280x.jpg",
-  "g4|https://i8.photo.2gis.com/photo-gallery/cb6d5780-f500-4a5d-9fb4-db7d296c3912_1280x.jpg",
-  "g5|https://i6.photo.2gis.com/photo-gallery/0d2e7185-9ceb-4a01-9190-89ee337f4366_1280x.jpg",
-  "g6|https://i4.photo.2gis.com/photo-gallery/a256c653-16bd-4c07-88e1-946b4a2c4ef3_1280x.jpg",
-  "g7|https://i4.photo.2gis.com/photo-gallery/f7c75815-21f5-4a31-9d06-bf438e8c174b_1280x.jpg",
-  "g8|https://i9.photo.2gis.com/photo-gallery/5ec209e2-faf2-4bdb-9c02-c6d614463fed_1280x.jpg",
-  "g9|https://i0.photo.2gis.com/photo-gallery/bd79f223-1200-4f12-bc85-1910f650bac6_1280x.jpg",
-  "g10|https://i4.photo.2gis.com/photo-gallery/7898168c-74e7-4b68-9e53-a496a9ad1cc6_1280x.jpg"
- ],
- "pride-ltd-astana": [
-  "g1|https://i9.photo.2gis.com/photo-gallery/71e6762a-d452-4fb1-9f35-a4122ac8791a_1280x.jpg"
- ],
- "astana-invest": [
-  "g1|https://i3.photo.2gis.com/photo-gallery/f4e8f04a-0fce-40e5-b727-ff59fdcda65e_1280x.jpg"
- ],
- "qonys-group-almaty": [
-  "g1|https://i6.photo.2gis.com/photo-gallery/87441a76-f112-4102-a5b5-5aa08d9ff335_1280x.jpg",
-  "g2|https://i4.photo.2gis.com/photo-gallery/5a2ac2aa-f056-40c6-8950-b10aa6c282ba_1280x.jpg",
-  "g3|https://i1.photo.2gis.com/photo-gallery/eed22896-db70-4fd7-a4f2-119827f3e963_1280x.jpg",
-  "g4|https://i5.photo.2gis.com/photo-gallery/42c6ab96-4959-491b-9794-a076402cc7cc_1280x.jpg",
-  "g5|https://i5.photo.2gis.com/photo-gallery/97f8790b-34b2-45c6-8b5a-5fae0f521fb8_1280x.jpg"
- ],
- "baspana-astana": [
-  "g1|https://i7.photo.2gis.com/photo-gallery/5472a1ae-189e-4345-aa0d-c7f60d2ae494_1280x.jpg",
-  "g2|https://i6.photo.2gis.com/photo-gallery/6377a07c-d9bf-4df7-8832-f3757e5d878e_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/d8d8537e-ac8c-44bb-abd8-218be80a807e_1280x.jpg",
-  "g4|https://i1.photo.2gis.com/photo-gallery/17388521-d782-4c22-8931-508307e19633_1280x.jpg",
-  "g5|https://i1.photo.2gis.com/photo-gallery/dbd99887-b4e3-4506-9694-1b3dbc2ef363_1280x.jpg",
-  "g6|https://i5.photo.2gis.com/photo-gallery/a04c2f77-9733-4bd6-bd74-0cfd9114924d_1280x.jpg",
-  "g7|https://i8.photo.2gis.com/photo-gallery/17124575-ee7e-4868-a775-a2e1173f463d_1280x.jpg",
-  "g8|https://i5.photo.2gis.com/photo-gallery/a88f9e31-826d-40d9-bfce-ea9a96bcbbc7_1280x.jpg",
-  "g9|https://i1.photo.2gis.com/photo-gallery/e99c02a2-d817-4bb6-bfcf-396b0db341f8_1280x.jpg",
-  "g10|https://i7.photo.2gis.com/photo-gallery/1a1bd854-556e-49bf-8bd9-f9d227e65823_1280x.jpg",
-  "g11|https://i1.photo.2gis.com/photo-gallery/e703b84b-b19b-49b9-aa56-3f93f78d3e8d_1280x.jpg",
-  "g12|https://i3.photo.2gis.com/photo-gallery/7f2303f4-80f5-4346-9f9e-6722bb3356c7_1280x.jpg"
- ],
- "dana-aktobe": [
-  "g1|https://i5.photo.2gis.com/photo-gallery/a5d4600d-2962-41d0-b048-609bf22f893a_1280x.jpg",
-  "g2|https://i0.photo.2gis.com/photo-gallery/8b4331e7-3842-4e21-b79d-f92155cd1c39_1280x.jpg",
-  "g3|https://i4.photo.2gis.com/photo-gallery/8de03e44-5521-4ef9-96e0-a39bf89d690d_1280x.jpg",
-  "g4|https://i0.photo.2gis.com/photo-gallery/85478d4f-b079-41a8-8ec1-7c11840fc582_1280x.jpg",
-  "g5|https://i3.photo.2gis.com/photo-gallery/4bdb6594-8855-46a8-98be-691131f1476b_1280x.jpg"
- ],
- "baiqadam-aktobe": [
-  "g1|https://i5.photo.2gis.com/photo-gallery/a591a330-9593-40f6-8120-ffd005bd0d69_1280x.jpg"
+ "palatium-astana": [
+  "g0|https://i0.photo.2gis.com/photo-gallery/2470e575-6380-4434-b152-440ffd003d78.jpg",
+  "g9|https://i3.photo.2gis.com/photo-gallery/5471453e-f75d-48ea-97e3-ce03219c736b.jpg",
+  "g3|https://i4.photo.2gis.com/photo-gallery/69f11cc2-6927-4234-9a21-9fba6ed96ca2.jpg"
  ]
 }
