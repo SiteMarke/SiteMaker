@@ -684,3 +684,4 @@ h1,h2,.gh h1,.price-serif{font-family:var(--hf);font-weight:600;letter-spacing:-
 @media (max-width:620px){#catalog .grid .card:nth-child(n+5),.csb:not(.all) .cs:nth-child(n+5){display:none}}
 @media (max-width:480px){.qk{padding:18px 14px}.qk-o{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.qk-o button{font-size:13px;gap:6px;padding:9px 8px}.qk-o button svg{width:17px;height:17px}}
 @media (min-width:901px){.revs{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:379px){.qk-o button{font-size:12px;gap:5px;padding:8px 6px}}
