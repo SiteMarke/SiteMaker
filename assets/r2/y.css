@@ -213,3 +213,4 @@ html.y-night .mem .ava{background:var(--acc)!important;color:var(--acct,#14171b)
 html.y-night input[type=range]{accent-color:var(--acc)!important}
 .y body{font-variant-numeric:lining-nums}
 @media (max-width:860px){.ybg strong{font-size:min(35vw,150px)}.y-cine:not(.art):before{background:linear-gradient(0deg,rgba(8,10,14,.92) 8%,rgba(8,10,14,.6) 60%,rgba(8,10,14,.5) 100%)}.ypin small{display:none}}
+@media (max-width:860px){.y .team{grid-template-columns:1fr 1fr;gap:10px}.y .mem{padding:16px 10px}}

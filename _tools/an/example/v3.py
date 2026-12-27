@@ -9,9 +9,9 @@ def S4(*a): return [tt((a_, b_), (c, d)) for a_, b_, c, d in a]
 pick('perspektiva24-ukg', {c: 2 for c in ('DfDXYcfsrNg','DfDE3r9sJAw','DfB5PM5se4x','De0kd4qMJMx','DeOi__SMxEL','Delxs3sM_Zc','DfE4d1AsQHr')})
 P0 = O['perspektiva24-ukg']['items']
 PN = [COM('DfE4d1AsQHr','Туристический комплекс',None,district='Горная Ульбинка',descr='Комплекс в горах у реки, вокруг лес. Подробности и показ по запросу.'),
- HS('DfDXYcfsrNg',None,None,None,255*M,['DfDXYcfsrNg'],title='Коттедж с видом на горы',district='Усть-Каменогорск',descr='Коттедж среди зелени у подножия сопок.'),
+ HS('DfDXYcfsrNg',None,None,None,255*M,['DfDXYcfsrNg'],title='Коттедж с видом на горы',descr='Коттедж среди зелени у подножия сопок.'),
  F('Delxs3sM_Zc',3,87,4,5,33.8*M,['Delxs3sM_Zc'],address='ул. О. Бокея, 7',district='КШТ',descr='Перепланирована из четырёхкомнатной, кухня с техникой. Рассмотрят обмен на квартиру меньшей площади.'),
- COM('DfDE3r9sJAw','Производственная база',None,580*M,district='Усть-Каменогорск',descr='Большой цех с территорией и подъездом для грузового транспорта.'),
+ COM('DfDE3r9sJAw','Производственная база',None,580*M,descr='Большой цех с территорией и подъездом для грузового транспорта.'),
  COM('DfB5PM5se4x','Помещение с готовым бизнесом',None,147*M,address='пр. Сатпаева, 74',descr='Готовый бизнес в сфере бьюти-услуг.'),
  COM('De0kd4qMJMx','Отдельно стоящее здание',None,220*M,address='ул. Киевская, 166Б',descr='Коммерческий объект со своей территорией.'),
  COM('DeOi__SMxEL','Помещение 95 м²',95,33*M,address='пр. Шакарима',descr='Коммерческое помещение в обжитом районе.')]
