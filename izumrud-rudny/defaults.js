@@ -10,7 +10,7 @@ window.IZ_DEF = {
  "gis": "https://2gis.kz/kostanay/firm/70000001102568039",
  "address": "ул. Ленина, 48к1",
  "address_kz": "Ленин көш., 48к1",
- "map_q": "Рудный, ул. Ленина, 48к1",
+ "map_q": "52.96408,63.120077",
  "rating": "",
  "reviews_n": 0,
  "reviews": [],
