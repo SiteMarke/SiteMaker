@@ -223,7 +223,7 @@ def build(slug, v, work, root=ROOT):
         + (f"html:lang(kk){{--hf:'{hf}',{back};--hw:{hw};--hs:{hs}}}" if own_kz else '')
         + ("html:lang(kk){--hfk:'Unbounded',Manrope,sans-serif}.xh h1{font-size:46px}@media (max-width:860px){.xh h1{font-size:27px!important;line-height:1.14}.xsh h2,.xsplit h2{font-size:20px!important}}" if uno else '')
         + (".xh h1,.x-edit h1{letter-spacing:-.01em}@media (max-width:860px){.xh h1{font-size:40px!important;line-height:1}}.x-edit h1{font-size:68px}.xsh h2,.xsplit h2,.xlt h2{font-size:38px!important}@media (max-width:860px){.xsh h2,.xsplit h2,.xlt h2{font-size:30px!important}}" if hf == 'Cormorant Garamond' else '')
-        + ".ci:has(a[href=\"https://instagram.com/\"]),.ftr a[href=\"https://instagram.com/\"]{display:none}.mb-g>*,.why>*,.sell>*{min-width:0}.mband .btn,.sell .btn{white-space:normal}")
+        + ".ci:has(a[href=\"https://instagram.com/\"]),.ftr a[href=\"https://instagram.com/\"]{display:none}.mb-g>*,.why>*,.sell>*{min-width:0}.mband .btn,.sell .btn{white-space:normal}" + v.get('css', ''))
     tt = re.sub(r'<style>:root\{.*?</style>', lambda z: f'<link rel="stylesheet" href="/assets/r2/x.css?v={VER}">\n<style>{css}</style>', tt, flags=re.S)
     tt = re.sub(r'<script src="/assets/r2/app\.js\?v=\d+"></script>', f'<script src="/assets/r2/x.js?v={VER}"></script>\n<script src="/assets/r2/app.js?v={VER}"></script>', tt)
     if v.get('skin'):
