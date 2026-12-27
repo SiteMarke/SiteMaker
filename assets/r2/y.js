@@ -72,7 +72,7 @@ window.R2Y = (K) => {
   const tag = (o, cls = '') => `<a class="yob ${cls}" href="#/a/${o.id}"><img src="${esc(src(o))}" alt="${esc(ttl(o))}" decoding="async"><span><b>${priceS(o)}</b><small>${esc(ttl(o))}</small></span></a>`;
   /* карточка-вопрос: выбор и имя, ответ уходит в WhatsApp */
   const ask = (q) => `<form class="yask" data-yask data-m="${esc(L(q.m) || (kz() ? 'Сәлеметсіз бе!' : 'Здравствуйте!'))}" novalidate><b>${L(q.t)}</b>${q.p ? `<p>${L(q.p)}</p>` : ''}${q.q.map((g, i) => `<fieldset><legend>${L(g.t)}</legend><div class="ych">${g.o.map((x, j) => `<label><input type="radio" name="q${i}" value="${esc(L(x))}"${j ? '' : ' checked'}><span>${esc(L(x))}</span></label>`).join('')}</div></fieldset>`).join('')}
-      <div class="yin"><input name="n" autocomplete="name" placeholder="${kz() ? 'Атыңыз' : 'Ваше имя'}" aria-label="${kz() ? 'Атыңыз' : 'Ваше имя'}"><button class="btn wa lg" type="submit">${ic('wa')}<span>${kz() ? 'WhatsApp-қа жазу' : 'Написать в WhatsApp'}</span></button></div></form>`;
+      <div class="yin">${(q.f || []).map((f) => `<input data-f="${esc(L(f))}" placeholder="${esc(L(f))}" aria-label="${esc(L(f))}">`).join('')}<input name="n" autocomplete="name" placeholder="${kz() ? 'Атыңыз' : 'Ваше имя'}" aria-label="${kz() ? 'Атыңыз' : 'Ваше имя'}"><button class="btn wa lg" type="submit">${ic('wa')}<span>${kz() ? 'WhatsApp-қа жазу' : 'Написать в WhatsApp'}</span></button></div></form>`;
   const phone = (h) => { const c = h.chat; return `<div class="yph"><div class="yph-h"><i>${esc(CFG.mono[0])}</i><div><b>${esc(CFG.name)}</b><small>${kz() ? 'әдетте тез жауап береді' : 'обычно отвечает быстро'}</small></div></div><div class="yph-b">${c.m.map(([w, x]) => `<p class="${w ? 'me' : ''}">${L(x)}</p>`).join('')}<div class="yok">${ic('check')}<div><small>${L(c.k)}</small><b>${L(c.b)}</b><span>${L(c.s)}</span></div></div></div><em>${kz() ? 'Хат алмасу үлгісі' : 'Пример переписки'}</em></div>`; };
 
   const tile = (c) => { const u = c.wa ? go(L(c.wa)) : c.h || ''; const A = u || c.go ? 'a' : 'div'; return `<${A} class="yt ${c.z || ''} t-${c.c || 'card'}${c.img ? ' im' : ''}"${u || c.go ? ` href="${esc(u || '#/')}"` : ''}${c.go ? ` data-go="${c.go}"` : ''}${c.wa ? ' target="_blank" rel="noopener"' : ''}>${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" style="object-position:${c.pos || '50% 50%'}">` : ''}${c.art ? art(c.art) : ''}<div>${c.i ? `<i>${ic(c.i)}</i>` : ''}${c.n ? `<strong>${L(c.n)}</strong>` : ''}<b>${L(c.t)}</b>${c.p ? `<p>${L(c.p)}</p>` : ''}</div></${A}>`; };
@@ -137,7 +137,7 @@ window.R2Y = (K) => {
   function after(root) {
     $$('[data-yask]', root).forEach((F) => F.addEventListener('submit', (e) => {
       e.preventDefault();
-      const q = $$('fieldset', F).map((f) => { const v = $('input:checked', f); return v ? $('legend', f).textContent + ': ' + v.value : ''; }).filter(Boolean), n = F.n.value.trim();
+      const q = $$('fieldset', F).map((f) => { const v = $('input:checked', f); return v ? $('legend', f).textContent + ': ' + v.value : ''; }).concat($$('[data-f]', F).map((i) => (i.value.trim() ? i.dataset.f + ': ' + i.value.trim() : ''))).filter(Boolean), n = F.n.value.trim();
       window.open(go([F.dataset.m, ...q, n ? (kz() ? 'Атым: ' : 'Меня зовут ') + n : ''].filter(Boolean).join('\n')), '_blank', 'noopener');
     }));
   }
