@@ -33,7 +33,7 @@ CITY = dict(
     turkestan=("Туркестан", "Түркістан", "Туркестане", "Түркістанда", [43.2973, 68.2518], "turkestan", ["Центр"], 330),
     kyzylorda=("Кызылорда", "Қызылорда", "Кызылорде", "Қызылордада", [44.8488, 65.4823], "kyzylorda", ["Центр"], 310),
 )
-SERIF = {'Playfair Display': 600, 'Prata': 400, 'Cormorant Garamond': 600}
+SERIF = {'Playfair Display': 600, 'Prata': 400, 'Cormorant Garamond': 600, 'Noto Serif Display': 500}
 DARK = ('#18191C', '#1D1D20', '#1E1F22')      # почти чёрные основные цвета: в тёмной теме осветляются иначе
 
 
@@ -199,6 +199,7 @@ def build(slug, v, work, root=ROOT):
     mt = f"{v['name']}: {what} в {inru}"; md = v['T']['hero_p']['ru']
     if dl == 'kz': mt = f"{v['name']}: {T['kz']['agency'].replace(' · ', ', ')}"; md = v['T']['hero_p']['kz']   # превью ссылки на языке сайта
     x = dict(hero=v['hero'], home=[[k, o] for k, o in v['home']])
+    if v.get('skin'): x['y'] = 1                                       # новые экраны и блоки: assets/r2/y.js, y.css
     for k in ('broker', 'rent'):
         if v.get(k): x[k] = 1
     cfg = dict(slug=slug, name=v['name'], mono=v['mono'], demo=1, city=v.get('main_city', v['city']), cities={k: dict(ru=CITY[k][0], kz=CITY[k][1], in_ru='в ' + CITY[k][2], in_kz=CITY[k][3], c=CITY[k][4], g=CITY[k][5]) for k in cs},
@@ -215,15 +216,20 @@ def build(slug, v, work, root=ROOT):
     tt = re.sub(r'<meta property="og:(image|url)[^>]*>\n?', '', tt)
     tt = tt.replace('<meta property="og:title"', f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{url}og.jpg?v={VER}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:title"', 1)
     mono = v['mono']; tt = tt.replace('content="#5B2333"', f'content="{pr}"').replace('%235B2333', '%23' + pr[1:]).replace("fill='white'%3EК%3C", f"fill='white'%3E{mono[0]}%3C")
-    hw = SERIF.get(hf, 700 if uno else 800); hs = '-.01em' if hf in SERIF else '-.035em' if uno else '-.02em'; back = 'Georgia,serif' if hf in SERIF else 'Inter,system-ui,sans-serif'
+    hw = SERIF.get(hf, v.get('hw') or (700 if uno else 800)); hs = '-.01em' if hf in SERIF else '-.035em' if uno else '-.02em'; back = 'Georgia,serif' if hf in SERIF else 'Inter,system-ui,sans-serif'
+    own_kz = hf in ('Onest', 'Noto Serif Display', 'Geologica', 'Oswald')
     css = (f":root{{--pr:{pr};--pr-d:{mix(pr, '#000000', .28)};--pr-l:{v.get('prl') or mix(pr, '#FFFFFF', .9)};--pr-t:{pt};--acc:{v['acc']};--acct:{v.get('acct', '#14171B')};--em:{v.get('em', v['acc'])};--hf:'{hf}',{back};--hw:{hw};--hs:{hs}}}"
         + f"[data-theme=dark]{{--pr:{'#4A4D55' if pr in DARK else mix(pr, '#FFFFFF', .5)};--pr-d:{mix(pr, '#000000', .45)};--pr-l:#1B1F25;--pr-t:{mix(pt, '#FFFFFF', .5)}}}"
+        + (f"html:lang(kk){{--hf:'{hf}',{back};--hw:{hw};--hs:{hs}}}" if own_kz else '')
         + ("html:lang(kk){--hfk:'Unbounded',Manrope,sans-serif}.xh h1{font-size:46px}@media (max-width:860px){.xh h1{font-size:27px!important;line-height:1.14}.xsh h2,.xsplit h2{font-size:20px!important}}" if uno else '')
         + (".xh h1,.x-edit h1{letter-spacing:-.01em}@media (max-width:860px){.xh h1{font-size:40px!important;line-height:1}}.x-edit h1{font-size:68px}.xsh h2,.xsplit h2,.xlt h2{font-size:38px!important}@media (max-width:860px){.xsh h2,.xsplit h2,.xlt h2{font-size:30px!important}}" if hf == 'Cormorant Garamond' else '')
         + ".ci:has(a[href=\"https://instagram.com/\"]),.ftr a[href=\"https://instagram.com/\"]{display:none}.mb-g>*,.why>*,.sell>*{min-width:0}.mband .btn,.sell .btn{white-space:normal}")
     tt = re.sub(r'<style>:root\{.*?</style>', lambda z: f'<link rel="stylesheet" href="/assets/r2/x.css?v={VER}">\n<style>{css}</style>', tt, flags=re.S)
     tt = re.sub(r'<script src="/assets/r2/app\.js\?v=\d+"></script>', f'<script src="/assets/r2/x.js?v={VER}"></script>\n<script src="/assets/r2/app.js?v={VER}"></script>', tt)
-    if dl: tt = tt.replace('<script>try{document', "<script>(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){const v=g.call(this,k);return k==='r2_lang'&&v==null?'\"kz\"':v}})()</script>\n<script>try{document", 1).replace('<html lang="ru">', '<html lang="kk">')
+    if v.get('skin'):
+        tt = tt.replace(f'<script src="/assets/r2/x.js?v={VER}"></script>', f'<script src="/assets/r2/y.js?v={VER}"></script>\n<script src="/assets/r2/x.js?v={VER}"></script>').replace(f'x.css?v={VER}">', f'x.css?v={VER}">\n<link rel="stylesheet" href="/assets/r2/y.css?v={VER}">', 1)
+        tt = tt.replace('<html lang="ru"', f'<html class="y y-{v["skin"]}" lang="ru"', 1)
+    if dl: tt = tt.replace('<script>try{document', "<script>(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){const v=g.call(this,k);return k==='r2_lang'&&v==null?'\"kz\"':v}})()</script>\n<script>try{document", 1).replace('lang="ru">', 'lang="kk">', 1)
     data = json.dumps(dict(cfg=cfg, items=items, sold=[]), ensure_ascii=False).replace('</', '<\\/')
     tt = re.sub(r'window\.R2=\{.*?\}\s*;?\s*</script>', lambda z: 'window.R2=' + data + ';</script>', tt, flags=re.S)
     own = 'kerege' in (slug + v['name']).lower()      # у самой компании Kerege это не след шаблона

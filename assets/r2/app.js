@@ -1046,7 +1046,7 @@ function shell() {
 
 /* ---------------- start ---------------- */
 document.documentElement.dataset.theme = S.theme;
-if (window.R2X) Object.assign(X, window.R2X({ S, CFG, C, t, ic, esc, nf, num, card, match, buildQ, sortL, waHref, telHref, sendLead, leadDone, toast, telOk, digits, $, $$, HS, homeCount, bindHome, kzAddr, plural, nObj, mortWidget, mortBand, teamBlock, sellBlock, faqBlock, contBlock }));
+if (window.R2X) Object.assign(X, window.R2X({ S, CFG, C, t, ic, esc, nf, num, card, match, buildQ, sortL, waHref, telHref, sendLead, leadDone, toast, telOk, digits, $, $$, HS, homeCount, bindHome, kzAddr, plural, nObj, mortWidget, mortBand, teamBlock, sellBlock, faqBlock, contBlock, otitle }));
 shell();
 render();
 load().then(() => shell());

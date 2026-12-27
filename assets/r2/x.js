@@ -22,6 +22,7 @@ window.R2X = (K) => {
   /* ---------- первый экран ---------- */
   function hero() {
     const h = D.hero || {}, a = h.type || 'panel';
+    if (Y.H && Y.H[a]) return Y.H[a](h);
     const txt = `<div class="xh-in">${rate()}<h1>${t('hero_t')}</h1><p>${t('hero_p')}</p><div class="xb">${btn(h.b1, 'xa lg')}${btn(h.b2, 'xgl lg')}</div>${facts(h.facts)}</div>`;
     if (a === 'photo') return `<section class="xh x-photo${(D.home || []).some(([k]) => k === 'search') ? '' : ' nos'}"><img class="xh-i" src="${esc(h.img)}" alt="" fetchpriority="high" style="--p:${h.pos || '50% 50%'};--pd:${h.posd || h.pos || '50% 50%'}"><div class="wrap xh-w">${txt}</div></section>`;
     if (a === 'edit') return `<section class="xh x-edit"><div class="wrap xh-w">${txt}${fig(h.img, h.cap, h.pos, true)}</div></section>`;
@@ -107,6 +108,8 @@ window.R2X = (K) => {
     cont() { return K.contBlock(); },
   };
 
+  const Y = D.y && window.R2Y ? window.R2Y({ ...K, D, L, kz, btn, rate, marks, count, fig, rng }) : {};      // новые экраны и блоки (y.js)
+
   /* ---------- карточка без фото ---------- */
   function np(o) {
     const f = [o.area ? num(o.area) + ' м²' : '', o.floor ? (o.floors ? o.floor + '/' + o.floors : o.floor) + (kz() ? ' қабат' : ' этаж') : '', o.kind !== 'flat' && o.land ? num(o.land) + (kz() ? ' сотық' : ' сот.') : ''].filter(Boolean);
@@ -146,6 +149,7 @@ window.R2X = (K) => {
     if (document.getElementById(id)) go(); else { location.hash = '#/'; setTimeout(go, 250); }
   });
   function after(root) {
+    if (Y.after) Y.after(root);
     if ($('#hP')) bindHome();
     $$('[data-xlead]', root).forEach((F) => {
       const lb = $('[data-xl]', F);
@@ -165,5 +169,5 @@ window.R2X = (K) => {
       });
     });
   }
-  return { home: () => hero() + (D.home || []).map(([k, o]) => (B[k] ? B[k](o || {}) : '')).join(''), after, np, shell };
+  return { home: () => hero() + (D.home || []).map(([k, o]) => ((Y.B && Y.B[k]) || B[k] ? ((Y.B && Y.B[k]) || B[k])(o || {}) : '')).join(''), after, np, shell };
 };
