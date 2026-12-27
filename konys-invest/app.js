@@ -12,7 +12,8 @@ const app = $('#app');
 
 /* ---------- тексты и числа ---------- */
 const T = (k, v) => { let s = (cfg.t && cfg.t[S.lang] && cfg.t[S.lang][k]) || KT[S.lang][k] || KT.kk[k] || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
-const tx = (o) => (!o ? '' : typeof o === 'string' ? o : o[S.lang] || o.kk || o.ru || '');
+const tx = (o) => { if (!o || typeof o === 'string') return o || ''; const v = o[S.lang]; return v && v.length ? v : o.kk && o.kk.length ? o.kk : o.ru || ''; };
+const nb = (s) => s.replace(/\d+-[а-яәіңғүұқөһ]+/gi, '<span class="nb1">$&</span>');
 const nm = (n, d = 2) => String(+(+n).toFixed(d)).replace('.', ',');
 const sp = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 const mny = (n) => (n >= 1e6 ? nm(n / 1e6) + '\u00a0млн\u00a0₸' : sp(n) + '\u00a0₸');
@@ -25,7 +26,7 @@ const MK2 = ['қаңтарға', 'ақпанға', 'наурызға', 'сәуі
 const day = (s, f) => { const [, m, d] = s.split('-').map(Number); return d + ' ' + (S.lang === 'ru' ? MRU : f === 'to' ? MK2 : f === 'since' ? MK3 : MKK)[m - 1]; };
 const today = () => { const d = new Date(Date.now() + 5 * 36e5); return d.toISOString().slice(0, 10); };
 const pname = (k) => tx(places[k] || { kk: k, ru: k });
-const pt = (k) => G.pt[k], km = (k) => (places[k] && places[k].km) || G.km[k];
+const pt = (k) => (places[k] && places[k].pt) || G.pt[k], km = (k) => (places[k] && places[k].km) || G.km[k];
 
 /* условия участка на сегодня: старые сроки не показываем */
 function now(o) {
@@ -132,7 +133,7 @@ function home() {
   L.slice(1).forEach((o) => { const g = U[o.use].g; seen[g] = (seen[g] || 0) + 1; if (seen[g] <= ({ build: 3 }[g] || 1)) mix.push(o); });
   const rest = mix.slice(0, 6), un = document.documentElement.dataset.nog;
   app.innerHTML = `<section class="hero${S.sel ? ' sel' : ''}" id="hero"><div class="rl" id="rl"><picture><source media="(max-width:759px)" srcset="img/hero-m.webp"><img src="img/hero.webp" alt="" fetchpriority="high"></picture></div>
-    <div class="w hc"><h1>${T('h1')}</h1><p>${T('hp', { n: cfg.plots })}</p></div>
+    <div class="w hc"><h1>${T('h1')}</h1><p>${nb(T('hp', { n: cfg.plots }))}</p></div>
     <div class="hb"><div class="w"><div class="pk" id="pk">${panel()}</div></div></div><p class="sr"><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, <a href="https://eox.at" target="_blank" rel="noopener">EOX</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p></section>
   <section class="sec" id="jerler"><div class="w"><div class="sh"><h2>${T('new_t')}</h2><p>${T('new_p')}</p></div>${t ? top(t) : ''}<div class="gr">${rest.map(card).join('')}</div>
     <div class="more"><a class="bt" href="#/jer">${T('all_n', { n: L.length })}</a><button type="button" class="bt b2" data-quiz>${T('pick')}</button></div></div></section>
@@ -142,7 +143,7 @@ function home() {
   <section class="sec" id="tekseru" style="padding-top:0"><div class="w ck"><div><div class="sh"><h2>${T('ck_t')}</h2><p>${T('ck_p')}</p></div><ol class="n5">${[1, 2, 3, 4, 5].map((i) => `<li><b>${T('ck' + i)}</b><span>${T('ck' + i + 'd')}</span></li>`).join('')}</ol></div>
     <div><div class="qt"><blockquote>«${T('qt')}»</blockquote><p>${T('qt_p')}</p><div><button type="button" class="lk" data-vid="DhVl-3oN-Jc">${T('qt_v')}</button></div></div><div class="how"><h3>${T('how_t')}</h3><ol class="how" style="margin:0">${[1, 2, 3, 4].map((i) => `<li><span>${i}</span><span>${T('how' + i)}</span></li>`).join('')}</ol></div></div></div></section>
   <section class="sec" id="asylhan" style="padding-top:0"><div class="w"><div class="ab"><div class="ph"><img src="img/owner.webp" width="900" height="1200" loading="lazy" alt="${T('ab_t')}"><img src="img/office.webp" width="900" height="1200" loading="lazy" alt="Konys Invest, ${esc(tx(cfg.addr))}"></div>
-    <div class="tx"><h2>${T('ab_t')}</h2><p>${T('ab_p1', { n: cfg.fam })}</p><p>${T('ab_p2')}</p><div class="rt"><b>${esc(cfg.rating)}</b><span>${T('ab_r', { n: cfg.rn })}<br><a class="lk" href="${esc(cfg.gis)}/tab/reviews" target="_blank" rel="noopener">${T('ab_v')}</a></span></div></div></div>
+    <div class="tx"><h2>${T('ab_t')}</h2><p>${nb(T('ab_p1', { n: cfg.fam }))}</p><p>${T('ab_p2')}</p><div class="rt"><b>${esc(cfg.rating)}</b><span>${T('ab_r', { n: cfg.rn })}<br><a class="lk" href="${esc(cfg.gis)}/tab/reviews" target="_blank" rel="noopener">${T('ab_v')}</a></span></div></div></div>
     <div class="rws" tabindex="0">${(cfg.rv || KR).slice().sort((a, b) => (b.l === S.lang) - (a.l === S.lang)).map((r) => `<figure><blockquote lang="${r.l}">${esc(r.t)}</blockquote><figcaption>${T('rv_src', { d: day(r.d) })}</figcaption></figure>`).join('')}</div></div></section>
   <section class="sec sl" id="satu"><div class="w g"><div class="sh"><h2>${T('sl_t')}</h2><p>${T('sl_p')}</p><small>${T('sl_f')}</small></div><form id="sf"><div class="r2"><label>${T('sl_1')}<input class="in" name="pl" required maxlength="60" autocomplete="off"></label><label>${T('sl_4')}<select name="use">${['izh', 'lph', 'kh', 'com', 'prom'].map((u) => `<option value="${u}">${tx(U[u])}</option>`).join('')}</select></label></div><div class="r2"><label>${T('sl_2')}<input class="in" name="ar" inputmode="decimal" maxlength="12"></label><label>${T('sl_3')}<input class="in" name="pr" inputmode="decimal" maxlength="14"></label></div><button class="bt b3 wide" type="submit">${ic('wa')}${T('sl_b')}</button></form></div></section>
   <section class="sec" id="suraq"><div class="w fw"><div class="sh"><h2>${T('fq_t')}</h2></div><div class="fq">${(cfg.faq || KF).map((x, i) => `<details${i ? '' : ' open'}><summary>${esc(tx(x.q))}${ic('down')}</summary><p>${esc(tx(x.a))}</p></details>`).join('')}</div></div></section>
@@ -150,7 +151,7 @@ function home() {
     <div class="ac"><a class="bt" data-wa href="${wa(T('m_gen'))}" target="_blank" rel="noopener">${ic('wa')}${T('ct_wa')}</a><a class="bt b2 sm" href="tel:${cfg.phone.replace(/[^\d+]/g, '')}" data-call>${ic('phone')}${T('call')}</a><a class="bt b2 sm" href="https://2gis.kz/almaty/directions/points/%7C${cfg.lon}%2C${cfg.lat}" target="_blank" rel="noopener">${ic('map')}${T('ct_r')}</a></div></div>
     <div class="mp" id="mp"></div></div></section>`;
   calc($('#calc')); uses();
-  KRelief.mount($('#rl'), { places: signs().map((k) => ({ k, name: esc(pname(k)), main: ['besagash', 'tuzdybastau', 'birlik', 'kyzylkairat', 'talgar', 'belbulak'].includes(k) })), view: S.sel, low: 1, intro: !home.done, onPick: pick, avoid }); home.done = 1;
+  KRelief.mount($('#rl'), { places: signs().map((k) => ({ k, name: esc(pname(k)), at: pt(k), main: ['besagash', 'tuzdybastau', 'birlik', 'kyzylkairat', 'talgar', 'belbulak'].includes(k) })), view: S.sel, low: 1, intro: !home.done, onPick: pick, avoid }); home.done = 1;
   const mp = $('#mp'); new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); mp.innerHTML = `<iframe title="${T('ct_a')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${cfg.lat},${cfg.lon}&z=15&hl=${S.lang === 'kk' ? 'kk' : 'ru'}&output=embed"></iframe>`; } }, { rootMargin: '400px' }).observe(mp);
 }
 
@@ -245,13 +246,13 @@ function detail(id) {
         <ul class="fs">${f.map((x) => `<li>${ic('ok')}<span>${esc(x)}</span></li>`).join('')}</ul></div></div>
     ${tx(o.tx) ? `<section><h2>${T('about')}</h2><p style="max-width:70ch;white-space:pre-line">${esc(tx(o.tx))}</p></section>` : ''}
     <section><dl class="kv">${kv.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
-    ${(o.v || []).length ? `<section><h2>${T('vd_t')}</h2><div class="vds">${o.v.map((v, i) => `<button type="button" data-vid="${esc(v)}">${ic('play')}<span><b>${T('vd_n', { n: i + 1 })}</b><br><small>${T('vd_p')}</small></span></button>`).join('')}</div></section>` : ''}
+    ${(o.v || []).length ? `<section><h2>${T('vd_t')}</h2><div class="vds">${o.v.map((v, i) => `<button type="button" data-vid="${esc(v)}">${ic('play')}<span><b>${T('vd_n', { n: i + 1 })}</b><br><small>@${esc(cfg.insta)}</small></span></button>`).join('')}</div></section>` : ''}
     ${canCalc(o) ? `<section><h2>${T('cl_t')}</h2><div id="calc"></div></section>` : ''}
     <section><h2>${T('loc_t')}</h2><div class="lm"><div class="rl" id="rl"></div></div><p class="dm" style="margin-top:12px">${T('from_c', { n: km(o.pl) })}. ${T('loc_p')}</p><div class="lml"><a class="bt b2 sm" href="https://2gis.kz/almaty/geo/${g[1]}%2C${g[0]}?m=${g[1]}%2C${g[0]}%2F14" target="_blank" rel="noopener">${T('open_g')}</a><a class="bt b2 sm" href="https://maps.google.com/?q=${g[0]},${g[1]}&z=14" target="_blank" rel="noopener">${T('open_m')}</a></div></section>
     ${sim.length ? `<section><h2>${T('sim_t')}</h2><div class="gr sim">${sim.map(card).join('')}</div></section>` : ''}</div></div>`;
   if (canCalc(o)) calc($('#calc'), o);
   const rl = $('#rl'), nr = signs().concat(o.pl).filter((k, i, a) => a.indexOf(k) === i);
-  new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); if (rl.isConnected) KRelief.mount(rl, { places: nr.map((k) => ({ k, name: esc(pname(k)), main: k === o.pl })), view: o.pl, near: 1, now: 1 }); } }, { rootMargin: '300px' }).observe(rl);
+  new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); if (rl.isConnected) KRelief.mount(rl, { places: nr.map((k) => ({ k, name: esc(pname(k)), at: pt(k), main: k === o.pl })), view: o.pl, near: 1, now: 1 }); } }, { rootMargin: '300px' }).observe(rl);
 }
 function favs() {
   const L = S.fav.map(byId).filter(Boolean);
@@ -266,7 +267,7 @@ function sheet(html, cls) {
 }
 const shut = () => { const s = $('.sheet'); if (s) { s.remove(); document.body.style.overflow = ''; if (lastF && lastF.isConnected) lastF.focus({ preventScroll: true }); } };
 const hh = (t) => `<div class="hh"><h2>${t}</h2><button type="button" class="ib" data-x aria-label="${T('close')}">${ic('x')}</button></div>`;
-function video(c) { sheet(`<div class="hh"><a class="lk" href="https://www.instagram.com/reel/${esc(c)}/" target="_blank" rel="noopener">Instagram</a><button type="button" class="ib" data-x aria-label="${T('close')}">${ic('x')}</button></div><iframe src="https://www.instagram.com/reel/${esc(c)}/embed/" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${T('video')}"></iframe>`, 'vid'); }
+function video(c) { sheet(`<div class="hh"><a class="lk" href="https://www.instagram.com/reel/${esc(c)}/" target="_blank" rel="noopener">Instagram</a><button type="button" class="ib" data-x aria-label="${T('close')}">${ic('x')}</button></div><iframe src="https://www.instagram.com/reel/${esc(c)}/embed/" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${T('video')}"></iframe><p class="lo">${T('vd_l')}</p>`, 'vid'); }
 function settings() {
   const seg = (a, cur, k) => `<div class="sgm">${a.map(([v, t]) => `<button type="button" data-s="${k}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
   const d = sheet(`${hh(T('settings'))}<div class="fm"><div class="fl"><span class="lb">${T('st_l')}</span>${seg([['kk', 'Қазақша'], ['ru', 'Русский']], S.lang, 'lang')}</div><div class="fl"><span class="lb">${T('st_t')}</span>${seg([['light', T('st_1')], ['dark', T('st_2')]], S.theme, 'theme')}</div><div class="fl"><span class="lb">${T('st_f')}</span>${seg([[0, T('st_f0')], [1, T('st_f1')], [2, T('st_f2')]], S.fs, 'fs')}</div>

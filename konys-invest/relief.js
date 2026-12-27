@@ -114,7 +114,7 @@ window.KRelief = (function () {
   function size() { if (!host) return; const r = host.getBoundingClientRect(); if (!r.width) return; vw = r.width; vh = r.height; const k = Math.min(devicePixelRatio || 1, phone ? 2 : 1.75); if (cv) { cv.width = Math.round(vw * k); cv.height = Math.round(vh * k); if (gl) gl.viewport(0, 0, cv.width, cv.height); } if (!anim) cam = view(sel); if (line) line.svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`); ask(); }
 
   function mount(el, o) {
-    unmount(); host = el; O = o || {}; sel = O.view || null; drag = 0; anim = null;
+    unmount(); host = el; O = o || {}; (O.places || []).forEach((p) => { if (p.at) G.pt[p.k] = p.at; }); sel = O.view || null; drag = 0; anim = null;
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mk = (c, w, op) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', op); svg.appendChild(p); return p; };
     line = { svg, a: mk('#1B2B27', 6, .55), b: mk('#FFF3D8', 2.6, 1), raw: [] };
     const R = G.route.map((p) => xz(p[0], p[1])); R.forEach((p, i) => { if (i) { const q = R[i - 1], L = Math.hypot(p[0] - q[0], p[1] - q[1]), m = Math.ceil(L / 0.3); for (let j = 1; j <= m; j++) line.raw.push([q[0] + (p[0] - q[0]) * j / m, q[1] + (p[1] - q[1]) * j / m]); } });
