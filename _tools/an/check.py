@@ -59,7 +59,7 @@ with sync_playwright() as p:
                 if r['sw'] > 391 or r['o']: res.append(f"{h}/{lang} шире экрана {r['sw']} {r['o']}")
                 if r['broken']: res.append(f"{h}/{lang} картинки {r['broken'][:2]}")
                 if r['cut']: res.append(f"{h}/{lang} обрезаны кнопки {r['cut']}")
-                res += [f'{h}/{lang} мусор: {w}' for w in ('undefined', 'NaN', 'null', '[object', 'Кереге', 'Baspana') if w in r['tx']]
+                res += [f'{h}/{lang} мусор: {w}' for w in ('undefined', 'NaN', 'null', '[object', 'Кереге', 'Baspana') if w in r['tx'] and w.lower() not in s.replace('kerege', 'кереге')]
         cx.close(); res += [f'ошибка {x}' for x in errs[:2]] + [f'нет файла {x}' for x in miss[:3]]; bad_all += bool(res)
         print(s, 'ok' if not res else 'ИСПРАВИТЬ', *res[:8], sep=' | ', flush=True)
     b.close()

@@ -26,6 +26,7 @@ CITY = dict(
     semey=("Семей", "Семей", "Семее", "Семейде", [50.4111, 80.2275], "semey", ["Центр", "Левый берег"], 330),
     kostanay=("Костанай", "Қостанай", "Костанае", "Қостанайда", [53.2144, 63.6246], "kostanay", ["Центр", "Аэропорт", "КСК"], 380),
     uralsk=("Уральск", "Орал", "Уральске", "Оралда", [51.2333, 51.3667], "uralsk", ["Центр", "Зачаганск"], 330),
+    rudny=("Рудный", "Рудный", "Рудном", "Рудныйда", [52.9729, 63.1168], "kostanay", ["Центр"], 260),
     atyrau=("Атырау", "Атырау", "Атырау", "Атырауда", [47.1068, 51.9034], "atyrau", ["Центр"], 430),
     aktau=("Актау", "Ақтау", "Актау", "Ақтауда", [43.6481, 51.1722], "aktau", ["Центр"], 420),
     taraz=("Тараз", "Тараз", "Таразе", "Таразда", [42.9, 71.3667], "taraz", ["Центр", "Астана"], 300),
@@ -225,7 +226,8 @@ def build(slug, v, work, root=ROOT):
     if dl: tt = tt.replace('<script>try{document', "<script>(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){const v=g.call(this,k);return k==='r2_lang'&&v==null?'\"kz\"':v}})()</script>\n<script>try{document", 1).replace('<html lang="ru">', '<html lang="kk">')
     data = json.dumps(dict(cfg=cfg, items=items, sold=[]), ensure_ascii=False).replace('</', '<\\/')
     tt = re.sub(r'window\.R2=\{.*?\}\s*;?\s*</script>', lambda z: 'window.R2=' + data + ';</script>', tt, flags=re.S)
-    assert f'x.js?v={VER}' in tt and 'Кереге' not in tt and 'kerege' not in tt and '5B2333' not in tt, 'остались следы шаблона: ' + slug
+    own = 'kerege' in (slug + v['name']).lower()      # у самой компании Kerege это не след шаблона
+    assert f'x.js?v={VER}' in tt and (own or 'Кереге' not in tt and 'kerege' not in tt) and '5B2333' not in tt, 'остались следы шаблона: ' + slug
     for i in set(re.findall(r'"(i/[^"]+\.webp)"', data)):
         if not os.path.exists(f'{d}/{i}'): print('  НЕТ КАРТИНКИ', slug, i)
     used = set(re.findall(r'i/([^"]+\.webp)', data))
