@@ -1,6 +1,6 @@
 /* Konys Invest — данные сайта. Участки, цены и условия взяты из постов @konys.invest (октябрь–декабрь 2026) и карточки 2ГИС.
    Когда подключена админка, всё это берётся с сервера, а здесь остаётся запасной вариант. Цены в тенге, площадь в сотках. */
-window.KI_API = window.KI_API || '';
+window.KI_API = window.KI_API || 'https://konys-api.tamerlankajrolla2.workers.dev';
 window.KI = {
   cfg: {
     phone: '+7 777 095 01 55', wa: '77770950155', insta: 'konys.invest', tiktok: 'konys.invest',
