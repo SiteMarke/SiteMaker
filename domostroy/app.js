@@ -88,7 +88,7 @@ function scene(o) {
     DK.forEach((d) => { const f = fills[d] || (fills[d] = { a: 0 }); f.p = []; const q = G.poly[d]; for (let i = 0; i < q.length; i += 2) f.p.push(M(q[i], q[i + 1])); f.c = '#C98F45'; f.to = b.d.includes(d) ? FA : 0; });
     tape.setFills(DK.map((d) => fills[d]), R);
     DK.forEach((d) => { const [x, y] = G.lab[d]; put(T('d_' + d), ...M(x, y), 'ds' + (b.d.includes(d) ? ' on' : '')); });
-    Object.keys(dots).forEach((d) => { const [x, y] = M(...G.lm[d]); thin.push({ x, y, r: d === 'office' ? 5 : 2.6, c: d === 'office' ? '#FFE9B0' : '#fff', f: d === 'office' ? '#FFE9B0' : 'rgba(255,255,255,.9)' }); if (d === 'vokzal' && !wide()) return; put(T('m_' + d), x, y, 'lm ' + dots[d] + (d === 'office' ? ' me' : '')); });
+    Object.keys(dots).forEach((d) => { if (d === 'vokzal' && !wide()) return; const [x, y] = M(...G.lm[d]); thin.push({ x, y, r: d === 'office' ? 5 : 2.6, c: d === 'office' ? '#FFE9B0' : '#fff', f: d === 'office' ? '#FFE9B0' : 'rgba(255,255,255,.9)' }); put(T('m_' + d), x, y, 'lm ' + dots[d] + (d === 'office' ? ' me' : '')); });
     { const [x, y] = M(-585, -275); put(T('m_river'), x, y, 'rv'); }
   } else {
     const n = BV.length, pad = 6, x0 = r.x + pad, x1 = r.x + r.width - pad, y = r.y + r.height * (wide() ? 0.66 : 0.76), cur = b.b == null ? 4 : b.b, st1 = (x1 - x0) / (n - 1), hh = Math.min(r.height * 0.2, 74);
