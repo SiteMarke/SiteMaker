@@ -101,7 +101,7 @@ V[S] = dict(name='Лидер', city='taldykorgan', tel='77757199994', wa='777571
 # ================= 3. Realt, Талдыкорган: дом из сруба на весь экран =================
 S = 'realt-taldykorgan'
 pick(S, dict(DcGvdk9tt9c=2, DdW4wbgsuSp=2, Db_QqZSNNEL=2, Db_UTFDNUCX=2, Dcgxxk_t1iM=2, DclRjzOtQ0a=2, DdmJOGwtKeE=1))
-V[S] = dict(name='Realt', city='taldykorgan', tel='77018964888', wa='77018964888', addr='мкр Каратал, 36, 1 этаж', addr_kz='Қаратал ы/а, 36, 1-қабат', hours='Пн–Пт 9:00–18:00, Сб 9:00–13:00', rating='', n=0,
+V[S] = dict(name='Realt', city='taldykorgan', tel='77028964888', wa='77028964888', addr='мкр Каратал, 36, 1 этаж', addr_kz='Қаратал ы/а, 36, 1-қабат', hours='Пн–Пт 9:00–18:00, Сб 9:00–13:00', rating='', n=0,
  gis='https://2gis.kz/almaty/firm/70000001113265168', insta='realt_realestate', mono='R', pr='#6E4423', acc='#E9B872', skin='warm', font='Playfair Display', 
  crop={'DcGvdk9tt9c':(0,.3,1,.665),'DdW4wbgsuSp':(0,.27,1,.70),'Db_QqZSNNEL':(0,.27,1,.66),'Db_UTFDNUCX':(0,.13,1,.62),'Dcgxxk_t1iM':(0,.3,1,.73),'DclRjzOtQ0a':(0,.24,1,.56),'DdmJOGwtKeE':(0,.17,1,.6)}, hero_crop=('DcGvdk9tt9c',(.03,.03,.97,.665)),
  items=[HS('DcGvdk9tt9c',None,134,7,50*M,['DcGvdk9tt9c'],title='Дом из сруба в Текели',year=None,furniture='полностью',descr='Натуральный деревянный сруб, полностью меблирован, есть посуда. Никто ранее не жил. Большая баня из сруба, сад с цветами и яблонями. Рядом санатории.'),
