@@ -9,7 +9,7 @@ window.KKab = (function () {
     let r; try { r = demo ? await window.KDemo.call(p, q) : await fetch(API + p, q); } catch (e) { throw Object.assign(new Error(err('net')), { code: 'net' }); }
     if (o.blob && r.ok) return r.blob(); let d = {}; try { d = await r.json(); } catch (e) {} if (!r.ok) throw Object.assign(new Error(err(d.error)), { code: d.error }); return d;
   }
-  const loadDemo = () => new Promise((ok, no) => { if (window.KDemo) return ok(); const s = document.createElement('script'); s.src = 'demo.js?v=2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const loadDemo = () => new Promise((ok, no) => { if (window.KDemo) return ok(); const s = document.createElement('script'); s.src = 'demo.js?v=3'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const full_ = (n) => X.sp(n) + '\u00a0₸', add = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), gap = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5), day = (d) => X.day(d) + (d.slice(0, 4) !== X.today().slice(0, 4) ? ' ' + d.slice(0, 4) : '');
   const plan = (d) => { let left = d.pays.reduce((s, p) => s + p.a, 0); const t = X.today(); return d.sch.map((s) => { const c = Math.min(left, s.a); left -= c; return { d: s.d, a: s.a, got: c, rest: s.a - c, n: gap(s.d, t) }; }); };
   const telH = (p) => p.replace(/^(\d)(\d{3})(\d{3})(\d{2})(\d{2})$/, '+$1 $2 $3 $4 $5'), manWa = (m) => (me.man && me.man.ph ? `https://wa.me/${me.man.ph}?text=${encodeURIComponent(m)}` : X.wa(m)), name = (d, o) => (o ? `№${o.id} ${X.pname(o.pl)}, ${X.area(o.a1, o.a2)}` : T('kb_s1'));

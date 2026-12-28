@@ -1,6 +1,6 @@
 // Konys Invest (Тұздыбастау) — сервер сайта, CRM и личного кабинета. Cloudflare Worker.
 // Привязки: DB (D1), PHOTOS (R2). Секреты по желанию: TG_TOKEN и TG_CHAT — уведомления в Telegram.
-// Таблицы ki_* создаются сами при первом запросе. Этот же код работает в браузере в демо-режиме CRM (crm/core.js), там вместо D1 своё хранилище.
+// Таблицы ki_* создаются сами при первом запросе. Если в ki_kv лежит setup, первый вход в CRM спросит этот одноразовый код: чужой не займёт место владельца. Этот же код работает в браузере в демо-режиме CRM (crm/core.js), там вместо D1 своё хранилище.
 // Пароли: PBKDF2-SHA256, 100000 итераций, соль 16 байт. Входы сотрудников и покупателей раздельные.
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '86400' };
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -201,10 +201,10 @@ export async function handle(req, env, store) {
     }
 
     /* вход сотрудников */
-    if (p === '/status' && m === 'GET') return J({ pass: !!(await db.kv('owner')) });
+    if (p === '/status' && m === 'GET') { const own = !!(await db.kv('owner')); return J({ pass: own, ...(!own && (await db.kv('setup')) ? { code: 1 } : {}) }); }
     if (p === '/login' && m === 'POST') {
       if (await db.limited('l' + ip, 10, 9e5)) return J({ error: 'many' }, 429); const b = (await body(req, 2000)) || {}, pw = S(b.password, 100), ph = phone(b.phone), owner = await db.kv('owner');
-      if (!owner) { if (!b.create) return J({ error: 'setup' }, 503); if (!ph) return J({ error: 'phone' }, 400); if (pw.length < 8) return J({ error: 'short' }, 400); const st = await save('st', { id: 'own', n: S(b.name, 60) || 'Асылхан', ph, role: 'own', col: 0, ts: Date.now() }), h = await hashPw(pw); await db.kvSet('sp:own', h); await db.kvSet('owner', 'own'); await db.log('own', 'st', 'own', 'create'); return J({ token: await token(db, 's', st.id, h) }); }
+      if (!owner) { if (!b.create) return J({ error: 'setup' }, 503); const code = await db.kv('setup'); if (code && !same(S(b.code, 40).padEnd(40), code.padEnd(40))) return J({ error: 'code' }, 403); if (!ph) return J({ error: 'phone' }, 400); if (pw.length < 8) return J({ error: 'short' }, 400); const st = await save('st', { id: 'own', n: S(b.name, 60) || 'Асылхан', ph, role: 'own', col: 0, ts: Date.now() }), h = await hashPw(pw); await db.kvSet('sp:own', h); await db.kvSet('owner', 'own'); await db.kvDel('setup'); await db.log('own', 'st', 'own', 'create'); return J({ token: await token(db, 's', st.id, h) }); }
       if (!ph) return J({ error: 'phone' }, 400); const st = (await db.find('st', `"ph":"${ph}"`)).find((x) => x.ph === ph && !x.off), h = st && (await db.kv('sp:' + st.id)); if (!h || !(await checkPw(h, pw))) return J({ error: 'wrong' }, 401);
       await db.unlimit('l' + ip); return J({ token: await token(db, 's', st.id, h) });
     }
