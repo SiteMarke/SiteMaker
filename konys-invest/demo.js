@@ -2,7 +2,7 @@
    Клиенты, телефоны и суммы ниже придуманы для примера. Как только подключён настоящий сервер, этот файл не используется. */
 window.KDemo = (function () {
   'use strict';
-  const KEY = 'ki_demo_2', HERE = document.currentScript.src, PASS = 'demo-konys-1', K = () => window.KI, clone = (x) => JSON.parse(JSON.stringify(x));
+  const KEY = 'ki_demo_3', HERE = document.currentScript.src, PASS = 'demo-konys-1', K = () => window.KI, clone = (x) => JSON.parse(JSON.stringify(x));
   let core = null, D = null, t0 = 0, going = null;
   const day = (o = 0) => new Date(Date.now() + 5 * 36e5 + o * 864e5).toISOString().slice(0, 10);
   const addM = (d, n) => { const [y, m, x] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1 + n, 1)), l = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(x, l)); return t.toISOString().slice(0, 10); };
@@ -59,8 +59,8 @@ window.KDemo = (function () {
   const paper = (t) => new Promise((ok) => { const c = document.createElement('canvas'), W = 1000, H = 1414; c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#12302A'; g.textAlign = 'center'; g.font = '700 44px Golos, sans-serif'; g.fillText(t, W / 2, 190); g.fillStyle = '#D8E2DD'; for (let i = 0; i < 21; i++) g.fillRect(110, 290 + i * 40 + (i > 9 ? 50 : 0), i === 9 || i === 20 ? 430 : 780, 12); g.save(); g.translate(W / 2, H / 2 + 60); g.rotate(-.42); g.fillStyle = 'rgba(224,146,43,.5)'; g.font = '800 210px Golos, sans-serif'; g.fillText('ҮЛГІ', 0, 60); g.restore(); c.toBlob((b) => ok(b), 'image/png'); });
   async function files() { const F = [['d1', 'Сатып алу-сату шарты (үлгі).png', 1], ['d1', 'Төлем түбіртегі (үлгі).png', 1], ['d5', 'Мемлекеттік акт (үлгі).png', 0]]; for (const [id, n, v] of F) { const b = await paper(n.replace(' (үлгі).png', '')), k = 'f-' + crypto.randomUUID(); await idb.put(k, await b.arrayBuffer(), { httpMetadata: { contentType: 'image/png' } }); const d = D.docs.dl[id]; d.files = [...(d.files || []), { k, n, s: b.size, t: 'image/png', ts: Date.now() - 9e7, by: 'own', ...(v ? { v: 1 } : {}) }]; } }
   const start = (fresh) => going || (going = (async () => {
-    if (!core) core = await import(new URL('../server/konys-api.js?v=4', HERE).href); if (!D && !fresh) { try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} } if (!fresh && D && D.kv && D.kv.owner) return;
-    await idb.clear(); D = { kv: {}, docs: {}, hits: [], oh: {}, log: [] }; await post('/login', { create: 1, phone: K().cfg.wa, name: 'Асылхан', password: PASS }); D.kv.cfg = JSON.stringify(K().cfg); D.kv.places = JSON.stringify(K().places); fill(); try { await files(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
+    if (!core) core = await import(new URL('../server/konys-api.js?v=5', HERE).href); if (!D && !fresh) { try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} } if (!fresh && D && D.kv && D.kv.owner) return;
+    await idb.clear(); D = { kv: {}, docs: {}, hits: [], oh: {}, log: [] }; await post('/login', { create: 1, phone: K().cfg.wa, name: 'Асылхан', password: PASS }); D.kv.cfg = JSON.stringify(K().cfg); D.kv.places = JSON.stringify(K().places); D.kv.marks = JSON.stringify(K().marks || []); fill(); try { await files(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
   })().finally(() => { going = null; }));
   return { start, call, KEY, PASS, reset: () => { localStorage.removeItem(KEY); D = null; return start(true); }, wipe: async () => { D.docs = { st: { own: D.docs.st.own } }; D.hits = []; D.oh = {}; D.log = []; D.kv.objs = JSON.stringify(K().objs); await idb.clear(); save(); }, staff: async (id) => (await post('/login', { phone: D.docs.st[id].ph, password: PASS })).token, buyer: async () => (await post('/me/login', { phone: '77000000001', pin: PASS })).token };
 })();
