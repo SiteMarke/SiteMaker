@@ -51,7 +51,7 @@ h2{font-size:clamp(38px,9.4vw,68px)}
 .hd{position:fixed;inset:0 0 auto;z-index:40;height:var(--hd);transition:background .25s,box-shadow .25s}
 .hd .w{height:100%;display:flex;align-items:center;gap:14px}
 .hd.on{background:color-mix(in srgb,var(--snow) 94%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
-.lg{display:flex;align-items:center;gap:10px;font-family:var(--d);font-weight:800;font-size:23px;line-height:.9;letter-spacing:.005em}.lg svg{width:42px;height:42px;flex:none}
+.lg{display:flex;align-items:center;gap:10px;font-family:var(--d);font-weight:800;font-size:23px;line-height:.9;letter-spacing:.005em}.lg img{width:48px;height:48px;flex:none}
 .nv{display:none;gap:4px;margin-left:14px}.nv a{padding:9px 11px;border-radius:8px;font-weight:500;font-size:15px}.nv a:hover{background:color-mix(in srgb,var(--sign) 12%,transparent)}
 .ht{margin-left:auto;display:flex;align-items:center;gap:4px}
 .ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;font-weight:600;font-size:15px}.ib:hover{background:color-mix(in srgb,var(--sign) 12%,transparent)}
