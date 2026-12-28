@@ -28,7 +28,7 @@ def cp(a, b):
 MARK = open(src('img/mark.svg')).read().replace('<svg ', '<svg class="mk" aria-hidden="true" ')
 LOGO = open(src('img/logo.svg')).read().replace('<svg ', '<svg role="img" aria-label="Baspana Estate" ').replace('class="lg"', 'class="lg2"')
 PAGES = [('', 'Главная', 'Басты бет'), ('plan', 'План покупки', 'Сатып алу жоспары'), ('raschet', 'Расчёт', 'Есептеу'), ('otbasy', 'Отбасы банк', 'Отбасы банк'), ('otkaz', 'Если отказали', 'Бас тартса'), ('uslugi', 'Услуги', 'Қызметтер'), ('otzyvy', 'Отзывы', 'Пікірлер'), ('kontakty', 'Контакты', 'Байланыс')]
-VER = '2'
+VER = '3'
 
 KK = 'ӘәІіҢңҒғҮүҰұҚқӨөҺһ'
 def nbsp(s):
