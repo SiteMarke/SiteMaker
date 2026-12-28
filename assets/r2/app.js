@@ -139,7 +139,7 @@ function otitle(o) {
   else parts.push(t(o.kind));
   if (o.area) parts.push(num(o.area) + ' ' + t('m2'));
   if (o.kind === 'flat' && o.floor) parts.push(o.floors ? t('fl', { f: o.floor, t: o.floors }) : t('fl1', { f: o.floor }));
-  if ((o.kind === 'house' || o.kind === 'land') && o.land) parts.push(t('sot', { n: num(o.land) }));
+  if ((o.kind === 'house' || o.kind === 'land') && o.land) parts.push(o.land >= 900 ? num(o.land / 100) + ' га' : t('sot', { n: num(o.land) }));
   return parts.join(' · ');
 }
 const oaddr = (o) => [cityName(o.city), o.complex ? (S.lang === 'kz' ? 'ТҮК ' : 'ЖК ') + o.complex : '', kzAddr(o.district), kzAddr(o.address)].filter(Boolean).join(', ');
@@ -680,7 +680,7 @@ function vDetail(id) {
     ['c_rooms', o.kind !== 'flat' && o.kind !== 'house' ? '' : o.rooms], ['c_material', o.material], ['c_year', o.year],
     ['c_floor', o.floor ? (o.floors ? o.floor + ' / ' + o.floors : o.floor) : (o.floors && o.kind === 'house' ? o.floors : '')],
     ['c_area', o.area ? num(o.area) + ' м²' + (o.area_live ? ', ' + t('c_live') + ' ' + num(o.area_live) : '') + (o.area_kitchen ? ', ' + t('c_kitchen') + ' ' + num(o.area_kitchen) : '') : ''],
-    ['c_land', o.land ? t('sot', { n: num(o.land) }) : ''], ['c_condition', o.condition], ['c_bath', o.bathroom], ['c_balcony', o.balcony],
+    ['c_land', o.land ? (o.land >= 900 ? num(o.land / 100) + ' га' : t('sot', { n: num(o.land) })) : ''], ['c_condition', o.condition], ['c_bath', o.bathroom], ['c_balcony', o.balcony],
     ['c_ceiling', o.ceiling ? num(o.ceiling) + ' м' : ''], ['c_heating', o.heating], ['c_parking', o.parking], ['c_furn', o.furniture], ['c_purpose', o.purpose],
     ['c_mort', o.mortgage ? t('mort_yes') : ''], ['c_pledge', o.pledge ? t('yes') : ''], ['c_barg', o.bargain ? t('possible') : ''], ['c_exch', o.exchange ? t('possible') : ''],
   ].filter(([, v]) => v !== '' && v != null && v !== 0);

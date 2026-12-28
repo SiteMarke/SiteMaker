@@ -118,6 +118,59 @@ window.R2Y = (K) => {
       <div class="ysl">${rng('p', t('m_price'), 5000000, 100000000, 500000, h.v || 30000000)}${rng('d', t('m_down'), 0, 80, 5, 20)}${rng('y', t('m_term'), 1, 25, 1, 20)}${rng('r', t('m_rate'), 2, 25, .5, h.r || 16.5)}<dl><dt>${t('m_loan')}</dt><dd data-o="loan"></dd><dt>${t('m_income')}</dt><dd data-o="inc"></dd></dl><p class="note">${t('m_note')}</p><span hidden><i data-o="lbl"></i><i data-o="over"></i><i data-o="tot"></i></span></div></div></section>`,
   };
 
+
+  /* ---------- третья волна первых экранов: живые данные каталога и рисунки под конкретную компанию ---------- */
+  const mln = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' млн ₸' : nf(v) + ' ₸');
+  const sale = (k) => S.items.filter((o) => o.deal !== 'rent' && o.price && (!k || o.kind === k));
+  const nob = (n) => nf(n) + ' ' + (kz() ? 'нысан' : K.plural(n, ['объект', 'объекта', 'объектов']));
+  const mini = (o) => `<a class="ymi" href="#/a/${o.id}">${src(o) ? `<img src="${esc(src(o))}" alt="" decoding="async">` : `<i>${o.rooms || ic('bld')}</i>`}<span><b>${mln(o.price)}</b><small>${esc(ttl(o))}${o.district ? ', ' + esc(o.district) : ''}</small></span></a>`;
+  const budL = (v, k) => { const l = sale(k).filter((o) => o.price <= v * 1e6 + 1).sort((a, b) => b.price - a.price); return [l.length, l.slice(0, 3).map(mini).join('')]; };
+  const land = (o) => (o.land >= 100 ? num(o.land / 100) + ' га' : num(o.land) + (kz() ? ' сотық' : ' соток'));
+  const shrt = (o) => o.title || [(o.rooms ? (kz() ? o.rooms + ' бөлмелі пәтер' : o.rooms + '-комнатная') : ttl(o)), o.complex ? (kz() ? o.complex + ' ТК' : 'ЖК ' + o.complex) : o.address || o.district || ''].filter(Boolean).join(', ');
+  Object.assign(H, {
+    /* вертикальное фото на половину экрана */
+    tall: (h) => { const o = obj(h.ob); return `<section class="yh y-tal"><div class="wrap">${txt(h)}</div><a class="ytal" href="${o ? '#/a/' + o.id : '#/search'}"><img src="${esc(h.img)}" alt="" fetchpriority="high" style="object-position:${h.pos || '50% 50%'}">${o ? `<span><small>${L(h.obk)}</small><b>${priceS(o)}</b><em>${esc(ttl(o))}</em></span>` : ''}</a></section>`; },
+    /* ползунок бюджета: сразу показывает, что подходит */
+    bud: (h) => {
+      const l = sale(h.kind).map((o) => o.price / 1e6).sort((a, b) => a - b), lo = Math.ceil(l[0]), hi = Math.ceil(l[l.length - 1]), v = h.v || Math.round((lo + hi) / 2), [n, c] = budL(v, h.kind);
+      return `<section class="yh y-bud"><div class="wrap">${txt(h)}<div class="ybu" data-bud="${h.kind || ''}"><label><span>${kz() ? 'Бюджетіңіз' : 'Ваш бюджет'}</span><b data-bv>${v} млн ₸</b></label><input type="range" min="${lo}" max="${hi}" step=".5" value="${v}" aria-label="${kz() ? 'Бюджет' : 'Бюджет'}"><div class="ybm"><span>${lo} млн</span><span>${hi} млн</span></div><p>${kz() ? 'Сай келеді:' : 'Подходит:'} <b data-bn>${nob(n)}</b></p><div class="ybc" data-bl>${c}</div></div></div></section>`;
+    },
+    /* цены по числу комнат, считаются по каталогу */
+    rooms: (h) => {
+      const g = [1, 2, 3, 4].map((r) => [String(r), r === 4 ? '4+' : r, sale('flat').filter((o) => (r === 4 ? o.rooms >= 4 : o.rooms === r)), { kind: 'flat', rooms: String(r) }]).concat([['h', ic('house'), sale('house'), { kind: 'house' }]]).filter((x) => x[2].length);
+      return `<section class="yh y-rms"><div class="wrap">${txt(h)}<div class="yrm">${g.map(([k, big, l, f]) => { const p = l.find((o) => src(o)), m = Math.min(...l.map((o) => o.price)); return `<a href="#/search${esc(buildQ({ deal: 'sale', ...f }))}"><strong>${big}</strong><span><b>${kz() ? mln(m) + '-ден' : 'от ' + mln(m)}</b><small>${k === 'h' ? (kz() ? 'үйлер' : 'дома') : kz() ? 'бөлме' : K.plural(+k, ['комната', 'комнаты', 'комнат'])} · ${nob(l.length)}</small></span>${p ? `<img src="${esc(src(p))}" alt="" decoding="async">` : ''}${ic('r')}</a>`; }).join('')}</div></div></section>`;
+    },
+    /* масштаб участков: квадраты от большего к меньшему */
+    scale: (h) => {
+      const l = h.s.map((c) => ({ ...c, o: obj(c.ob) })).filter((c) => c.o).sort((a, b) => b.o.land - a.o.land);
+      return `<section class="yh y-scl"><div class="wrap">${txt(h)}<div class="ysq">${l.map((c, i) => `<a href="#/a/${c.ob}" style="--s:${(30 + 70 * (l.length - 1 - i) / (l.length - 1)).toFixed(1)}%;--i:${i}"><b>${land(c.o)}</b><span>${L(c.t)}${c.o.price ? ' · ' + mln(c.o.price) : ''}</span></a>`).join('')}</div></div></section>`;
+    },
+    /* стена объектов с печатью «Сатылды» */
+    sold: (h) => `<section class="yh y-sld"><div class="wrap">${txt(h)}<div class="ysd">${h.s.map((c) => { const o = c.ob && obj(c.ob); return o ? `<a href="#/a/${c.ob}"><strong>${o.rooms || ''}<small>${kz() ? 'бөлме' : 'комн.'}</small></strong><b>${mln(o.price)}</b><span>${L(c.t)}</span></a>` : `<div class="z"><strong>${c.n || ''}<small>${kz() ? 'бөлме' : 'комн.'}</small></strong><span>${L(c.t)}</span><em>${L(h.st)}</em></div>`; }).join('')}</div></div></section>`,
+    /* план посёлка: участки как на схеме */
+    plots: (h) => `<section class="yh y-plt"><div class="wrap">${txt(h)}<div class="ypl">${h.s.map((c, i) => `<a class="${c.z || ''}" href="${c.ob ? '#/a/' + c.ob : esc(go(L(c.wa)))}"${c.ob ? '' : ' target="_blank" rel="noopener"'}><i>${i + 1}</i><b>${L(c.t)}</b><span>${L(c.p)}</span></a>`).join('')}<em>${kz() ? 'Сызба шартты, нақты орны көрсетілімде' : 'Схема условная, точное место на показе'}</em></div></div></section>`,
+    /* табло объектов */
+    board: (h) => `<section class="yh y-brd"><div class="wrap">${txt(h)}<div class="ybd2" role="table"><div class="hh"><span>${kz() ? 'Мәміле' : 'Сделка'}</span><span>${kz() ? 'Нысан' : 'Объект'}</span><span>${kz() ? 'Көлемі' : 'Размер'}</span><span>${kz() ? 'Бағасы' : 'Цена'}</span></div>${h.pick.map(obj).filter(Boolean).map((o, i) => `<a href="#/a/${o.id}" style="--i:${i}"><span class="${o.deal === 'rent' ? 'r' : ''}">${o.deal === 'rent' ? (kz() ? 'ЖАЛҒА' : 'АРЕНДА') : kz() ? 'САТУ' : 'ПРОДАЖА'}</span><b>${esc(shrt(o))}</b><span>${o.kind === 'land' ? (o.land ? land(o) : '') : o.area ? num(o.area) + ' м²' : ''}</span><span>${o.price ? mln(o.price) : kz() ? 'сұраңыз' : 'по запросу'}</span></a>`).join('')}</div></div></section>`,
+    /* аренда или своё: сколько уйдёт за годы аренды */
+    vs: (h) => `<section class="yh y-vs"><div class="wrap">${txt(h)}<div class="yvs" data-vs><div class="a"><small>${kz() ? 'Жалға алу' : 'Аренда'}</small><b data-vt></b><p data-vp></p><label>${kz() ? 'Айлық төлем' : 'Аренда в месяц'}<b data-vr></b><input type="range" data-k="r" min="80" max="450" step="10" value="${h.r || 180}" aria-label="${kz() ? 'Айлық төлем' : 'Аренда в месяц'}"></label><label>${kz() ? 'Неше жыл' : 'Сколько лет'}<b data-vy></b><input type="range" data-k="y" min="1" max="15" step="1" value="${h.y || 5}" aria-label="${kz() ? 'Жыл' : 'Лет'}"></label></div><div class="b">${ic('key')}<small>${L(h.k2)}</small><b>${L(h.b2t)}</b><p>${L(h.p2)}</p></div></div></div></section>`,
+    /* план квартиры: комната = шаг или услуга */
+    plan: (h) => `<section class="yh y-pln"><div class="wrap">${txt(h)}<div class="yfl">${h.s.map((c, i) => `<a class="p${i}" href="${esc(c.wa ? go(L(c.wa)) : c.h || '#/')}"${c.go ? ` data-go="${c.go}"` : ''}${c.wa ? ' target="_blank" rel="noopener"' : ''}>${ic(c.i)}<b>${L(c.t)}</b><span>${L(c.p)}</span></a>`).join('')}</div></div></section>`,
+    /* дом, где каждое окно — оценка клиента */
+    win: (h) => { const R = rnd(seed + 3), n = h.n || C().reviews_n; return `<section class="yh y-win"><div class="wrap">${txt(h)}<div class="ywn"><div class="bl" aria-hidden="true">${Array.from({ length: n }, () => `<i class="${R() < .62 ? 'o' : ''}" style="--d:${(R() * 5).toFixed(1)}s"></i>`).join('')}</div><p>${L(h.cap)}</p>${h.s.map((c, i) => `<a class="c${i}" href="${esc(c.u)}" target="_blank" rel="noopener"><b>${L(c.b)}</b><span>${L(c.s)}</span></a>`).join('')}</div></div></section>`; },
+    /* стена с табличками услуг, как в офисе */
+    wall: (h) => `<section class="yh y-wal"><div class="wrap">${txt(h)}<div class="ywl">${h.s.map((c) => `<a class="z${c.z || 1}" style="--r:${c.r || 0}deg" href="${esc(go(L(c.wa)))}" target="_blank" rel="noopener">${L(c.t)}</a>`).join('')}</div></div></section>`,
+    /* ролики блогера: обложки-заголовки со ссылкой на Instagram */
+    reels: (h) => `<section class="yh y-rel"><div class="wrap">${txt(h)}</div><div class="yrl">${h.s.map((c, i) => `<a class="v${i % 3}" href="https://www.instagram.com/reel/${c.c}/" target="_blank" rel="noopener"><i>${ic('play')}</i><b>${L(c.t)}</b><span>${L(c.p)}</span></a>`).join('')}</div></section>`,
+    /* две полосы времени */
+    bars: (h) => { const m = Math.max(...h.s.map((c) => c.v)); return `<section class="yh y-bar"><div class="wrap">${txt(h)}<div class="ybr">${h.s.map((c, i) => `<div class="${i ? 'g' : ''}"><small>${L(c.t)}</small><p style="--w:${(c.v / m * 100).toFixed(1)}%"><b>${L(c.l)}</b></p></div>`).join('')}<blockquote>${L(h.q)}<cite>${L(h.qs)}</cite></blockquote></div></div></section>`; },
+    /* месяцы подготовки до ключей */
+    cal: (h) => `<section class="yh y-cal"><div class="wrap">${txt(h)}<div class="ycl"><b>${L(h.ct)}</b><ol>${h.s.map((c, i) => `<li class="${i === h.s.length - 1 ? 'k' : ''}" style="--i:${i}"><small>${kz() ? i + 1 + '-ай' : i + 1 + '-й месяц'}</small>${ic(c.i || 'check')}<span>${L(c.t)}</span></li>`).join('')}</ol><p>${L(h.cp)}</p></div></div></section>`,
+  });
+  function after3(root) {
+    $$('[data-bud]', root).forEach((B0) => { const i = $('input', B0), f = () => { const [n, c] = budL(+i.value, B0.dataset.bud); $('[data-bv]', B0).textContent = String(i.value).replace('.', ',') + ' млн ₸'; $('[data-bn]', B0).textContent = nob(n); $('[data-bl]', B0).innerHTML = c; }; i.addEventListener('input', f); });
+    $$('[data-vs]', root).forEach((V) => { const r = $('[data-k=r]', V), y = $('[data-k=y]', V), f = () => { const n = +y.value; $('[data-vt]', V).textContent = mln(+r.value * 1000 * 12 * n); $('[data-vr]', V).textContent = nf(+r.value * 1000) + ' ₸'; $('[data-vy]', V).textContent = kz() ? n + ' жыл' : n + ' ' + K.plural(n, ['год', 'года', 'лет']); $('[data-vp]', V).textContent = kz() ? 'осынша ақша бөтен пәтерге кетеді' : 'уйдёт за чужую квартиру'; }; r.addEventListener('input', f); y.addEventListener('input', f); f(); });
+  }
+
   /* ---------- блоки ---------- */
   const hd = (o, more = '') => (o.t ? `<header class="yhd${o.c ? ' c' : ''}">${o.k ? `<span class="yk">${esc(L(o.k))}</span>` : ''}<h2>${L(o.t)}</h2>${o.p ? `<p>${L(o.p)}</p>` : ''}${more}</header>` : '');
   const sec = (cls, body, o = {}) => `<section class="ys ${cls}${o.tone ? ' t-' + o.tone : ''}"${o.id ? ` id="${o.id}"` : ''}>${o.art ? art(o.art) : ''}<div class="wrap">${body}</div></section>`;
@@ -135,6 +188,7 @@ window.R2Y = (K) => {
     fin: (o) => `<section class="ys y-fin">${art(o.art || { land: 'steppe' })}<div class="wrap"><h2>${L(o.t)}</h2><p>${L(o.p)}</p><div class="yb">${btn(o.b1, 'ya lg')}${btn(o.b2, 'yo lg')}</div></div></section>`,
   };
   function after(root) {
+    after3(root);
     $$('[data-yask]', root).forEach((F) => F.addEventListener('submit', (e) => {
       e.preventDefault();
       const q = $$('fieldset', F).map((f) => { const v = $('input:checked', f); return v ? $('legend', f).textContent + ': ' + v.value : ''; }).concat($$('[data-f]', F).map((i) => (i.value.trim() ? i.dataset.f + ': ' + i.value.trim() : ''))).filter(Boolean), n = F.n.value.trim();

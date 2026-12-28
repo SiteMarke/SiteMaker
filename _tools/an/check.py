@@ -19,7 +19,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start(); U = f'http://localhost:{port}/demo/'
-PROBE = """()=>{const vw=innerWidth;let o=[];document.querySelectorAll('#app *').forEach(e=>{const c=e.getBoundingClientRect();if(c.width&&c.right>vw+2&&!e.closest('.hscroll,.xcats,.xgal,.gthumbs,.xsky,.xw,.xnp,iframe,.vtog,.ytk,.ybl,.yrt svg,.yart,.yiso,.ycs'))o.push(e.tagName+'.'+String(e.className).slice(0,30)+':'+Math.round(c.right))});
+PROBE = """()=>{const vw=innerWidth;let o=[];document.querySelectorAll('#app *').forEach(e=>{const c=e.getBoundingClientRect();if(c.width&&c.right>vw+2&&!e.closest('.hscroll,.xcats,.xgal,.gthumbs,.xsky,.xw,.xnp,iframe,.vtog,.ytk,.ybl,.yrt svg,.yart,.yiso,.ycs,.yrl'))o.push(e.tagName+'.'+String(e.className).slice(0,30)+':'+Math.round(c.right))});
 const broken=[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src&&!/^data/.test(i.src)).map(i=>i.src.slice(-40));
 const cut=[...document.querySelectorAll('.btn span')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,40));
 return {o:o.slice(0,3),broken,tx:document.body.innerText,sw:document.documentElement.scrollWidth,cut:[...new Set(cut)].slice(0,4)}}"""
