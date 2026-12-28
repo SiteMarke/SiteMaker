@@ -313,7 +313,7 @@ const hit = (k, o) => send('/hit', { k, o: o || '' });
 const agree = () => (API ? `<p class="ag">${T('ag', { x: `<button type="button" class="lk" data-ag>${T('ag_l')}</button>` })}</p>` : '');
 async function fresh() {
   if (!API) return;
-  const put = (d) => { if (!d) return; if (d.cfg) cfg = { ...K.cfg, ...d.cfg }; if (d.places) places = d.places; if (d.objs) objs = d.objs; if (d.marks && d.marks.length) mks = d.marks; };
+  const put = (d) => { if (!d) return; if (d.cfg) cfg = { ...K.cfg, ...d.cfg }; if (d.places) places = d.places; if (d.objs) objs = d.objs; if (d.marks && (d.objs || d.marks.length)) mks = d.marks; };
   const c = LS.get('data', null); if (c) put(c);
   try { const r = await fetch(API + '/data'); const d = await r.json(); const s = JSON.stringify(d); if (s !== JSON.stringify(c)) { put(d); LS.set('data', d); chrome(); route(true); } } catch (e) {}
 }
@@ -350,5 +350,5 @@ document.addEventListener('click', (e) => {
 });
 
 window.KX = { S, LS, agree, K, U, T, tx, esc, ic, $, $$, nm, sp, mny, rng, area, day, today, list, byId, price, payShort, payLong, head, url, wa, waObj, pname, pt, km, card, scene, pic, sign, live, inG, need, nOf, nPl, ppText, signs, USES, mapPlaces, mapPlots, mapMarks, night, toast, sheet, shut, hh, video, copy, hit, send, chrome, route, favs, isFav, Q, API, app, SM, get cfg() { return cfg; }, get places() { return places; }, get objs() { return objs; }, get marks() { return mks; } };
-KLead.start(); look(); hit('visit'); if (API) { const c = LS.get('data', null); if (c) { if (c.cfg) cfg = { ...K.cfg, ...c.cfg }; if (c.places) places = c.places; if (c.objs) objs = c.objs; if (c.marks && c.marks.length) mks = c.marks; } } route(); fresh(); if (!location.hash.startsWith('#/kabinet')) KKab.init();
+KLead.start(); look(); hit('visit'); if (API) { const c = LS.get('data', null); if (c) { if (c.cfg) cfg = { ...K.cfg, ...c.cfg }; if (c.places) places = c.places; if (c.objs) objs = c.objs; if (c.marks && (c.objs || c.marks.length)) mks = c.marks; } } route(); fresh(); if (!location.hash.startsWith('#/kabinet')) KKab.init();
 })();
