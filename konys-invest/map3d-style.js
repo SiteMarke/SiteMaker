@@ -76,6 +76,8 @@ window.KMapStyle = function (o) {
   add('distn', 'symbol', 'admp', null, { minzoom: 10.2, maxzoom: 14.4, layout: { 'text-field': ['get', ru ? 'r' : 'k'], 'text-font': F.b, 'text-size': Z(10, 14, 14, 22), 'text-max-width': 8, 'text-padding': 6, 'text-letter-spacing': .02 }, paint: { ...txt(N ? '#FFDFA9' : '#0F2B25', C.th, 2), 'text-opacity': ['case', ['boolean', ['global-state', 'dist'], true], 1, 0] } });
   add('place1', 'symbol', 'v', 'c', { maxzoom: 11.4, filter: cls('city'), layout: { 'text-field': nm, 'text-font': F.b, 'text-size': Z(7, 20, 11, 36), 'text-padding': 4 }, paint: txt(C.t, C.th, 2.4) });
   add('plp', 'symbol', 'pl', null, { filter: ['==', ['geometry-type'], 'Point'], layout: { 'icon-image': 'plot', 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'text-field': '' } });
+  // метки, которые Асылхан поставил сам: школа, дорога, офис
+  add('mks', 'symbol', 'mk', null, { minzoom: 9.4, layout: { 'icon-image': ['concat', 'p-', ['get', 't']], 'icon-size': Z(9.4, .75, 15, 1.3), 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 11.6, ['get', 'n']], 'text-font': F.b, 'text-size': Z(11.6, 13, 16, 17), 'text-anchor': 'top', 'text-offset': [0, 1], 'text-max-width': 9, 'text-optional': true, 'text-padding': 4 }, paint: txt(C.t, C.th, 2) });
   add('ms2', 'circle', 'ms', null, { filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#FFFFFF', 'circle-stroke-width': 3, 'circle-stroke-color': '#FF9A1F' } });
   const at = '© OpenStreetMap, Copernicus Sentinel-2';
   return {
@@ -87,7 +89,7 @@ window.KMapStyle = function (o) {
       v: { type: 'vector', url: src('almaty'), attribution: at }, ...(plan ? {} : { sat: { type: 'raster', url: src('sat'), tileSize: 512 }, sat13: { type: 'raster', url: src('sat13'), tileSize: 512 } }),
       dem: { type: 'raster-dem', url: src('dem'), tileSize: 512, encoding: 'terrarium' }, ...(plan ? { dem2: { type: 'raster-dem', url: src('dem'), tileSize: 512, encoding: 'terrarium' } } : {}),
       adm: { type: 'geojson', data: o.adm || { type: 'FeatureCollection', features: [] }, promoteId: 'id' }, admp: { type: 'geojson', data: o.admp || { type: 'FeatureCollection', features: [] } },
-      ...Object.fromEntries(['rt', 'ms', 'pl'].map((k) => [k, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, ...(k === 'pl' ? { promoteId: 'id' } : {}) }])),
+      ...Object.fromEntries(['rt', 'ms', 'pl', 'mk'].map((k) => [k, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, ...(k === 'pl' || k === 'mk' ? { promoteId: 'id' } : {}) }])),
     },
     layers: L,
   };
