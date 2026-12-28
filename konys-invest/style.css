@@ -57,7 +57,7 @@ h2{font-size:clamp(38px,9.4vw,68px)}
 .ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;font-weight:600;font-size:15px}.ib:hover{background:color-mix(in srgb,var(--sign) 12%,transparent)}
 .ib .ic{width:22px;height:22px}.ib b{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--glow);color:#2A1A00;font:700 11px/18px var(--b);text-align:center}
 .hd .bt{display:none}
-@media(min-width:1040px){.nv{display:flex}.hd .bt{display:inline-flex}}
+@media(min-width:900px){.hd .bt{display:inline-flex}}@media(min-width:1040px){.nv{display:flex}}
 
 /* нижняя панель на телефоне */
 .tb{position:fixed;inset:auto 0 0;z-index:41;display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px env(safe-area-inset-bottom);background:var(--snow);box-shadow:0 -1px 0 var(--line)}
