@@ -11,7 +11,7 @@ window.KMap = (function () {
 
   /* ---------- загрузка ---------- */
   const script = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const gun = async (f) => { const r = await fetch(BASE + f + '?v=' + V); if (!r.ok) throw new Error(f); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))); };
+  const gun = async (f) => { const r = await fetch(BASE + f + '?v=' + (f === 'search.bin' ? '2' : V)); if (!r.ok) throw new Error(f); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))); };
   const fonts = () => Promise.race([Promise.all(['600 16px FX', '800 16px FX', '400 16px Golos'].flatMap((f) => ['Алматы', 'ңқғүұһәіө', 'Abc 123'].map((t) => document.fonts.load(f, t).catch(() => {})))), new Promise((r) => setTimeout(r, 2500))]);
   function boot() {
     return booting || (booting = (async () => {
@@ -71,7 +71,7 @@ window.KMap = (function () {
 
   /* ---------- указатели ---------- */
   function overlay() {
-    if (!host || !map || !pins.length) return; tick = 0;
+    tick = 0; if (!host || !map || !pins.length) return;
     const c = map.getCenter(), z = map.getZoom(), pit = map.getPitch() * R, br = map.getBearing() * R, mpp = 40075016.7 * Math.cos(c.lat * R) / (512 * 2 ** z), d = .5 * vh / Math.tan((map.getVerticalFieldOfView ? map.getVerticalFieldOfView() : 36.87) * R / 2) * mpp;
     const cx = -Math.sin(br) * Math.sin(pit) * d, cy = -Math.cos(br) * Math.sin(pit) * d, h = d * Math.cos(pit), kx = 111320 * Math.cos(c.lat * R), L = [], hero = O.mode === 'hero', low = O.top || 58;
     pins.forEach((p) => {
@@ -185,7 +185,9 @@ window.KMap = (function () {
   const STOP = new Set(['улица', 'ул', 'кошеси', 'кош', 'проспект', 'пр', 'просп', 'дангили', 'дангылы', 'микрораион', 'мкр', 'ыкшамаудани', 'шагин', 'шагын', 'дом', 'уи', 'село', 'ауыли', 'ауылы', 'с', 'город', 'раион', 'аудани', 'ауданы', 'область', 'алматы']);
   let SI = null, AD = null;
   async function index() { if (SI) return SI; const d = JSON.parse(await (await gun('search.bin')).text()), w = (a, b) => (norm(a) + ' ' + (b ? norm(b) : '')).split(/\s+/); d.st.forEach((s) => { s.w = w(s[0], s[1]); }); d.poi.forEach((s) => { s.w = w(s[1], s[2]); }); d.pk.forEach((s) => { s.w = w(s[0], s[1]); }); d.pl.forEach((s) => { s.w = w(s[0], s[1]); }); return (SI = d); }
-  async function houses() { if (AD) return AD; const t = await (await gun('addr.bin')).text(); return (AD = t.split('\n').map((l) => { const i = l.indexOf('|'), n = l.slice(0, i); return { n, w: norm(n).split(/\s+/), s: l.slice(i + 1) }; })); }
+  async function houses() { if (AD) return AD; const t = await (await gun('addr.bin')).text(); return (AD = t.split('\n').map((l) => { const i = l.indexOf('|'), n = l.slice(0, i); return { n, w: norm(n).split(/\s+/), k: key(n), s: l.slice(i + 1) }; })); }
+  // улица без слов «улица», «көшесі», «даңғылы» и других
+  const key = (n) => { const w = norm(n).split(/\s+/).filter(Boolean), r = w.filter((x) => !STOP.has(x)); return (r.length ? r : w).join(' '); };
   const locAt = (d, lon, lat) => { let m = 9, r = null; d.pl.forEach((p) => { if (p[4] > 2) return; const k = Math.hypot((p[2] - lon) * .73, p[3] - lat); if (k < m * 1e4) { m = k / 1e4; r = p; } }); return r; };
   async function find(q, lang) {
     const d = await index(), ru = lang === 'ru', nq = norm(q), all = nq.split(/\s+/).filter(Boolean); let tk = all.filter((x) => !STOP.has(x)); if (!tk.length) tk = all; if (!tk.length) return [];
@@ -197,7 +199,9 @@ window.KMap = (function () {
     let c = 0; for (const p of d.st) { const s = hit(p.w, wd); if (s) { out.push({ t: 'st', s: s + 2 - c++ * .02 - (hs ? 1 : 0) + cty(p[3], p[2]), n: nm(p[0], p[1]), sub: loc(p[4]), at: [p[3] / 1e5, p[2] / 1e5], z: 15.2 }); if (c > 40) break; } }
     d.poi.forEach((p) => { const s = hit(p.w, tk); if (s) out.push({ t: 'poi', c: d.c[p[0]], s: s + .6, n: nm(p[1], p[2]), at: [p[4] / 1e5, p[3] / 1e5], z: 16 }); });
     d.pk.forEach((p) => { const s = hit(p.w, tk); if (s) out.push({ t: 'pk', s: s + .3, n: nm(p[0], p[1]) + (p[4] ? ', ' + p[4] + ' м' : ''), at: [p[3] / 1e5, p[2] / 1e5], z: 13 }); });
-    if (hs) { const A = await houses(); for (const a of A) { const s = hit(a.w, wd); if (!s) continue; let x = 0, y = 0; for (const h of a.s.split(';')) { const i = h.indexOf(':'), [u, v] = h.slice(i + 1).split(','); x += parseInt(u, 36); y += parseInt(v, 36); if (norm(h.slice(0, i)).replace(/\s/g, '') === hs.replace(/\s/g, '')) { const l = locAt(d, x, y); out.push({ t: 'hs', s: s + 5 + cty(y, x), n: a.n + ', ' + h.slice(0, i), sub: l && Math.hypot((l[2] - x) * .73, l[3] - y) < 3500 ? nm(l[0], l[1]) : 'Алматы', at: [y / 1e5, x / 1e5], z: 17 }); } } } }
+    if (hs) { const A = await houses(), alt = new Map(); // в адресах улица записана на одном языке, второй берём из списка улиц
+      for (const p of d.st) { const s = hit(p.w, wd); if (s) [p[0], p[1]].forEach((x) => x && [norm(x), key(x)].forEach((y) => { if (!alt.has(y)) alt.set(y, [s, p[0], p[1]]); })); }
+      for (const a of A) { const own = hit(a.w, wd), f = alt.get(norm(a.n)), m = f || (own ? null : alt.get(a.k)), s = own || (m ? m[0] : 0); if (!s) continue; let x = 0, y = 0; for (const h of a.s.split(';')) { const i = h.indexOf(':'), [u, v] = h.slice(i + 1).split(','); x += parseInt(u, 36); y += parseInt(v, 36); if (norm(h.slice(0, i)).replace(/\s/g, '') === hs.replace(/\s/g, '')) { const l = locAt(d, x, y); out.push({ t: 'hs', s: s + 5 + cty(y, x), n: (m ? nm(m[1], m[2]) : a.n) + ', ' + h.slice(0, i), sub: l && Math.hypot((l[2] - x) * .73, l[3] - y) < 3500 ? nm(l[0], l[1]) : 'Алматы', at: [y / 1e5, x / 1e5], z: 17 }); } } } }
     const m = q.trim().match(/^(\d{2}\.\d{3,})[\s,;]+(\d{2}\.\d{3,})$/); if (m) { const a = +m[1], b = +m[2]; out.push({ t: 'xy', s: 99, n: m[0], at: a > 60 ? [b, a] : [a, b], z: 16.5 }); }
     const seen = new Set(); return out.sort((a, b) => b.s - a.s).filter((r) => { const k = r.n + '|' + (r.sub || '') + '|' + r.at.map((v) => v.toFixed(2)); return !seen.has(k) && seen.add(k); }).slice(0, 14);
   }
