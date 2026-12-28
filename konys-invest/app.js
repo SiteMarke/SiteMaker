@@ -1,4 +1,4 @@
-/* Konys Invest — сайт. Данные: data.js или сервер админки (KI_API). Тексты: i18n.js. Рисунки: scene.js. Рельеф: relief.js. */
+/* Konys Invest — сайт. Данные: data.js или сервер админки (KI_API). Тексты: i18n.js. Рисунки: scene.js. Карта: map3d.js и karta.js. Кабинет: kabinet.js. */
 (() => {
 'use strict';
 const K = window.KI, G = window.KGEO, U = window.KU, API = window.KI_API || '';
@@ -61,7 +61,7 @@ const I = {
   wa: '<path d="M3.5 20.5 5 16.2A8.4 8.4 0 1 1 8 19.1Z"/><path d="M8.9 8.2c-.5 2.9 3.900 7.300 6.900 6.900.7-.1 1.300-.8 1.200-1.400l-1.900-1-.9.8c-1.200-.5-2.300-1.600-2.700-2.700l.8-.9-1-1.900c-.700-.2-2.300-.5-2.400.2Z"/>',
   heart: '<path d="M12 20.300 4.700 13A4.700 4.700 0 0 1 11.300 6.300l.7.7.7-.7A4.700 4.700 0 0 1 19.300 13Z"/>', gear: '<circle cx="12" cy="12" r="3.200"/><path d="M19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.400 1a7.600 7.600 0 0 0-2.600-1.500L14 2.500h-4l-.4 2.600A7.600 7.600 0 0 0 7 6.600l-2.400-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.400-1a7.600 7.600 0 0 0 2.600 1.500l.4 2.600h4l.4-2.600a7.600 7.600 0 0 0 2.600-1.500l2.400 1 2-3.400Z"/>',
   home: '<path d="m3.500 11 8.500-7 8.500 7"/><path d="M5.500 9.500V20h13V9.500"/><path d="M10 20v-6h4v6"/>', land: '<path d="m12 4 9 5-9 5-9-5Z"/><path d="m3 13.500 9 5 9-5"/>', calc: '<rect x="4.500" y="3" width="15" height="18" rx="2"/><path d="M8 7.500h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
-  play: '<path d="M7 4.500v15l13-7.500Z"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 5-7 7 7 7"/>', ok: '<path d="m4.500 12.500 5 5 10-11"/>', phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200Z"/>', share: '<path d="M12 15V3.500M8 7l4-3.500L16 7"/><path d="M5 11v9h14v-9"/>', map: '<path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  play: '<path d="M7 4.500v15l13-7.500Z"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 5-7 7 7 7"/>', ok: '<path d="m4.500 12.500 5 5 10-11"/>', phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200Z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.7-4 3.700-6 7.500-6s6.800 2 7.500 6"/>', layers: '<path d="m12 3.500 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>', route: '<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/>', ruler: '<path d="m3.500 15.500 12-12 5 5-12 12Z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/>', find: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>', me: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', undo: '<path d="M8.500 4.500 4 9l4.500 4.500"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', trash: '<path d="M4.500 6.500h15M9 6.500V4h6v2.500M6.500 6.500 7.500 20h9l1-13.500"/>', plane: '<path d="M20.500 3.500 3.500 10.500l6.500 3 3 6.500Z"/><path d="m10 13.500 4-4"/>', cal: '<rect x="4" y="5.500" width="16" height="15" rx="2"/><path d="M4 10.500h16M8.500 3v5M15.500 3v5"/>', doc: '<path d="M6 3.500h8.500L19 8v12.500H6Z"/><path d="M14 3.500V8.500h5M9 13h7M9 16.500h5"/>', out: '<path d="M14 4H5v16h9M10 12h11M17.500 8.500 21 12l-3.500 3.500"/>', key: '<circle cx="8" cy="15.500" r="4.500"/><path d="m11.500 12.500 8-8M16 8l3 3"/>', cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/>', bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15ZM10 20.500h4"/>', share: '<path d="M12 15V3.500M8 7l4-3.500L16 7"/><path d="M5 11v9h14v-9"/>', map: '<path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const mark = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff"/><circle cx="32" cy="32" r="30" fill="#1D4238"/><path d="M34 10.500 40 9v19l-6-5.500Z" fill="#57A585"/><path d="m41.500 16.500 6-1.500v18.500h-6Z" fill="#57A585"/><path d="M17 27.500 27.500 17 37 26v8.500h-5.500V27h-4.500v7.500H17Z" fill="#fff"/><path d="M15 38c9-5.500 24-6 34-2.500" stroke="#57A585" stroke-width="2" fill="none"/><text x="32" y="51.500" text-anchor="middle" font-family="FX,Arial Narrow,Arial,sans-serif" font-weight="800" font-size="17.500" fill="#fff" textLength="41" lengthAdjust="spacingAndGlyphs">KONYS</text></svg>';
@@ -87,16 +87,22 @@ function chrome() {
   document.documentElement.lang = S.lang; document.title = T('title');
   const n = S.fav.length, h = location.hash.split('?')[0], m = h.match(/^#\/jer\/([\w-]+)/), cur = m && byId(m[1]), W = `data-wa="${cur ? esc(cur.id) : ''}" href="${cur ? waObj(cur) : wa(T('m_gen'))}" target="_blank" rel="noopener"`;
   $('#hd').innerHTML = `<div class="w"><a class="lg" href="#/">${mark}<span>Konys<br>Invest</span></a>
-    <nav class="nv" aria-label="${T('menu')}"><a href="#/jer">${T('plots')}</a><a href="#/" data-go="bagasy">${T('prices')}</a><a href="#/" data-go="esep">${T('calc')}</a><a href="#/" data-go="tekseru">${T('check')}</a><a href="#/" data-go="bailanys">${T('contacts')}</a></nav>
-    <div class="ht"><button type="button" class="ib" data-lang aria-label="${T('lang_a')}">${T('lang')}</button><a class="ib fv" href="#/tandauly" aria-label="${T('favs')}">${ic('heart')}${n ? `<b>${n}</b>` : ''}</a><button type="button" class="ib" data-set aria-label="${T('settings')}">${ic('gear')}</button><a class="bt sm" ${W}>${ic('wa')}${T('write')}</a></div></div>`;
-  $('#tb').innerHTML = `<a href="#/" class="${h === '' || h === '#/' ? 'on' : ''}">${ic('home')}${T('home')}</a><a href="#/jer" class="${h.startsWith('#/jer') ? 'on' : ''}">${ic('land')}${T('plots')}</a><a href="#/" data-go="esep">${ic('calc')}${T('count')}</a><a href="#/tandauly" class="${h === '#/tandauly' ? 'on' : ''}">${ic('heart')}${T('favs')}${n ? `<b>${n}</b>` : ''}</a><a class="wa" ${W}>${ic('wa')}${T('write')}</a>`;
+    <nav class="nv" aria-label="${T('menu')}"><a href="#/karta">${T('map')}</a><a href="#/jer">${T('plots')}</a><a href="#/" data-go="bagasy">${T('prices')}</a><a href="#/" data-go="esep">${T('calc')}</a><a href="#/" data-go="tekseru">${T('check')}</a><a href="#/" data-go="bailanys">${T('contacts')}</a></nav>
+    <div class="ht"><button type="button" class="ib" data-lang aria-label="${T('lang_a')}">${T('lang')}</button><a class="ib fv" href="#/tandauly" aria-label="${T('favs')}">${ic('heart')}${n ? `<b>${n}</b>` : ''}</a>${KKab.soon ? '' : `<a class="ib cb-i" href="#/kabinet" aria-label="${T('cab')}">${ic('user')}</a>`}<button type="button" class="ib" data-set aria-label="${T('settings')}">${ic('gear')}</button><a class="bt sm" ${W}>${ic('wa')}${T('write')}</a></div></div>`;
+  const on = (p) => (h === p || (p !== '#/' && h.startsWith(p)) ? 'on' : '');
+  $('#tb').innerHTML = `<a href="#/" class="${h === '' ? 'on' : on('#/')}">${ic('home')}${T('home')}</a><a href="#/karta" class="${on('#/karta')}">${ic('map')}${T('map')}</a><a href="#/jer" class="${on('#/jer')}">${ic('land')}${T('plots')}</a>${KKab.soon ? `<a href="#/tandauly" class="${on('#/tandauly')}">${ic('heart')}${T('favs')}</a>` : `<a href="#/kabinet" class="${on('#/kabinet')}">${ic('user')}${T('cab')}</a>`}<a class="wa" ${W}>${ic('wa')}${T('write')}</a>`;
   $('#ft').innerHTML = `<div class="w"><a class="lg" href="#/">${mark}<span>Konys<br>Invest</span></a><p>${T('ft')}</p>
     <div class="ls"><button type="button" data-set>${T('settings')}</button><a href="https://instagram.com/${esc(cfg.insta)}" target="_blank" rel="noopener">Instagram</a>${cfg.tiktok ? `<a href="https://www.tiktok.com/@${esc(cfg.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}<a href="${esc(cfg.gis)}" target="_blank" rel="noopener">2ГИС</a></div>
-    <small>${T('ft_m').replace('Sentinel-2 cloudless', '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>').replace('EOX IT Services GmbH', '<a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a>').replace('OpenStreetMap', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>')}</small>
+    <small>${T('ft_m').replace('Copernicus', '<a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener">Copernicus</a>').replace('MapLibre', '<a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>').replace('OpenStreetMap', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>')}</small>
     <small>© ${new Date().getFullYear()} Konys Invest. ${T('made')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a>. ${T('promo')} <a href="https://wa.me/${SM.wa}" target="_blank" rel="noopener">${SM.show}</a></small></div>`;
   bar();
 }
 const bar = () => { const h = $('#hero'); $('#hd').classList.toggle('on', !h || h.classList.contains('sel') || scrollY > h.offsetHeight - 90 || scrollY > 340); };
+
+/* ---------- карта: сёла и участки ---------- */
+const ppMin = (k) => { const p = places[k]; return p && p.pp ? nm(p.pp[0]) + '\u00a0млн' + (p.pp[1] > p.pp[0] || p.from ? '+' : '') : ''; };
+const mapPlaces = (main, flt) => Object.keys(places).filter((k) => pt(k)).map((k) => { const p = places[k], n = list().filter((o) => live(o) && o.pl === k && (!flt || flt(o))).length; return { k, name: esc(pname(k)), names: [p.kk, p.ru], at: pt(k), pp: p.pp, from: p.from, n, sub: ppMin(k), sign: n ? 1 : 0, main: main ? main.includes(k) : true }; });
+const mapPlots = (flt) => list().filter((o) => o.geo && live(o) && (!flt || flt(o))).map((o) => ({ id: o.id, geo: o.geo, label: o.p ? nm(o.p / 1e6) + '\u00a0млн' : '№' + o.id, col: o.st === 'booked' ? '#9DB3AA' : '#FFB547' }));
 
 /* ---------- главная ---------- */
 const USES = [['build', 'g_build'], ['biz', 'g_biz'], ['prom', 'g_prom'], ['farm', 'g_farm']];
@@ -105,16 +111,16 @@ const nOf = (g) => list().filter((o) => live(o) && inG(o, g)).length, nPl = (k) 
 const ppText = (p) => (p && p.pp ? (p.from ? frm(nm(p.pp[0]) + '\u00a0' + T('mln')) : (p.pp[0] === p.pp[1] ? nm(p.pp[0]) : nm(p.pp[0]) + '–' + nm(p.pp[1])) + '\u00a0' + T('mln')) : '');
 const signs = () => Object.keys(places).filter((k) => pt(k) && nPl(k)).sort((a, b) => km(a) - km(b));
 function pick(k) {
-  S.sel = k; const he = $('#hero'); if (he) he.classList.toggle('sel', !!k); bar(); KRelief.fly(k); const el = $('#pk'); if (!el) return; el.innerHTML = panel();
+  S.sel = k; const he = $('#hero'); if (he) he.classList.toggle('sel', !!k); bar(); KMap.fly(k ? { place: k } : null); const el = $('#pk'); if (!el) return; el.innerHTML = panel();
   const b = $('.vs .on', el); if (b) { const v = b.parentNode; v.scrollLeft = b.offsetLeft - v.clientWidth / 2 + b.offsetWidth / 2; }
 }
 function panel() {
   const k = S.sel, p = k && places[k], n = k && nPl(k);
   const row = `<div class="vs" role="group" aria-label="${T('map_a')}">${signs().map((x) => `<button type="button" data-pin="${x}" class="${x === k ? 'on' : ''}">${esc(pname(x))}</button>`).join('')}</div>`;
-  if (!k) return `<h2>${T('pk')}</h2><div class="uz">${USES.map(([g, t]) => `<a href="#/jer?g=${g}">${T(t)}<span>${nOf(g)}</span></a>`).join('')}</div>${row}`;
+  if (!k) return `<h2>${T('pk')}</h2><div class="uz">${USES.map(([g, t]) => `<a href="#/jer?g=${g}">${T(t)}<span>${nOf(g)}</span></a>`).join('')}</div><div class="vsd">${row}</div><a class="bt fm" href="#/karta">${ic('map')}${T('mp_open')}</a>`;
   return `<div class="vl"><div class="vh1"><span class="sg">${esc(pname(k))}</span><button type="button" class="ib" data-pin="" aria-label="${T('close')}">${ic('x')}</button></div>
     <div><p class="vp">${p.pp ? T('per', { x: ppText(p) }) : T('per_q')}</p><p class="vd">${T('from_c', { n: km(k) })}${p.n ? ', ' + esc(tx(p.n)) : ''}</p></div>
-    <div class="va"><a class="bt sm" href="#/jer?pl=${k}">${T('see_n', { n })}</a><a class="bt b2 sm" data-wa href="${wa(T('m_hi') + ' ' + T('m_pick') + ' ' + T('m_q2') + ': ' + pname(k))}" target="_blank" rel="noopener">${ic('wa')}${T('write')}</a></div></div>${row}`;
+    <div class="va"><a class="bt sm" href="#/jer?pl=${k}">${T('see_n', { n })}</a><a class="bt b2 sm" href="#/karta?pl=${k}">${ic('map')}${T('map')}</a><a class="bt b2 sm" data-wa href="${wa(T('m_hi') + ' ' + T('m_pick') + ' ' + T('m_q2') + ': ' + pname(k))}" target="_blank" rel="noopener">${ic('wa')}${T('write')}</a></div></div>${row}`;
 }
 function road(keys) {
   const mx = 5.5; return `<ol class="rv">${keys.map((k) => { const p = places[k], n = nPl(k), a = p.pp[0], b = p.from ? Math.min(mx, a + 0.35) : p.pp[1];
@@ -128,13 +134,14 @@ function top(o) {
 }
 const rank = (a, b) => (b.top || 0) - (a.top || 0) || (a.st === 'booked') - (b.st === 'booked') || String(b.d).localeCompare(a.d);
 const avoid = () => { const h = $('#hero'); if (!h) return []; const a = h.getBoundingClientRect(); return $$(S.sel ? '#pk' : '.hc h1,.hc p,#pk', h).map((e) => { let r = e.getBoundingClientRect(); if (e.id !== 'pk') { const g = document.createRange(); g.selectNodeContents(e); r = g.getBoundingClientRect(); } return [r.left - a.left - 6, r.top - a.top - 4, r.right - a.left + 6, r.bottom - a.top + 4]; }); };
+const heroPad = () => { const h = $('#hero'), p = $('#pk'); if (!h || !p) return {}; const a = h.getBoundingClientRect(), b = p.getBoundingClientRect(); return innerWidth < 760 ? { top: S.sel ? 70 : Math.max(0, $('.hc p', h).getBoundingClientRect().bottom - a.top - 6), bottom: a.bottom - b.top } : S.sel ? { left: Math.min(520, b.right - a.left), top: 60 } : { left: Math.min(420, innerWidth * .28), top: 185 }; };
 function home() {
   const L = list().filter(live).sort(rank), t = L[0], seen = {}, mix = []; // на главной по одному-два участка каждого вида
   L.slice(1).forEach((o) => { const g = U[o.use].g; seen[g] = (seen[g] || 0) + 1; if (seen[g] <= ({ build: 3 }[g] || 1)) mix.push(o); });
   const rest = mix.slice(0, 6), un = document.documentElement.dataset.nog;
   app.innerHTML = `<section class="hero${S.sel ? ' sel' : ''}" id="hero"><div class="rl" id="rl"><picture><source media="(max-width:759px)" srcset="img/hero-m.webp"><img src="img/hero.webp" alt="" fetchpriority="high"></picture></div>
     <div class="w hc"><h1>${T('h1')}</h1><p>${nb(T('hp', { n: cfg.plots }))}</p></div>
-    <div class="hb"><div class="w"><div class="pk" id="pk">${panel()}</div></div></div><p class="sr"><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, <a href="https://eox.at" target="_blank" rel="noopener">EOX</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p></section>
+    <div class="hb"><div class="w"><div class="pk" id="pk">${panel()}</div></div></div><p class="sr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener">Copernicus</a></p></section>
   <section class="sec" id="jerler"><div class="w"><div class="sh"><h2>${T('new_t')}</h2><p>${T('new_p')}</p></div>${t ? top(t) : ''}<div class="gr">${rest.map(card).join('')}</div>
     <div class="more"><a class="bt" href="#/jer">${T('all_n', { n: L.length })}</a><button type="button" class="bt b2" data-quiz>${T('pick')}</button></div></div></section>
   <section class="sec pd" id="bagasy"><div class="w"><div class="sh"><h2>${T('pr_t')}</h2><p>${T('pr_p')}</p></div><div class="rg"><div><h3>${T('pr_a')}</h3>${road(Object.keys(places).filter((k) => places[k].pp && places[k].d === 't').sort((a, b) => km(a) - km(b)))}</div><div><h3>${T('pr_b')}</h3>${road(Object.keys(places).filter((k) => places[k].pp && places[k].d !== 't').sort((a, b) => km(a) - km(b)))}<p class="dm">${T('pr_f')}</p><div class="pq"><h3>${T('ask_t')}</h3><p>${T('ask_p')}</p><button type="button" class="bt b3" data-quiz>${T('pick')}</button></div></div></div></div></section>
@@ -151,7 +158,8 @@ function home() {
     <div class="ac"><a class="bt" data-wa href="${wa(T('m_gen'))}" target="_blank" rel="noopener">${ic('wa')}${T('ct_wa')}</a><a class="bt b2 sm" href="tel:${cfg.phone.replace(/[^\d+]/g, '')}" data-call>${ic('phone')}${T('call')}</a><a class="bt b2 sm" href="https://2gis.kz/almaty/directions/points/%7C${cfg.lon}%2C${cfg.lat}" target="_blank" rel="noopener">${ic('map')}${T('ct_r')}</a></div></div>
     <div class="mp" id="mp"></div></div></section>`;
   calc($('#calc')); uses();
-  KRelief.mount($('#rl'), { places: signs().map((k) => ({ k, name: esc(pname(k)), at: pt(k), main: ['besagash', 'tuzdybastau', 'birlik', 'kyzylkairat', 'talgar', 'belbulak'].includes(k) })), view: S.sel, low: 1, intro: !home.done, onPick: pick, avoid }); home.done = 1;
+  const go = () => KMap.mount($('#rl'), { mode: 'hero', lang: S.lang, night: night(), places: mapPlaces(['besagash', 'tuzdybastau', 'birlik', 'talgar', 'tokpanov', 'baiserke']), view: S.sel ? { place: S.sel } : null, intro: !home.done, set: { poi: false, dist: innerWidth > 1000 }, onPick: pick, avoid, top: 58, pad: heroPad }).then((ok) => { home.done = 1; if (!ok) $$('.hero .fm').forEach((x) => { x.hidden = false; }); });
+  if (home.done) go(); else (window.requestIdleCallback || ((f) => setTimeout(f, 400)))(() => { if ($('#rl')) go(); }, { timeout: 1200 });
   const mp = $('#mp'); new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); mp.innerHTML = `<iframe title="${T('ct_a')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${cfg.lat},${cfg.lon}&z=15&hl=${S.lang === 'kk' ? 'kk' : 'ru'}&output=embed"></iframe>`; } }, { rootMargin: '400px' }).observe(mp);
 }
 
@@ -235,7 +243,7 @@ function detail(id) {
   const o = byId(id);
   if (!o) { app.innerHTML = `<div class="cat"><div class="w"><div class="em"><h1 style="font-size:44px;margin:0">${T('nf_t')}</h1><p>${T('nf_p')}</p><a class="bt" href="#/jer">${T('all_n', { n: list().filter(live).length })}</a></div></div></div>`; return; }
   hit('obj', o.id); document.title = head(o) + ' | Konys Invest';
-  const P = ph(o), f = tx(o.f) || [], sim = list().filter((x) => x.id !== o.id && live(x) && U[x.use].g === U[o.use].g).sort((a, b) => (b.pl === o.pl) - (a.pl === o.pl) || Math.abs(km(a.pl) - km(o.pl)) - Math.abs(km(b.pl) - km(o.pl))).slice(0, 4), g = pt(o.pl);
+  const P = ph(o), f = tx(o.f) || [], sim = list().filter((x) => x.id !== o.id && live(x) && U[x.use].g === U[o.use].g).sort((a, b) => (b.pl === o.pl) - (a.pl === o.pl) || Math.abs(km(a.pl) - km(o.pl)) - Math.abs(km(b.pl) - km(o.pl))).slice(0, 4), g = o.geo ? KMap.centre(o.geo) : pt(o.pl);
   const kv = [[T('use'), tx(U[o.use].t)], [T('size'), area(o.a1, o.a2)], o.sz ? [T('dims'), o.sz + ' м'] : 0, o.area ? [T('harea'), o.area + ' м²'] : 0, o.c > 1 ? [T('left'), o.c] : 0, [T('dist'), '≈ ' + km(o.pl) + ' ' + T('km')], [T('upd'), day(o.d)]].filter(Boolean);
   app.innerHTML = `<div class="dt"><div class="w"><a class="bk" href="#/jer" data-back>${ic('left')}${T('plots')}</a>
     <div class="top"><div><div class="pic">${P.length ? `<div class="gal">${P.map((p) => `<img src="${esc(p.b)}" alt="${esc(head(o))}">`).join('')}</div>` : scene(o, { w: 480, h: 372, dims: !o.sz && o.a1 < 60, pad: 64, k: 'd' })}${sign(o)}${stt(o)}${favB(o)}</div>${P.length ? '' : `<p class="dm" style="margin-top:10px">${T('sc_n')}</p>`}</div>
@@ -248,11 +256,11 @@ function detail(id) {
     <section><dl class="kv">${kv.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
     ${(o.v || []).length ? `<section><h2>${T('vd_t')}</h2><div class="vds">${o.v.map((v, i) => `<button type="button" data-vid="${esc(v)}">${ic('play')}<span><b>${T('vd_n', { n: i + 1 })}</b><br><small>@${esc(cfg.insta)}</small></span></button>`).join('')}</div></section>` : ''}
     ${canCalc(o) ? `<section><h2>${T('cl_t')}</h2><div id="calc"></div></section>` : ''}
-    <section><h2>${T('loc_t')}</h2><div class="lm"><div class="rl" id="rl"></div></div><p class="dm" style="margin-top:12px">${T('from_c', { n: km(o.pl) })}. ${T('loc_p')}</p><div class="lml"><a class="bt b2 sm" href="https://2gis.kz/almaty/geo/${g[1]}%2C${g[0]}?m=${g[1]}%2C${g[0]}%2F14" target="_blank" rel="noopener">${T('open_g')}</a><a class="bt b2 sm" href="https://maps.google.com/?q=${g[0]},${g[1]}&z=14" target="_blank" rel="noopener">${T('open_m')}</a></div></section>
+    <section><h2>${T('loc_t')}</h2><div class="lm"><div class="rl" id="rl"></div></div><p class="dm" style="margin-top:12px">${T('from_c', { n: km(o.pl) })}. ${T(o.geo ? 'loc_x' : 'loc_p')}</p><div class="lml"><a class="bt sm" href="#/karta?${o.geo ? 'o=' + esc(o.id) : 'pl=' + o.pl}">${ic('map')}${T('mp_open')}</a><a class="bt b2 sm" href="#/karta?${o.geo ? 'o=' + esc(o.id) : 'pl=' + o.pl}&r=1">${ic('route')}${T('mp_route')}</a><a class="bt b2 sm" href="https://2gis.kz/almaty/geo/${g[1]}%2C${g[0]}?m=${g[1]}%2C${g[0]}%2F14" target="_blank" rel="noopener">${T('open_g')}</a><a class="bt b2 sm" href="https://maps.google.com/?q=${g[0]},${g[1]}&z=14" target="_blank" rel="noopener">${T('open_m')}</a></div></section>
     ${sim.length ? `<section><h2>${T('sim_t')}</h2><div class="gr sim">${sim.map(card).join('')}</div></section>` : ''}</div></div>`;
   if (canCalc(o)) calc($('#calc'), o);
-  const rl = $('#rl'), nr = signs().concat(o.pl).filter((k, i, a) => a.indexOf(k) === i);
-  new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); if (rl.isConnected) KRelief.mount(rl, { places: nr.map((k) => ({ k, name: esc(pname(k)), at: pt(k), main: k === o.pl })), view: o.pl, near: 1, now: 1 }); } }, { rootMargin: '300px' }).observe(rl);
+  const rl = $('#rl');
+  new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); if (rl.isConnected) KMap.mount(rl, { mode: 'lite', lang: S.lang, night: night(), places: mapPlaces([o.pl]), plots: mapPlots(), view: o.geo ? { plot: o.id } : { place: o.pl }, top: 4 }); } }, { rootMargin: '300px' }).observe(rl);
 }
 function favs() {
   const L = S.fav.map(byId).filter(Boolean);
@@ -301,12 +309,12 @@ async function fresh() {
 const look = () => { const r = document.documentElement; r.dataset.theme = S.theme === 'dark' ? 'dark' : 'light'; r.dataset.fs = S.fs; const m = $('meta[name=theme-color]'); if (m) m.content = S.theme === 'dark' ? '#162F28' : '#FFFFFF'; };
 let cur0 = '', from = '', go = '', key = 0; const pos = {};
 function route(keep) {
-  const h = location.hash || '#/', p = h.split('?')[0], y = scrollY, st = history.state && history.state.ki; KRelief.unmount(); shut(); chrome();
+  const h = location.hash || '#/', p = h.split('?')[0], y = scrollY, st = history.state && history.state.ki; KMap.unmount(); shut(); document.body.classList.toggle('onmap', p === '#/karta'); chrome();
   const m = p.match(/^#\/jer\/([\w-]+)/);
-  if (m) detail(m[1]); else if (p === '#/jer') catalog(); else if (p === '#/tandauly') favs(); else home();
+  if (m) detail(m[1]); else if (p === '#/jer') catalog(); else if (p === '#/tandauly') favs(); else if (p === '#/karta') KKarta(); else if (p.startsWith('#/kabinet')) KKab(); else home();
   if (!keep) { from = cur0; cur0 = h; }
   if (st) key = st; else { key = Date.now(); history.replaceState({ ki: key }, '', location.href); }
-  if (keep) scrollTo({ top: y, behavior: 'instant' }); else if (go) jump(go); else scrollTo({ top: st && pos[st] ? pos[st] : 0, behavior: 'instant' });
+  if (p === '#/karta') scrollTo(0, 0); else if (keep) scrollTo({ top: y, behavior: 'instant' }); else if (go) jump(go); else scrollTo({ top: st && pos[st] ? pos[st] : 0, behavior: 'instant' });
   go = ''; bar();
 }
 const jump = (id) => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -329,5 +337,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => { if (e.target.id !== 'sf') return; e.preventDefault(); const f = e.target, L = [`${T('m_hi')} ${T('m_sell')}`, `${T('m_q2')}: ${f.pl.value.trim()}`, `${T('m_q1')}: ${tx(U[f.use.value])}`]; if (f.ar.value.trim()) L.push(`${T('m_s2')}: ${f.ar.value.trim()} ${T('sot')}`); if (f.pr.value.trim()) L.push(`${T('m_s3')}: ${f.pr.value.trim()} ${T('mln')}`); lead('sell', '', '', L.slice(1).join('\n')); open(wa(L.join('\n')), '_blank', 'noopener'); });
 
+window.KX = { S, LS, K, U, T, tx, esc, ic, $, $$, nm, sp, mny, rng, area, day, today, list, byId, price, payShort, payLong, head, url, wa, waObj, pname, pt, km, card, scene, pic, sign, live, inG, need, nOf, nPl, ppText, signs, USES, mapPlaces, mapPlots, night, toast, sheet, shut, hh, video, copy, hit, lead, send, chrome, route, favs, isFav, Q, API, app, SM, get cfg() { return cfg; }, get places() { return places; }, get objs() { return objs; } };
 look(); hit('visit'); if (API) { const c = LS.get('data', null); if (c) { if (c.cfg) cfg = { ...K.cfg, ...c.cfg }; if (c.places) places = c.places; if (c.objs) objs = c.objs; } } route(); fresh();
 })();
