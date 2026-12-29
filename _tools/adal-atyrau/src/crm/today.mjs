@@ -1,6 +1,6 @@
 // CRM: первый экран. Что сделать прямо сейчас.
 import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, isLate as unsure, DEMO, nameOf, agoL } from './core.mjs';
-import { ACT, sec, empty, leadRow, taskRow, objRow, byTime, isLate, waits } from './parts.mjs';
+import { ACT, sec, empty, dbl, leadRow, taskRow, objRow, byTime, isLate, waits } from './parts.mjs';
 import { pushOn, canInstall, installed } from './device.mjs';
 import { offers, askList, askBtn } from './deals.mjs';
 import { rvNew, rvCard } from './reviews.mjs';
@@ -30,9 +30,11 @@ function steps() { // первые шаги руководителя
 }
 ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
 
+// один клиент записан дважды: показываем каждую пару один раз
+const doubles = () => { const seen = new Set(), L = []; all('ld').filter((l) => dbl(l).length && (boss() || l.own === A.me.id)).sort((a, b) => b.ts - a.ts).forEach((l) => { if (seen.has(l.id)) return; [l, ...dbl(l)].forEach((x) => seen.add(x.id)); L.push(l); }); return L; };
 export function today() {
   const nw = mineNew(), T = all('tk').filter((t) => !t.done && t.d <= A.today).sort(byTime), my = T.filter((t) => t.own === A.me.id), rest = boss() ? T.filter((t) => t.own !== A.me.id) : [], done = all('tk').filter((t) => t.done && t.own === A.me.id && t.dts && t.dts > Date.now() - 12 * 36e5 && t.d === A.today);
-  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
+  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), dd = doubles(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
   const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   return {
     t: 'Сегодня',
@@ -46,6 +48,7 @@ ${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join
 <div class="col">${nw.length ? steps() : ''}
 ${rn.length ? sec(`Новые отзывы <i>${rn.length}</i>`, rn.slice(0, 3).map(rvCard).join(''), rn.length > 3 ? '<a class="lk" href="#/reviews">Все</a>' : '') : ''}
 ${of.length ? sec(`Есть что предложить <i>${of.length}</i>`, of.slice(0, 6).map((x) => `<div class="mt1"><a href="#/lead/${x.l.id}"><b>${esc(who(x.l))}</b><small>${esc(x.x)}</small></a><a class="bt sm li" href="#/lead/${x.l.id}">Открыть</a></div>`).join('')) : ''}
+${dd.length ? sec(`Повторы заявок <i>${dd.length}</i>`, dd.slice(0, 6).map((l) => { const w = dbl(l).find((x) => A.ld[x.id] && (wide() || x.own === A.me.id)); return `<div class="mt1"><a href="#/lead/${l.id}"><b>${esc(who(l))}</b><small>${[l, ...dbl(l)].map((x) => `№ ${x.no}, ${x.own ? esc(nameOf(x.own)) : 'никто не взял'}`).join('. ')}</small></a>${w ? `<button class="bt sm li" type="button" data-a="join" data-id="${l.id}" data-with="${w.id}">Объединить</button>` : ''}</div>`; }).join('')) : ''}
 ${chk.length ? sec(`Ждут вашей проверки <i>${chk.length}</i>`, chk.map((o) => objRow(o, { pill: false })).join('')) : ''}
 ${fresh.length ? sec(`Добавили сотрудники <i>${fresh.length}</i>`, fresh.slice(0, 6).map((o) => objRow(o, { more: `${esc(nameOf(o.by))}, ${agoL(o.ts)}` })).join(''), fresh.length > 6 ? '<a class="lk" href="#/objects">Все</a>' : '') : ''}
 ${rest.length ? sec('У сотрудников сегодня', rest.map((t) => taskRow(t, { day: t.d !== A.today })).join('')) : ''}

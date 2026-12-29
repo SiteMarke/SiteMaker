@@ -119,6 +119,9 @@ const oName = (o) => (o ? [o.kind === 'flat' && o.rooms ? (o.rooms === 0.5 ? 'с
 const wName = (w) => (w ? [w.rooms && w.rooms.map((r) => (r === 4 ? '4+' : r === 0.5 ? 'студия' : r)).join(', ') + ' комн.', w.max && 'до ' + String(Math.round(w.max / 1e5) / 10).replace('.', ',') + ' млн', w.x].filter(Boolean).join(', ') : '');
 const WHAT = { pick: 'Ищет', sell: 'Хочет продать', show: 'Хочет посмотреть', price: 'Спрашивает цену', ask: 'Вопрос', call: 'Просит перезвонить', loan: 'Про ипотеку' };
 const ev = (d, by, k, x) => { d.h = [...(d.h || []), { t: Date.now(), by, k, ...(x ? { x: S(x, 1500) } : {}) }].slice(-300); };
+// повтор: открытая заявка с тем же телефоном и на той же стороне. Кто продаёт и сам ищет квартиру, у того две разные заявки, это не повтор
+const side = (t) => (t === 'sell' || t === 'lease' ? 's' : t === 'ask' ? '' : 'b'), near = (a, b) => !side(a) || !side(b) || side(a) === side(b);
+const twin = (a, b) => a.id !== b.id && [a.ph, a.ph2].some((p) => p && (p === b.ph || p === b.ph2)) && near(a.t, b.t);
 const canIn = async (db, s) => s.id === 'own' || !!(await db.kv('pw:' + s.id)); // у сотрудника уже есть пароль, заявку он увидит
 async function nextOwner(db, o, to) { // to: клиент пишет с личной страницы сотрудника
   if (to) return (await canIn(db, to)) ? to.id : 'own'; if (o && o.own) { const s = await db.get('st', o.own); if (s && !s.off) return (await canIn(db, s)) ? s.id : 'own'; }
@@ -128,12 +131,13 @@ async function nextOwner(db, o, to) { // to: клиент пишет с личн
 async function newLead(db, env, ctx, b) {
   const ph = phone(b.ph); if (!ph) throw new Err('phone'); const k = LK.includes(b.k) ? b.k : 'ask', o = b.ob ? await db.get('ob', S(b.ob, 12)) : null, seen = o && (o.st === 'on' || o.st === 'dep') ? o : null, want = F.ld.want(b.want), ask = F.ld.ask(b.ask), x = S(b.x, 1000), n = S(b.n, 80), rent = seen && seen.deal !== 'sale', t0 = id_(b.to) && (await db.get('st', id_(b.to))), to = t0 && t0.web && !t0.off ? t0 : null;
   const say = [WHAT[k], [seen ? oName(seen) : '', wName(want), ask && ask.d ? ask.d.slice(8) + '.' + ask.d.slice(5, 7) + (ask.tm ? ' в ' + ask.tm : '') : '', x].filter(Boolean).join(', ')].filter(Boolean).join(': ') + (to ? '. Со страницы: ' + to.n : '');
-  const old = (await db.all('ld')).find((l) => l.ph === ph && OPEN.includes(l.st)); let d;
+  const T = k === 'sell' ? 'sell' : k === 'ask' && !seen ? 'ask' : (want && want.t) || (rent ? 'rent' : 'buy'), his = (await db.all('ld')).filter((l) => OPEN.includes(l.st) && (l.ph === ph || l.ph2 === ph)), old = his.find((l) => near(l.t, T)); let d;
   if (old) { // человек уже есть: дописываем в его карточку, а не заводим вторую
-    d = { ...old, u: Date.now(), re: Date.now() }; if (n && !d.n) d.n = n; if (seen) { d.obs = [...new Set([...(d.obs || []), ...(d.ob ? [d.ob] : []), String(seen.id)])].slice(-60); d.ob = String(seen.id); } if (want && !d.want) d.want = want; if (ask) d.ask = ask; if (to && !d.own) d.own = await nextOwner(db, null, to); ev(d, 'site', 'again', say); await db.put('ld', d);
+    d = { ...old, u: Date.now(), re: Date.now() }; if (n && !d.n) d.n = n; if (d.t === 'ask') d.t = T; if (seen) { d.obs = [...new Set([...(d.obs || []), ...(d.ob ? [d.ob] : []), String(seen.id)])].slice(-60); d.ob = String(seen.id); } if (want && !d.want) d.want = want; if (ask) d.ask = ask; if (to && !d.own) d.own = await nextOwner(db, null, to); ev(d, 'site', 'again', say); await db.put('ld', d);
   } else {
-    d = { id: 'l' + Date.now().toString(36) + rnd(3), no: await db.inc('seq:ld', 101), ts: Date.now(), u: Date.now(), k, st: 'new', ph, t: k === 'sell' ? 'sell' : k === 'ask' && !seen ? 'ask' : (want && want.t) || (rent ? 'rent' : 'buy'), src: 'site', lang: b.lang === 'kk' ? 'kk' : 'ru' };
-    if (n) d.n = n; if (seen) d.ob = String(seen.id); if (want) d.want = want; if (ask) d.ask = ask; if (x) d.note = x; const r = S(b.ref, 20); if (SRC.includes(r)) d.ref = r; const own = await nextOwner(db, k === 'sell' ? null : seen, to); if (own) d.own = own; ev(d, 'site', 'new', say); await db.put('ld', d);
+    d = { id: 'l' + Date.now().toString(36) + rnd(3), no: await db.inc('seq:ld', 101), ts: Date.now(), u: Date.now(), k, st: 'new', ph, t: T, src: 'site', lang: b.lang === 'kk' ? 'kk' : 'ru' };
+    if (n) d.n = n; if (seen) d.ob = String(seen.id); if (want) d.want = want; if (ask) d.ask = ask; if (x) d.note = x; const r = S(b.ref, 20); if (SRC.includes(r)) d.ref = r; const own = (his.find((l) => l.own) || {}).own || (await nextOwner(db, k === 'sell' ? null : seen, to)); if (own) d.own = own; // у человека уже есть другая заявка: отвечает тот же сотрудник
+    ev(d, 'site', 'new', say); await db.put('ld', d);
   }
   const msg = { t: old ? 'Клиент написал снова' : 'Новая заявка № ' + d.no, b: [d.n, phf(ph), say].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, go = Promise.all([notify(db, msg, d.own), tg(env, msg.t + '\n' + msg.b)]); if (ctx && ctx.waitUntil) ctx.waitUntil(go); else await go; return { ok: 1, no: d.no };
 }
@@ -161,7 +165,7 @@ const nextDay = (d, rep, rd) => {
 async function ops(db, env, me, L) {
   const out = [], opt = jp(await db.kv('opt'), {}); let cfg, stamp = Date.now();
   const tick = () => (stamp = Math.max(stamp + 1, Date.now())), touch = () => db.kvSet('cu', String(tick()));
-  const save = async (c, d, was) => { d.u = tick(); if (!(await db.put(c, d, was))) throw new Err('late', 409); out.push([c, String(d.id), view(me, c, d)]); return d; };
+  const save = async (c, d, was) => { d.u = tick(); if (!(await db.put(c, d, was))) throw new Err('late', 409); out.push([c, String(d.id), sees(me, c, d, opt) ? view(me, c, d) : null]); return d; };
   const active = async (id) => { const s = id && (await db.get('st', id)); return s && !s.off ? s.id : ''; };
   const deny = () => { throw new Err('deny', 403); }, dm = (d) => d.d.slice(8) + '.' + d.d.slice(5, 7) + (d.tm ? ' в ' + d.tm : '');
   const fill = (c, d, x, only) => { for (const k of Object.keys(x)) if (F[c][k] && (!only || only.includes(k))) { const v = F[c][k](x[k]); if (nil(v)) delete d[k]; else d[k] = v; } };
@@ -179,28 +183,50 @@ async function ops(db, env, me, L) {
     if (d.st === 'check' && !(was && was.st === 'check')) await notify(db, { t: 'Объект ждёт проверки', b: me.n + ': ' + nm, u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1);
     else if (!was && !boss(me)) await notify(db, { t: 'Новый объект', b: me.n + ' добавил(а): ' + nm + (up(d) ? '. Уже на сайте' : '. Пока черновик'), u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1); // руководитель видит всё, что добавляют сотрудники
   }
-  async function setLd(d, was, x, id) {
+  // открытые заявки с одним номером знают друг о друге, даже если их ведут разные сотрудники: tw это список [{id, no, own}]
+  async function pair(d, open = OPEN.includes(d.st)) {
+    const L = (await db.all('ld')).filter((l) => l.id !== d.id && OPEN.includes(l.st)), nm = Object.fromEntries((await db.all('st')).map((s) => [s.id, s.n])), at = (l) => ({ id: l.id, no: l.no, own: l.own || '' }), txt = (l) => `№ ${l.no}, ${nm[l.own] || 'никто не взял'}`, T = open ? L.filter((l) => twin(l, d)) : [], soft = (id, f) => patch('ld', id, f).catch(() => null), put = (z, W) => { if (JSON.stringify(W) === JSON.stringify(z.tw || [])) return false; if (W.length) z.tw = W; else delete z.tw; return true; }, fresh = [];
+    for (const l of L) { const is = T.includes(l), had = (l.tw || []).some((y) => y.id === d.id); if (is && !had) fresh.push(l); if (is || had) await soft(l.id, (z) => { if (!put(z, [...(z.tw || []).filter((y) => y.id !== d.id), ...(is ? [at(d)] : [])])) return false; if (is && !had) ev(z, me.id, 'twin', txt(d)); }); }
+    if (open || (d.tw || []).length) await soft(d.id, (z) => { const W = T.map(at); if (!put(z, W)) return false; fresh.forEach((l) => ev(z, me.id, 'twin', txt(l))); });
+    if (fresh.length && !boss(me)) await notify(db, { t: 'Повтор заявки', b: [d.n || phf(d.ph), ...[...fresh, d].map(txt)].join('\n'), u: '#/lead/' + d.id, g: 'tw' + d.no }, 'own', 1);
+  }
+  async function setLd(d, was, x, id, dup) {
     fill('ld', d, x); if (!d.ph) throw new Err('phone');
+    if (!was && !dup && d.st !== 'won' && d.st !== 'lost') { const q = (await db.all('ld')).find((l) => OPEN.includes(l.st) && twin(l, { ...d, t: d.t || 'buy' })); if (q) { const e = new Err('twin', 409); e.x = { twin: { no: q.no, own: q.own || '', st: q.st, ts: q.ts, ...(sees(me, 'ld', q, opt) ? { id: q.id } : {}) } }; throw e; } } // такой клиент уже есть: сначала спросим
     if (!was) { d.id = id || 'l' + Date.now().toString(36) + rnd(3); d.no = await db.inc('seq:ld', 101); d.st = d.st || 'work'; d.t = d.t || 'buy'; d.src = d.src || 'other'; if (!wide(me)) d.own = me.id; ev(d, me.id, 'made', d.note); if (d.st === 'won') { d.ta = Date.now(); ev(d, me.id, 'st', 'won'); } }
     if (was && !wide(me) && d.own !== was.own && was.own !== me.id) d.own = was.own || me.id; // чужую заявку передать нельзя, свою можно
     if (d.own && !(await active(d.own))) d.own = me.id;
     if (was && was.st !== d.st) {
       ev(d, me.id, 'st', d.st + (d.st === 'lost' && d.why ? ': ' + d.why : '')); if (!d.ta) d.ta = Date.now(); if (!d.own) d.own = me.id;
       if (d.st === 'won' || d.st === 'lost') d.cts = Date.now(); else { delete d.cts; delete d.dd; } if (d.st !== 'lost') delete d.why;
+      if (was.st === 'won') for (const k of ['sl', 'bl']) if (d[k]) { const o2 = d[k]; delete d[k]; await patch('ld', o2, (z) => { delete z[k === 'sl' ? 'bl' : 'sl']; if (k === 'sl' && z.st === 'won') { z.st = 'work'; delete z.cts; delete z.dd; ev(z, me.id, 'st', 'work'); } }); } // сделка сорвалась: заявка продавца тоже снова в работе
     }
     if (d.st === 'won') { const t = day(); if (!d.dd || d.dd > t) d.dd = t; d.cts = d.dd === t ? d.cts || Date.now() : Date.parse(d.dd + 'T07:00:00Z'); d.rk = d.rk || rnd(5); } // rk: код ссылки, по которой клиент оставит отзыв
     const moved = was && (was.own || '') !== (d.own || ''); if (moved) ev(d, me.id, 'own', d.own || '');
     await save('ld', d, was && was.u); if (!was) await db.log(me.n, 'завёл(а) заявку № ' + d.no); else if (was.st !== d.st) await db.log(me.n, `заявка № ${d.no}: ${STN[was.st]} → ${STN[d.st]}`);
     if (d.own && d.own !== me.id && (moved || !was)) await notify(db, { t: 'Вам передали заявку № ' + d.no, b: [d.n, phf(d.ph)].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, d.own, 1);
+    if (OPEN.includes(d.st) ? !was || was.ph !== d.ph || was.ph2 !== d.ph2 || was.t !== d.t || !OPEN.includes(was.st) || (d.tw && moved) : d.tw) await pair(d);
   }
   const patch = async (c, id, f) => { for (let i = 0; ; i++) { const a = await db.get(c, id); if (!a) return null; const b = { ...a }; if (f(b) === false) return a; try { return await save(c, b, a.u); } catch (e) { if (e.message !== 'late' || i > 2) throw e; } } };
   // закрыть сделку одним действием: покупатель, квартира уходит в проданные, заявка хозяина закрывается сама
   async function deal(o, x, id) {
+    if (!id && phone(x.ph)) { const q = (await db.all('ld')).find((l) => OPEN.includes(l.st) && twin(l, { id: '', ph: phone(x.ph), t: x.t || 'buy' })); if (q && sees(me, 'ld', q, opt)) id = q.id; else if (q) await patch('ld', q.id, (z) => ev(z, me.id, 'note', 'С этим клиентом закрыл(а) сделку ' + me.n)); } // покупатель уже есть в базе: вторую карточку не заводим
     const was = id ? await db.get('ld', id) : null, y = { st: 'won' }; if (id && !was) throw new Err('notfound', 404); if (was && !sees(me, 'ld', was, opt)) deny(); for (const k of ['n', 'ph', 'ob', 'sum', 'com', 'pay', 'dd', 'own', 'src', 't']) if (k in x) y[k] = x[k];
     const d = was ? { ...was } : { ts: Date.now(), by: me.id }; if (was && !was.own) d.own = me.id; await setLd(d, was, y, id); const b = d.ob ? await db.get('ob', d.ob) : null, nm = oName(b), nf = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
     if (b && o.sold && b.st !== 'sold') { await patch('ob', String(b.id), (q) => { q.st = 'sold'; q.sat = Date.now(); }); if (b.own && b.own !== me.id && b.own !== 'own') await notify(db, { t: 'Ваш объект продан', b: me.n + ' закрыл(а) сделку: ' + nm, u: '#/object/' + b.id, g: 'o' + b.id }, b.own, 1); }
-    const op = b && b.pv && b.pv.op, s = op && (await db.all('ld')).find((l) => l.ph === op && l.id !== d.id && OPEN.includes(l.st) && (l.t === 'sell' || l.t === 'lease')); if (s) { const q = await patch('ld', s.id, (z) => { z.st = 'won'; z.dd = d.dd; z.cts = d.cts; z.ob = d.ob; z.rk = z.rk || rnd(5); ev(z, me.id, 'st', 'won'); }); if (q && !sees(me, 'ld', q, opt)) out.pop(); }
+    const op = b && b.pv && b.pv.op, L = side(d.t) === 's' ? [] : (await db.all('ld')).filter((l) => l.id !== d.id && OPEN.includes(l.st) && side(l.t) === 's'), s = x.sl === '-' ? null : id_(x.sl) ? L.find((l) => l.id === x.sl && sees(me, 'ld', l, opt)) : L.find((l) => (op && l.ph === op) || (b && l.ob === String(b.id))); // продавца выбрали в окне или нашли по телефону хозяина
+    if (s) { const z1 = await patch('ld', s.id, (z) => { z.st = 'won'; z.dd = d.dd; z.cts = d.cts; if (d.ob) z.ob = d.ob; z.own = z.own || (b && b.own) || d.own; z.bl = d.id; z.rk = z.rk || rnd(5); ev(z, me.id, 'st', 'won'); }); await patch('ld', d.id, (z) => { z.sl = s.id; }); if (z1.tw) await pair(z1, false); }
     await db.log(me.n, 'закрыл(а) сделку: ' + [d.n || phf(d.ph), nm, d.sum ? nf(d.sum) : ''].filter(Boolean).join(', ')); if (!boss(me)) await notify(db, { t: 'Сделка закрыта', b: [me.n + (nm ? ': ' + nm : ''), [d.sum ? nf(d.sum) : '', d.com ? 'комиссия ' + nf(d.com) : ''].filter(Boolean).join(', ')].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, 'own', 1);
+  }
+  // две заявки одного клиента становятся одной: история, показы и заметки вместе, номер остаётся у той, в которую объединяем
+  async function join(d, x) {
+    const z = await db.get('ld', id_(x.from) || '-'), idx = (s) => OPEN.indexOf(s); if (!z || z.id === d.id) throw new Err('notfound', 404); if (!wide(me) && !(d.own === me.id && z.own === me.id)) deny(); if (idx(d.st) < 0 || idx(z.st) < 0) throw new Err('bad');
+    const q = { ...d }, uniq = (L) => [...new Set(L.filter(Boolean).map(String))], P = uniq([d.ph, d.ph2, z.ph, z.ph2]), O = uniq([...(d.obs || []), ...(z.obs || []), d.ob, z.ob]), K = uniq([...(d.ck || []), ...(z.ck || [])]);
+    for (const k of ['n', 'lang', 'want', 'ask', 'ob', 'ref', 'pay', 'hot', 'rk']) if (nil(q[k]) && !nil(z[k])) q[k] = z[k]; if (q.t === 'ask') q.t = z.t; q.ph = P[0]; if (P[1]) q.ph2 = P[1]; if (O.length) q.obs = O.slice(-60); if (K.length) q.ck = K; if (z.note && z.note !== q.note) q.note = S([q.note, z.note].filter(Boolean).join('\n'), 2000);
+    if (idx(z.st) > idx(q.st)) q.st = z.st; if (d.ta || z.ta) q.ta = Math.min(d.ta || z.ta, z.ta || d.ta); if (d.re || z.re) q.re = Math.max(d.re || 0, z.re || 0); q.own = (wide(me) && (await active(id_(x.own)))) || d.own || z.own || me.id; if (!q.own) delete q.own; delete q.tw;
+    q.h = [...(d.h || []), ...(z.h || [])].filter((y) => y.k !== 'twin').sort((a, b) => a.t - b.t).slice(-299); ev(q, me.id, 'join', '№ ' + z.no); await save('ld', q, d.u);
+    for (const c of ['tk', 'rv']) for (const y of await db.all(c)) if (y.ld === z.id) await patch(c, y.id, (w) => { w.ld = q.id; if (c === 'tk' && !w.done) w.own = q.own; }); await db.del('ld', z.id); out.push(['ld', z.id, null]); await pair(z, false); await pair(q);
+    await db.log(me.n, `объединил(а) заявки № ${q.no} и № ${z.no}`); for (const s of uniq([d.own, z.own])) if (s !== me.id) await notify(db, { t: 'Заявки объединили', b: [`${q.n || phf(q.ph)}, № ${q.no}`, s === q.own ? 'Клиента ведёте вы' : 'Клиента ведёт ' + ((await db.get('st', q.own)) || {}).n].join('\n'), u: s === q.own ? '#/lead/' + q.id : '#/leads', g: 'l' + q.no }, s, 1);
   }
   async function setRv(d, was, x) { if (!boss(me) || !was) deny(); fill('rv', d, x); await save('rv', d, was.u); if (was.st !== d.st) await db.log(me.n, (d.st === 'on' ? 'показал(а) на сайте отзыв: ' : 'скрыл(а) отзыв: ') + (d.n || 'без имени')); }
   async function setTk(d, was, x, id) {
@@ -237,7 +263,7 @@ async function ops(db, env, me, L) {
       for (const y of await db.all('ps')) if (y.st === id) await db.del('ps', y.id); for (const k of [d.pic, d.pb]) if (KEY.test(k || '')) await env.PHOTOS.delete(k); await db.kvDel('pw:' + id); await db.kvDel('inv:' + id); await db.log(me.n, 'удалил(а) сотрудника ' + d.n); await touch();
     } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
     else if (c === 'rv') { if (!boss(me)) deny(); await db.log(me.n, 'удалил(а) отзыв: ' + (d.n || 'без имени')); }
-    else if (c === 'ld') { if (!wide(me)) deny(); for (const y of await db.all('tk')) if (y.ld === id) { await db.del('tk', y.id); out.push(['tk', y.id, null]); } await db.log(me.n, 'удалил(а) заявку № ' + d.no); }
+    else if (c === 'ld') { if (!wide(me)) deny(); for (const y of await db.all('tk')) if (y.ld === id) { await db.del('tk', y.id); out.push(['tk', y.id, null]); } if (d.tw) await pair(d, false); await db.log(me.n, 'удалил(а) заявку № ' + d.no); }
     else if (!wide(me) && d.own !== me.id) deny();
     await db.del(c, id); out.push([c, id, null]);
   }
@@ -247,9 +273,9 @@ async function ops(db, env, me, L) {
     if (o.op === 'opt') { if (!boss(me)) deny(); if (['free', 'turn', 'boss'].includes(x.mode)) opt.mode = x.mode; if ('me' in x) opt.me = bit(x.me); if (x.steps) opt.steps = 1; await db.kvSet('opt', JSON.stringify(opt)); return touch(); }
     if (!F[c] || (id && !IDR.test(id))) throw new Err('bad'); if (c === 'nt' || c === 'gl') { if (o.op !== 'set') throw new Err('bad'); return c === 'nt' ? setNt(x) : setGl(x); } if (o.op === 'deal') return deal(o, x, id); const was = id ? await db.get(c, id) : null; if (was && !sees(me, c, was, opt)) deny(); if (!was && o.op !== 'set') throw new Err('notfound', 404);
     const d = was ? { ...was } : { ts: Date.now(), by: me.id };
-    if (o.op === 'set') return c === 'ob' ? setOb(d, was, x, o.ok) : c === 'ld' ? setLd(d, was, x, id) : c === 'tk' ? setTk(d, was, x, id) : c === 'rv' ? setRv(d, was, x) : setSt(d, was, x);
-    if (o.op === 'del') return drop(c, d, id); if (c !== 'ld') throw new Err('bad');
-    if (o.op === 'take') { if (d.own && d.own !== me.id) throw new Err('taken', 409); d.own = me.id; if (d.st === 'new') { d.st = 'work'; d.ta = d.ta || Date.now(); } ev(d, me.id, 'take'); await save('ld', d, was.u); return db.log(me.n, 'взял(а) заявку № ' + d.no); }
+    if (o.op === 'set') return c === 'ob' ? setOb(d, was, x, o.ok) : c === 'ld' ? setLd(d, was, x, id, o.dup) : c === 'tk' ? setTk(d, was, x, id) : c === 'rv' ? setRv(d, was, x) : setSt(d, was, x);
+    if (o.op === 'del') return drop(c, d, id); if (c !== 'ld') throw new Err('bad'); if (o.op === 'join') return join(d, x);
+    if (o.op === 'take') { if (d.own && d.own !== me.id) throw new Err('taken', 409); d.own = me.id; if (d.st === 'new') { d.st = 'work'; d.ta = d.ta || Date.now(); } ev(d, me.id, 'take'); await save('ld', d, was.u); if (d.tw) await pair(d); return db.log(me.n, 'взял(а) заявку № ' + d.no); }
     if (o.op === 'ev') { const k = one(['note', 'call', 'wa', 'sent', 'rvq'])(o.k) || 'note'; if (k === 'rvq') { d.rq = Date.now(); d.rk = d.rk || rnd(5); ev(d, me.id, 'rvq'); return save('ld', d, was.u); } if (k !== 'note') { d.ta = d.ta || Date.now(); d.own = d.own || me.id; if (d.st === 'new') d.st = 'work'; } if (k === 'sent' && o.ob) d.obs = [...new Set([...(d.obs || []), S(o.ob, 12)])]; ev(d, me.id, k, o.x); return save('ld', d, was.u); }
     throw new Err('bad');
   }
@@ -312,7 +338,7 @@ export async function handle(req, env, ctx, store) {
     if (p === '/crm/hits' && m === 'GET') { if (!wide(me)) throw new Err('deny', 403); return J({ hits: await db.hits(day(Date.now() - Math.min(400, N(Q('days'), 400) || 30) * 864e5)) }); }
     if (p === '/crm/log' && m === 'GET') { if (!boss(me)) throw new Err('deny', 403); return J({ log: await db.logs(200) }); }
     throw new Err('notfound', 404);
-  } catch (e) { if (e instanceof Err) return J({ error: e.message }, e.s); console.error(e && e.stack); return J({ error: 'server' }, 500); }
+  } catch (e) { if (e instanceof Err) return J({ error: e.message, ...(e.x || {}) }, e.s); console.error(e && e.stack); return J({ error: 'server' }, 500); }
 }
 
 /* ---------- раз в 10 минут: напоминания ---------- */
