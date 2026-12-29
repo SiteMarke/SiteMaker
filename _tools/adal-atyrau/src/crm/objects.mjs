@@ -2,21 +2,23 @@
 import { A, $, $$, ic, esc, NB, nf, dc, pl, all, boss, wide, nameOf, team, c, RU, KK, op, set, act, toast, sheet, go, ask, inp, sel, chips, sw, er, cash, copy, phf, dl, dayOf, cap, OST, STG, KIND, KINDS, oShort, about, who, ago, stamp, link, views, onSite, fit, isLate, waTo, hello, DEMO } from './core.mjs';
 import { ACT, sec, empty, opill, objRow, leadRow, thumb, need, sendHref, sent, pill } from './parts.mjs';
 import { makeAd } from '../core.mjs';
-import { OFFICE } from '../geo.mjs';
+import { logoFile } from '../logo.mjs';
+import { PALS } from '../palette.mjs';
 
 const F = { q: '', st: '', own: '', kind: '' };
 export const hitO = (o, q) => { const s = q.toLowerCase().trim(); return !s || String(o.id) === s || [c.full(o), o.cx, c.dist(o), c.addr(o), o.pv && o.pv.on, o.pv && o.pv.op, o.price].some((x) => x && String(x).toLowerCase().includes(s)) || (s.replace(/\D/g, '').length > 3 && o.pv && String(o.pv.op || '').includes(s.replace(/\D/g, ''))); };
-const pick = () => all('ob').filter((o) => (!F.st || (F.st === 'on' ? onSite(o) : o.st === F.st)) && (!F.own || o.own === F.own) && (!F.kind || o.kind === F.kind) && hitO(o, F.q)).sort((a, b) => b.ts - a.ts);
+const pick = () => all('ob').filter((o) => (!F.st || (F.st === 'on' ? onSite(o) : F.st === 'np' ? onSite(o) && !o.price : o.st === F.st)) && (!F.own || o.own === F.own) && (!F.kind || o.kind === F.kind) && hitO(o, F.q)).sort((a, b) => b.ts - a.ts);
 const seen = (o) => { const v = views(o.id); return [v.ob ? `${v.ob} ${pl(v.ob, 'просмотр', 'просмотра', 'просмотров')}` : '', o.own !== A.me.id ? esc(nameOf(o.own)) : '', isLate(o) ? '<i class="lt">не подтверждали 3 недели</i>' : ''].filter(Boolean).join(', '); };
 const body = () => { const L = pick(); return L.length ? `<div class="ls og">${L.slice(0, 300).map((o) => objRow(o, { more: seen(o) })).join('')}</div>` : empty(all('ob').length ? 'Ничего не нашлось' : 'Объектов пока нет', all('ob').length ? 'Измените поиск или фильтр.' : 'Добавьте первый: вставьте текст объявления, и поля заполнятся сами.', '<a class="bt sm" href="#/edit/new">Добавить объект</a>'); };
 export function objects() {
-  const n = (s) => all('ob').filter((o) => (s === 'on' ? onSite(o) : !s || o.st === s)).length, T = [['', 'Все'], ['on', 'На сайте'], ['check', 'Проверка'], ['draft', 'Черновики'], ['sold', 'Проданы'], ['off', 'Сняты']].filter(([k]) => !k || k === 'on' || n(k));
+  const n = (s) => all('ob').filter((o) => (s === 'on' ? onSite(o) : s === 'np' ? onSite(o) && !o.price : !s || o.st === s)).length, T = [['', 'Все'], ['on', 'На сайте'], ['np', 'Без цены'], ['check', 'Проверка'], ['draft', 'Черновики'], ['sold', 'Проданы'], ['off', 'Сняты']].filter(([k]) => !k || k === 'on' || n(k));
   return {
     t: 'Объекты', wide: 1, act: `<a class="ib" href="#/edit/new" aria-label="Добавить объект">${ic('plus')}</a>`,
     h: `<div class="flt"><label class="sr1">${ic('find')}<input type="search" data-q placeholder="ЖК, адрес, цена, телефон хозяина" value="${esc(F.q)}" aria-label="Поиск объектов"></label><div class="sg" role="group">${T.map(([k, x]) => `<button type="button" data-a="ost" data-k="${k}" aria-pressed="${F.st === k}">${x} <i>${n(k)}</i></button>`).join('')}</div><select data-f="kind" aria-label="Вид"><option value="">Любой вид</option>${Object.entries(KINDS).map(([k, x]) => `<option value="${k}"${F.kind === k ? ' selected' : ''}>${x[0]}</option>`).join('')}</select>${all('st').length > 1 ? `<select data-f="own" aria-label="Кто ведёт"><option value="">Все сотрудники</option>${team().map((s) => `<option value="${s.id}"${F.own === s.id ? ' selected' : ''}>${esc(s.id === A.me.id ? 'Мои' : s.n)}</option>`).join('')}</select>` : ''}</div><div id="lst">${body()}</div>`,
     init(el) { const re = () => { $('#lst', el).innerHTML = body(); }; $('[data-q]', el).addEventListener('input', (e) => { F.q = e.target.value; re(); }); $$('[data-f]', el).forEach((s) => s.addEventListener('change', () => { F[s.dataset.f] = s.value; re(); })); },
   };
 }
+ACT.noprice = () => { F.st = 'np'; F.q = F.own = F.kind = ''; go('#/objects'); };
 ACT.ost = (b) => { F.st = b.dataset.k; b.dispatchEvent(new CustomEvent('repaint', { bubbles: true })); };
 
 /* ---------- карточка объекта ---------- */
@@ -51,7 +53,8 @@ ACT.price = (b) => { const o = A.ob[b.dataset.id]; sheet('Цена', `<form clas
 ACT.odel = (b) => { const o = A.ob[b.dataset.id]; ask('Удалить объект?', `${esc(c.full(o))}. Фото и карточка удалятся навсегда. Если объект продан или его сняли, лучше выбрать «${o.deal === 'sale' ? 'Продано' : 'Сдано'}» или «Снято».`, 'Удалить навсегда').then(async (y) => { if (y && (await act(() => op({ op: 'del', c: 'ob', id: String(o.id) }), 'Удалили'))) go('#/objects'); }); };
 ACT.ogive = (b) => { const o = A.ob[b.dataset.id]; sheet('Кто ведёт объект', `<div class="pk">${team().map((s) => `<button type="button" data-v="${s.id}"${s.id === o.own ? ' disabled' : ''}>${esc(s.n)}<small>${s.id === o.own ? 'ведёт сейчас' : esc(s.t || '')}</small></button>`).join('')}</div>`, { pick: (v, close) => { close(); act(() => set('ob', String(o.id), { own: v }), 'Передали: ' + nameOf(v)); } }); };
 ACT.olink = (b) => { const o = A.ob[b.dataset.id], u = link(o), k = link(o, 1); sheet('Ссылка для клиента', `<p class="tx url">${esc(u)}</p><p class="bts"><a class="bt" target="_blank" rel="noopener" href="${esc(DEMO_URL(o) || u)}">${ic('out')}Открыть</a><button class="bt li" type="button" data-v="c">${ic('copy')}Скопировать</button><a class="bt wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${c.full(o)}, ${c.facts(o).join(', ')}, ${c.price(o)}\n${u}`.replace(/\u00a0/g, ' '))}">${ic('wa')}Отправить</a></p><p class="hn">На казахском: ${esc(k)}</p>`, { pick: () => copy(u, 'Ссылка скопирована') }); };
-export const DEMO_URL = (o) => (document.documentElement.dataset.demo ? `../o/${o.id === 1 ? '1/' + (document.documentElement.dataset.ix || '') : (document.documentElement.dataset.ix || '') + '?id=' + o.id}` : '');
+/* global PRE */
+export const DEMO_URL = (o) => (document.documentElement.dataset.demo ? `../o/${PRE.includes(o.id) ? o.id + '/' + (document.documentElement.dataset.ix || '') : (document.documentElement.dataset.ix || '') + '?id=' + o.id}` : '');
 
 /* ---------- текст объявления ---------- */
 ACT.adtext = (b) => {
@@ -80,16 +83,16 @@ ACT.pics = (b) => {
     bt.textContent = 'Поделиться или сохранить'; $$('input', f).forEach((x) => { x.disabled = true; }); return false; // второй раз нажимает человек: телефон открывает «Поделиться» только по касанию
   } });
 };
-// картинка 1080×1920: фото, цена, факты, телефон, в цветах «Адал»
+// картинка 1080×1920: фото, цена, факты, телефон и логотип, в цветах сайта; нижний край фото повторяет крышу логотипа
 async function story(o, i, kk) {
-  await document.fonts.load('800 80px Rubik', 'Аa1₸ә'); const q = kk ? KK : RU, W = 1080, H = 1920, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H; const m = await load(c.img(o.ph[i].b)), top = 1290, k = Math.max(W / m.naturalWidth, top / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k;
-  x.fillStyle = '#07343D'; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, top); x.clip(); x.drawImage(m, (W - w) / 2, (top - h) / 2, w, h); x.restore();
-  x.beginPath(); x.moveTo(0, top - 26); x.bezierCurveTo(230, top - 96, 420, top + 44, 640, top - 14); x.bezierCurveTo(800, top - 56, 940, top - 36, W, top - 66); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fillStyle = '#07343D'; x.fill(); x.beginPath(); x.moveTo(-10, top - 26); x.bezierCurveTo(230, top - 96, 420, top + 44, 640, top - 14); x.bezierCurveTo(800, top - 56, 940, top - 36, W + 10, top - 66); x.lineWidth = 16; x.strokeStyle = '#FFCB47'; x.stroke();
-  const fit1 = (t, s, wt, max) => { do { x.font = `${wt} ${s}px Rubik`; s -= 2; } while (x.measureText(t).width > max && s > 26); return s; }; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; let y = top + 128;
-  const name = q.name(o).replace(/\u00a0/g, ' '), s1 = fit1(name, 70, 800, W - 128); x.fillText(name, 64, y); y += 62; if (o.cx) { const t = kk ? `«${o.cx}» ТҮК` : `ЖК ${o.cx}`; fit1(t, 46, 500, W - 128); x.fillText(t, 64, y); y += 58; } x.fillStyle = '#BFDDE0'; const ft = [...q.facts(o), q.dist(o)].filter(Boolean).join(', ').replace(/\u00a0/g, ' '); fit1(ft, 42, 400, W - 128); x.fillText(ft, 64, y);
-  y += 118; x.fillStyle = '#FFCB47'; const pr = q.price(o).replace(/\u00a0/g, ' '); fit1(pr, 88, 800, W - 128); x.fillText(pr, 64, y);
-  x.save(); x.translate(64, H - 164); x.scale(2, 2); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 8; x.stroke(new Path2D('M7.500 41.500 24 6.500l16.500 35')); x.strokeStyle = '#FFCB47'; x.lineWidth = 6; x.stroke(new Path2D('M13.500 31.500c3.700-4.700 6.800-4.700 10.500 0s6.800 4.700 10.500 0')); x.restore();
-  x.fillStyle = '#fff'; x.font = '800 50px Rubik'; x.fillText('Адал', 184, H - 110); x.fillStyle = '#BFDDE0'; x.font = '400 27px Rubik'; x.fillText(kk ? 'жылжымайтын мүлік орталығы' : 'центр недвижимости', 184, H - 72); x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = '700 46px Rubik'; x.fillText(phf(A.cfg.phone), W - 64, H - 92); return cv;
+  const FT = 'Onest, sans-serif', P = (PALS[A.cfg.pal] || PALS.navy).l, GOLD = '#F3C35A'; await Promise.all(['800 80px ', '500 40px ', '700 46px '].map((x) => document.fonts.load(x + 'Onest', 'Аa1₸ә'))); const q = kk ? KK : RU, W = 1080, H = 1920, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H; const m = await load(c.img(o.ph[i].b)), top = 1330, k = Math.max(W / m.naturalWidth, top / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k;
+  x.fillStyle = P.pr2; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, top); x.clip(); x.drawImage(m, (W - w) / 2, (top - h) / 2, w, h); x.restore();
+  const roof = (d) => { x.beginPath(); x.moveTo(-40, top - 4 + d); x.lineTo(W / 2, top - 132 + d); x.lineTo(W + 40, top - 4 + d); }; roof(0); x.lineTo(W + 40, H); x.lineTo(-40, H); x.closePath(); x.fillStyle = P.pr2; x.fill(); const gd = x.createLinearGradient(0, 0, W, 0); [[0, '#A86F08'], [0.22, '#D3A34C'], [0.4, '#FBEBB8'], [0.5, '#D9A94F'], [0.66, '#FBE9B0'], [0.84, '#C38C2C'], [1, '#A86F08']].forEach(([a, z]) => gd.addColorStop(a, z)); roof(0); x.lineWidth = 20; x.strokeStyle = gd; x.lineJoin = 'miter'; x.stroke();
+  const fit1 = (t, s, wt, max) => { do { x.font = `${wt} ${s}px ${FT}`; s -= 2; } while (x.measureText(t).width > max && s > 26); return s; }; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; let y = top + 122;
+  const name = q.name(o).replace(/\u00a0/g, ' '); fit1(name, 72, 800, W - 128); x.fillText(name, 64, y); y += 64; if (o.cx) { const t = kk ? `«${o.cx}» ТҮК` : `ЖК ${o.cx}`; fit1(t, 46, 500, W - 128); x.fillText(t, 64, y); y += 60; } x.fillStyle = '#C8D7ED'; const ft = [...q.facts(o), q.dist(o)].filter(Boolean).join(', ').replace(/\u00a0/g, ' '); fit1(ft, 42, 500, W - 128); x.fillText(ft, 64, y);
+  y += 108; x.fillStyle = GOLD; const pr = q.price(o).replace(/\u00a0/g, ' '); fit1(pr, 84, 800, W - 128); x.fillText(pr, 64, y);
+  const own = A.cfg.logo, lg = await load(own ? c.img(own) : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(logoFile('#fff').replace('<svg ', '<svg width="1296" height="550" '))).catch(() => null); if (lg) { const a = lg.naturalWidth / lg.naturalHeight, hh = Math.min(118, 330 / a), ww = hh * a; if (own) { x.fillStyle = '#fff'; x.beginPath(); x.rect(56, H - 76 - hh - 12, ww + 24, hh + 24); x.fill(); } x.drawImage(lg, own ? 68 : 64, H - 76 - hh, ww, hh); }
+  x.fillStyle = '#fff'; x.textAlign = 'right'; x.font = `700 46px ${FT}`; x.fillText(phf(A.cfg.phone), W - 64, H - 84); x.fillStyle = '#C8D7ED'; x.font = `500 27px ${FT}`; x.fillText(kk ? 'жылжымайтын мүлік орталығы' : 'центр недвижимости', W - 64, H - 144); return cv;
 }
 ACT.story = (b) => {
   const o = A.ob[b.dataset.id]; let i = 0, kk = false, cv = null;

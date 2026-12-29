@@ -2,7 +2,7 @@
 import { API, SM, RU, KK, esc, NB, nf, dc, pl, dg, phone, phf, cap, dl, dow, dayOf, addD, hm, DW, DS, mln, KIND, KINDS, onSite, fit, SITE, CFG, BOSS } from '../core.mjs';
 import { distBy } from '../geo.mjs';
 import { req, pic, DEMO } from '../net.mjs';
-import { ic as ic0, MARK } from '../ui.mjs';
+import { ic as ic0, LOGO, ROOF_SVG, ROOF_D } from '../ui.mjs';
 
 const D = document; export const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
 export const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('ad_crm_' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ad_crm_' + k, JSON.stringify(v)); } catch (e) { /* память закрыта */ } }, del(k) { try { localStorage.removeItem('ad_crm_' + k); } catch (e) { /* память закрыта */ } } };
@@ -18,6 +18,10 @@ export const A = { me: null, ob: {}, ld: {}, tk: {}, st: {}, cfg: { ...CFG }, op
 export const all = (c) => Object.values(A[c]), boss = () => A.me && A.me.id === 'own', wide = () => boss() || !!(A.me && A.me.all);
 export const man = (id) => A.st[id] || null, nameOf = (id) => (id === 'site' ? 'Сайт' : (man(id) || {}).n || (id ? 'Бывший сотрудник' : 'Никто')), team = () => all('st').filter((s) => !s.off).sort((a, b) => (a.id === 'own' ? -1 : b.id === 'own' ? 1 : a.ts - b.ts));
 export const c = { ...RU, img: (k) => (/^(blob:|data:|https?:)/.test(k) ? k : /^g\//.test(k) ? '../' + k : demoPic[k] || (DEMO ? '' : API + '/p/' + k)) };
+export const mark = () => (A.cfg.logo ? `<img class="lgi" src="${esc(c.img(A.cfg.logo))}" alt="">` : LOGO); // логотип: свой, если загрузили, иначе ADAL
+// цвета и логотип, выбранные для сайта, видны и в CRM
+export function look() { const p = A.cfg.pal && A.cfg.pal !== 'navy' ? A.cfg.pal : '', R = D.documentElement; if (p) R.dataset.pal = p; else delete R.dataset.pal; try { localStorage.setItem('ad_pal', JSON.stringify(p)); } catch (e) { /* память закрыта */ } $$('[data-lg]').forEach((e) => { if (e.dataset.k !== (A.cfg.logo || '')) { e.dataset.k = A.cfg.logo || ''; e.innerHTML = mark(); } }); }
+const newCfg = async (x) => { if (DEMO && x.logo && !demoPic[x.logo]) demoPic[x.logo] = await pic(x.logo); A.cfg = { ...CFG, ...x }; look(); };
 export const demoPic = {}; async function pics(L) { if (DEMO) for (const o of L) for (const p of (o && o.ph) || []) for (const k of [p.b, p.t]) if (k && !/^g\//.test(k) && !demoPic[k]) demoPic[k] = await pic(k); }
 const ERR = { net: 'Нет связи. Проверьте интернет', auth: 'Войдите ещё раз', deny: 'Это может только руководитель', wrong: 'Неверный телефон или пароль', off: 'Кабинет отключён. Обратитесь к руководителю', many: 'Много попыток подряд. Подождите 15 минут', phone: 'Проверьте номер телефона', short: 'Пароль нужен не короче 8 символов', dup: 'Этот номер уже занят другим сотрудником', name: 'Укажите имя', taken: 'Эту заявку уже взял другой сотрудник', late: 'Карточку только что изменили. Попробуйте ещё раз', notfound: 'Этого уже нет: удалили или передали', code: 'Ссылка уже использована. Попросите новую', old: 'Текущий пароль неверный', jpeg: 'Нужно фото JPG', file: 'Фото слишком большое', big: 'Слишком много текста', bad: 'Не получилось сохранить: проверьте поля', server: 'Сервер не ответил. Попробуйте ещё раз' };
 let TK = LS.get('token'); export const hasToken = () => !!TK, setToken = (t) => { TK = t; if (t) LS.set('token', t); else LS.del('token'); };
@@ -31,14 +35,14 @@ export const take = (docs) => (docs || []).forEach(([k, id, d]) => { if (!A[k]) 
 // последний вид CRM лежит в телефоне: открывается сразу, даже если связь плохая, а потом догружает свежее
 const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
 const stash = () => { if (DEMO) return; clearTimeout(kt); kt = setTimeout(() => { if (!A.me || !TK) return; try { localStorage.setItem('ad_crm_cache', JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, A[k]])))); } catch (e) { LS.del('cache'); } }, 1200); };
-export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.today = dayOf(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
+export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
 let busy = null; export async function sync(full) {
   if (busy) return busy; busy = (async () => {
-    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) A.cfg = { ...CFG, ...r.cfg }; if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
+    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
     const fresh = since ? (r.docs || []).filter((x) => x[0] === 'ld' && x[2] && x[2].st === 'new' && !was.has(x[1])) : []; return { ch: (r.docs || []).length > 0 || !!r.cfg || nd, fresh };
   })(); try { return await busy; } finally { busy = null; }
 }
-export async function op(...L) { const r = await api('/crm/ops', { json: { ops: L } }); await pics((r.docs || []).map((x) => x[2])); take(r.docs); if (r.cfg) A.cfg = { ...CFG, ...r.cfg }; if (r.opt) A.opt = r.opt; stash(); return r; }
+export async function op(...L) { const r = await api('/crm/ops', { json: { ops: L } }); await pics((r.docs || []).map((x) => x[2])); take(r.docs); if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; stash(); return r; }
 export const set = (k, id, d, x = {}) => op({ op: 'set', c: k, id: id || '', d, ...x });
 
 /* ---------- подписи ---------- */
@@ -89,4 +93,4 @@ export const av = (s, k = '') => `<span class="av ${k}">${s && s.pic ? `<img src
 export const mask = (v) => { let d = dg(v); if (!d) return ''; if (d[0] === '8') d = '7' + d.slice(1); if (d[0] !== '7') d = '7' + d; if (d[1] === '8') d = '7' + d.slice(2); if (d.length > 11 && d[1] === '7') d = d.slice(1); d = d.slice(0, 11); return '+7' + (d.length > 1 ? ' ' + d.slice(1, 4) : '') + (d.length > 4 ? ' ' + d.slice(4, 7) : '') + (d.length > 7 ? ' ' + d.slice(7, 9) : '') + (d.length > 9 ? ' ' + d.slice(9, 11) : ''); };
 export const cash = (v, small) => { const x = parseFloat(String(v || '').replace(/\s|\u00a0/g, '').replace(',', '.')); if (!Number.isFinite(x)) return 0; return Math.round(x < 1000 ? x * (small ? 1e3 : 1e6) : x); }; // «28,5» это 28,5 млн, а «250» за аренду это 250 тысяч
 export async function copy(x, ok = 'Скопировали') { try { await navigator.clipboard.writeText(x); toast(ok); } catch (e) { sheet('Скопируйте текст', `<textarea class="cp" rows="12" readonly>${esc(x)}</textarea>`, { open: (d) => { const t = $('textarea', d); t.focus(); t.select(); } }); } }
-export { SM, RU, KK, esc, NB, nf, dc, pl, dg, phone, phf, cap, dl, dow, dayOf, addD, hm, DW, DS, mln, KIND, KINDS, onSite, fit, SITE, MARK, DEMO, BOSS, distBy };
+export { SM, RU, KK, esc, NB, nf, dc, pl, dg, phone, phf, cap, dl, dow, dayOf, addD, hm, DW, DS, mln, KIND, KINDS, onSite, fit, SITE, LOGO, ROOF_SVG, ROOF_D, DEMO, BOSS, distBy };

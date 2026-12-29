@@ -1,11 +1,11 @@
 // Проверки сервера: node api.mjs
 import { start, dir } from './env.mjs'; const { tickle, d1 } = await import(new URL('adal-api.js', dir));
-const { mf, DB, url } = await start(); let ok = 0, bad = 0;
+const { mf, DB, url } = await start(0, [1]); let ok = 0, bad = 0;
 const T = (n, c, x) => { if (c) ok++; else { bad++; console.log('ОШИБКА:', n, x === undefined ? '' : JSON.stringify(x).slice(0, 300)); } };
 const call = async (p, o = {}, tok) => { const r = await fetch(url + p, { method: o.m || (o.b ? 'POST' : 'GET'), headers: { ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(o.raw ? {} : { 'Content-Type': 'application/json' }) }, body: o.raw || (o.b ? JSON.stringify(o.b) : undefined) }); const t = await r.text(); let d; try { d = JSON.parse(t); } catch (e) { d = t; } return { s: r.status, d }; };
 const op = (tok, ...ops) => call('/crm/ops', { b: { ops } }, tok);
 // сайт
-let r = await call('/data'); T('объект виден', r.d.objs.length === 1 && r.d.objs[0].cx === 'Caspian Park' && r.d.team[0].n === 'Бибинур', r.d);
+let r = await call('/data'); T('объект виден', r.d.objs.length === 1 && r.d.objs[0].cx === 'Caspian Park' && !r.d.team.length, r.d);
 r = await call('/crm/sync'); T('без входа закрыто', r.s === 401, r);
 r = await call('/login', { b: { ph: '87088207752', pw: 'xxxxxxxx' } }); T('до первого входа пароля нет', r.s === 401, r);
 r = await call('/setup', { b: { code: 'no', check: 1 } }); T('чужой код', r.s === 403, r);
@@ -48,6 +48,10 @@ const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]); r = a
 r = await op(B, { op: 'set', c: 'ob', id: o2, d: { ph: [{ b: k, t: k, w: 10, h: 10, l: 'liv' }, { b: 'javascript:x' }] } }); T('фото в объекте', r.d.docs[0][2].ph.length === 1 && r.d.docs[0][2].ph[0].l === 'liv', r); r = await op(B, { op: 'set', c: 'ob', id: o2, d: { ph: [] } }); r = await fetch(url + '/p/' + k); T('убрали: файл удалён', r.status === 404); await r.text();
 // контакты
 r = await op(A, { op: 'cfg', d: { phone: '87088207752', wa: '87088207752', insta: 'https://www.instagram.com/adal.atyrau/?x=1', hrs: { 1: ['09:00', '19:00'], 6: ['10:00', '14:00'], 7: ['20:00', '10:00'] }, rev: [{ n: 'А', t: 'Спасибо', d: '2026-12-03' }], gis: 'javascript:1' } }); r = await call('/data'); T('контакты', r.d.cfg.insta === 'adal.atyrau' && r.d.cfg.hrs[1][0] === '09:00' && !r.d.cfg.hrs[7] && !r.d.cfg.gis, r.d.cfg); r = await op(B, { op: 'cfg', d: {} }); T('контакты меняет руководитель', r.s === 403);
+// цвет, логотип, руководитель на сайте
+r = await call('/crm/photo', { m: 'POST', raw: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]) }, A); const lg = r.d.key; T('логотип PNG принят', /\.png$/.test(lg), r); r = await fetch(url + '/p/' + lg); T('и отдаётся как PNG', r.headers.get('content-type') === 'image/png'); await r.arrayBuffer();
+r = await op(A, { op: 'cfg', d: { phone: '87088207752', wa: '87088207752', pal: 'green', logo: lg } }); r = await call('/data'); T('цвет и логотип на сайте', r.d.cfg.pal === 'green' && r.d.cfg.logo === lg, r.d.cfg); r = await op(A, { op: 'cfg', d: { phone: '87088207752', wa: '87088207752', pal: 'red', logo: 'x.png' } }); r = await call('/data'); T('чужой цвет и логотип не проходят', !r.d.cfg.pal && !r.d.cfg.logo, r.d.cfg); r = await fetch(url + '/p/' + lg); T('старый логотип удалён', r.status === 404); await r.text();
+r = await op(A, { op: 'set', c: 'st', id: 'own', d: { web: 1 } }); r = await call('/data'); T('руководителя можно показать', r.d.team.some((x) => x.id === 'own'), r.d.team); r = await op(A, { op: 'set', c: 'st', id: 'own', d: { web: 0 } }); r = await call('/data'); T('и убрать', !r.d.team.some((x) => x.id === 'own'), r.d.team);
 // отключение
 r = await op(A, { op: 'set', c: 'st', id: s2, d: { off: 1 } }); r = await call('/crm/sync', {}, C); T('отключённый вылетел сразу', r.s === 401, r); r = await call('/login', { b: { ph: '87771112244', pw: p2 } }); T('и не войдёт', r.d.error === 'off', r); r = await op(A, { op: 'set', c: 'st', id: s2, d: { off: 0 } }); r = await call('/crm/sync', {}, C); T('включили обратно', r.s === 200, r.s);
 r = await op(A, { op: 'del', c: 'st', id: s2 }); r = await call('/crm/sync', {}, A); T('удалили: дела перешли руководителю', !r.d.docs.some((x) => x[2] && x[2].own === s2) && r.d.docs.find((x) => x[1] === o3)[2].own === 'own', r.d.docs.filter((x) => x[2] && x[2].own === s2)); r = await op(A, { op: 'del', c: 'st', id: 'own' }); T('себя не удалить', r.s === 403);

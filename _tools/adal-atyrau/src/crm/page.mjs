@@ -8,10 +8,10 @@ export async function crm({ OUT, css, js, IX, boot, sprite, demo }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, ${demo ? '' : 'viewport-fit=cover, '}interactive-widget=resizes-content">
 <title>Адал CRM</title>
-<meta name="robots" content="noindex, nofollow"><meta name="google" content="notranslate"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#07343D"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow"><meta name="google" content="notranslate"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#012350"><meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Адал CRM">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">${demo ? '' : '<link rel="manifest" href="crm.webmanifest">'}
-<link rel="preload" href="../a/f/rb-cy.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../a/f/rb-la.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../a/f/on-cy.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../a/f/on-la.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../${C}">
 ${boot}
 </head>
@@ -23,6 +23,6 @@ ${demo ? '<script src="../a/demo.js"></script>\n' : ''}<script src="../${J}"></s
 </html>
 `);
   if (demo) return;
-  fs.writeFileSync(OUT + '/crm/crm.webmanifest', JSON.stringify({ id: './', name: 'Адал CRM', short_name: 'Адал CRM', lang: 'ru', start_url: './', scope: './', display: 'standalone', background_color: '#ffffff', theme_color: '#07343D', icons: [{ src: '../icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '../icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '../icon-mask.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
+  fs.writeFileSync(OUT + '/crm/crm.webmanifest', JSON.stringify({ id: './', name: 'Адал CRM', short_name: 'Адал CRM', lang: 'ru', start_url: './', scope: './', display: 'standalone', background_color: '#ffffff', theme_color: '#012350', icons: [{ src: '../icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '../icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '../icon-mask.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
   fs.copyFileSync('src/crm/sw.js', OUT + '/crm/sw.js');
 }

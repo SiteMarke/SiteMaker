@@ -1,7 +1,7 @@
 // Пример без сервера: тот же серверный код отвечает прямо в браузере, база лежит в памяти телефона.
-// Сотрудники, клиенты и числа придуманы, телефоны ненастоящие. Квартира настоящая: та, что на сайте.
+// Сотрудники, клиенты и числа придуманы, телефоны ненастоящие. Квартиры настоящие: те, что на сайте.
 import { handle, token } from 'adal-server'; // сервер подставляет сборка: server/adal-api.js
-import { STAFF, OBJS } from '../seed.mjs';
+import { STAFF, OBJS, DRAFTS } from '../seed.mjs';
 import { dayOf, addD, hm } from '../core.mjs';
 
 const KEY = 'ad_demo', H1 = 36e5, D1 = 864e5; let mem = null;
@@ -24,7 +24,7 @@ const store = {
 /* ---------- фото: в IndexedDB, а если она закрыта, то в памяти ---------- */
 const PH = new Map(); let idb = null; const db = () => idb || (idb = new Promise((ok) => { try { const r = indexedDB.open('adal-demo', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }));
 const tx = async (m, f) => { const d = await db(); if (!d) return null; return new Promise((ok) => { const r = f(d.transaction('p', m).objectStore('p')); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); };
-const PHOTOS = { async put(k, a) { const b = new Blob([a], { type: 'image/jpeg' }); PH.set(k, b); await tx('readwrite', (s) => s.put(b, k)); }, async get(k) { const b = PH.get(k) || (await tx('readonly', (s) => s.get(k))); return b ? { body: b } : null; }, async delete(k) { PH.delete(k); await tx('readwrite', (s) => s.delete(k)); } };
+const PHOTOS = { async put(k, a) { const b = new Blob([a], { type: k.endsWith('png') ? 'image/png' : 'image/jpeg' }); PH.set(k, b); await tx('readwrite', (s) => s.put(b, k)); }, async get(k) { const b = PH.get(k) || (await tx('readonly', (s) => s.get(k))); return b ? { body: b } : null; }, async delete(k) { PH.delete(k); await tx('readwrite', (s) => s.delete(k)); } };
 const URLS = {};
 
 window.AdalDemo = {
@@ -37,7 +37,7 @@ window.AdalDemo = {
 function seed() {
   const T = Date.now(), today = dayOf(T), docs = {}, put = (c, d) => { d.u = d.u || T - 60000; docs[c + '/' + d.id] = { v: d, u: d.u }; }, h = (hours) => Math.round(T - hours * H1), E = (hours, by, k, x) => ({ t: h(hours), by, k, ...(x ? { x } : {}) });
   STAFF.forEach((s) => put('st', { ...s, last: T })); [['s1', 'Айгерим', 'Айгерім', 1, 3], ['s2', 'Нурлан', 'Нұрлан', 2, 0.6], ['s3', 'Динара', 'Динара', 3, 27]].forEach(([id, n, nk, i, l]) => put('st', { id, n, nk, ph: '7700000000' + i, t: 'Риелтор', tk: 'Риелтор', acc: 1, last: h(l), ts: T - 20 * D1 + i, by: 'own' }));
-  OBJS.forEach((o) => put('ob', structuredClone(o))); put('ob', { id: 2, st: 'draft', deal: 'sale', kind: 'flat', rooms: 3, area: 86, floor: 4, floors: 9, dist: 'avangard', side: 'eu', price: 34500000, own: 's2', by: 's2', ts: h(20), pv: { on: 'Хозяйка', op: '77000000099', com: '2%', note: 'Фото сделать в субботу' } });
+  [...OBJS, ...DRAFTS].forEach((o) => put('ob', structuredClone(o))); put('ob', { id: 8, st: 'draft', deal: 'sale', kind: 'flat', rooms: 3, area: 86, floor: 4, floors: 9, dist: 'avangard', side: 'eu', price: 34500000, own: 's2', by: 's2', ts: h(20), pv: { on: 'Хозяйка', op: '77000000099', com: '2%', note: 'Фото сделать в субботу' } });
   const soon = (() => { const m = Math.ceil((+hm(T).slice(0, 2) * 60 + +hm(T).slice(3) + 100) / 30) * 30; return m < 20.5 * 60 ? [today, String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')] : [addD(today, 1), '11:00']; })(), dm = (d, t) => d.slice(8) + '.' + d.slice(5, 7) + ' в ' + t, L = (no, d) => put('ld', { id: 'l' + no, no, lang: 'ru', src: 'site', ph: '77000000' + no, u: (d.h || []).reduce((m, x) => Math.max(m, x.t), d.ts), ...d }), tm = addD(today, 1);
   L(113, { n: 'Гульнара', k: 'show', t: 'buy', st: 'new', own: 'own', ob: '1', ask: { d: tm, tm: '16:00' }, ts: h(0.12), h: [E(0.12, 'site', 'new', `Хочет посмотреть: 2-комн., Caspian Park, ${dm(tm, '16:00')}`)] });
   L(112, { n: 'Ерлан', k: 'pick', t: 'buy', st: 'new', want: { t: 'buy', kind: ['flat'], rooms: [2], side: 'eu', max: 30000000, pay: 'loan' }, ts: h(0.7), h: [E(0.7, 'site', 'new', 'Ищет: 2 комн., до 30 млн, европейский берег, ипотека')] });
@@ -52,5 +52,5 @@ function seed() {
   L(103, { t: 'rent', k: 'pick', st: 'lost', own: 's3', why: 'Не отвечает', ts: h(260), ta: h(259), cts: h(190), h: [E(260, 'site', 'new', 'Снять: 1 комн.'), E(259, 's3', 'take'), E(190, 's3', 'st', 'lost: Не отвечает')] });
   const K = (id, d) => put('tk', { id, ts: h(22), by: d.own, ...d }); K('t1', { t: 'show', d: soon[0], tm: soon[1], ld: 'l110', ob: '1', own: 'own' }); K('t2', { t: 'call', x: 'Уточнить у банка сроки по Татьяне', d: today, tm: '', ld: 'l108', own: 's3' }); K('t3', { t: 'other', x: 'Отдать договор хозяину Caspian Park', d: addD(today, -1), own: 'own' }); K('t4', { t: 'show', d: addD(today, 2), tm: '11:30', ld: 'l111', own: 's1' }); K('t5', { t: 'show', d: addD(today, -1), tm: '14:00', ld: 'l110', ob: '1', own: 'own', done: 1, dts: h(25), res: 'Понравилось. Хочет приехать ещё раз с женой' }); K('t6', { t: 'call', x: 'Позвонить Айбеку, отправить варианты', d: tm, tm: '10:00', ld: 'l109', own: 's2' });
   const hits = []; for (let i = 29; i >= 0; i--) { const d = addD(today, -i), v = 9 + ((i * 37 + 11) % 17) + (i < 9 ? 12 - i : 0); hits.push({ d, k: 'visit', a: '', n: v }, { d, k: 'ob', a: '1', n: Math.round(v * 0.46) }); if (i % 3 !== 1) hits.push({ d, k: 'wa', a: '1', n: 1 + (i % 3) }); if (i % 5 === 0) hits.push({ d, k: 'call', a: '1', n: 1 }); }
-  return { made: T, docs, hits, kv: { 'seq:ld': '113', 'seq:ob': '2', secret: 'demo-secret', opt: '{"mode":"free"}', ...Object.fromEntries(['own', 's1', 's2', 's3'].map((x) => ['pw:' + x, 'demo-password-' + x])) }, log: [{ ts: h(20), who: 'Нурлан', x: 'добавил(а) объект: 3-комн., № 2' }, { ts: h(25.8), who: 'Айгерим', x: 'взял(а) заявку № 111' }, { ts: h(96), who: 'Айгерим', x: 'заявка № 107: Задаток → Сделка' }] };
+  return { made: T, docs, hits, kv: { 'seq:ld': '113', 'seq:ob': '8', secret: 'demo-secret', opt: '{"mode":"free"}', ...Object.fromEntries(['own', 's1', 's2', 's3'].map((x) => ['pw:' + x, 'demo-password-' + x])) }, log: [{ ts: h(20), who: 'Нурлан', x: 'добавил(а) объект: 3-комн., № 8' }, { ts: h(25.8), who: 'Айгерим', x: 'взял(а) заявку № 111' }, { ts: h(96), who: 'Айгерим', x: 'заявка № 107: Задаток → Сделка' }] };
 }

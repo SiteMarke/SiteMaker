@@ -20,7 +20,7 @@ const OST = ['draft', 'check', 'on', 'dep', 'sold', 'off'], KIND = ['flat', 'hou
 const STG = ['new', 'work', 'show', 'dep', 'won', 'lost'], OPEN = ['new', 'work', 'show', 'dep'], TYPE = ['buy', 'sell', 'rent', 'lease', 'ask'], SRC = ['site', 'insta', 'wa', 'gis', 'krisha', 'tiktok', 'ref', 'office', 'call', 'other'];
 const TSK = ['show', 'call', 'doc', 'other'], LK = ['pick', 'sell', 'show', 'price', 'ask', 'call', 'loan'], HIT = ['visit', 'ob', 'wa', 'call', 'map'];
 const STN = { new: 'Новая', work: 'В работе', show: 'Показ', dep: 'Задаток', won: 'Сделка', lost: 'Отказ' }, OSN = { draft: 'в черновики', check: 'на проверку', on: 'на сайт', dep: 'в задаток', sold: 'в проданные', off: 'с сайта снят' };
-const DRE = /^20\d\d-[01]\d-[0-3]\d$/, TRE = /^[0-2]\d:[0-5]\d$/, KEY = /^[0-9a-f-]{36}\.jpg$/, PIC = /^(g\/\d{1,4}\/[\w-]{1,20}\.webp|[0-9a-f-]{36}\.jpg)$/, IDR = /^[\w-]{1,40}$/, CODE = /^[a-z0-9]{1,14}$/;
+const DRE = /^20\d\d-[01]\d-[0-3]\d$/, TRE = /^[0-2]\d:[0-5]\d$/, KEY = /^[0-9a-f-]{36}\.(jpg|png)$/, PIC = /^(g\/\d{1,4}\/[\w-]{1,20}\.webp|[0-9a-f-]{36}\.jpg)$/, PAL = ['navy', 'teal', 'green', 'wine', 'graph'], IDR = /^[\w-]{1,40}$/, CODE = /^[a-z0-9]{1,14}$/;
 const id_ = (v) => (IDR.test(String(v ?? '')) ? String(v) : ''), dt = (v) => (DRE.test(v || '') ? v : ''), one = (a) => (v) => (a.includes(v) ? v : ''), str = (n) => (v) => S(v, n), num = (hi, d) => (v) => N(v, hi, d), bit = (v) => (v ? 1 : 0);
 const list = (a, max, f) => (Array.isArray(a) ? a.slice(0, max).map(f).filter((x) => x !== '' && x != null) : []);
 const two = (n) => (o) => { const r = { ru: S(o && o.ru, n), kk: S(o && o.kk, n) }; if (!r.ru) delete r.ru; if (!r.kk) delete r.kk; return Object.keys(r).length ? r : ''; };
@@ -40,7 +40,7 @@ const F = {
 const HRS = (h) => { const o = {}; for (let i = 1; i < 8; i++) { const x = h && h[i]; if (Array.isArray(x) && TRE.test(x[0] || '') && TRE.test(x[1] || '') && x[0] < x[1]) o[i] = [x[0], x[1]]; } return o; };
 const nick = (v) => S(v, 80).replace(/^.*(instagram|tiktok)\.com\/@?/i, '').replace(/^@/, '').replace(/[/?].*$/, '').replace(/[^\w.]/g, '').slice(0, 40);
 function cleanCfg(b) {
-  const o = { phone: phone(b.phone), wa: phone(b.wa), insta: nick(b.insta), tiktok: nick(b.tiktok), gis: /^https:\/\/([\w-]+\.)*2gis\.\w+\//.test(S(b.gis, 300)) ? S(b.gis, 300) : '', addr: two(200)(b.addr), way: two(200)(b.way), at: F.ob.at(b.at), hrs: HRS(b.hrs), rate: S(b.rate, 5), raten: N(b.raten, 1e5) };
+  const o = { phone: phone(b.phone), wa: phone(b.wa), insta: nick(b.insta), tiktok: nick(b.tiktok), gis: /^https:\/\/([\w-]+\.)*2gis\.\w+\//.test(S(b.gis, 300)) ? S(b.gis, 300) : '', addr: two(200)(b.addr), way: two(200)(b.way), at: F.ob.at(b.at), hrs: HRS(b.hrs), rate: S(b.rate, 5), raten: N(b.raten, 1e5), pal: one(PAL)(b.pal), logo: KEY.test(b.logo || '') ? b.logo : '' };
   o.rev = list(b.rev, 30, (r) => (r && S(r.t, 900) ? { n: S(r.n, 60), d: dt(r.d), t: S(r.t, 900), s: S(r.s, 30) } : null));
   Object.keys(o).forEach((k) => { if (k !== 'hrs' && k !== 'rev' && nil(o[k])) delete o[k]; }); return o;
 }
@@ -130,7 +130,7 @@ async function newLead(db, env, ctx, b) {
 }
 
 /* ---------- что видит сайт ---------- */
-const PUB = ({ pv, u, h, by, rem, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
+const PUB = ({ pv, u, h, by, rem, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'title', 'titlek', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
 async function site(db) {
   const [obs, st, cfg] = await Promise.all([db.all('ob'), db.all('st'), db.kv('cfg')]); obs.sort((a, b) => (b.pts || b.ts) - (a.pts || a.ts));
   return { objs: obs.filter((o) => o.st === 'on' || o.st === 'dep').slice(0, 1500).map(PUB), sold: obs.filter((o) => o.st === 'sold' && o.sat).sort((a, b) => b.sat - a.sat).slice(0, 12).map((o) => { const r = {}; LESS.forEach((k) => { if (o[k] != null) r[k] = o[k]; }); if ((o.ph || [])[0]) r.ph = [o.ph[0]]; return r; }), team: st.filter((x) => x.web && !x.off).sort((a, b) => a.ts - b.ts).map((x) => ({ id: x.id, n: x.n, nk: x.nk, t: x.t, tk: x.tk, ph: x.ph, pic: x.pic })), cfg: jp(cfg) };
@@ -161,6 +161,7 @@ async function ops(db, env, me, L) {
     await save('ob', d, was && was.u); if (was) { const keep = keys(d); for (const k of keys(was)) if (!keep.has(k)) await env.PHOTOS.delete(k); }
     const nm = oName(d); await db.log(me.n, !was ? 'добавил(а) объект: ' + nm : was.st !== d.st ? `перевёл(а) ${OSN[d.st]}: ${nm}` : was.price !== d.price ? 'изменил(а) цену: ' + nm : ok ? 'подтвердил(а), что в продаже: ' + nm : 'изменил(а) объект: ' + nm);
     if (d.st === 'check' && !(was && was.st === 'check')) await notify(db, { t: 'Объект ждёт проверки', b: me.n + ': ' + nm, u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1);
+    else if (!was && !boss(me)) await notify(db, { t: 'Новый объект', b: me.n + ' добавил(а): ' + nm + (up(d) ? '. Уже на сайте' : '. Пока черновик'), u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1); // руководитель видит всё, что добавляют сотрудники
   }
   async function setLd(d, was, x, id) {
     fill('ld', d, x); if (!d.ph) throw new Err('phone');
@@ -205,7 +206,7 @@ async function ops(db, env, me, L) {
   }
   async function run(o) {
     const c = o.c, id = S(o.id, 40), x = o.d && typeof o.d === 'object' ? o.d : {};
-    if (o.op === 'cfg') { if (!boss(me)) deny(); cfg = cleanCfg(x); await db.kvSet('cfg', JSON.stringify(cfg)); await touch(); return db.log(me.n, 'изменил(а) контакты сайта'); }
+    if (o.op === 'cfg') { if (!boss(me)) deny(); const old = jp(await db.kv('cfg'), {}); cfg = cleanCfg(x); await db.kvSet('cfg', JSON.stringify(cfg)); if (KEY.test(old.logo || '') && old.logo !== cfg.logo) await env.PHOTOS.delete(old.logo); await touch(); return db.log(me.n, (old.pal || 'navy') !== (cfg.pal || 'navy') ? 'поменял(а) цвет сайта' : (old.logo || '') !== (cfg.logo || '') ? 'поменял(а) логотип' : 'изменил(а) контакты сайта'); }
     if (o.op === 'opt') { if (!boss(me)) deny(); if (['free', 'turn', 'boss'].includes(x.mode)) opt.mode = x.mode; if ('me' in x) opt.me = bit(x.me); if (x.steps) opt.steps = 1; await db.kvSet('opt', JSON.stringify(opt)); return touch(); }
     if (!F[c] || (id && !IDR.test(id))) throw new Err('bad'); const was = id ? await db.get(c, id) : null; if (was && !sees(me, c, was, opt)) deny(); if (!was && o.op !== 'set') throw new Err('notfound', 404);
     const d = was ? { ...was } : { ts: Date.now(), by: me.id };
@@ -224,14 +225,14 @@ export async function handle(req, env, ctx, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', m = req.method, ip = req.headers.get('CF-Connecting-IP') || '0', Q = (k) => u.searchParams.get(k) || '', db = store || d1(env.DB);
   try {
-    if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3), o = KEY.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
+    if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3), o = KEY.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': k.endsWith('png') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
     /* сайт */
     if (p === '/data' && m === 'GET') return J(await site(db));
     if (p === '/hit' && m === 'POST') { const b = await body(req, 300); if (HIT.includes(b.k) && !(await db.lim('h' + ip, 400, 36e5))) await db.hit(b.k, id_(b.a).slice(0, 12)); return J({ ok: 1 }); }
     if (p === '/lead' && m === 'POST') { const b = await body(req, 8000); if (b.web) return J({ ok: 1, no: 0 }); if (!phone(b.ph)) throw new Err('phone'); if ((await db.lim('q' + ip, 15, 36e5)) || (await db.lim('qp' + phone(b.ph), 8, 36e5))) throw new Err('many', 429); return J(await newLead(db, env, ctx, b)); } // web: скрытое поле, его заполняют только роботы
     /* вход */
     if (p === '/setup' && m === 'POST') {
-      const b = await body(req, 2000), h = await db.kv('setup'); if (await db.lim('s' + ip, 10, 9e5)) throw new Err('many', 429); if (!h || !same(h, await sha(S(b.code, 80)))) throw new Err('code', 403); const me = (await db.get('st', 'own')) || { id: 'own', ts: Date.now(), web: 1 }; if (b.check) return J({ ok: 1, n: me.n || '', ph: me.ph || '' });
+      const b = await body(req, 2000), h = await db.kv('setup'); if (await db.lim('s' + ip, 10, 9e5)) throw new Err('many', 429); if (!h || !same(h, await sha(S(b.code, 80)))) throw new Err('code', 403); const me = (await db.get('st', 'own')) || { id: 'own', ts: Date.now() }; if (b.check) return J({ ok: 1, n: me.n || '', ph: me.ph || '' });
       const ph = phone(b.ph), pw = String(b.pw || '').slice(0, 100); if (!ph) throw new Err('phone'); if (pw.length < 8) throw new Err('short'); if ((await db.all('st')).some((s) => s.id !== 'own' && s.ph === ph)) throw new Err('dup');
       const pass = await mkPw(pw); await db.put('st', { ...me, n: S(b.n, 60) || me.n || 'Руководитель', ph, u: Date.now() }); await db.kvSet('pw:own', pass); await db.kvDel('setup'); await db.log(me.n || 'Руководитель', 'задал(а) пароль руководителя'); return J({ token: await token(db, 'own', pass) });
     }
@@ -250,7 +251,7 @@ export async function handle(req, env, ctx, store) {
       if (!since || +((await db.kv('cu')) || 0) > since - 2000) { r.cfg = jp(await db.kv('cfg')); r.opt = opt; } if (!since || Q('v')) r.views = await db.views(); return J(r);
     }
     if (p === '/crm/ops' && m === 'POST') { const b = await body(req); if (!Array.isArray(b.ops) || !b.ops.length || b.ops.length > 40) throw new Err('bad'); return J(await ops(db, env, me, b.ops)); }
-    if (p === '/crm/photo' && m === 'POST') { if (await db.lim('ph' + me.id, 900, 36e5)) throw new Err('many', 429); const a = await req.arrayBuffer(), v = new Uint8Array(a); if (!a.byteLength || a.byteLength > 6e6) throw new Err('file', 413); if (v[0] !== 0xff || v[1] !== 0xd8) throw new Err('jpeg'); const k = crypto.randomUUID() + '.jpg'; await env.PHOTOS.put(k, a, { httpMetadata: { contentType: 'image/jpeg' } }); return J({ key: k }); }
+    if (p === '/crm/photo' && m === 'POST') { if (await db.lim('ph' + me.id, 900, 36e5)) throw new Err('many', 429); const a = await req.arrayBuffer(), v = new Uint8Array(a); if (!a.byteLength || a.byteLength > 6e6) throw new Err('file', 413); const png = [0x89, 0x50, 0x4e, 0x47].every((x, i) => v[i] === x) && a.byteLength < 2e6; if (!png && (v[0] !== 0xff || v[1] !== 0xd8)) throw new Err('jpeg'); const k = crypto.randomUUID() + (png ? '.png' : '.jpg'); await env.PHOTOS.put(k, a, { httpMetadata: { contentType: png ? 'image/png' : 'image/jpeg' } }); /* PNG нужен логотипу: прозрачный фон */ return J({ key: k }); }
     if (p === '/crm/password' && m === 'POST') { const b = await body(req, 2000), pw = String(b.pw || '').slice(0, 100); if (await db.lim('cp' + me.id, 8, 9e5)) throw new Err('many', 429); if (!(await okPw(await db.kv('pw:' + me.id), String(b.old || '').slice(0, 100)))) throw new Err('old'); if (pw.length < 8) throw new Err('short'); const h = await mkPw(pw); await db.kvSet('pw:' + me.id, h); return J({ ok: 1, token: await token(db, me.id, h) }); }
     if (p === '/crm/login' && m === 'POST') { const b = await body(req, 500), ph = phone(b.ph); if (!ph) throw new Err('phone'); if (!(await okPw(await db.kv('pw:' + me.id), String(b.pw || '').slice(0, 100)))) throw new Err('old'); if ((await db.all('st')).some((s) => s.id !== me.id && s.ph === ph)) throw new Err('dup'); const d = { ...me, ph, u: Date.now() }; await db.put('st', d); await db.kvSet('cu', String(d.u)); return J({ ok: 1, me: d }); }
     if (p === '/crm/access' && m === 'POST') { // новый пароль сотруднику: показываем один раз, в базе остаётся только хеш

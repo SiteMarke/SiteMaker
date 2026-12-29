@@ -1,5 +1,5 @@
 // CRM: первый экран. Что сделать прямо сейчас.
-import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, isLate as unsure, DEMO } from './core.mjs';
+import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, isLate as unsure, DEMO, nameOf, agoL } from './core.mjs';
 import { ACT, sec, empty, leadRow, taskRow, objRow, byTime, isLate, waits } from './parts.mjs';
 import { pushOn, canInstall, installed } from './device.mjs';
 
@@ -9,13 +9,14 @@ export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() |
 export const quiet = () => { const plan = new Set(all('tk').filter((t) => !t.done && t.ld).map((t) => t.ld)); return all('ld').filter((l) => ['work', 'show', 'dep'].includes(l.st) && !plan.has(l.id) && (boss() || l.own === A.me.id) && Date.now() - Math.max(l.ts, ...(l.h || []).map((h) => h.t)) > 3 * 864e5).sort((a, b) => a.u - b.u); };
 
 function steps() { // первые шаги руководителя
-  if (!boss() || A.opt.steps) return ''; const o = all('ob').find((x) => x.st === 'on' && !x.price);
+  if (!boss() || A.opt.steps) return ''; const NP = all('ob').filter((x) => x.st === 'on' && !x.price), o = NP[0], dr = all('ob').find((x) => x.st === 'draft' && (x.ph || []).length && !x.area && !x.land);
   const L = [
     ...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install']]),
     ...(DEMO ? [] : [[pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]),
-    [!o, 'Укажите цену', o ? oShort(o) + ': на сайте пока «Цена по запросу»' : 'Цены указаны', o ? '#/edit/' + o.id : '#/objects'],
+    [!o, NP.length > 1 ? 'Укажите цены' : 'Укажите цену', o ? (NP.length > 1 ? `${NP.length} ${pl(NP.length, 'объект', 'объекта', 'объектов')}` : oShort(o)) + ' на сайте с подписью «Цена по запросу»' : 'Цены указаны', o ? (NP.length > 1 ? 'noprice' : '#/edit/' + o.id) : '#/objects'],
+    ...(dr ? [[0, 'Допишите черновик', `${oShort(dr)}: фото есть, описания нет`, '#/edit/' + dr.id]] : []),
     [all('st').length > 1, 'Добавьте сотрудников', 'У каждого будет свой вход', '#/team'],
-    [LS.get('sitecheck', 0), 'Проверьте контакты сайта', 'Телефон, адрес, часы, Instagram', '#/site'],
+    [LS.get('sitecheck', 0), 'Проверьте сайт', 'Цвет, логотип, телефон, часы, Instagram', '#/site'],
   ], left = L.filter((x) => !x[0]).length;
   return sec('Первые шаги', `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`, `<button class="lk" type="button" data-a="hidesteps">${left ? 'Скрыть' : 'Готово'}</button>`, 'first');
 }
@@ -23,7 +24,7 @@ ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
 
 export function today() {
   const nw = mineNew(), T = all('tk').filter((t) => !t.done && t.d <= A.today).sort(byTime), my = T.filter((t) => t.own === A.me.id), rest = boss() ? T.filter((t) => t.own !== A.me.id) : [], done = all('tk').filter((t) => t.done && t.own === A.me.id && t.dts && t.dts > Date.now() - 12 * 36e5 && t.d === A.today);
-  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
+  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
   const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   return {
     t: 'Сегодня',
@@ -36,6 +37,7 @@ ${sec('План на сегодня', my.length || done.length ? my.map((t) => t
 ${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join('')) : ''}</div>
 <div class="col">${nw.length ? steps() : ''}
 ${chk.length ? sec(`Ждут вашей проверки <i>${chk.length}</i>`, chk.map((o) => objRow(o, { pill: false })).join('')) : ''}
+${fresh.length ? sec(`Добавили сотрудники <i>${fresh.length}</i>`, fresh.slice(0, 6).map((o) => objRow(o, { more: `${esc(nameOf(o.by))}, ${agoL(o.ts)}` })).join(''), fresh.length > 6 ? '<a class="lk" href="#/objects">Все</a>' : '') : ''}
 ${rest.length ? sec('У сотрудников сегодня', rest.map((t) => taskRow(t, { day: t.d !== A.today })).join('')) : ''}
 ${q.length ? sec('Давно не связывались', `<p class="sub">Больше трёх дней тишины, и дальше ничего не запланировано.</p>` + q.slice(0, 6).map((l) => leadRow(l)).join(''), q.length > 6 ? `<a class="lk" href="#/leads">Ещё ${q.length - 6}</a>` : '') : ''}
 ${old.length ? sec('Ещё продаётся?', `<p class="sub">Проверьте с хозяином: эти объявления не подтверждали три недели.</p>` + old.slice(0, 8).map((o) => `<div class="cf">${objRow(o, { pill: false })}<p><button class="bt sm" type="button" data-a="still" data-id="${o.id}">Да, продаётся</button><button class="bt sm li" type="button" data-a="offsite" data-id="${o.id}">Снять с сайта</button></p></div>`).join('')) : ''}</div></div>`,
