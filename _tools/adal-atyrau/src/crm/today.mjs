@@ -8,8 +8,14 @@ export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() |
 // клиенты, у которых нет следующего шага и по которым три дня ничего не происходило
 export const quiet = () => { const plan = new Set(all('tk').filter((t) => !t.done && t.ld).map((t) => t.ld)); return all('ld').filter((l) => ['work', 'show', 'dep'].includes(l.st) && !plan.has(l.id) && (boss() || l.own === A.me.id) && Date.now() - Math.max(l.ts, ...(l.h || []).map((h) => h.t)) > 3 * 864e5).sort((a, b) => a.u - b.u); };
 
+const stepUl = (L) => `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`;
+function mySteps() { // первые шаги сотрудника
+  if (LS.get('steps_' + A.me.id)) return ''; const s = A.me, L = [...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install'], [pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]), ...(s.web ? [[s.pb || s.pic, 'Загрузите своё фото', 'Оно встанет на вашу страницу на сайте', '#/page'], [s.ab, 'Напишите пару слов о себе', 'Чтобы клиент понимал, с кем будет говорить', '#/page']] : []), [all('ob').some((o) => o.own === s.id), 'Добавьте свой первый объект', 'Вставьте текст объявления, поля заполнятся сами', '#/edit/new']], left = L.filter((x) => !x[0]).length;
+  return left ? sec('Первые шаги', stepUl(L), '<button class="lk" type="button" data-a="hidemy">Скрыть</button>', 'first') : '';
+}
+ACT.hidemy = (b) => { LS.set('steps_' + A.me.id, 1); b.dispatchEvent(new CustomEvent('repaint', { bubbles: true })); };
 function steps() { // первые шаги руководителя
-  if (!boss() || A.opt.steps) return ''; const NP = all('ob').filter((x) => x.st === 'on' && !x.price), o = NP[0], dr = all('ob').find((x) => x.st === 'draft' && (x.ph || []).length && !x.area && !x.land);
+  if (!boss()) return mySteps(); if (A.opt.steps) return ''; const NP = all('ob').filter((x) => x.st === 'on' && !x.price), o = NP[0], dr = all('ob').find((x) => x.st === 'draft' && (x.ph || []).length && !x.area && !x.land);
   const L = [
     ...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install']]),
     ...(DEMO ? [] : [[pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]),
@@ -18,7 +24,7 @@ function steps() { // первые шаги руководителя
     [all('st').length > 1, 'Добавьте сотрудников', 'У каждого будет свой вход', '#/team'],
     [LS.get('sitecheck', 0), 'Проверьте сайт', 'Цвет, логотип, заголовок, телефон, часы', '#/site'],
   ], left = L.filter((x) => !x[0]).length;
-  return sec('Первые шаги', `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`, `<button class="lk" type="button" data-a="hidesteps">${left ? 'Скрыть' : 'Готово'}</button>`, 'first');
+  return sec('Первые шаги', stepUl(L), `<button class="lk" type="button" data-a="hidesteps">${left ? 'Скрыть' : 'Готово'}</button>`, 'first');
 }
 ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
 

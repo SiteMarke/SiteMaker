@@ -1,16 +1,16 @@
 /* «Адал», Атырау: поведение сайта. LANG, PRE, SITE_URL и ADAL_API подставляет сборка. */
-/* global LANG, PRE, IX */
+/* global LANG, PRE, PST, IX */
 import { API, CFG, SITE, esc, nf, dc, ann, phone, fit, onSite, dayOf } from './core.mjs';
 import { ctx, ic, logo, card, spot, status, recall, NB, dg, mln, ROOF_SVG, ROOF_D } from './ui.mjs';
 import * as P from './pages.mjs';
 import { CityMap } from './citymap.mjs';
 import { OFFICE } from './geo.mjs';
-import { OBJS } from './seed.mjs';
+import { OBJS, TEAM } from './seed.mjs';
 import { req, pic, DEMO } from './net.mjs';
 
 const D = document, H = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)], page = H.dataset.page;
 const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('ad_' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ad_' + k, JSON.stringify(v)); } catch (e) { /* память закрыта: сайт работает и так */ } } };
-const S = { objs: OBJS, sold: [], team: [], cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: PRE, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
+const S = { objs: OBJS, sold: [], team: DEMO ? [] : TEAM, cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: PRE, pst: PST, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
 const demoPic = {}; const img0 = c.img; c.img = (k) => (/^[0-9a-f-]{36}\.\w+$/.test(k) ? demoPic[k] || img0(k) : img0(k));
 
 /* ---------- живые данные из CRM ---------- */
@@ -21,10 +21,10 @@ function look() { const p = S.cfg.pal && S.cfg.pal !== 'navy' ? S.cfg.pal : ''; 
 const tint = () => { const m = $('meta[name=theme-color]'); if (m) m.content = getComputedStyle(H).getPropertyValue('--page').trim() || m.content; };
 function paint() {
   look();
-  $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
+  $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1:not([data-m])').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
   if (page === 'home') { put('het', P.hero(c)); put('feed', P.feed(c)); }
   if (page === 'kupit') { const f = $('[data-filter]'), v = f && Object.fromEntries(new FormData(f)), x = D.createElement('div'); x.innerHTML = P.buy(c).h; const n = $('[data-b=buy]', x), o = $('[data-b=buy]'); if (n && o && n.innerHTML !== o.innerHTML) o.replaceWith(n); if (v && $('[data-filter]')) Object.entries(v).forEach(([k, y]) => { const e = $('[data-filter]').elements[k]; if (e) e.value = y; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-  if (page === 'object') showOb(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); hearts(); loans();
+  if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); hearts(); loans();
 }
 async function pull() {
   const old = LS.get('live'); if (old && !DEMO && take(old)) paint();
@@ -65,9 +65,10 @@ async function submit(f) {
   const b = { k, n: v.n, ph, lang: c.kz ? 'kk' : 'ru', web: v.web, ref: refOf() }; let say = '';
   if (k === 'pick') { const rooms = new FormData(f).getAll('rooms').map(Number), any = +v.max >= 100, pl0 = v.place || ''; b.want = { t: 'buy', kind: [v.kind], rooms: v.kind === 'flat' || v.kind === 'house' ? rooms : [], pay: v.pay, ...(pl0[0] === 's' ? { side: pl0.slice(2) } : pl0 ? { dist: [pl0.slice(2)] } : {}), ...(any ? {} : { max: v.max * 1e6 }) }; say = [c.kind(v.kind).toLowerCase(), rooms.length && b.want.rooms.length ? rooms.map((r) => (r === 4 ? '4+' : r)).join(', ') + t(' комн.', ' бөлме') : '', pl0[0] === 's' ? c.shore(pl0.slice(2)).toLowerCase() : pl0 ? c.dist({ dist: pl0.slice(2) }) : '', any ? '' : t(`до ${v.max} млн`, `${v.max} млн дейін`), { cash: t('наличные', 'қолма-қол'), loan: 'ипотека', otbasy: 'Отбасы банк' }[v.pay]].filter(Boolean).join(', '); say = t('Ищу: ', 'Іздеймін: ') + say; }
   if (k === 'sell') { b.x = [c.kind(v.kind), v.addr, num(v.area) ? dc(num(v.area)) + ' м²' : '', num(v.price) ? dc(num(v.price), 2) + ' млн ₸' : ''].filter(Boolean).join(', '); say = t('Хочу продать: ', 'Сатқым келеді: ') + b.x; }
+  if (k === 'man') { b.k = v.what; b.to = f.dataset.to; b.x = v.x; say = { pick: t('Хочу купить жильё', 'Баспана сатып алғым келеді'), sell: t('Хочу продать жильё', 'Баспана сатқым келеді'), loan: t('Хочу обсудить ипотеку', 'Ипотеканы талқылағым келеді'), ask: t('У меня вопрос', 'Сұрағым бар') }[v.what] + (v.x ? ': ' + v.x : ''); }
   if (k === 'show') { b.ob = f.dataset.ob; b.ask = { d: v.d, tm: v.tm }; const o = S.objs.find((x) => String(x.id) === String(b.ob)); say = t('Хочу посмотреть: ', 'Көргім келеді: ') + (o ? c.full(o) + ' ' + c.link(o) : '') + `, ${c.when(v.d)}, ${v.tm}`; }
   go.disabled = true; const txt = go.textContent; go.textContent = t('Отправляем…', 'Жіберілуде…'); let R = null; try { const r = await req('/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }); R = await r.json(); if (!r.ok && R.error === 'many') { go.disabled = false; go.textContent = txt; return fail(t('Слишком много заявок подряд. Позвоните нам или напишите в WhatsApp.', 'Қатарынан тым көп өтінім. Бізге қоңырау шалыңыз не WhatsApp-қа жазыңыз.')); } if (!r.ok) R = null; } catch (e) { R = null; }
-  const wa = c.wa(`${c.hi} ${say}${v.n ? `. ${t('Меня зовут', 'Атым')} ${v.n}` : ''}`.replace(/\u00a0/g, ' ')), box = D.createElement('div'); box.className = 'dn'; box.tabIndex = -1;
+  const wa = c.wa(`${c.hi} ${say}${v.n ? `. ${t('Меня зовут', 'Атым')} ${v.n}` : ''}`.replace(/\u00a0/g, ' '), k === 'man' ? c.agent({ own: b.to }).wa : ''), box = D.createElement('div'); box.className = 'dn'; box.tabIndex = -1;
   box.innerHTML = R ? `<b>${t(`Заявка${R.no ? ' № ' + R.no : ''} у нас`, `Өтініміңіз қабылданды${R.no ? ', № ' + R.no : ''}`)}</b><p>${recall(c)}</p><a class="bt wa" href="${wa}" target="_blank" rel="noopener" data-hit="wa">${ic('wa')}${t('Написать в WhatsApp', 'WhatsApp-қа жазу')}</a>` : `<b>${t('Не получилось отправить', 'Жіберілмеді')}</b><p>${t('Похоже, нет связи. Отправьте эту же заявку в WhatsApp, текст уже готов.', 'Байланыс жоқ сияқты. Осы өтінімді WhatsApp арқылы жіберіңіз, мәтіні дайын.')}</p><a class="bt wa" href="${wa}" target="_blank" rel="noopener">${ic('wa')}${t('Отправить в WhatsApp', 'WhatsApp-қа жіберу')}</a>`;
   f.replaceWith(box); box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
@@ -78,6 +79,14 @@ function showOb(off) {
   const id = obId(), o = S.objs.find((x) => +x.id === id) || S.sold.find((x) => +x.id === id), m = $('#m'); if (!o) { if (H.dataset.id && !off && $('.ob')) { const b = OBJS.find((x) => +x.id === id); if (b) { m.innerHTML = P.object(c, { ...b, st: 'off' }).h; hearts(); } return; } m.innerHTML = `<div class="w pg"><h1>${t('Объявление не найдено', 'Хабарландыру табылмады')}</h1><p class="ld">${off ? t('Нет связи с сервером. Обновите страницу чуть позже.', 'Сервермен байланыс жоқ. Сәл кейін бетті жаңартыңыз.') : t('Возможно, объект уже продан и снят с сайта.', 'Нысан сатылып, сайттан алынған болуы мүмкін.')}</p><p class="ftb" style="margin-top:22px"><a class="bt" href="${c.to('kupit/')}">${t('Смотреть другие', 'Басқаларын көру')}</a></p></div>`; return; }
   const p = P.object(c, o), x = D.createElement('div'); x.innerHTML = p.h; const f = $('.vs .fm'), busy = f && (f.elements.ph.value || f.contains(D.activeElement)); if ($('.ob') && ($('.ob').outerHTML === x.firstElementChild.outerHTML || busy || $('.vs .dn'))) return; m.innerHTML = p.h; D.title = p.t; forms(); loans(); hearts();
 }
+/* ---------- личная страница сотрудника и общий список ---------- */
+const manId = () => H.dataset.id || new URLSearchParams(location.search).get('id') || '';
+function showMan() {
+  const id = manId(), x = S.team.find((y) => y.id === id), m = $('#m'); if (!id) return put('crew', $$('[data-b=crew]', mk(P.crewPage(c).h))[0].innerHTML);
+  if (!x) { m.innerHTML = `<div class="w pg"><h1>${t('Такой страницы нет', 'Мұндай парақша жоқ')}</h1><p class="ld">${t('Возможно, сотрудник здесь больше не работает. Позвоните нам или выберите другого специалиста.', 'Қызметкер енді мұнда жұмыс істемейтін болуы мүмкін. Бізге қоңырау шалыңыз не басқа маманды таңдаңыз.')}</p><p class="ftb" style="margin-top:22px"><a class="bt" href="${c.to('komanda/')}">${t('Все сотрудники', 'Барлық қызметкерлер')}</a><a class="bt li" href="tel:+${S.cfg.phone}" data-hit="call">${ic('phone')}${P.fPhone(c)}</a></p></div>`; return; }
+  const p = P.person(c, x), d = mk(p.h); D.title = p.t; if (!$('.per')) { m.innerHTML = p.h; forms(); return; } $$('[data-b]', d).forEach((n) => put(n.dataset.b, n.innerHTML)); // меняем только изменившиеся части, форму не трогаем
+}
+const mk = (h) => { const d = D.createElement('div'); d.innerHTML = h; return d; };
 function viewer(o, i) {
   const L = o.ph, d = D.createElement('dialog'); d.className = 'vw'; d.setAttribute('aria-label', t('Просмотр фото', 'Фотоны көру')); d.innerHTML = `<div class="vh1"><span data-n></span><button class="ib" type="button" aria-label="${t('Закрыть', 'Жабу')}">${ic('x')}</button></div><button class="ib va p" type="button" aria-label="${t('Назад', 'Артқа')}">${ic('l')}</button><button class="ib va n" type="button" aria-label="${t('Вперёд', 'Алға')}">${ic('r')}</button><div class="vs1">${L.map((p, j) => `<figure><img ${Math.abs(j - i) < 2 ? '' : 'loading="lazy" '}src="${esc(c.img(p.b))}" alt="${esc(p.l ? c.room(p.l) : c.full(o))}"></figure>`).join('')}</div>`;
   D.body.append(d); d.showModal(); const s = $('.vs1', d), at = () => Math.round(s.scrollLeft / s.clientWidth), go = (n) => s.scrollTo({ left: Math.max(0, Math.min(L.length - 1, n)) * s.clientWidth, behavior: 'smooth' }), lab = () => { const n = at(); $('[data-n]', d).textContent = `${n + 1} ${t('из', '/')} ${L.length}${L[n] && L[n].l ? ', ' + c.room(L[n].l).toLowerCase() : ''}`; };
@@ -113,4 +122,4 @@ theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts();
 if (page === 'kupit') { const f = $('[data-filter]'), u = new URLSearchParams(location.search); if (u.get('side') && !u.get('place')) u.set('place', 's:' + u.get('side')); if (f) u.forEach((v, k) => { const e = f.elements[k]; if (e) e.value = v; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
 if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
 $$('[data-status]').forEach((e) => { e.innerHTML = status(c); });
-pull(); if (!sessionStorage.getItem('ad_v')) { try { sessionStorage.setItem('ad_v', '1'); } catch (e) { /* приватный режим */ } hit('visit'); } if (page === 'object' && obId()) hit('ob', obId());
+pull(); if (!sessionStorage.getItem('ad_v')) { try { sessionStorage.setItem('ad_v', '1'); } catch (e) { /* приватный режим */ } hit('visit'); } if (page === 'object' && obId()) hit('ob', obId()); if ((page === 'person' || page === 'komanda') && manId()) hit('st', manId());

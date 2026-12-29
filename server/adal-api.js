@@ -189,17 +189,17 @@ async function ops(db, env, me, L) {
       const l = { ...l0 }; if (!was) {
         ev(l, me.id, d.t === 'show' ? 'show' : 'plan', (d.t === 'show' || !d.x ? '' : d.x + ', ') + dm(d)); if (!l.own) l.own = d.own;
         if (d.t === 'show') { delete l.ask; if (d.ob) l.obs = [...new Set([...(l.obs || []), d.ob])]; if (l.st === 'new' || l.st === 'work') { l.st = 'show'; l.ta = l.ta || Date.now(); ev(l, me.id, 'st', 'show'); } }
-      } else if (d.done && !was.done) ev(l, me.id, 'did', (d.t === 'show' ? 'Показ' : d.x || 'Дело') + (d.res ? ': ' + d.res : '')); else if (d.t === 'show' && !d.done && (was.d !== d.d || was.tm !== d.tm)) ev(l, me.id, 'moved', dm(d));
+      } else if (d.done && !was.done) ev(l, me.id, 'did', (d.t === 'show' ? 'Показ' : d.x || 'Сделано') + (d.res ? ': ' + d.res : '')); else if (d.t === 'show' && !d.done && (was.d !== d.d || was.tm !== d.tm)) ev(l, me.id, 'moved', dm(d));
       if (l.h !== l0.h) await save('ld', l, l0.u);
     }
-    if (!was && d.own !== me.id) await notify(db, { t: d.t === 'show' ? 'Вам назначен показ' : 'Вам назначено дело', b: [dm(d), d.x].filter(Boolean).join(', '), u: '#/calendar', g: d.id }, d.own, 1);
+    if (!was && d.own !== me.id) await notify(db, { t: d.t === 'show' ? 'Вам назначен показ' : 'Вам поставили задачу', b: [dm(d), d.x].filter(Boolean).join(', '), u: '#/calendar', g: d.id }, d.own, 1);
   }
   async function setSt(d, was, x) {
     if (!boss(me) && !(was && was.id === me.id)) deny(); fill('st', d, x, boss(me) ? null : MYPAGE);
     if (!was) { d.id = 's' + rnd(4); if (!('web' in x)) d.web = 1; } if (d.id === 'own') { delete d.off; delete d.all; delete d.chk; } if (!d.n) throw new Err('name'); if (!d.ph) throw new Err('phone');
     if ((await db.all('st')).some((s) => s.id !== d.id && s.ph === d.ph)) throw new Err('dup');
     await save('st', d, was && was.u); if (was) for (const k of ['pic', 'pb']) if (KEY.test(was[k] || '') && was[k] !== d[k]) await env.PHOTOS.delete(was[k]);
-    await touch(); await db.log(me.n, !was ? 'добавил(а) сотрудника ' + d.n : !!was.off !== !!d.off ? (d.off ? 'отключил(а) сотрудника ' : 'снова включил(а) сотрудника ') + d.n : ['ab', 'sv', 'rev', 'insta', 'pb'].some((k) => k in x) ? (was.id === me.id ? 'обновил(а) свою страницу' : 'обновил(а) страницу: ' + d.n) : 'изменил(а) карточку: ' + d.n);
+    await touch(); const say = !was ? 'добавил(а) сотрудника ' + d.n : !!was.off !== !!d.off ? (d.off ? 'отключил(а) сотрудника ' : 'снова включил(а) сотрудника ') + d.n : ['ab', 'sv', 'rev', 'insta', 'pb'].some((k) => k in x) ? (was.id === me.id ? 'обновил(а) свою страницу' : 'обновил(а) страницу: ' + d.n) : 'изменил(а) карточку: ' + d.n, last = (await db.logs(1))[0]; if (!last || last.who !== me.n || last.x !== say || Date.now() - last.ts > 36e5) await db.log(me.n, say); // десять правок страницы подряд это одна строка журнала
   }
   async function drop(c, d, id) {
     if (c === 'st') {
@@ -279,8 +279,8 @@ export async function handle(req, env, ctx, store) {
 /* ---------- раз в 10 минут: напоминания ---------- */
 export async function tickle(env, store, now = Date.now()) {
   const db = store || d1(env.DB), t = day(now), c = clock(now), soon = clock(now + 65 * 6e4), [tk, ld, ob] = [await db.all('tk'), await db.all('ld'), await db.all('ob')], lead = (id) => ld.find((x) => x.id === id), od = (id) => ob.find((x) => String(x.id) === String(id));
-  const line = (x) => [x.tm, x.t === 'show' ? 'показ' : x.t === 'call' ? 'позвонить' : x.x || 'дело', x.t === 'show' && x.ob ? oName(od(x.ob)) : '', (lead(x.ld) || {}).n || ''].filter(Boolean).join(', ');
-  for (const x of tk) if (!x.done && !x.rem && x.d === t && x.tm && x.tm >= c && x.tm <= soon && soon > c) { await db.put('tk', { ...x, rem: 1, u: Date.now() }, x.u); await notify(db, { t: x.t === 'show' ? 'Скоро показ' : 'Скоро дело', b: line(x), u: '#/calendar', g: x.id }, x.own || 'own', 1); }
+  const line = (x) => [x.tm, x.t === 'show' ? 'показ' : x.t === 'call' ? 'позвонить' : x.x || 'напоминание', x.t === 'show' && x.ob ? oName(od(x.ob)) : '', (lead(x.ld) || {}).n || ''].filter(Boolean).join(', ');
+  for (const x of tk) if (!x.done && !x.rem && x.d === t && x.tm && x.tm >= c && x.tm <= soon && soon > c) { await db.put('tk', { ...x, rem: 1, u: Date.now() }, x.u); await notify(db, { t: x.t === 'show' ? 'Скоро показ' : 'Не забудьте', b: line(x), u: '#/calendar', g: x.id }, x.own || 'own', 1); }
   if (c >= '09:00' && c < '21:00') for (const l of ld) if (l.st === 'new' && !l.ta && !l.rem && now - l.ts > 20 * 6e4 && now - l.ts < 864e5) { await db.put('ld', { ...l, rem: 1, u: Date.now() }, l.u); await notify(db, { t: 'Заявка ждёт ответа', b: [l.n, phf(l.ph), 'уже ' + Math.round((now - l.ts) / 6e4) + ' мин'].filter(Boolean).join('\n'), u: '#/lead/' + l.id, g: 'l' + l.no }, l.own); }
   if (c >= '09:00' && c < '10:00' && (await db.kv('morning')) !== t) { // план на день каждому своё
     await db.kvSet('morning', t); await db.sweep(); const nw = ld.filter((x) => x.st === 'new');

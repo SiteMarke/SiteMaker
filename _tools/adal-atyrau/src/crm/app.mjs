@@ -8,10 +8,11 @@ import { edit, leaveEdit } from './edit.mjs';
 import { calendar } from './calendar.mjs';
 import { more, teamV, site, log, me, help, theme, MENU } from './more.mjs';
 import { report } from './report.mjs';
+import { mypage } from './mypage.mjs';
 import { push, pushKeep } from './device.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more' };
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more' };
 const NAV = [['today', 'today', 'Сегодня'], ['leads', 'inbox', 'Заявки'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Календарь'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
@@ -24,7 +25,7 @@ function shell() {
 function paint(force) {
   if (!A.me) return; shell(); const p = at(), v = $('#v'), same = last === location.hash; if (!force && same && cur && cur.edit) return; // недописанный объект не трогаем
   if (last && !same && last.startsWith('#/edit')) leaveEdit(); const foc = same && document.activeElement && v.contains(document.activeElement) ? document.activeElement : null;
-  if (!force && foc && /^(INPUT|TEXTAREA|SELECT)$/.test(foc.tagName) && foc.type !== 'checkbox' && foc.type !== 'radio') { dirty = true; return; } // человек печатает: обновим, когда закончит
+  if (!force && foc && /^(INPUT|TEXTAREA|SELECT)$/.test(foc.tagName) && !['checkbox', 'radio', 'file'].includes(foc.type)) { dirty = true; return; } // человек печатает: обновим, когда закончит
   dirty = false; const y = scrollY, H = same ? $$('.kc,.gs', v).map((e) => [e.scrollLeft, e.scrollTop]) : null; cur = V[p.n](p.id, p.x); v.innerHTML = cur.h; v.className = cur.wide ? 'wide' : ''; $('.tp h1').textContent = cur.t; document.title = `${cur.t} | Адал CRM`; const b = $('.tp .bk'); b.hidden = !cur.back; if (cur.back) b.href = cur.back; document.body.classList.toggle('ed1', !!cur.edit); $('.tpa').innerHTML = cur.act || ''; $('[data-a=find]', root).hidden = !!cur.edit;
   const n = UP[p.n] || p.n, cnt = { leads: mineNew().length, calendar: all('tk').filter((t) => t.own === A.me.id && isLate(t)).length, objects: wide() ? all('ob').filter((o) => o.st === 'check').length : 0 };
   $('#sdm').innerHTML = MENU().filter((x) => x[0] !== 'me').map(([k, i, t]) => `<a href="#/${k}" data-n="${k}">${ic(i)}<span>${t}</span></a>`).join(''); $('.sdu').innerHTML = `<b>${esc(A.me.n)}</b><small>${esc(A.me.t || '')}</small>`;

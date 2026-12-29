@@ -59,7 +59,9 @@ export const SRCL = { site: 'с сайта', insta: 'из Instagram', wa: 'из 
 export const when = (d) => { const n = Math.round((Date.parse(d) - Date.parse(A.today)) / 864e5); return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : n === -1 ? 'вчера' : `${DS[0][dow(d) - 1]}, ${dl(d)}`; };
 export const stamp = (t) => { const d = dayOf(t); return `${d === A.today ? 'сегодня' : d === addD(A.today, -1) ? 'вчера' : dl(d)} в ${hm(t)}`; };
 export const views = (id) => { const g = (k) => (A.views.find((v) => v.k === k && String(v.a) === String(id)) || {}).n || 0; return { ob: g('ob'), wa: g('wa'), call: g('call') }; };
-/* global PRE */ const pre = typeof PRE === 'undefined' ? [] : PRE; // у первых объектов есть готовые страницы, остальные открываются по номеру
+/* global PRE, PST */ const pst = typeof PST === 'undefined' ? [] : PST, manAt = (id) => (pst.includes(id) ? [id + '/', ''] : ['komanda/', '?id=' + id]);
+export const manUrl = (id, kk) => SITE + (kk ? 'kz/' : '') + manAt(id).join(''), manHref = (id) => { const [a, q] = manAt(id); return '../' + a + (D.documentElement.dataset.ix || '') + q; }, viewsOf = (k, id) => (A.views.find((v) => v.k === k && String(v.a) === String(id).slice(0, 12)) || {}).n || 0; // личная страница сотрудника
+const pre = typeof PRE === 'undefined' ? [] : PRE; // у первых объектов есть готовые страницы, остальные открываются по номеру
 export const link = (o, kk) => `${SITE}${kk ? 'kz/' : ''}o/${pre.includes(o.id) ? o.id + '/' : '?id=' + o.id}`;
 export const waTo = (ph, x) => `https://wa.me/${ph}?text=${encodeURIComponent(String(x || '').replace(/\u00a0/g, ' '))}`;
 export const hello = (l, x = '') => (l.lang === 'kk' ? `Сәлеметсіз бе${l.n ? ', ' + l.n : ''}! Мен ${(A.me.nk || A.me.n)}, «Адал» жылжымайтын мүлік орталығынанмын.${x ? ' ' + x : ''}` : `Здравствуйте${l.n ? ', ' + l.n : ''}! Это ${A.me.n}, центр недвижимости «Адал».${x ? ' ' + x : ''}`);
