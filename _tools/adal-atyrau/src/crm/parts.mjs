@@ -1,5 +1,5 @@
 // CRM: строки списков и окна, которые нужны на разных экранах.
-import { A, $, $$, ic, esc, NB, nf, dc, pl, all, boss, wide, man, nameOf, team, c, KK, op, set, act, toast, sheet, go, ask, inp, area, sel, chips, sw, er, av, mask, cash, copy, phone, phf, dl, dow, addD, hm, DW, DS, cap, STG, TYPE, SRC, OST, LOST, KIND, oShort, obj, about, who, ago, when, stamp, link, waTo, hello, onSite, isRent, fit, wantS, distBy } from './core.mjs';
+import { A, $, $$, ic, esc, NB, nf, dc, pl, all, boss, wide, man, nameOf, team, c, KK, op, set, act, toast, sheet, go, ask, inp, area, sel, chips, sw, er, av, mask, cash, copy, phone, phf, dl, dow, addD, hm, DW, DS, cap, STG, TYPE, SRC, OST, LOST, KIND, oShort, obj, about, who, ago, when, stamp, link, waTo, hello, onSite, isRent, fit, wantS, distBy, stale, ageT } from './core.mjs';
 
 export const ACT = {}; // что делает кнопка с data-a="…"
 export const empty = (t, x = '', b = '') => `<div class="em"><b>${t}</b>${x ? `<p>${x}</p>` : ''}${b}</div>`;
@@ -24,7 +24,7 @@ export function taskRow(t, x = {}) {
   return `<article class="tr${t.done ? ' ok' : ''}${late ? ' late' : ''}${t.hot && !t.done ? ' hot1' : ''} k-${t.t}"><button class="ck" type="button" data-a="done" data-id="${t.id}" aria-label="${t.done ? 'Сделано' : 'Отметить сделанным'}">${ic('check')}</button><button class="trm" type="button" data-a="task" data-id="${t.id}"><b>${t.tm ? `<time>${t.tm}</time>` : ''}${esc(t.t === 'show' ? 'Показ' : t.x || TK[t.t])}</b>${L.length ? `<span>${esc(L.join(', '))}</span>` : ''}${t.done && t.res ? `<span class="rs">${esc(t.res)}</span>` : late ? '<span class="lt">Просрочено</span>' : ''}</button></article>`;
 }
 export const thumb = (o, k = '') => { const p = (o.ph || [])[0]; return `<span class="th ${k}">${p ? `<img src="${esc(c.img(p.t))}" alt="" loading="lazy">` : ic('photo')}</span>`; };
-export const objRow = (o, x = {}) => `<a class="or" href="#/object/${o.id}">${thumb(o)}<span class="orm">${o.price ? `<b>${c.price(o)}</b><span>${esc(c.full(o))}</span>` : `<b>${esc(c.full(o))}</b>`}<small>${esc([...c.facts(o), c.dist(o) || c.addr(o)].filter(Boolean).join(', '))}</small>${o.price || !onSite(o) ? '' : '<small>Цена не указана</small>'}${x.more ? `<small>${x.more}</small>` : ''}</span>${x.pill === false ? '' : opill(o)}</a>`;
+export const objRow = (o, x = {}) => `<a class="or${stale(o) ? ' od' : ''}" href="#/object/${o.id}">${thumb(o)}<span class="orm">${o.price ? `<b>${c.price(o)}</b><span>${esc(c.full(o))}</span>` : `<b>${esc(c.full(o))}</b>`}<small>${esc([...c.facts(o), c.dist(o) || c.addr(o)].filter(Boolean).join(', '))}</small>${o.price || !onSite(o) ? '' : '<small>Цена не указана</small>'}${stale(o) ? `<small class="lt">${ageT(o)}</small>` : ''}${x.more ? `<small>${x.more}</small>` : ''}</span>${x.pill === false ? '' : opill(o)}</a>`;
 
 /* ---------- взять, позвонить, написать ---------- */
 ACT.take = (b) => act(() => op({ op: 'take', c: 'ld', id: b.dataset.id }), 'Заявка ваша').then((r) => { if (r && !location.hash.startsWith('#/lead/')) go('#/lead/' + b.dataset.id); });

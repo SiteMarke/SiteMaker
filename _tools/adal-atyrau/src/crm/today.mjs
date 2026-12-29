@@ -4,7 +4,8 @@ import { ACT, sec, empty, dbl, leadRow, taskRow, objRow, byTime, isLate, waits }
 import { pushOn, canInstall, installed } from './device.mjs';
 import { offers, askList, askBtn } from './deals.mjs';
 import { rvNew, rvCard } from './reviews.mjs';
-import { weekly, due } from './actual.mjs';
+import { weekly, late, due } from './actual.mjs';
+import { liked } from './pick.mjs';
 
 const OPEN = ['new', 'work', 'show', 'dep'];
 export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() || !l.own || l.own === A.me.id)).sort((a, b) => (b.re || b.ts) - (a.re || a.ts));
@@ -35,20 +36,21 @@ ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
 const doubles = () => { const seen = new Set(), L = []; all('ld').filter((l) => dbl(l).length && (boss() || l.own === A.me.id)).sort((a, b) => b.ts - a.ts).forEach((l) => { if (seen.has(l.id)) return; [l, ...dbl(l)].forEach((x) => seen.add(x.id)); L.push(l); }); return L; };
 export function today() {
   const nw = mineNew(), T = all('tk').filter((t) => !t.done && t.d <= A.today).sort(byTime), my = T.filter((t) => t.own === A.me.id), rest = boss() ? T.filter((t) => t.own !== A.me.id) : [], done = all('tk').filter((t) => t.done && t.own === A.me.id && t.dts && t.dts > Date.now() - 12 * 36e5 && t.d === A.today);
-  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], pe = due(), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), dd = doubles(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
+  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], pe = due(), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), lk = liked(), dd = doubles(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
   const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   return {
     t: 'Сегодня',
-    h: `<div class="hi"><div><p>${cap(DW[0][dow(A.today) - 1])}, ${dl(A.today)}</p><h2>${hi}, ${esc(A.me.n)}</h2></div><div class="qa"><button type="button" data-a="newlead" data-t="buy">${ic('user')}Покупатель</button><a href="#/edit/new">${ic('build')}Объект</a><button type="button" data-a="plan" data-d="${A.today}">${ic('cal')}Показ</button><button type="button" data-a="dealnew">${ic('key')}Закрыть сделку</button></div></div>
+    h: `<div class="hi"><div><p>${cap(DW[0][dow(A.today) - 1])}, ${dl(A.today)}</p><h2>${hi}, ${esc(A.me.n)}</h2></div><div class="qa"><button type="button" data-a="newlead" data-t="buy">${ic('user')}Покупатель</button><a href="#/edit/new">${ic('build')}Объект</a><button type="button" data-a="plan" data-d="${A.today}">${ic('cal')}Показ</button><button type="button" data-a="dealnew">${ic('key')}Закрыть сделку</button><button type="button" data-a="pack">${ic('send')}Подборка</button></div></div>
 <div class="two">
-<div class="col">${nw.length ? '' : steps()}
+<div class="col">${late() ? weekly() : ''}${nw.length ? '' : steps()}
 ${sec(nw.length ? `Новые заявки <i>${nw.length}</i>` : 'Новые заявки', nw.length ? nw.slice(0, 12).map((l) => leadRow(l, { pill: false })).join('') : empty('Новых заявок нет', 'Когда человек оставит заявку на сайте, она появится здесь.'), nw.length > 12 ? '<a class="lk" href="#/leads">Все</a>' : '')}
 ${ask1.length ? sec('Просят показ', ask1.map((l) => leadRow(l)).join('')) : ''}
 ${sec('План на сегодня', my.length || done.length ? my.map((t) => taskRow(t, { day: t.d !== A.today })).join('') + done.map((t) => taskRow(t, { day: false })).join('') : empty('На сегодня ничего не записано', '', `<button class="bt sm li" type="button" data-a="plan" data-d="${A.today}">Записать показ или звонок</button>`), '<a class="lk" href="#/calendar">Планер</a>')}
-${weekly()}
+${late() ? '' : weekly()}
 ${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join('')) : ''}</div>
 <div class="col">${nw.length ? steps() : ''}
 ${rn.length ? sec(`Новые отзывы <i>${rn.length}</i>`, rn.slice(0, 3).map(rvCard).join(''), rn.length > 3 ? '<a class="lk" href="#/reviews">Все</a>' : '') : ''}
+${lk.length ? sec(`Понравилось из подборки <i>${lk.length}</i>`, lk.slice(0, 6).map(({ l, O }) => `<div class="mt1"><a href="#/lead/${l.id}"><b>${esc(who(l))}</b><small>${esc(O.map(oShort).join('; '))}</small></a><button class="bt sm" type="button" data-a="plan" data-t="show" data-ld="${l.id}" data-ob="${O[0].id}">Показ</button></div>`).join('')) : ''}
 ${of.length ? sec(`Есть что предложить <i>${of.length}</i>`, of.slice(0, 6).map((x) => `<div class="mt1"><a href="#/lead/${x.l.id}"><b>${esc(who(x.l))}</b><small>${esc(x.x)}</small></a><a class="bt sm li" href="#/lead/${x.l.id}">Открыть</a></div>`).join('')) : ''}
 ${dd.length ? sec(`Повторы заявок <i>${dd.length}</i>`, dd.slice(0, 6).map((l) => { const w = dbl(l).find((x) => A.ld[x.id] && (wide() || x.own === A.me.id)); return `<div class="mt1"><a href="#/lead/${l.id}"><b>${esc(who(l))}</b><small>${[l, ...dbl(l)].map((x) => `№ ${x.no}, ${x.own ? esc(nameOf(x.own)) : 'никто не взял'}`).join('. ')}</small></a>${w ? `<button class="bt sm li" type="button" data-a="join" data-id="${l.id}" data-with="${w.id}">Объединить</button>` : ''}</div>`; }).join('')) : ''}
 ${chk.length ? sec(`Ждут вашей проверки <i>${chk.length}</i>`, chk.map((o) => objRow(o, { pill: false })).join('')) : ''}

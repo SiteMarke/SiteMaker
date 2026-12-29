@@ -14,7 +14,7 @@ const I = {
 export const ic = (n) => (I[n] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>` : ic0(n));
 
 /* ---------- данные ---------- */
-export const A = { me: null, ob: {}, ld: {}, tk: {}, st: {}, rv: {}, nt: {}, gl: {}, cfg: { ...CFG }, opt: {}, views: [], now: 0, today: dayOf(), hold: false };
+export const A = { me: null, ob: {}, ld: {}, tk: {}, st: {}, rv: {}, nt: {}, gl: {}, pk: {}, cfg: { ...CFG }, opt: {}, views: [], now: 0, today: dayOf(), hold: false };
 export const all = (c) => Object.values(A[c]), boss = () => A.me && A.me.id === 'own', wide = () => boss() || !!(A.me && A.me.all);
 export const man = (id) => A.st[id] || null, full = (s) => [s.n, s.f].filter(Boolean).join(' '), nameOf = (id) => { const s = man(id); return id === 'site' ? 'Сайт' : s ? (s.f && all('st').some((y) => y.id !== id && y.n === s.n) ? full(s) : s.n) : id ? 'Бывший сотрудник' : 'Никто'; }, // тёзок различаем по фамилии
   team = () => all('st').filter((s) => !s.off).sort((a, b) => (a.id === 'own' ? -1 : b.id === 'own' ? 1 : a.ts - b.ts));
@@ -34,12 +34,12 @@ export async function api(path, o = {}) {
 }
 export const take = (docs) => (docs || []).forEach(([k, id, d]) => { if (!A[k]) return; if (d) A[k][id] = d; else delete A[k][id]; if (d && A.me && k === 'st' && id === A.me.id) A.me = { ...A.me, ...d }; });
 // последний вид CRM лежит в телефоне: открывается сразу, даже если связь плохая, а потом догружает свежее
-const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
+const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
 const stash = () => { if (DEMO) return; clearTimeout(kt); kt = setTimeout(() => { if (!A.me || !TK) return; try { localStorage.setItem('ad_crm_cache', JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, A[k]])))); } catch (e) { LS.del('cache'); } }, 1200); };
-export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
+export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.pk = A.pk || {}; A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
 let busy = null; export async function sync(full) {
   if (busy) return busy; busy = (async () => {
-    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
+    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
     const fresh = since ? (r.docs || []).filter((x) => x[0] === 'ld' && x[2] && x[2].st === 'new' && !was.has(x[1])) : []; return { ch: (r.docs || []).length > 0 || !!r.cfg || nd, fresh };
   })(); try { return await busy; } finally { busy = null; }
 }
@@ -67,7 +67,8 @@ const pre = typeof PRE === 'undefined' ? [] : PRE; // у первых объек
 export const link = (o, kk) => `${SITE}${kk ? 'kz/' : ''}o/${pre.includes(o.id) ? o.id + '/' : '?id=' + o.id}`;
 export const waTo = (ph, x) => `https://wa.me/${ph}?text=${encodeURIComponent(String(x || '').replace(/\u00a0/g, ' '))}`;
 export const hello = (l, x = '') => (l.lang === 'kk' ? `Сәлеметсіз бе${l.n ? ', ' + l.n : ''}! Мен ${(A.me.nk || A.me.n)}, «Адал» жылжымайтын мүлік орталығынанмын.${x ? ' ' + x : ''}` : `Здравствуйте${l.n ? ', ' + l.n : ''}! Это ${A.me.n}, центр недвижимости «Адал».${x ? ' ' + x : ''}`);
-export const monday = () => Date.parse(addD(A.today, 1 - dow(A.today)) + 'T00:00:00+05:00'), inUse = (o) => onSite(o) || (o.st === 'pause' && (!o.till || o.till <= A.today)), stale = (o) => inUse(o) && (o.cts || o.pts || o.ts) < monday(); // на этой неделе объект ещё не проверяли
+// раз в две недели объект проверяют заново: stale просрочен (красный), soon срок подходит до воскресенья
+const DUE = 14, seenD = (o) => dayOf(o.cts || o.pts || o.ts); export const ageD = (o) => Math.round((Date.parse(A.today) - Date.parse(seenD(o))) / 864e5), dueD = (o) => addD(seenD(o), DUE), inUse = (o) => onSite(o) || (o.st === 'pause' && (!o.till || o.till <= A.today)), stale = (o) => inUse(o) && ageD(o) >= DUE, soon = (o) => inUse(o) && !stale(o) && dueD(o) <= addD(A.today, 7 - dow(A.today)), ageT = (o) => `Не проверяли ${ageD(o)} ${pl(ageD(o), 'день', 'дня', 'дней')}`;
 
 /* ---------- окна и подсказки ---------- */
 export function toast(x, bad) { $$('.toast').forEach((e) => e.remove()); const e = D.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.setAttribute('role', 'status'); e.textContent = x; (([...$$('dialog[open]')].pop()) || D.body).append(e); setTimeout(() => e.remove(), bad ? 4200 : 2400); }

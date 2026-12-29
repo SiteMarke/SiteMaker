@@ -24,11 +24,11 @@ function paint() {
   $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1:not([data-m])').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
   if (page === 'home') { put('het', P.hero(c)); put('feed', P.feed(c)); } $$('.fm').forEach(mode);
   if (page === 'kupit' || page === 'arenda') { const f = $('[data-filter]'), v = f && Object.fromEntries(new FormData(f)), x = D.createElement('div'); x.innerHTML = (page === 'arenda' ? P.rent : P.buy)(c).h; const h1 = $('h1', x), h0 = $('.pg h1'); if (h1 && h0) h0.textContent = h1.textContent; const n = $('[data-b=buy]', x), o = $('[data-b=buy]'); if (n && o && n.innerHTML !== o.innerHTML) o.replaceWith(n); put('sold', P.soldRow(c, page === 'arenda')); if (v && $('[data-filter]')) Object.entries(v).forEach(([k, y]) => { const e = $('[data-filter]').elements[k]; if (e) e.value = y; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-  if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); if (page === 'otzyv' && Q.get('a')) hello(); hearts(); loans();
+  if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); if (page === 'podborka') showPack(); if (page === 'otzyv' && Q.get('a')) hello(); hearts(); loans();
 }
 async function pull() {
   const old = LS.get('live'); if (old && !DEMO && take(old)) paint();
-  try { const r = await req('/data', { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }); if (!r.ok) return; const L = await r.json(), s = JSON.stringify(L), lg = L.cfg && L.cfg.logo; if (DEMO && lg && !demoPic[lg]) demoPic[lg] = await pic(lg); if (DEMO) for (const o of L.objs.concat(L.sold || [])) for (const p of o.ph || []) for (const k of [p.b, p.t]) if (/^[0-9a-f-]{36}\.\w+$/.test(k || '') && !demoPic[k]) demoPic[k] = await pic(k); if ((DEMO || s !== JSON.stringify(old)) && take(L)) { LS.set('live', L); paint(); } } catch (e) { if (page === 'object' && !$('.ob')) showOb(1); } // нет связи: остаются объекты из сборки
+  try { const r = await req('/data', { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }); if (!r.ok) return; const L = await r.json(), s = JSON.stringify(L), lg = L.cfg && L.cfg.logo; if (DEMO && lg && !demoPic[lg]) demoPic[lg] = await pic(lg); if (DEMO) for (const o of L.objs.concat(L.sold || [])) for (const p of o.ph || []) for (const k of [p.b, p.t]) if (/^[0-9a-f-]{36}\.\w+$/.test(k || '') && !demoPic[k]) demoPic[k] = await pic(k); showPack.live = 1; if ((DEMO || s !== JSON.stringify(old)) && take(L)) { LS.set('live', L); paint(); } else if (page === 'podborka') showPack(); } catch (e) { if (page === 'object' && !$('.ob')) showOb(1); if (page === 'podborka') { showPack.live = 1; showPack(); } } // нет связи: остаются объекты из сборки
 }
 const hit = (k, a) => { req('/hit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k, ...(a ? { a: String(a) } : {}) }), keepalive: true }).catch(() => {}); };
 
@@ -106,11 +106,11 @@ function showMan() {
   const p = P.person(c, x), d = mk(p.h); D.title = p.t; if (!$('.per')) { m.innerHTML = p.h; forms(); return; } $$('[data-b]', d).forEach((n) => put(n.dataset.b, n.innerHTML)); // меняем только изменившиеся части, форму не трогаем
 }
 const mk = (h) => { const d = D.createElement('div'); d.innerHTML = h; return d; };
-function viewer(o, i) {
+function viewer(o, i, from) {
   const L = o.ph, d = D.createElement('dialog'); d.className = 'vw'; d.setAttribute('aria-label', t('Просмотр фото', 'Фотоны көру')); d.innerHTML = `<div class="vh1"><span data-n></span><button class="ib" type="button" aria-label="${t('Закрыть', 'Жабу')}">${ic('x')}</button></div><button class="ib va p" type="button" aria-label="${t('Назад', 'Артқа')}">${ic('l')}</button><button class="ib va n" type="button" aria-label="${t('Вперёд', 'Алға')}">${ic('r')}</button><div class="vs1">${L.map((p, j) => `<figure><img ${Math.abs(j - i) < 2 ? '' : 'loading="lazy" '}src="${esc(c.img(p.b))}" alt="${esc(p.l ? c.room(p.l) : c.full(o))}"></figure>`).join('')}</div>`;
   D.body.append(d); d.showModal(); const s = $('.vs1', d), at = () => Math.round(s.scrollLeft / s.clientWidth), go = (n) => s.scrollTo({ left: Math.max(0, Math.min(L.length - 1, n)) * s.clientWidth, behavior: 'smooth' }), lab = () => { const n = at(); $('[data-n]', d).textContent = `${n + 1} ${t('из', '/')} ${L.length}${L[n] && L[n].l ? ', ' + c.room(L[n].l).toLowerCase() : ''}`; };
   s.style.scrollBehavior = 'auto'; s.scrollLeft = i * s.clientWidth; lab(); s.addEventListener('scroll', lab, { passive: true }); $('.vh1 .ib', d).onclick = () => d.close(); $('.p', d).onclick = () => go(at() - 1); $('.n', d).onclick = () => go(at() + 1); d.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(at() + 1); if (e.key === 'ArrowLeft') go(at() - 1); });
-  let y0 = null; s.addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 && (!window.visualViewport || visualViewport.scale < 1.05) ? e.touches[0] : null; }, { passive: true }); s.addEventListener('touchend', (e) => { const z = e.changedTouches[0]; if (y0 && z.clientY - y0.clientY > 110 && Math.abs(z.clientX - y0.clientX) < 60) d.close(); }, { passive: true }); d.addEventListener('close', () => { const g = $('[data-gl]'), b = g && $(`[data-i="${at()}"]`, g); d.remove(); if (b) { g.scrollTo({ left: b.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft), behavior: 'auto' }); b.focus({ preventScroll: true }); } });
+  let y0 = null; s.addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 && (!window.visualViewport || visualViewport.scale < 1.05) ? e.touches[0] : null; }, { passive: true }); s.addEventListener('touchend', (e) => { const z = e.changedTouches[0]; if (y0 && z.clientY - y0.clientY > 110 && Math.abs(z.clientX - y0.clientX) < 60) d.close(); }, { passive: true }); d.addEventListener('close', () => { const g = from && from.isConnected ? from : $('[data-gl]'), b = g && $(`[data-i="${at()}"]`, g); d.remove(); if (b) { g.scrollTo({ left: b.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft), behavior: 'auto' }); b.focus({ preventScroll: true }); } });
 }
 
 // видео объекта: обычный плеер телефона, грузится, только когда его открыли
@@ -118,6 +118,19 @@ function film(o, i) {
   const v = (o.vd || [])[i]; if (!v) return; const d = D.createElement('dialog'); d.className = 'vw vf'; d.setAttribute('aria-label', t('Видео', 'Бейне')); d.innerHTML = `<div class="vh1"><span>${esc(c.full(o))}</span><button class="ib" type="button" aria-label="${t('Закрыть', 'Жабу')}">${ic('x')}</button></div><video controls autoplay playsinline preload="metadata" width="${v.w || 720}" height="${v.h || 1280}" poster="${esc(c.img(v.t))}" src="${esc(c.img(v.b))}"></video>`;
   D.body.append(d); d.showModal(); const x = $('video', d); x.play().catch(() => {}); x.addEventListener('playing', () => hit('vd', o.id), { once: true }); x.addEventListener('error', () => { if (!$('.vno', d)) x.insertAdjacentHTML('afterend', `<p class="vno">${t('Видео не загрузилось. Проверьте интернет.', 'Бейне жүктелмеді. Интернетті тексеріңіз.')}</p>`); });
   $('.ib', d).onclick = () => d.close(); d.addEventListener('close', () => { x.pause(); x.removeAttribute('src'); x.load(); d.remove(); });
+}
+
+/* ---------- подборка от сотрудника ---------- */
+// номера объектов есть в ссылке, а имя, сотрудник и прежние ответы приходят с сервера
+const PK = { ids: (Q.get('o') || '').split('-').filter((x) => /^\d{1,9}$/.test(x)).slice(0, 20), k: /^[0-9a-f]{10}$/.test(Q.get('k') || '') ? Q.get('k') : '', n: '', a: '', like: new Set(), no: new Set() };
+const packIn = (d) => { if (d.obs && d.obs.length) PK.ids = d.obs; PK.n = d.n || ''; PK.a = d.a || ''; PK.like = new Set(d.like); PK.no = new Set(d.no); showPack(); };
+function showPack() {
+  const m = $('[data-pack]'); if (!m) return; const L = PK.ids.map((i) => S.objs.find((o) => String(o.id) === i && onSite(o))).filter(Boolean), y = $$('.pkg', m).map((g) => g.scrollLeft), h = P.pack(c, { n: PK.n, a: c.agent({ own: PK.a }), L, gone: PK.ids.length - L.length, like: PK.like, no: PK.no }); if (!L.length && !showPack.live) return; const x = mk(h); if (x.innerHTML === m.innerHTML) return; m.innerHTML = h; $$('.pkg', m).forEach((g, i) => { g.scrollLeft = y[i] || 0; });
+}
+async function packLoad() { showPack(); if (PK.k) try { const r = await req(`/pick?k=${PK.k}${'crm' in H.dataset ? '&me=1' : ''}`); if (r.ok) packIn(await r.json()); } catch (e) { /* подборка видна и без сервера */ } }
+function react(b) {
+  const id = b.closest('[data-id]').dataset.id, v = +b.dataset.rx, was = PK.like.has(id) ? 1 : PK.no.has(id) ? 2 : 0, now = was === v ? 0 : v; PK.like.delete(id); PK.no.delete(id); if (now === 1) PK.like.add(id); if (now === 2) PK.no.add(id); showPack(); const e = $(`[data-pack] [data-id="${id}"] [data-rx="${v}"]`); if (e) e.focus({ preventScroll: true }); if (now === 1) toast(PK.k ? t('Передали специалисту', 'Маманға жеттіздік') : t('Отметили', 'Белгіледік'));
+  if (PK.k) req('/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: PK.k, o: id, v: now }), keepalive: true }).catch(() => {});
 }
 
 /* ---------- карта ---------- */
@@ -139,6 +152,7 @@ D.addEventListener('click', (e) => {
   if (q('[data-menu]')) { const m = $('#menu'); m.showModal(); return; } if (q('[data-close]')) { q('dialog').close(); return; } if (e.target.id === 'menu') { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left) e.target.close(); } if (q('#menu nav a')) $('#menu').close();
   if ((b = q('[data-th]'))) return theme(b.dataset.th); if ((b = q('button[data-big]'))) return big(!('big' in H.dataset));
   if ((b = q('[data-fav]'))) { const id = +b.dataset.fav; FV = FV.includes(id) ? FV.filter((x) => x !== id) : [id, ...FV]; LS.set('fav', FV); hearts(); if (page === 'izbrannoe') showFavs(); else toast(FV.includes(id) ? t('Сохранили в избранном', 'Таңдаулыға сақталды') : t('Убрали из избранного', 'Таңдаулыдан алынды')); return; }
+  if ((b = q('[data-rx]'))) return react(b); if ((b = q('.pkg [data-i],.pkg [data-v]'))) { const o = S.objs.find((x) => String(x.id) === b.closest('[data-id]').dataset.id); if (o) (b.dataset.v ? film(o, +b.dataset.v) : viewer(o, +b.dataset.i, b.closest('.pkg'))); return; }
   if ((b = q('[data-gl] [data-i],.ob [data-v]'))) { const o = S.objs.find((x) => +x.id === obId()) || S.sold.find((x) => +x.id === obId()) || OBJS.find((x) => +x.id === obId()); if (o) (b.dataset.v ? film(o, +b.dataset.v) : viewer(o, +b.dataset.i)); return; }
   if (q('[data-share]')) { const u = location.href.split('#')[0], T = D.title; if (navigator.share) navigator.share({ title: T, url: u }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => toast(t('Ссылка скопирована', 'Сілтеме көшірілді')), () => toast(u)); else toast(u); }
 });
@@ -148,6 +162,6 @@ D.addEventListener('focusin', (e) => { if (e.target.type === 'tel' && !e.target.
 
 theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts(); if (page === 'otzyv') { hello(); $('.rts').addEventListener('change', (e) => { e.currentTarget.dataset.s = e.target.value; }); }
 if (page === 'kupit' || page === 'arenda') { const f = $('[data-filter]'), u = new URLSearchParams(location.search); if (u.get('side') && !u.get('place')) u.set('place', 's:' + u.get('side')); if (f) u.forEach((v, k) => { const e = f.elements[k]; if (e) e.value = v; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
+if (page === 'podborka') packLoad(); if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
 $$('[data-status]').forEach((e) => { e.innerHTML = status(c); });
 pull(); if (!sessionStorage.getItem('ad_v')) { try { sessionStorage.setItem('ad_v', '1'); } catch (e) { /* приватный режим */ } hit('visit'); } if (page === 'object' && obId()) hit('ob', obId()); if ((page === 'person' || page === 'komanda') && manId()) hit('st', manId());
