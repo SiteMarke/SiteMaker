@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import * as esbuild from 'esbuild';
 process.chdir(path.dirname(new URL(import.meta.url).pathname));
 const { SITE, API } = await import('./src/data.mjs'), { ACTIVE, SOLD, PENDING } = await import('./src/listings.mjs');
-const { ctx } = await import('./src/ui.mjs'); const { SPRITE } = await import('./src/doors.mjs'); const { mapSVG } = await import('./src/geo.mjs'); const G = await import('./src/pages.mjs');
+const { ctx } = await import('./src/ui.mjs'); const { SPRITE } = await import('./src/logo.mjs'); const { mapSVG } = await import('./src/geo.mjs'); const G = await import('./src/pages.mjs');
 const DEV = fs.existsSync('static'), OUT = process.argv[2] || (DEV ? 'out' : '../../uyut-taraz'), INDEX = false; // INDEX = true, когда клиент купит: откроет сайт для поиска
 const ph = JSON.parse(fs.readFileSync('photos.json', 'utf8'));
 const withPh = (o) => ({ ...o, photos: (ph[o.code] || []).map(([w, h], i) => ({ b: `g/${o.code}/${i + 1}.webp`, t: `g/${o.code}/${i + 1}-s.webp`, w, h })) });
@@ -33,7 +33,7 @@ function shell(c, p, dir, name, alt, extra = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.t)}</title>
 ${p.d ? `<meta name="description" content="${esc(p.d)}">\n` : ''}${INDEX && !extra.noindex ? '' : '<meta name="robots" content="noindex, nofollow">\n'}<meta name="google" content="notranslate">
-<meta name="theme-color" content="#F3F6F8">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="ru" href="${SITE + extra.ru}"><link rel="alternate" hreflang="kk" href="${SITE + extra.kz}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${c.t('Уют, агентство недвижимости', 'Уют, жылжымайтын мүлік агенттігі')}"><meta property="og:locale" content="${c.kz ? 'kk_KZ' : 'ru_RU'}">
@@ -41,13 +41,12 @@ ${p.d ? `<meta name="description" content="${esc(p.d)}">\n` : ''}${INDEX && !ext
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml"><link rel="icon" href="${base}icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${base}apple-touch-icon.png"><link rel="manifest" href="${base}site.webmanifest">
 <link rel="preload" href="${base}a/f/com-cyr.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${base}a/f/com-lat.woff2" as="font" type="font/woff2" crossorigin>${c.kz ? `<link rel="preload" href="${base}a/f/com-kz.woff2" as="font" type="font/woff2" crossorigin>` : ''}
 <link rel="stylesheet" href="${base}${cssF}">
-<script>try{var t=JSON.parse(localStorage.getItem('uy_theme')||'"auto"');document.documentElement.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch(e){}</script>${extra.ld ? `\n<script type="application/ld+json">${JSON.stringify(extra.ld)}</script>` : ''}
+<script>try{var t=JSON.parse(localStorage.getItem('uy_th')||'"light"');document.documentElement.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch(e){}</script>${extra.ld ? `\n<script type="application/ld+json">${JSON.stringify(extra.ld)}</script>` : ''}
 </head>
 <body class="p-${name}">${SPRITE}
 ${G.header(c, dir.replace(/^kz\//, '').split('/')[0], alt)}
 <main id="m">${p.h}</main>
 ${G.footer(c)}
-${G.tabbar(c, dir.replace(/^kz\//, '').split('/')[0])}
 <script src="${base}${js[c.lang]}" defer></script>
 </body>
 </html>
@@ -67,18 +66,18 @@ put('', 'home', (c) => G.home(c, items, sold), { ld: ldOrg });
 put('kupit/', 'kupit', (c) => G.buy(c, items)); put('prodat/', 'prodat', (c) => G.sell(c, items, sold)); put('karta/', 'karta', (c) => G.mapPage(c, items, sold)); put('prodano/', 'prodano', (c) => G.soldPage(c, sold));
 put('ipoteka/', 'ipoteka', (c) => G.loan(c, items)); put('sovety/', 'sovety', (c) => G.advice(c)); put('kontakty/', 'kontakty', (c) => G.contacts(c)); put('izbrannoe/', 'izbrannoe', (c) => G.favs(c), { noindex: 1 });
 put('o/', 'object', (c) => ({ t: c.t('Объект — Уют, Тараз', 'Нысан — Уют, Тараз'), d: '', h: `<div class="w pt"><p class="hint">${c.t('Открываем…', 'Ашылуда…')}</p></div>` }), { noindex: 1 });
-items.forEach((o) => put(`o/${o.id}/`, 'object', (c) => G.object(c, o, items), { id: o.id, og: fs.existsSync(`${OUT}/og/${o.id}.jpg`) ? `og/${o.id}.jpg` : 'og.jpg', ld: (c) => ({ '@context': 'https://schema.org', '@type': 'RealEstateListing', name: c.title(o), url: SITE + (c.kz ? 'kz/' : '') + `o/${o.id}/`, datePosted: new Date(o.created).toISOString().slice(0, 10), image: `${SITE}og/${o.id}.jpg`, about: { '@type': o.kind === 'house' ? 'House' : o.kind === 'flat' ? 'Apartment' : 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Тараз', addressCountry: 'KZ', ...(c.place(o) ? { streetAddress: c.place(o) } : {}) }, ...(o.kind === 'flat' && o.rooms ? { numberOfRooms: o.rooms } : {}), ...(o.area ? { floorSize: { '@type': 'QuantitativeValue', value: o.area, unitCode: 'MTK' } } : {}) }, provider: { '@type': 'RealEstateAgent', name: 'Уют', telephone: '+77057264133', url: SITE } }) }));
+items.forEach((o) => put(`o/${o.id}/`, 'object', (c) => G.object(c, o, items), { id: o.id, og: fs.existsSync(`${OUT}/og/${o.id}.jpg`) ? `og/${o.id}.jpg` : 'og.jpg', ld: (c) => ({ '@context': 'https://schema.org', '@type': 'RealEstateListing', name: c.title(o), url: SITE + (c.kz ? 'kz/' : '') + `o/${o.id}/`, datePosted: new Date(o.created).toISOString().slice(0, 10), image: SITE + (fs.existsSync(`${OUT}/og/${o.id}.jpg`) ? `og/${o.id}.jpg` : 'og.jpg'), about: { '@type': o.kind === 'house' ? 'House' : o.kind === 'flat' ? 'Apartment' : 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Тараз', addressCountry: 'KZ', ...(c.place(o) ? { streetAddress: c.place(o) } : {}) }, ...(o.kind === 'flat' && o.rooms ? { numberOfRooms: o.rooms } : {}), ...(o.area ? { floorSize: { '@type': 'QuantitativeValue', value: o.area, unitCode: 'MTK' } } : {}) }, provider: { '@type': 'RealEstateAgent', name: 'Уют', telephone: '+77057264133', url: SITE } }) }));
 fs.writeFileSync(OUT + '/admin.html', `<!DOCTYPE html>
 <html lang="ru" data-page="cab" data-base="./" data-home="./">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Кабинет «Уют»</title>
-<meta name="robots" content="noindex, nofollow"><meta name="google" content="notranslate"><meta name="referrer" content="strict-origin"><meta name="theme-color" content="#F3F6F8">
+<meta name="robots" content="noindex, nofollow"><meta name="google" content="notranslate"><meta name="referrer" content="strict-origin"><meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="cab.webmanifest">
 <link rel="preload" href="a/f/com-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssF}"><link rel="stylesheet" href="${cabCF}">
-<script>try{var t=JSON.parse(localStorage.getItem('uy_theme')||'"auto"');document.documentElement.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem('uy_th')||'"light"');document.documentElement.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch(e){}</script>
 </head>
 <body class="p-cab">${SPRITE}
 <div id="app"><noscript>Для кабинета нужен включённый JavaScript.</noscript></div>
@@ -86,6 +85,6 @@ fs.writeFileSync(OUT + '/admin.html', `<!DOCTYPE html>
 </body>
 </html>
 `);
-fs.writeFileSync(OUT + '/cab.webmanifest', JSON.stringify({ name: 'Уют: кабинет', short_name: 'Уют кабинет', start_url: './admin.html', scope: './', display: 'standalone', background_color: '#F3F6F8', theme_color: '#004AAD', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
-fs.writeFileSync(OUT + '/site.webmanifest', JSON.stringify({ name: 'Уют: агентство недвижимости', short_name: 'Уют', start_url: './', display: 'standalone', background_color: '#F3F6F8', theme_color: '#004AAD', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
+fs.writeFileSync(OUT + '/cab.webmanifest', JSON.stringify({ name: 'Уют: кабинет', short_name: 'Уют кабинет', start_url: './admin.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#004AAD', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
+fs.writeFileSync(OUT + '/site.webmanifest', JSON.stringify({ name: 'Уют: агентство недвижимости', short_name: 'Уют', start_url: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#004AAD', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 console.log('страниц', n, '| css', (css.length / 1024).toFixed(0) + 'КБ', '| js', ...Object.values(js).map((f) => (fs.statSync(`${OUT}/${f}`).size / 1024).toFixed(0) + 'КБ'), '| карта', (map.length / 1024).toFixed(0) + 'КБ', '|', V);

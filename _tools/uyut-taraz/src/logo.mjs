@@ -1,0 +1,2 @@
+// Знак агентства, перерисован в векторе с логотипа из Instagram
+export const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 120 70"><path d="M60 0 118 62 111 62 60 13 9 62 2 62Z" fill="currentColor"/><path d="M60 20 101.500 62H97L60 25.500 23 62h-4.500Z" fill="currentColor" opacity=".55"/><path d="M84 6h13v23.500L84 16.500Z" fill="none" stroke="currentColor" stroke-width="3.200"/><path d="M49 42h10v10H49zM61 42h10v10H61zM49 54h10v10H49zM61 54h10v10H61z" fill="currentColor"/></symbol></svg>`;

@@ -1,6 +1,5 @@
-// Общие кусочки: цены, подписи, иконки, карточки, двери. Работают и при сборке, и в браузере.
+// Общие кусочки: цены, подписи, иконки, карточки. Работают и при сборке, и в браузере.
 import { ORG, MKR, PLACES, SM } from './data.mjs';
-import { doorKind } from './doors.mjs';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NB = '\u00a0';
 export const nbu = (x) => x.replace(/(\d) (м²|м|сот[а-яқ]*|га|млн|₸|этаж[а-я]*|қабат[а-я]*|комнат[а-я]*|бөлме[а-я]*)(?![а-яёқ])/g, '$1' + NB + '$2'); // число и единица не расходятся по строкам
@@ -59,37 +58,9 @@ export function ctx(lang, base, home, live = {}) { // base: корень фай�
   return c;
 }
 
-// Номерок: синяя эмаль с белой рамкой
-export const plate = (a, b, cls = '') => `<b class="en ${cls}"><i>${a}</i>${b ? `<small>${b}</small>` : ''}</b>`;
-const POS = { DfzCRRGDaRw: '38%', DdO0X3xjbUA: '58%', 'DcQQ_IdDai-': '20%', DV3X7koDQMd: '42%', DVIYQrkDaJv: '44%', 'DU-fq-EDeXb': '38%', DUf57WfDdaw: '52%', DW5wk_DjQip: '62%' };
-export const focus = (o) => (POS[o.code] ? ` style="object-position:${POS[o.code]} 50%"` : '');
 export const small = (p) => p.t || p.b;
-
-export function leaf(c, o, k) {
-  const n = o.price ? (o.deal === 'rent' ? plate(dec(o.price / 1000, 0), c.t('тыс ₸', 'мың ₸')) : plate(mln(o.price), c.t('млн ₸', 'млн ₸'))) : plate('?', c.t('цена', 'баға'));
-  if (k === 'gate') return `<span class="leaf l"><svg><use href="#d-gate"/></svg>${n}<s></s></span><span class="leaf r"><svg><use href="#d-gate"/></svg><s></s></span>`;
-  if (k === 'bar') return `<span class="boom"><i></i></span>${n}`;
-  return `<span class="leaf"><svg><use href="#d-${k}"/></svg>${n}<s></s></span>`;
-}
-// Дверь на площадке: нажал, открылась, за ней фото квартиры
-export function door(c, o, st = '') {
-  const [k, col] = doorKind(o), p = (o.photos || [])[0], t = c.t;
-  const lab = `${c.title(o)}, ${c.place(o)}, ${c.price(o)}`;
-  const inner = p ? `<img src="${esc(c.img(small(p)))}" alt="" loading="${st ? 'eager' : 'lazy'}" decoding="async"${focus(o)}>` : `<span class="nop">${ic('play')}${t('Фото скоро', 'Фото жақында')}</span>`;
-  return `<article class="dr ${k} ${st}" data-id="${o.id}"${col ? ` style="--c:${col}"` : ''}><button type="button" class="fr" data-a="door" aria-expanded="false" aria-label="${esc(t('Открыть дверь: ', 'Есікті ашу: ') + lab)}"><span class="hole">${inner}${leaf(c, o, k)}</span></button><i class="spill"></i><svg class="mat" aria-hidden="true"><use href="#d-mat"/></svg>
-<div class="cap"><b class="pr">${c.price(o)}</b><span>${o.kind === 'flat' ? c.facts(o).slice(0, 2).join(', ') : esc(c.title(o))}</span><span>${esc(o.kind === 'flat' ? c.dist(o) || c.addr(o) : c.facts(o).filter((x) => !has(c.title(o), c.land(o) || '~') || !has(x, c.land(o))).join(', ') || c.place(o))}</span><a class="go" href="${c.url(o)}" data-vt="${o.id}">${t('Зайти', 'Кіру')}${ic('r')}</a></div></article>`;
-}
-export const askDoor = (c) => { const t = c.t; return `<article class="dr ask" style="--c:#1F6F54"><button type="button" class="fr" data-a="door" aria-expanded="false" aria-label="${t('Открыть дверь: не нашли свою квартиру', 'Есікті ашу: өз пәтеріңізді таппадыңыз ба')}"><span class="hole"><span class="hi"><b>${t('Не нашли свою?', 'Өзіңіздікі жоқ па?')}</b>${t('Напишите, что ищете. Подберём и сообщим, как только появится.', 'Не іздейтініңізді жазыңыз. Таңдап береміз, шыққанда бірден хабарлаймыз.')}</span><span class="leaf"><svg><use href="#d-leather"/></svg>${plate('?', t('ваша', 'сіздікі'))}<s></s></span></span></button><i class="spill"></i><svg class="mat" aria-hidden="true"><use href="#d-mat"/></svg>
-<div class="cap"><b class="pr">${t('Ваша дверь', 'Сіздің есігіңіз')}</b><span>${t('Район, комнаты, бюджет', 'Аудан, бөлме, бюджет')}</span><span>${t('ответим в WhatsApp', 'WhatsApp-та жауап береміз')}</span><button type="button" class="go" data-a="pick">${t('Оставить заявку', 'Өтінім қалдыру')}${ic('r')}</button></div></article>`; };
-
-export function floorKey(o) { return o.kind === 'house' || o.kind === 'land' ? 'y' : o.floor ? String(o.floor) : o.kind === 'commercial' || o.kind === 'business' ? '1' : 'y'; }
-export function floors(items) { // этажи, на которых что-то продаётся, сверху вниз
-  const m = {}; [...items].sort((a, b) => (a.price || 1e12) - (b.price || 1e12)).forEach((o) => { (m[floorKey(o)] = m[floorKey(o)] || []).push(o); });
-  const ks = Object.keys(m).filter((k) => k !== 'y').sort((a, b) => b - a); if (m.y) ks.push('y');
-  const best = ks.filter((k) => k !== 'y').sort((a, b) => m[b].length - m[a].length || b - a)[0] || ks[0];
-  return { m, ks, best };
-}
-export const landing = (c, items, f) => items.map((o, i) => door(c, o, i === 0 ? 'ajar' : '')).join('') + askDoor(c);
+// всё, кроме адреса, одной строкой: «3-комнатная квартира, 62,4 м², 4/5 этаж»
+export const line = (c, o) => { const T = c.title(o), F = c.facts(o).slice(o.kind === 'flat' && o.rooms ? 1 : 0).filter((x) => !(o.land && has(T, c.land(o)) && has(x, c.land(o)))); return [T, ...F].join(', '); };
 
 export function tags(c, o) {
   const t = c.t, a = [];
@@ -103,9 +74,9 @@ export function tags(c, o) {
 }
 // Карточка в каталоге
 export function card(c, o, eager) {
-  const p = (o.photos || [])[0], t = c.t, [k, col] = doorKind(o), reel = /\/reel\//.test(o.video || '');
-  const pic = p ? `<img src="${esc(c.img(small(p)))}" alt="${esc(c.title(o) + ', ' + c.place(o))}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${focus(o)}>` : `<span class="shut" style="--c:${col || '#4A3226'}"><svg><use href="#d-${k === 'gate' || k === 'bar' ? 'wood' : k}"/></svg></span>`;
-  return `<article class="cd" data-id="${o.id}"><a href="${c.url(o)}" data-vt="${o.id}"><span class="ph">${pic}${o.rooms && o.kind === 'flat' ? plate(o.rooms, '', 'rm') : ''}${reel ? `<span class="vd">${ic('play')}${t('видео', 'бейне')}</span>` : (o.photos || []).length > 1 ? `<span class="vd">${o.photos.length} ${t('фото', 'фото')}</span>` : ''}</span><b class="pr">${c.price(o)}</b><span class="nm">${esc(o.kind === 'flat' && !o.title ? c.facts(o).join(', ') : c.title(o))}</span><span class="pl">${esc(o.kind === 'flat' && !o.title ? c.place(o) : [...c.facts(o).filter((x) => !(o.land && has(c.title(o), c.land(o)) && has(x, c.land(o)))), c.place(o)].filter(Boolean).slice(0, 3).join(', '))}</span><span class="tgs">${tags(c, o)}</span></a>${favBtn(c, o)}</article>`;
+  const p = (o.photos || [])[0], t = c.t, n = (o.photos || []).length, reel = /\/reel\//.test(o.video || '');
+  const pic = p ? `<img src="${esc(c.img(small(p)))}" alt="${esc(c.title(o) + ', ' + c.place(o))}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${n > 1 ? `<span class="nph">${n} ${t('фото', 'фото')}</span>` : ''}` : `<span class="np">${ic(reel ? 'play' : 'home')}${reel ? t('Есть видео', 'Бейнесі бар') : t('Фото по запросу', 'Фото сұрау бойынша')}</span>`;
+  return `<article class="cd" data-id="${o.id}"><a href="${c.url(o)}"><span class="ph">${pic}</span><b class="pr">${c.price(o)}</b><span class="nm">${esc(line(c, o))}</span><span class="pl">${esc(c.place(o) || t('Тараз', 'Тараз'))}</span></a>${tags(c, o) ? `<p class="tgs">${tags(c, o)}</p>` : ''}${favBtn(c, o)}</article>`;
 }
 export const favBtn = (c, o) => `<button type="button" class="fv" data-a="fav" data-id="${o.id}" aria-pressed="false" aria-label="${c.t('В избранное', 'Таңдаулыға')}">${ic('heart')}</button>`;
 
