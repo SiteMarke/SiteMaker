@@ -1,0 +1,45 @@
+// CRM: первый экран. Что сделать прямо сейчас.
+import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, isLate as unsure, DEMO } from './core.mjs';
+import { ACT, sec, empty, leadRow, taskRow, objRow, byTime, isLate, waits } from './parts.mjs';
+import { pushOn, canInstall, installed } from './device.mjs';
+
+const OPEN = ['new', 'work', 'show', 'dep'];
+export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() || !l.own || l.own === A.me.id)).sort((a, b) => (b.re || b.ts) - (a.re || a.ts));
+// клиенты, у которых нет следующего шага и по которым три дня ничего не происходило
+export const quiet = () => { const plan = new Set(all('tk').filter((t) => !t.done && t.ld).map((t) => t.ld)); return all('ld').filter((l) => ['work', 'show', 'dep'].includes(l.st) && !plan.has(l.id) && (boss() || l.own === A.me.id) && Date.now() - Math.max(l.ts, ...(l.h || []).map((h) => h.t)) > 3 * 864e5).sort((a, b) => a.u - b.u); };
+
+function steps() { // первые шаги руководителя
+  if (!boss() || A.opt.steps) return '';
+  const L = [
+    ...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install']]),
+    ...(DEMO ? [] : [[pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]),
+    [LS.get('obcheck', 0), 'Проверьте объекты', `Перенесли ${all('ob').filter((x) => x.kr).length} с Крыши. Снимите те, что уже проданы или сданы`, '#/objects'],
+    [all('st').length > 1, 'Добавьте сотрудников', 'У каждого будет свой вход', '#/team'],
+    [LS.get('sitecheck', 0), 'Проверьте контакты сайта', 'Телефон, адрес, часы, Instagram', '#/site'],
+  ], left = L.filter((x) => !x[0]).length;
+  return sec('Первые шаги', `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`, `<button class="lk" type="button" data-a="hidesteps">${left ? 'Скрыть' : 'Готово'}</button>`, 'first');
+}
+ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
+
+export function today() {
+  const nw = mineNew(), T = all('tk').filter((t) => !t.done && t.d <= A.today).sort(byTime), my = T.filter((t) => t.own === A.me.id), rest = boss() ? T.filter((t) => t.own !== A.me.id) : [], done = all('tk').filter((t) => t.done && t.own === A.me.id && t.dts && t.dts > Date.now() - 12 * 36e5 && t.d === A.today);
+  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
+  const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  return {
+    t: 'Сегодня',
+    h: `<div class="hi"><div><p>${cap(DW[0][dow(A.today) - 1])}, ${dl(A.today)}</p><h2>${hi}, ${esc(A.me.n)}</h2></div><div class="qa"><button type="button" data-a="newlead">${ic('inbox')}Заявка</button><a href="#/edit/new">${ic('build')}Объект</a><button type="button" data-a="plan" data-d="${A.today}">${ic('cal')}Показ</button></div></div>
+<div class="two">
+<div class="col">${nw.length ? '' : steps()}
+${sec(nw.length ? `Новые заявки <i>${nw.length}</i>` : 'Новые заявки', nw.length ? nw.slice(0, 12).map((l) => leadRow(l, { pill: false })).join('') : empty('Новых заявок нет', 'Когда человек оставит заявку на сайте, она появится здесь.'), nw.length > 12 ? '<a class="lk" href="#/leads">Все</a>' : '')}
+${ask1.length ? sec('Просят показ', ask1.map((l) => leadRow(l)).join('')) : ''}
+${sec('План на сегодня', my.length || done.length ? my.map((t) => taskRow(t, { day: t.d !== A.today })).join('') + done.map((t) => taskRow(t, { day: false })).join('') : empty('На сегодня ничего не записано', '', `<button class="bt sm li" type="button" data-a="plan" data-d="${A.today}">Записать показ или звонок</button>`), '<a class="lk" href="#/calendar">Календарь</a>')}
+${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join('')) : ''}</div>
+<div class="col">${nw.length ? steps() : ''}
+${chk.length ? sec(`Ждут вашей проверки <i>${chk.length}</i>`, chk.map((o) => objRow(o, { pill: false })).join('')) : ''}
+${rest.length ? sec('У сотрудников сегодня', rest.map((t) => taskRow(t, { day: t.d !== A.today })).join('')) : ''}
+${q.length ? sec('Давно не связывались', `<p class="sub">Больше трёх дней тишины, и дальше ничего не запланировано.</p>` + q.slice(0, 6).map((l) => leadRow(l)).join(''), q.length > 6 ? `<a class="lk" href="#/leads">Ещё ${q.length - 6}</a>` : '') : ''}
+${old.length ? sec('Ещё продаётся?', `<p class="sub">Проверьте с хозяином: эти объявления не подтверждали три недели.</p>` + old.slice(0, 8).map((o) => `<div class="cf">${objRow(o, { pill: false })}<p><button class="bt sm" type="button" data-a="still" data-id="${o.id}">Да, продаётся</button><button class="bt sm li" type="button" data-a="offsite" data-id="${o.id}">Снять с сайта</button></p></div>`).join('')) : ''}</div></div>`,
+  };
+}
+ACT.still = (b) => act(() => op({ op: 'set', c: 'ob', id: b.dataset.id, d: {}, ok: 1 }), 'Отметили');
+ACT.offsite = (b) => act(() => op({ op: 'set', c: 'ob', id: b.dataset.id, d: { st: 'off' } }), 'Сняли с сайта');
