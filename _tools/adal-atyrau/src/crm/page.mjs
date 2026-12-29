@@ -1,7 +1,7 @@
 // Сборка страницы CRM: crm/index.html, значок для экрана телефона, служба уведомлений
 import fs from 'node:fs';
 export async function crm({ OUT, css, js, IX, boot, sprite, demo }) {
-  fs.mkdirSync(OUT + '/crm', { recursive: true }); const C = await css(['src/base.css', 'src/crm/crm.css'], 'c'), J = await js('src/crm/app.mjs', 'c'); if (demo) await js('src/crm/demo.mjs', 'demo', {}, 'a/demo.js');
+  fs.mkdirSync(OUT + '/crm', { recursive: true }); const C = await css(['src/base.css', 'src/crm/crm.css'], 'c'), F = demo ? '' : await js('src/crm/video.js', 'v', {}, '', '/* Mediabunny, MPL-2.0: https://github.com/Vanilagy/mediabunny */'), J = await js('src/crm/app.mjs', 'c', { VJS: JSON.stringify(F) }); if (demo) await js('src/crm/demo.mjs', 'demo', {}, 'a/demo.js');
   fs.writeFileSync(OUT + '/crm/index.html', `<!DOCTYPE html>
 <html lang="ru" data-base="../" data-ix="${IX}"${demo ? ' data-demo="1"' : ''} data-theme="light">
 <head>

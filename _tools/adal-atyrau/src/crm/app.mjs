@@ -13,6 +13,7 @@ import { deals } from './deals.mjs';
 import { reviews, rvNew } from './reviews.mjs';
 import { actual, checks } from './actual.mjs';
 import { push, pushKeep } from './device.mjs';
+import { stopAll, strip } from './film.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
 const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more' };
@@ -33,7 +34,7 @@ function paint(force) {
   const small = innerWidth < 960, n = p.n === 'actual' && small ? 'objects' : UP[p.n] || p.n, cnt = { leads: mineNew().length, calendar: all('tk').filter((t) => t.own === A.me.id && isLate(t)).length, objects: wide() ? all('ob').filter((o) => o.st === 'check').length : 0, reviews: boss() ? rvNew().length : 0, actual: checks(A.me.id).left }; cnt.more = small ? cnt.reviews : 0; if (small) cnt.objects += cnt.actual;
   $('#sdm').innerHTML = MENU().filter((x) => x[0] !== 'me').map(([k, i, t]) => `<a href="#/${k}" data-n="${k}">${ic(i)}<span>${t}</span><i></i></a>`).join(''); $('.sdu').innerHTML = `<b>${esc([A.me.n, A.me.f].filter(Boolean).join(' '))}</b><small>${esc(A.me.t || '')}</small>`;
   $$('[data-n]', root).forEach((a) => { const k = a.dataset.n; if (a.tagName !== 'A') return; const on = k === n || k === p.n; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); const i = $('i', a); if (i) i.textContent = cnt[k] || ''; });
-  if (cur.init) cur.init(v); if (H) $$('.kc,.gs', v).forEach((e, i) => { if (H[i]) { e.scrollLeft = H[i][0]; e.scrollTop = H[i][1]; } }); if (same) scrollTo(0, y); else { scrollTo(0, 0); if (last) v.focus({ preventScroll: true }); } last = location.hash;
+  if (cur.init) cur.init(v); if (H) $$('.kc,.gs', v).forEach((e, i) => { if (H[i]) { e.scrollLeft = H[i][0]; e.scrollTop = H[i][1]; } }); if (same) scrollTo(0, y); else { scrollTo(0, 0); if (last) v.focus({ preventScroll: true }); } last = location.hash; strip();
   if (navigator.setAppBadge) (cnt.leads ? navigator.setAppBadge(cnt.leads) : navigator.clearAppBadge()).catch(() => {});
 }
 hooks.paint = paint; hooks.full = () => sync(1).then(() => paint(1)).catch(() => {});
@@ -73,7 +74,7 @@ async function setup(code) {
   gate(`<h1>${r.n ? esc(r.n) + ', п' : 'П'}ридумайте пароль</h1><p class="ld">Это ваш личный вход. Телефон и есть логин.</p><form class="fm" novalidate>${r.n ? '' : inp('Имя', 'n', '', 'maxlength="60" autocomplete="name"')}${inp('Телефон', 'ph', r.ph ? phf(r.ph) : '', 'type="tel" inputmode="tel" data-ph autocomplete="username"')}${eye('pw', 'Пароль, от 8 символов', 'autocomplete="new-password" minlength="8"')}${er}<button class="bt go" type="submit">Войти в CRM</button></form>${helpL}`);
   send($('form', root), async (v) => { const x = await api('/setup', { json: { code, n: v.n || r.n, ph: v.ph, pw: v.pw } }); LS.set('ph', phf(phone(v.ph))); setToken(x.token); history.replaceState(null, '', location.pathname + '#/today'); await enter(); });
 }
-ACT.logout = () => { wipe(); setToken(''); history.replaceState(null, '', location.pathname); if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); login(); };
+ACT.logout = () => { stopAll(); wipe(); setToken(''); history.replaceState(null, '', location.pathname); if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); login(); };
 hooks.out = () => { wipe(); if (!A.me) return; setToken(''); login('Войдите ещё раз: пароль поменяли или вход отключили'); };
 async function enter() {
   const had = thaw(), home = () => { if (!/^#\/\w/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/today'); }; if (had) { home(); paint(1); } else root.innerHTML = '<p class="boot">Открываем CRM…</p>';

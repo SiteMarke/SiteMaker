@@ -10,7 +10,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } cat
 const base = () => { const s = read(); if (s) mem = s; if (!mem || Date.now() - mem.made > 2 * D1) { mem = seed(); save(); } return mem; };
 
 const store = {
-  async kv(k) { return base().kv[k] ?? null; }, async kvSet(k, v) { base().kv[k] = v; save(); }, async kvDel(k) { delete base().kv[k]; save(); }, async inc(k, from) { const b = base(); b.kv[k] = b.kv[k] == null ? String(from) : String(+b.kv[k] + 1); save(); return +b.kv[k]; },
+  async kv(k) { return base().kv[k] ?? null; }, async kvSet(k, v) { base().kv[k] = v; save(); }, async kvDel(k) { delete base().kv[k]; save(); }, async kvs(p) { return Object.entries(base().kv).filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ k, v })); }, async inc(k, from) { const b = base(); b.kv[k] = b.kv[k] == null ? String(from) : String(+b.kv[k] + 1); save(); return +b.kv[k]; },
   async get(c, id) { const r = base().docs[c + '/' + id]; return r && r.v ? structuredClone(r.v) : null; },
   async put(c, d, was) { const b = base(), k = c + '/' + d.id, r = b.docs[k]; if (was != null && (!r || r.u !== was)) return false; b.docs[k] = { v: structuredClone(d), u: d.u }; save(); return true; },
   async del(c, id) { base().docs[c + '/' + id] = { v: null, u: Date.now() }; save(); }, async all(c) { return Object.entries(base().docs).filter(([k, r]) => k.startsWith(c + '/') && r.v).map(([, r]) => structuredClone(r.v)); },

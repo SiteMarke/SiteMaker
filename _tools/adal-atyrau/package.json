@@ -1,1 +1,1 @@
-{"name":"adal-atyrau","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"^0.28.2"}}
+{"name":"adal-atyrau","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"^0.28.2","mediabunny":"1.66.5"}}

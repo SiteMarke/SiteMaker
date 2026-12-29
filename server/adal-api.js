@@ -18,21 +18,22 @@ const body = async (r, max = 400000) => { const t = await r.text(); if (t.length
 /* ---------- справочники ---------- */
 const OST = ['draft', 'check', 'on', 'dep', 'sold', 'pause', 'off'], KIND = ['flat', 'house', 'room', 'land', 'com', 'dacha'], DEAL = ['sale', 'rent', 'day'];
 const STG = ['new', 'work', 'show', 'dep', 'won', 'lost'], OPEN = ['new', 'work', 'show', 'dep'], TYPE = ['buy', 'sell', 'rent', 'lease', 'ask'], SRC = ['site', 'insta', 'wa', 'gis', 'krisha', 'tiktok', 'ref', 'office', 'call', 'other'];
-const TSK = ['show', 'call', 'doc', 'other'], LK = ['pick', 'sell', 'lease', 'show', 'price', 'ask', 'call', 'loan'], HIT = ['visit', 'ob', 'wa', 'call', 'map', 'st'];
+const TSK = ['show', 'call', 'doc', 'other'], LK = ['pick', 'sell', 'lease', 'show', 'price', 'ask', 'call', 'loan'], HIT = ['visit', 'ob', 'wa', 'call', 'map', 'st', 'vd'];
 const PAYS = ['cash', 'loan', 'otbasy'], CK = ['dep', 'docs', 'sign', 'money', 'reg', 'keys']; // чем платил покупатель и шаги сделки до ключей
 const STN = { new: 'Новая', work: 'В работе', show: 'Показ', dep: 'Задаток', won: 'Сделка', lost: 'Отказ' }, OSN = { draft: 'в черновики', check: 'на проверку', on: 'на сайт', dep: 'в задаток', sold: 'в проданные', pause: 'на паузу', off: 'в архив' };
-const DRE = /^20\d\d-[01]\d-[0-3]\d$/, TRE = /^[0-2]\d:[0-5]\d$/, KEY = /^[0-9a-f-]{36}\.(jpg|png)$/, PIC = /^(g\/\d{1,4}\/[\w-]{1,20}\.webp|[0-9a-f-]{36}\.jpg)$/, MRE = /^20\d\d-[01]\d$/, REP = ['day', 'wd', 'week', 'month'], PAL = ['navy', 'teal', 'green', 'wine', 'graph'], IDR = /^[\w-]{1,40}$/, CODE = /^[a-z0-9]{1,14}$/;
+const DRE = /^20\d\d-[01]\d-[0-3]\d$/, TRE = /^[0-2]\d:[0-5]\d$/, KEY = /^[0-9a-f-]{36}\.(jpg|png)$/, VKEY = /^[0-9a-f-]{36}\.mp4$/, PIC = /^(g\/\d{1,4}\/[\w-]{1,20}\.webp|[0-9a-f-]{36}\.jpg)$/, MRE = /^20\d\d-[01]\d$/, REP = ['day', 'wd', 'week', 'month'], PAL = ['navy', 'teal', 'green', 'wine', 'graph'], IDR = /^[\w-]{1,40}$/, CODE = /^[a-z0-9]{1,14}$/;
 const id_ = (v) => (IDR.test(String(v ?? '')) ? String(v) : ''), dt = (v) => (DRE.test(v || '') ? v : ''), one = (a) => (v) => (a.includes(v) ? v : ''), str = (n) => (v) => S(v, n), num = (hi, d) => (v) => N(v, hi, d), bit = (v) => (v ? 1 : 0);
 const list = (a, max, f) => (Array.isArray(a) ? a.slice(0, max).map(f).filter((x) => x !== '' && x != null) : []);
 const two = (n) => (o) => { const r = { ru: S(o && o.ru, n), kk: S(o && o.kk, n) }; if (!r.ru) delete r.ru; if (!r.kk) delete r.kk; return Object.keys(r).length ? r : ''; };
 const url = (v) => { const u = S(v, 400); if (!u) return ''; try { const x = new URL(/^https?:/i.test(u) ? u : 'https://' + u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch (e) { return ''; } };
 const obj = (f) => (v) => { if (!v || typeof v !== 'object') return ''; const o = {}; Object.keys(f).forEach((k) => { const x = f[k](v[k]); if (!nil(x)) o[k] = x; }); return Object.keys(o).length ? o : ''; };
 const nil = (v) => v === '' || v == null || v === 0 || (Array.isArray(v) && !v.length);
+const VPART = 6e6, VMAX = 1.5e8, VALL = 5e9; // видео: частями по 6 МБ, одно до 150 МБ, все вместе до 5 ГБ
 // какие поля можно записать в карточку и какого они вида
 const F = {
   ob: { deal: one(DEAL), kind: one(KIND), rooms: num(50, 1), area: num(1e6, 1), kit: num(1e4, 1), land: num(1e6, 2), floor: num(200), floors: num(200), year: num(2100), price: num(1e12), cx: str(80), addr: two(160), dist: (v) => (CODE.test(v || '') ? v : ''), side: one(['eu', 'as']), at: (v) => (Array.isArray(v) && N(v[0], 9999) && N(v[1], 9999) ? [N(v[0], 9999), N(v[1], 9999)] : ''),
     cond: str(60), mat: str(40), ceil: num(20, 2), bath: str(40), furn: str(40), heat: str(40), has: (v) => list(v, 24, (x) => (CODE.test(x || '') ? x : '')), mort: bit, barg: bit, swap: bit, hot: bit, gar: num(1e9), util: str(40), title: str(120), titlek: str(120), tx: two(5000), vid: url,
-    ph: (v) => list(v, 40, (p) => (p && PIC.test(p.b || '') ? { b: p.b, t: PIC.test(p.t || '') ? p.t : p.b, w: N(p.w, 9999), h: N(p.h, 9999), ...(CODE.test(p.l || '') ? { l: p.l } : {}) } : null)), st: one(OST), why: str(160), till: dt, own: id_, pv: obj({ on: str(80), op: phone, net: num(1e12), com: str(80), key: str(120), note: str(2000) }) },
+    ph: (v) => list(v, 40, (p) => (p && PIC.test(p.b || '') ? { b: p.b, t: PIC.test(p.t || '') ? p.t : p.b, w: N(p.w, 9999), h: N(p.h, 9999), ...(CODE.test(p.l || '') ? { l: p.l } : {}) } : null)), vd: (v) => list(v, 3, (p) => (p && VKEY.test(p.b || '') && PIC.test(p.t || '') ? { b: p.b, t: p.t, s: N(p.s, 3600), w: N(p.w, 9999), h: N(p.h, 9999), z: N(p.z, VMAX) } : null)), st: one(OST), why: str(160), till: dt, own: id_, pv: obj({ on: str(80), op: phone, net: num(1e12), com: str(80), key: str(120), note: str(2000) }) },
   ld: { n: str(80), ph: phone, ph2: phone, lang: one(['ru', 'kk']), t: one(TYPE), ob: id_, src: one(SRC), own: id_, st: one(STG), why: str(160), note: str(2000), sum: num(1e12), com: num(1e12), pay: one(PAYS), dd: dt, ck: (v) => list(v, 8, one(CK)), zd: obj({ s: num(1e12), d: dt, x: str(160) }), hot: bit, ask: obj({ d: dt, tm: (v) => (TRE.test(v || '') ? v : '') }), obs: (v) => list(v, 60, id_),
     want: obj({ t: one(['buy', 'rent']), day: bit, kind: (v) => list(v, 6, one(KIND)), rooms: (v) => list(v, 6, (x) => N(x, 9, 1)), min: num(1e12), max: num(1e12), area: num(1e5), side: one(['eu', 'as']), dist: (v) => list(v, 20, (x) => (CODE.test(x || '') ? x : '')), pay: one(PAYS), x: str(600) }) },
   tk: { t: one(TSK), x: str(300), d: dt, tm: (v) => (TRE.test(v || '') ? v : ''), ld: id_, ob: id_, own: id_, done: bit, res: str(600), hot: bit, rep: one(REP) }, // rep: повторяется каждый день, по будням, каждую неделю или месяц
@@ -69,6 +70,7 @@ export function d1(DB) {
     async since(u) { return ((await q("SELECT c,id,v FROM ad_docs WHERE u>? AND c<>'ps'", u).all()).results || []).map((r) => [r.c, r.id, r.v ? jp(r.v) : null]); },
     async lim(k, max, ms) { const now = Date.now(), r = await q('SELECT n,t FROM ad_rl WHERE k=?', k).first(); if (!r || now - r.t > ms) { await q('INSERT INTO ad_rl(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=1,t=excluded.t', k, now).run(); return false; } if (r.n >= max) return true; await q('UPDATE ad_rl SET n=n+1 WHERE k=?', k).run(); return false; },
     unlim: (k) => q('DELETE FROM ad_rl WHERE k=?', k).run(),
+    async kvs(p) { return (await q('SELECT k,v FROM ad_kv WHERE substr(k,1,?)=?', p.length, p).all()).results || []; }, // все записи с таким началом ключа
     hit: (k, a) => q('INSERT INTO ad_hits(d,k,a,n) VALUES(?,?,?,1) ON CONFLICT(d,k,a) DO UPDATE SET n=n+1', day(), k, a || '').run(),
     async hits(from) { return (await q('SELECT d,k,a,n FROM ad_hits WHERE d>=? ORDER BY d LIMIT 20000', from).all()).results || []; },
     async views() { return (await q("SELECT k,a,SUM(n) n FROM ad_hits WHERE a<>'' GROUP BY k,a").all()).results || []; },
@@ -156,7 +158,8 @@ const monday = (t) => Date.parse(t + 'T00:00:00+05:00') - ((new Date(t + 'T00:00
 const boss = (me) => me.id === 'own', wide = (me) => boss(me) || !!me.all;
 const sees = (me, c, d, opt) => c === 'nt' ? d.own === me.id : c === 'ob' || c === 'st' || wide(me) || d.own === me.id || d.by === me.id || (c === 'ld' && !d.own && d.st === 'new' && opt.mode !== 'boss');
 const view = (me, c, d) => { if (c === 'ob' && d.pv && !wide(me) && d.own !== me.id) { const { pv, ...o } = d; return o; } if (c === 'st' && !boss(me) && d.id !== me.id) { const { id, n, f, ph, t, off, ts, pic, web } = d; return { id, n, f, ph, t, off, ts, pic, web }; } return d; };
-const keys = (o) => { const s = new Set(); ((o && o.ph) || []).forEach((p) => [p.b, p.t].forEach((k) => { if (KEY.test(k || '')) s.add(k); })); return s; };
+const keys = (o) => { const s = new Set(); [...((o && o.ph) || []), ...((o && o.vd) || [])].forEach((p) => [p.b, p.t].forEach((k) => { if (KEY.test(k || '') || VKEY.test(k || '')) s.add(k); })); return s; };
+const space = async (db) => (await db.all('ob')).reduce((n, o) => n + (o.vd || []).reduce((m, p) => m + (p.z || 0), 0), 0); // сколько места занимают видео
 
 // когда повторить дело: после его дня и не раньше завтрашнего
 const nextDay = (d, rep, rd) => {
@@ -175,6 +178,7 @@ async function ops(db, env, me, L) {
 
   async function setOb(d, was, x, ok, say) {
     if (was && !wide(me) && was.own !== me.id) deny(); fill('ob', d, x);
+    const fresh = []; if ('vd' in x) { const had = (was && was.vd) || [], L = []; for (const p of d.vd || []) { const o = had.find((y) => y.b === p.b), k = !o && (await db.kv('vd:' + p.b)); if (o) L.push(o); else if (k) { L.push({ ...p, z: +k.split(':')[0] }); fresh.push(p.b); } } if (L.length) d.vd = L; else delete d.vd; } // берём только видео, которое пришло через /crm/video
     if (!was) d.id = await db.inc('seq:ob', 1); d.kind = d.kind || 'flat'; d.deal = d.deal || 'sale'; d.st = d.st || 'draft';
     if (!wide(me)) d.own = (was && was.own) || me.id; else if (!(await active(d.own))) d.own = me.id;
     const up = (o) => o && (o.st === 'on' || o.st === 'dep'); if (up(d) && !up(was) && me.chk && !wide(me)) d.st = 'check'; // сотрудник «с проверкой»: сначала смотрит руководитель
@@ -185,8 +189,8 @@ async function ops(db, env, me, L) {
     } if (d.h) d.h = d.h.slice(-120);
     if (d.st === 'sold') d.sat = d.sat || Date.now(); else delete d.sat;
     if (was && was.price && d.price && d.price !== was.price) { if (d.price < was.price) d.old = was.price; else delete d.old; } if (!d.price) delete d.old;
-    await save('ob', d, was && was.u); if (was) { const keep = keys(d); for (const k of keys(was)) if (!keep.has(k)) await env.PHOTOS.delete(k); }
-    const nm = oName(d); await db.log(me.n, !was ? 'добавил(а) объект: ' + nm : was.st !== d.st ? `перевёл(а) ${OSN[d.st]}: ${nm}` : was.price !== d.price ? 'изменил(а) цену: ' + nm : ok ? 'проверил(а) объект: ' + nm : 'изменил(а) объект: ' + nm);
+    await save('ob', d, was && was.u); if (was) { const keep = keys(d); for (const k of keys(was)) if (!keep.has(k)) await env.PHOTOS.delete(k); } for (const k of fresh) await db.kvDel('vd:' + k);
+    const nm = oName(d); await db.log(me.n, !was ? 'добавил(а) объект: ' + nm : was.st !== d.st ? `перевёл(а) ${OSN[d.st]}: ${nm}` : was.price !== d.price ? 'изменил(а) цену: ' + nm : ok ? 'проверил(а) объект: ' + nm : fresh.length ? 'добавил(а) видео: ' + nm : 'изменил(а) объект: ' + nm);
     if (d.st === 'check' && !(was && was.st === 'check')) await notify(db, { t: 'Объект ждёт проверки', b: me.n + ': ' + nm, u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1);
     else if (!was && !boss(me)) await notify(db, { t: 'Новый объект', b: me.n + ' добавил(а): ' + nm + (up(d) ? '. Уже на сайте' : '. Пока черновик'), u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1); // руководитель видит всё, что добавляют сотрудники
   }
@@ -296,11 +300,20 @@ async function ops(db, env, me, L) {
   return { ok: 1, docs: out, ...(cfg ? { cfg } : {}), opt };
 }
 
+// видео отдаём кусками: плеер просит нужное место, а iPhone без этого не играет вовсе
+async function film(req, env, k, m) {
+  const h = { ...CORS, 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable' }, o = await env.PHOTOS.head(k), R = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || ''); if (!o) return new Response('not found', { status: 404, headers: CORS });
+  if (!R || (!R[1] && !R[2])) return new Response(m === 'HEAD' ? null : (await env.PHOTOS.get(k)).body, { headers: { ...h, 'Content-Length': String(o.size) } });
+  const a = R[1] ? +R[1] : Math.max(0, o.size - +R[2]), b = R[1] && R[2] ? Math.min(o.size - 1, +R[2]) : o.size - 1; if (a > b) return new Response(null, { status: 416, headers: { ...h, 'Content-Range': 'bytes */' + o.size } });
+  return new Response(m === 'HEAD' ? null : (await env.PHOTOS.get(k, { range: { offset: a, length: b - a + 1 } })).body, { status: 206, headers: { ...h, 'Content-Range': `bytes ${a}-${b}/${o.size}`, 'Content-Length': String(b - a + 1) } });
+}
+
 /* ---------- запросы ---------- */
 export async function handle(req, env, ctx, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', m = req.method, ip = req.headers.get('CF-Connecting-IP') || '0', Q = (k) => u.searchParams.get(k) || '', db = store || d1(env.DB);
   try {
+    if (p.startsWith('/p/') && VKEY.test(p.slice(3)) && (m === 'GET' || m === 'HEAD')) return film(req, env, p.slice(3), m);
     if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3), o = KEY.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': k.endsWith('png') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
     /* сайт */
     if (p === '/data' && m === 'GET') return J(await site(db));
@@ -338,6 +351,12 @@ export async function handle(req, env, ctx, store) {
     }
     if (p === '/crm/ops' && m === 'POST') { const b = await body(req); if (!Array.isArray(b.ops) || !b.ops.length || b.ops.length > 40) throw new Err('bad'); return J(await ops(db, env, me, b.ops)); }
     if (p === '/crm/photo' && m === 'POST') { if (await db.lim('ph' + me.id, 900, 36e5)) throw new Err('many', 429); const a = await req.arrayBuffer(), v = new Uint8Array(a); if (!a.byteLength || a.byteLength > 6e6) throw new Err('file', 413); const png = [0x89, 0x50, 0x4e, 0x47].every((x, i) => v[i] === x) && a.byteLength < 2e6; if (!png && (v[0] !== 0xff || v[1] !== 0xd8)) throw new Err('jpeg'); const k = crypto.randomUUID() + (png ? '.png' : '.jpg'); await env.PHOTOS.put(k, a, { httpMetadata: { contentType: png ? 'image/png' : 'image/jpeg' } }); /* PNG нужен логотипу: прозрачный фон */ return J({ key: k }); }
+    if (p === '/crm/video' && m === 'GET') return J({ z: await space(db), all: VALL });
+    if (p === '/crm/video' && m === 'POST') { const b = await body(req, 500), z = N(b.z, 1e12); if (await db.lim('vd' + me.id, 60, 36e5)) throw new Err('many', 429); if (!z || z > VMAX) throw new Err('vbig', 413); if ((await space(db)) + z > VALL) throw new Err('vfull', 409); const k = crypto.randomUUID() + '.mp4', q = await env.PHOTOS.createMultipartUpload(k, { httpMetadata: { contentType: 'video/mp4' } }); return J({ k, u: q.uploadId, part: VPART }); }
+    if (p === '/crm/video/part' && m === 'POST') { // связь пропала: повторяется только эта часть
+      const k = Q('k'), n = N(Q('n'), 40), z = +req.headers.get('Content-Length') || 0; if (!VKEY.test(k) || !n || !z || z > VPART) throw new Err('bad'); return J({ n, e: (await env.PHOTOS.resumeMultipartUpload(k, S(Q('u'), 2000)).uploadPart(n, req.body)).etag }); // тело уходит в хранилище потоком, сервер его не держит в памяти
+    }
+    if (p === '/crm/video/done' && m === 'POST') { const b = await body(req, 20000); if (!VKEY.test(b.k || '')) throw new Err('bad'); const o = await env.PHOTOS.resumeMultipartUpload(b.k, S(b.u, 2000)).complete(list(b.parts, 40, (x) => (x ? { partNumber: N(x.n, 40), etag: S(x.e, 200) } : null))); const hd = o.size > 12 && new Uint8Array(await (await env.PHOTOS.get(b.k, { range: { offset: 0, length: 12 } })).arrayBuffer()), mp4 = hd && String.fromCharCode(...hd.slice(4, 8)) === 'ftyp'; if (!mp4 || o.size > VMAX) { await env.PHOTOS.delete(b.k); throw new Err(mp4 ? 'vbig' : 'video', 413); } await db.kvSet('vd:' + b.k, o.size + ':' + Date.now()); return J({ k: b.k, z: o.size }); }
     if (p === '/crm/password' && m === 'POST') { const b = await body(req, 2000), pw = String(b.pw || '').slice(0, 100); if (await db.lim('cp' + me.id, 8, 9e5)) throw new Err('many', 429); if (!(await okPw(await db.kv('pw:' + me.id), String(b.old || '').slice(0, 100)))) throw new Err('old'); if (pw.length < 8) throw new Err('short'); const h = await mkPw(pw); await db.kvSet('pw:' + me.id, h); return J({ ok: 1, token: await token(db, me.id, h) }); }
     if (p === '/crm/login' && m === 'POST') { const b = await body(req, 500), ph = phone(b.ph); if (!ph) throw new Err('phone'); if (!(await okPw(await db.kv('pw:' + me.id), String(b.pw || '').slice(0, 100)))) throw new Err('old'); if ((await db.all('st')).some((s) => s.id !== me.id && s.ph === ph)) throw new Err('dup'); const d = { ...me, ph, u: Date.now() }; await db.put('st', d); await db.kvSet('cu', String(d.u)); return J({ ok: 1, me: d }); }
     if (p === '/crm/access' && m === 'POST') { // новый пароль сотруднику: показываем один раз, в базе остаётся только хеш
@@ -361,7 +380,8 @@ export async function tickle(env, store, now = Date.now()) {
   for (const x of tk) if (!x.done && !x.rem && x.d === t && x.tm && x.tm >= c && x.tm <= soon && soon > c) { await db.put('tk', { ...x, rem: 1, u: Date.now() }, x.u); await notify(db, { t: x.t === 'show' ? 'Скоро показ' : 'Не забудьте', b: line(x), u: '#/calendar', g: x.id }, x.own || 'own', 1); }
   if (c >= '09:00' && c < '21:00') for (const l of ld) if (l.st === 'new' && !l.ta && !l.rem && now - l.ts > 20 * 6e4 && now - l.ts < 864e5) { await db.put('ld', { ...l, rem: 1, u: Date.now() }, l.u); await notify(db, { t: 'Заявка ждёт ответа', b: [l.n, phf(l.ph), 'уже ' + Math.round((now - l.ts) / 6e4) + ' мин'].filter(Boolean).join('\n'), u: '#/lead/' + l.id, g: 'l' + l.no }, l.own); }
   if (c >= '09:00' && c < '10:00' && (await db.kv('morning')) !== t) { // план на день каждому своё
-    await db.kvSet('morning', t); await db.sweep(); const nw = ld.filter((x) => x.st === 'new');
+    await db.kvSet('morning', t); await db.sweep(); for (const r of await db.kvs('vd:')) if (now - +r.v.split(':')[1] > 2 * 864e5) { await env.PHOTOS.delete(r.k.slice(3)); await db.kvDel(r.k); } // видео загрузили, а объект так и не сохранили
+    const nw = ld.filter((x) => x.st === 'new');
     for (const s of (await db.all('st')).filter((x) => !x.off)) { const T = tk.filter((x) => !x.done && x.d <= t && x.own === s.id).sort((a, b) => (a.d + (a.tm || '')).localeCompare(b.d + (b.tm || ''))), L = nw.filter((x) => s.id === 'own' || s.all || !x.own || x.own === s.id), Z = ld.filter((x) => x.own === s.id && ['work', 'show', 'dep'].includes(x.st) && !tk.some((y) => !y.done && y.ld === x.id) && now - Math.max(x.ts, ...(x.h || []).map((y) => y.t)) > 3 * 864e5); const E = ob.filter((x) => x.own === s.id && x.st === 'pause' && x.till && x.till <= t); if (T.length || L.length || Z.length || E.length) await notify(db, { t: 'План на сегодня', b: [E.length ? 'Пауза закончилась: ' + E.slice(0, 2).map(oName).join('; ') : '', L.length ? 'Новых заявок: ' + L.length : '', Z.length ? 'Давно не связывались: ' + Z.slice(0, 3).map((x) => x.n || phf(x.ph)).join(', ') + (Z.length > 3 ? ' и ещё ' + (Z.length - 3) : '') : '', ...T.slice(0, 5).map(line)].filter(Boolean).join('\n'), u: '#/today', g: 'day' }, s.id, 1); }
   }
   const wd = new Date(t + 'T00:00:00Z').getUTCDay(); if ((wd === 1 || wd === 5) && c >= '10:00' && c < '11:00' && (await db.kv('act')) !== t) { // понедельник: пора проверить объекты, пятница: кто не успел, а руководителю итог
