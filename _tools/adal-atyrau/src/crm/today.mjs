@@ -41,7 +41,7 @@ export function today() {
 <div class="col">${nw.length ? '' : steps()}
 ${sec(nw.length ? `Новые заявки <i>${nw.length}</i>` : 'Новые заявки', nw.length ? nw.slice(0, 12).map((l) => leadRow(l, { pill: false })).join('') : empty('Новых заявок нет', 'Когда человек оставит заявку на сайте, она появится здесь.'), nw.length > 12 ? '<a class="lk" href="#/leads">Все</a>' : '')}
 ${ask1.length ? sec('Просят показ', ask1.map((l) => leadRow(l)).join('')) : ''}
-${sec('План на сегодня', my.length || done.length ? my.map((t) => taskRow(t, { day: t.d !== A.today })).join('') + done.map((t) => taskRow(t, { day: false })).join('') : empty('На сегодня ничего не записано', '', `<button class="bt sm li" type="button" data-a="plan" data-d="${A.today}">Записать показ или звонок</button>`), '<a class="lk" href="#/calendar">Календарь</a>')}
+${sec('План на сегодня', my.length || done.length ? my.map((t) => taskRow(t, { day: t.d !== A.today })).join('') + done.map((t) => taskRow(t, { day: false })).join('') : empty('На сегодня ничего не записано', '', `<button class="bt sm li" type="button" data-a="plan" data-d="${A.today}">Записать показ или звонок</button>`), '<a class="lk" href="#/calendar">Планер</a>')}
 ${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join('')) : ''}</div>
 <div class="col">${nw.length ? steps() : ''}
 ${rn.length ? sec(`Новые отзывы <i>${rn.length}</i>`, rn.slice(0, 3).map(rvCard).join(''), rn.length > 3 ? '<a class="lk" href="#/reviews">Все</a>' : '') : ''}
