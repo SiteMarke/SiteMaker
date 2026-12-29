@@ -16,8 +16,8 @@ with sync_playwright() as p:
         pg.set_viewport_size({'width':s,'height':s}); pg.set_content(f'<style>*{{margin:0}}svg{{display:block;width:{s}px;height:{s}px}}</style>'+G[k]); pg.screenshot(path=OUT+n,omit_background=True)
     pg.set_viewport_size({'width':1200,'height':630})
     ph=[G['OBJS'][i]['ph'][j]['b'] for i,j in ((0,0),(2,0),(1,0))]
-    shot(pg,f'''<style>.l{{position:absolute;left:60px;top:54px;width:560px}}.l>svg{{width:270px;display:block}}h1{{font-size:84px;line-height:1;letter-spacing:-.035em;font-weight:800;margin:44px 0 24px}}h1 em{{font-style:normal;color:#3F6CAD}}p{{font-size:32px;line-height:1.35;font-weight:500}}.h{{position:absolute;right:64px;top:44px;width:452px}}.h>svg{{display:block;width:492px;margin:0 -20px 10px}}.h div{{height:364px;overflow:hidden}}</style>
-<div class="l">{G['full']}<h1>Адал значит <em>честный</em></h1><p>Центр недвижимости в Атырау<br>пр. Сатпаева, 32</p></div><div class="h">{G['roof'].replace('viewBox="52 20 648 275"','viewBox="160 20 390 141"')}<div><img src="{ph[0]}"></div></div>''',OUT+'og.jpg')
+    shot(pg,f'''<style>.l{{position:absolute;left:60px;top:54px;width:560px}}.l>svg{{width:270px;display:block}}h1{{font-size:72px;line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:34px 0 20px}}h1 em{{font-style:normal;color:#3F6CAD}}p{{font-size:32px;line-height:1.35;font-weight:500}}.h{{position:absolute;right:64px;top:44px;width:452px}}.h>svg{{display:block;width:492px;margin:0 -20px 10px}}.h div{{height:364px;overflow:hidden}}</style>
+<div class="l">{G['full']}<h1>Центр недвижимости <em>в&nbsp;Атырау</em></h1><p>Купить и продать квартиру<br>пр. Сатпаева, 32</p></div><div class="h">{G['roof'].replace('viewBox="52 20 648 275"','viewBox="160 20 390 141"')}<div><img src="{ph[0]}"></div></div>''',OUT+'og.jpg')
     os.makedirs(OUT+'og',exist_ok=True)
     for f in os.listdir(OUT+'og'): os.remove(OUT+'og/'+f)
     for o in G['OBJS']:

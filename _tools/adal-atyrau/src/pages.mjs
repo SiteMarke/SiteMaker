@@ -55,7 +55,7 @@ export const place = (c, h1) => {
 };
 
 // заголовок и текст первого экрана: свои из CRM, на каждом языке отдельно
-export const hero = (c) => { const t = c.t, k = c.kz ? 'kk' : 'ru', own = (n) => esc((c.cfg[n] || {})[k] || ''); return `<p class="kk">${t('Центр недвижимости в Атырау', 'Атыраудағы жылжымайтын мүлік орталығы')}</p><h1>${own('h1') || esc(HERO.h1[k]).replace(t('честный', 'Адал'), '<em>$&</em>')}</h1><p class="hl">${own('sub') || HERO.sub[k]}</p><p class="ftb"><a class="bt" href="#pick">${ic('doc')}${t('Оставить заявку', 'Өтінім қалдыру')}</a><a class="bt li" href="${c.wa(t('Здравствуйте! Ищу квартиру в Атырау.', 'Сәлеметсіз бе! Атыраудан пәтер іздеймін.'))}" target="_blank" rel="noopener" data-hit="wa" data-waq="${t('Здравствуйте! Ищу квартиру в Атырау.', 'Сәлеметсіз бе! Атыраудан пәтер іздеймін.')}">${ic('wa')}${t('Написать в WhatsApp', 'WhatsApp-қа жазу')}</a></p>`; };
+export const hero = (c) => { const t = c.t, k = c.kz ? 'kk' : 'ru', own = (n) => esc((c.cfg[n] || {})[k] || ''); return `${own('h1') ? `<p class="kk">${t('Центр недвижимости в Атырау', 'Атыраудағы жылжымайтын мүлік орталығы')}</p>` : ''}<h1>${own('h1') || esc(HERO.h1[k]).replace(t('в\u00a0Атырау', 'Атыраудағы'), '<em>$&</em>')}</h1><p class="hl">${own('sub') || HERO.sub[k]}</p><p class="ftb"><a class="bt" href="#pick">${ic('doc')}${t('Оставить заявку', 'Өтінім қалдыру')}</a><a class="bt li" href="${c.wa(t('Здравствуйте! Ищу квартиру в Атырау.', 'Сәлеметсіз бе! Атыраудан пәтер іздеймін.'))}" target="_blank" rel="noopener" data-hit="wa" data-waq="${t('Здравствуйте! Ищу квартиру в Атырау.', 'Сәлеметсіз бе! Атыраудан пәтер іздеймін.')}">${ic('wa')}${t('Написать в WhatsApp', 'WhatsApp-қа жазу')}</a></p>`; };
 
 /* ---------- страницы ---------- */
 export function home(c) {
