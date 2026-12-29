@@ -1,0 +1,281 @@
+// «Адал» (Атырау): сервер сайта и CRM, Cloudflare Worker.
+// Привязки: DB (D1, общая база sites, таблицы ad_*), PHOTOS (R2, adal-photos). Расписание: раз в 10 минут (напоминания о показах, утренний план).
+// По желанию секреты TG_TOKEN и TG_CHAT: тогда заявки приходят ещё и в Telegram.
+// Таблицы создаёт adal-setup.sql, первые данные кладёт adal-seed.json. Пароли, секрет подписи и код первого входа лежат только в базе и только хешем.
+// Этот же код работает прямо в браузере в режиме примера (src/crm/demo.mjs), там вместо базы своё хранилище.
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '86400' };
+const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+class Err extends Error { constructor(code, s = 400) { super(code); this.s = s; } }
+const enc = new TextEncoder(), hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''), rnd = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const jp = (s, d = null) => { try { return JSON.parse(s) ?? d; } catch (e) { return d; } };
+const S = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+const N = (v, hi, d = 0) => { const x = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.-]/g, '')); return Number.isFinite(x) ? +Math.min(hi, Math.max(0, x)).toFixed(d) : 0; };
+const day = (t = Date.now()) => new Date(t + 5 * 36e5).toISOString().slice(0, 10), clock = (t = Date.now()) => new Date(t + 5 * 36e5).toISOString().slice(11, 16);
+const phone = (v) => { let d = S(v, 40).replace(/\D/g, ''); if (d.length === 10) d = '7' + d; if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); return d.length >= 11 && d.length <= 15 ? d : ''; };
+const phf = (p) => String(p || '').replace(/^(\d)(\d{3})(\d{3})(\d{2})(\d{2})$/, '+$1 $2 $3 $4 $5');
+const body = async (r, max = 400000) => { const t = await r.text(); if (t.length > max) throw new Err('big', 413); const d = jp(t || '{}'); if (!d || typeof d !== 'object') throw new Err('bad'); return d; };
+
+/* ---------- справочники ---------- */
+const OST = ['draft', 'check', 'on', 'dep', 'sold', 'off'], KIND = ['flat', 'house', 'room', 'land', 'com', 'dacha'], DEAL = ['sale', 'rent', 'day'];
+const STG = ['new', 'work', 'show', 'dep', 'won', 'lost'], OPEN = ['new', 'work', 'show', 'dep'], TYPE = ['buy', 'sell', 'rent', 'lease', 'ask'], SRC = ['site', 'insta', 'wa', 'gis', 'krisha', 'tiktok', 'ref', 'office', 'call', 'other'];
+const TSK = ['show', 'call', 'doc', 'other'], LK = ['pick', 'sell', 'show', 'price', 'ask', 'call', 'loan'], HIT = ['visit', 'ob', 'wa', 'call', 'map'];
+const STN = { new: 'Новая', work: 'В работе', show: 'Показ', dep: 'Задаток', won: 'Сделка', lost: 'Отказ' }, OSN = { draft: 'в черновики', check: 'на проверку', on: 'на сайт', dep: 'в задаток', sold: 'в проданные', off: 'с сайта снят' };
+const DRE = /^20\d\d-[01]\d-[0-3]\d$/, TRE = /^[0-2]\d:[0-5]\d$/, KEY = /^[0-9a-f-]{36}\.jpg$/, PIC = /^(g\/\d{1,4}\/[\w-]{1,20}\.webp|[0-9a-f-]{36}\.jpg)$/, IDR = /^[\w-]{1,40}$/, CODE = /^[a-z0-9]{1,14}$/;
+const id_ = (v) => (IDR.test(String(v ?? '')) ? String(v) : ''), dt = (v) => (DRE.test(v || '') ? v : ''), one = (a) => (v) => (a.includes(v) ? v : ''), str = (n) => (v) => S(v, n), num = (hi, d) => (v) => N(v, hi, d), bit = (v) => (v ? 1 : 0);
+const list = (a, max, f) => (Array.isArray(a) ? a.slice(0, max).map(f).filter((x) => x !== '' && x != null) : []);
+const two = (n) => (o) => { const r = { ru: S(o && o.ru, n), kk: S(o && o.kk, n) }; if (!r.ru) delete r.ru; if (!r.kk) delete r.kk; return Object.keys(r).length ? r : ''; };
+const url = (v) => { const u = S(v, 400); if (!u) return ''; try { const x = new URL(/^https?:/i.test(u) ? u : 'https://' + u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch (e) { return ''; } };
+const obj = (f) => (v) => { if (!v || typeof v !== 'object') return ''; const o = {}; Object.keys(f).forEach((k) => { const x = f[k](v[k]); if (!nil(x)) o[k] = x; }); return Object.keys(o).length ? o : ''; };
+const nil = (v) => v === '' || v == null || v === 0 || (Array.isArray(v) && !v.length);
+// какие поля можно записать в карточку и какого они вида
+const F = {
+  ob: { deal: one(DEAL), kind: one(KIND), rooms: num(50, 1), area: num(1e6, 1), kit: num(1e4, 1), land: num(1e6, 2), floor: num(200), floors: num(200), year: num(2100), price: num(1e12), cx: str(80), addr: two(160), dist: (v) => (CODE.test(v || '') ? v : ''), side: one(['eu', 'as']), at: (v) => (Array.isArray(v) && N(v[0], 9999) && N(v[1], 9999) ? [N(v[0], 9999), N(v[1], 9999)] : ''),
+    cond: str(60), mat: str(40), ceil: num(20, 2), bath: str(40), furn: str(40), heat: str(40), has: (v) => list(v, 24, (x) => (CODE.test(x || '') ? x : '')), mort: bit, barg: bit, swap: bit, hot: bit, title: str(120), titlek: str(120), tx: two(5000), vid: url,
+    ph: (v) => list(v, 40, (p) => (p && PIC.test(p.b || '') ? { b: p.b, t: PIC.test(p.t || '') ? p.t : p.b, w: N(p.w, 9999), h: N(p.h, 9999), ...(CODE.test(p.l || '') ? { l: p.l } : {}) } : null)), st: one(OST), own: id_, pv: obj({ on: str(80), op: phone, net: num(1e12), com: str(80), key: str(120), note: str(2000) }) },
+  ld: { n: str(80), ph: phone, ph2: phone, lang: one(['ru', 'kk']), t: one(TYPE), ob: id_, src: one(SRC), own: id_, st: one(STG), why: str(160), note: str(2000), sum: num(1e12), com: num(1e12), hot: bit, ask: obj({ d: dt, tm: (v) => (TRE.test(v || '') ? v : '') }), obs: (v) => list(v, 60, id_),
+    want: obj({ t: one(['buy', 'rent']), kind: (v) => list(v, 6, one(KIND)), rooms: (v) => list(v, 6, (x) => N(x, 9, 1)), min: num(1e12), max: num(1e12), area: num(1e5), side: one(['eu', 'as']), dist: (v) => list(v, 20, (x) => (CODE.test(x || '') ? x : '')), pay: one(['cash', 'loan', 'otbasy']), x: str(600) }) },
+  tk: { t: one(TSK), x: str(300), d: dt, tm: (v) => (TRE.test(v || '') ? v : ''), ld: id_, ob: id_, own: id_, done: bit, res: str(600) },
+  st: { n: str(60), nk: str(60), ph: phone, t: str(60), tk: str(60), off: bit, all: bit, chk: bit, web: bit, pic: (v) => (PIC.test(v || '') ? v : '') },
+};
+const HRS = (h) => { const o = {}; for (let i = 1; i < 8; i++) { const x = h && h[i]; if (Array.isArray(x) && TRE.test(x[0] || '') && TRE.test(x[1] || '') && x[0] < x[1]) o[i] = [x[0], x[1]]; } return o; };
+const nick = (v) => S(v, 80).replace(/^.*(instagram|tiktok)\.com\/@?/i, '').replace(/^@/, '').replace(/[/?].*$/, '').replace(/[^\w.]/g, '').slice(0, 40);
+function cleanCfg(b) {
+  const o = { phone: phone(b.phone), wa: phone(b.wa), insta: nick(b.insta), tiktok: nick(b.tiktok), gis: /^https:\/\/([\w-]+\.)*2gis\.\w+\//.test(S(b.gis, 300)) ? S(b.gis, 300) : '', addr: two(200)(b.addr), way: two(200)(b.way), at: F.ob.at(b.at), hrs: HRS(b.hrs), rate: S(b.rate, 5), raten: N(b.raten, 1e5) };
+  o.rev = list(b.rev, 30, (r) => (r && S(r.t, 900) ? { n: S(r.n, 60), d: dt(r.d), t: S(r.t, 900), s: S(r.s, 30) } : null));
+  Object.keys(o).forEach((k) => { if (k !== 'hrs' && k !== 'rev' && nil(o[k])) delete o[k]; }); return o;
+}
+
+/* ---------- хранилище D1 ---------- */
+export function d1(DB) {
+  const q = (s, ...a) => DB.prepare(s).bind(...a);
+  return {
+    async kv(k) { const r = await q('SELECT v FROM ad_kv WHERE k=?', k).first(); return r ? r.v : null; },
+    kvSet: (k, v) => q('INSERT INTO ad_kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, v).run(),
+    kvDel: (k) => q('DELETE FROM ad_kv WHERE k=?', k).run(),
+    async inc(k, from) { return +(await q('INSERT INTO ad_kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=CAST(v AS INTEGER)+1 RETURNING v', k, String(from)).first()).v; },
+    async get(c, id) { const r = await q('SELECT v FROM ad_docs WHERE c=? AND id=?', c, id).first(); return r && r.v ? jp(r.v) : null; },
+    // запись с проверкой: если карточку успели поменять, вернёт false
+    async put(c, d, was) { if (was == null) { await q('INSERT INTO ad_docs(c,id,v,u) VALUES(?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET v=excluded.v,u=excluded.u', c, String(d.id), JSON.stringify(d), d.u).run(); return true; } const r = await q('UPDATE ad_docs SET v=?,u=? WHERE c=? AND id=? AND u=?', JSON.stringify(d), d.u, c, String(d.id), was).run(); return (r.meta || {}).changes > 0; },
+    del: (c, id) => q("UPDATE ad_docs SET v='',u=? WHERE c=? AND id=?", Date.now(), c, String(id)).run(),
+    async all(c) { return ((await q("SELECT v FROM ad_docs WHERE c=? AND v<>''", c).all()).results || []).map((r) => jp(r.v)).filter(Boolean); },
+    async since(u) { return ((await q("SELECT c,id,v FROM ad_docs WHERE u>? AND c<>'ps'", u).all()).results || []).map((r) => [r.c, r.id, r.v ? jp(r.v) : null]); },
+    async lim(k, max, ms) { const now = Date.now(), r = await q('SELECT n,t FROM ad_rl WHERE k=?', k).first(); if (!r || now - r.t > ms) { await q('INSERT INTO ad_rl(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=1,t=excluded.t', k, now).run(); return false; } if (r.n >= max) return true; await q('UPDATE ad_rl SET n=n+1 WHERE k=?', k).run(); return false; },
+    unlim: (k) => q('DELETE FROM ad_rl WHERE k=?', k).run(),
+    hit: (k, a) => q('INSERT INTO ad_hits(d,k,a,n) VALUES(?,?,?,1) ON CONFLICT(d,k,a) DO UPDATE SET n=n+1', day(), k, a || '').run(),
+    async hits(from) { return (await q('SELECT d,k,a,n FROM ad_hits WHERE d>=? ORDER BY d LIMIT 20000', from).all()).results || []; },
+    async views() { return (await q("SELECT k,a,SUM(n) n FROM ad_hits WHERE a<>'' GROUP BY k,a").all()).results || []; },
+    async log(who, x) { await DB.batch([q('INSERT INTO ad_log(ts,who,x) VALUES(?,?,?)', Date.now(), who, S(x, 300)), q('DELETE FROM ad_log WHERE id < (SELECT MAX(id) FROM ad_log) - 600')]); },
+    async logs(n) { return (await q('SELECT ts,who,x FROM ad_log ORDER BY id DESC LIMIT ?', n).all()).results || []; },
+    sweep: () => q('DELETE FROM ad_rl WHERE t<?', Date.now() - 2 * 864e5).run(),
+  };
+}
+
+/* ---------- пароли и вход ---------- */
+async function pbk(pw, salt) { const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, k, 256)); }
+const same = (a, b) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+const mkPw = async (pw) => { const s = rnd(16); return s + ':' + (await pbk(pw, s)); }, okPw = async (h, pw) => { const [s, x] = String(h || ':').split(':'); return !!s && !!x && same(x, await pbk(pw, s)); };
+async function mac(sec, t) { const k = await crypto.subtle.importKey('raw', enc.encode(sec), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, enc.encode(t))); }
+export const sha = async (t) => hex(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+async function secret(db) { let s = await db.kv('secret'); if (!s) { s = rnd(32); await db.kvSet('secret', s); } return s; }
+export async function token(db, id, h) { const p = [id, h.slice(0, 10), Date.now() + 60 * 864e5].join('.'); return p + '.' + (await mac(await secret(db), p)); }
+async function who(req, db) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, '').split('.'); if (t.length !== 4 || !(+t[2] > Date.now())) throw new Err('auth', 401);
+  if (!same(t[3], await mac(await secret(db), t.slice(0, 3).join('.')))) throw new Err('auth', 401);
+  const [h, me] = await Promise.all([db.kv('pw:' + t[0]), db.get('st', t[0])]); if (!me || me.off || !h || h.slice(0, 10) !== t[1]) throw new Err('auth', 401); return me;
+}
+
+/* ---------- уведомления: телефон (Web Push) и Telegram ---------- */
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), unb = (s) => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const cat = (...a) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach((x) => { r.set(x, i); i += x.length; }); return r; };
+const EC = { name: 'ECDH', namedCurve: 'P-256' }, hkdf = async (salt, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+async function vapid(db) { let v = jp(await db.kv('vapid')); if (!v) { const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']); v = { pub: b64(await crypto.subtle.exportKey('raw', k.publicKey)), jwk: await crypto.subtle.exportKey('jwk', k.privateKey) }; await db.kvSet('vapid', JSON.stringify(v)); } return v; }
+export async function seal(sub, text) {
+  const ua = unb(sub.p), k = await crypto.subtle.generateKey(EC, true, ['deriveBits']), pub = new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey)), sh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, EC, false, []) }, k.privateKey, 256));
+  const ikm = await hkdf(unb(sub.a), sh, cat(enc.encode('WebPush: info\0'), ua, pub), 32), salt = crypto.getRandomValues(new Uint8Array(16)), cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const b = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), cat(enc.encode(text), new Uint8Array([2])))); return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), pub, b);
+}
+const PHOST = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
+async function pushOne(db, sub, msg) {
+  const v = await vapid(db), u = new URL(sub.ep), h = b64(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64(enc.encode(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://sitemakerkz.com/adal-atyrau/' })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), enc.encode(h));
+  const r = await fetch(sub.ep, { method: 'POST', headers: { Authorization: `vapid t=${h}.${b64(sig)}, k=${v.pub}`, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await seal(sub, JSON.stringify(msg)) });
+  if (r.status === 404 || r.status === 410) await db.del('ps', sub.id); return r.status;
+}
+async function tg(env, text) { if (!env.TG_TOKEN || !env.TG_CHAT) return; try { await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: env.TG_CHAT, text: text.slice(0, 3500), disable_web_page_preview: true }) }); } catch (e) { /* бот молчит: заявка всё равно в CRM */ } }
+// кому: ответственному и руководителю, ничьи заявки видят все
+async function notify(db, msg, own, only) { try { const [subs, st] = [await db.all('ps'), await db.all('st')], to = new Set(st.filter((x) => !x.off && (only ? x.id === own : x.id === 'own' || !own || x.id === own || x.all)).map((x) => x.id)); return await Promise.all(subs.filter((x) => to.has(x.st)).slice(0, 40).map((x) => pushOne(db, x, msg).catch(() => 0))); } catch (e) { return []; } }
+
+/* ---------- заявка с сайта ---------- */
+const KN = { flat: 'квартира', house: 'дом', room: 'комната', land: 'участок', com: 'помещение', dacha: 'дача' };
+const oName = (o) => (o ? [o.kind === 'flat' && o.rooms ? (o.rooms === 0.5 ? 'студия' : o.rooms + '-комн.') : KN[o.kind] || 'объект', o.cx || (o.addr || {}).ru || '', '№ ' + o.id].filter(Boolean).join(', ') : '');
+const wName = (w) => (w ? [w.rooms && w.rooms.map((r) => (r === 4 ? '4+' : r === 0.5 ? 'студия' : r)).join(', ') + ' комн.', w.max && 'до ' + String(Math.round(w.max / 1e5) / 10).replace('.', ',') + ' млн', w.x].filter(Boolean).join(', ') : '');
+const WHAT = { pick: 'Ищет', sell: 'Хочет продать', show: 'Хочет посмотреть', price: 'Спрашивает цену', ask: 'Вопрос', call: 'Просит перезвонить', loan: 'Про ипотеку' };
+const ev = (d, by, k, x) => { d.h = [...(d.h || []), { t: Date.now(), by, k, ...(x ? { x: S(x, 1500) } : {}) }].slice(-300); };
+async function nextOwner(db, o) {
+  if (o && o.own) { const s = await db.get('st', o.own); if (s && !s.off) return s.id; }
+  const opt = jp(await db.kv('opt'), {}); if (opt.mode === 'boss') return 'own'; if (opt.mode !== 'turn') return '';
+  const L = (await db.all('st')).filter((x) => !x.off && (x.id !== 'own' || opt.me)).sort((a, b) => a.ts - b.ts); if (!L.length) return 'own'; return L[(await db.inc('turn', 0)) % L.length].id;
+}
+async function newLead(db, env, ctx, b) {
+  const ph = phone(b.ph); if (!ph) throw new Err('phone'); const k = LK.includes(b.k) ? b.k : 'ask', o = b.ob ? await db.get('ob', S(b.ob, 12)) : null, seen = o && (o.st === 'on' || o.st === 'dep') ? o : null, want = F.ld.want(b.want), ask = F.ld.ask(b.ask), x = S(b.x, 1000), n = S(b.n, 80), rent = seen && seen.deal !== 'sale';
+  const say = [WHAT[k], [seen ? oName(seen) : '', wName(want), ask && ask.d ? ask.d.slice(8) + '.' + ask.d.slice(5, 7) + (ask.tm ? ' в ' + ask.tm : '') : '', x].filter(Boolean).join(', ')].filter(Boolean).join(': ');
+  const old = (await db.all('ld')).find((l) => l.ph === ph && OPEN.includes(l.st)); let d;
+  if (old) { // человек уже есть: дописываем в его карточку, а не заводим вторую
+    d = { ...old, u: Date.now(), re: Date.now() }; if (n && !d.n) d.n = n; if (seen) { d.obs = [...new Set([...(d.obs || []), ...(d.ob ? [d.ob] : []), String(seen.id)])].slice(-60); d.ob = String(seen.id); } if (want && !d.want) d.want = want; if (ask) d.ask = ask; ev(d, 'site', 'again', say); await db.put('ld', d);
+  } else {
+    d = { id: 'l' + Date.now().toString(36) + rnd(3), no: await db.inc('seq:ld', 101), ts: Date.now(), u: Date.now(), k, st: 'new', ph, t: k === 'sell' ? 'sell' : k === 'ask' && !seen ? 'ask' : (want && want.t) || (rent ? 'rent' : 'buy'), src: 'site', lang: b.lang === 'kk' ? 'kk' : 'ru' };
+    if (n) d.n = n; if (seen) d.ob = String(seen.id); if (want) d.want = want; if (ask) d.ask = ask; if (x) d.note = x; const r = S(b.ref, 20); if (SRC.includes(r)) d.ref = r; const own = await nextOwner(db, k === 'sell' ? null : seen); if (own) d.own = own; ev(d, 'site', 'new', say); await db.put('ld', d);
+  }
+  const msg = { t: old ? 'Клиент написал снова' : 'Новая заявка № ' + d.no, b: [d.n, phf(ph), say].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, go = Promise.all([notify(db, msg, d.own), tg(env, msg.t + '\n' + msg.b)]); if (ctx && ctx.waitUntil) ctx.waitUntil(go); else await go; return { ok: 1, no: d.no };
+}
+
+/* ---------- что видит сайт ---------- */
+const PUB = ({ pv, u, h, by, rem, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
+async function site(db) {
+  const [obs, st, cfg] = await Promise.all([db.all('ob'), db.all('st'), db.kv('cfg')]); obs.sort((a, b) => (b.pts || b.ts) - (a.pts || a.ts));
+  return { objs: obs.filter((o) => o.st === 'on' || o.st === 'dep').slice(0, 1500).map(PUB), sold: obs.filter((o) => o.st === 'sold' && o.sat).sort((a, b) => b.sat - a.sat).slice(0, 12).map((o) => { const r = {}; LESS.forEach((k) => { if (o[k] != null) r[k] = o[k]; }); if ((o.ph || [])[0]) r.ph = [o.ph[0]]; return r; }), team: st.filter((x) => x.web && !x.off).sort((a, b) => a.ts - b.ts).map((x) => ({ id: x.id, n: x.n, nk: x.nk, t: x.t, tk: x.tk, ph: x.ph, pic: x.pic })), cfg: jp(cfg) };
+}
+
+/* ---------- CRM: права ---------- */
+const boss = (me) => me.id === 'own', wide = (me) => boss(me) || !!me.all;
+const sees = (me, c, d, opt) => c === 'ob' || c === 'st' || wide(me) || d.own === me.id || d.by === me.id || (c === 'ld' && !d.own && d.st === 'new' && opt.mode !== 'boss');
+const view = (me, c, d) => { if (c === 'ob' && d.pv && !wide(me) && d.own !== me.id) { const { pv, ...o } = d; return o; } if (c === 'st' && !boss(me) && d.id !== me.id) { const { id, n, ph, t, off, ts, pic } = d; return { id, n, ph, t, off, ts, pic }; } return d; };
+const keys = (o) => { const s = new Set(); ((o && o.ph) || []).forEach((p) => [p.b, p.t].forEach((k) => { if (KEY.test(k || '')) s.add(k); })); return s; };
+
+async function ops(db, env, me, L) {
+  const out = [], opt = jp(await db.kv('opt'), {}); let cfg, stamp = Date.now();
+  const tick = () => (stamp = Math.max(stamp + 1, Date.now())), touch = () => db.kvSet('cu', String(tick()));
+  const save = async (c, d, was) => { d.u = tick(); if (!(await db.put(c, d, was))) throw new Err('late', 409); out.push([c, String(d.id), view(me, c, d)]); return d; };
+  const active = async (id) => { const s = id && (await db.get('st', id)); return s && !s.off ? s.id : ''; };
+  const deny = () => { throw new Err('deny', 403); }, dm = (d) => d.d.slice(8) + '.' + d.d.slice(5, 7) + (d.tm ? ' в ' + d.tm : '');
+  const fill = (c, d, x, only) => { for (const k of Object.keys(x)) if (F[c][k] && (!only || only.includes(k))) { const v = F[c][k](x[k]); if (nil(v)) delete d[k]; else d[k] = v; } };
+
+  async function setOb(d, was, x, ok) {
+    if (was && !wide(me) && was.own !== me.id) deny(); fill('ob', d, x);
+    if (!was) d.id = await db.inc('seq:ob', 1); d.kind = d.kind || 'flat'; d.deal = d.deal || 'sale'; d.st = d.st || 'draft';
+    if (!wide(me)) d.own = (was && was.own) || me.id; else if (!(await active(d.own))) d.own = me.id;
+    const up = (o) => o && (o.st === 'on' || o.st === 'dep'); if (up(d) && !up(was) && me.chk && !wide(me)) d.st = 'check'; // сотрудник «с проверкой»: сначала смотрит руководитель
+    if (up(d)) { d.pts = d.pts || Date.now(); if (!was || was.st !== d.st || ok) d.cts = Date.now(); }
+    if (d.st === 'sold') d.sat = d.sat || Date.now(); else delete d.sat;
+    if (was && was.price && d.price && d.price !== was.price) { if (d.price < was.price) d.old = was.price; else delete d.old; } if (!d.price) delete d.old;
+    await save('ob', d, was && was.u); if (was) { const keep = keys(d); for (const k of keys(was)) if (!keep.has(k)) await env.PHOTOS.delete(k); }
+    const nm = oName(d); await db.log(me.n, !was ? 'добавил(а) объект: ' + nm : was.st !== d.st ? `перевёл(а) ${OSN[d.st]}: ${nm}` : was.price !== d.price ? 'изменил(а) цену: ' + nm : ok ? 'подтвердил(а), что в продаже: ' + nm : 'изменил(а) объект: ' + nm);
+    if (d.st === 'check' && !(was && was.st === 'check')) await notify(db, { t: 'Объект ждёт проверки', b: me.n + ': ' + nm, u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1);
+  }
+  async function setLd(d, was, x, id) {
+    fill('ld', d, x); if (!d.ph) throw new Err('phone');
+    if (!was) { d.id = id || 'l' + Date.now().toString(36) + rnd(3); d.no = await db.inc('seq:ld', 101); d.st = d.st || 'work'; d.t = d.t || 'buy'; d.src = d.src || 'other'; if (!wide(me)) d.own = me.id; ev(d, me.id, 'made', d.note); }
+    if (was && !wide(me) && d.own !== was.own && was.own !== me.id) d.own = was.own || me.id; // чужую заявку передать нельзя, свою можно
+    if (d.own && !(await active(d.own))) d.own = me.id;
+    if (was && was.st !== d.st) {
+      ev(d, me.id, 'st', d.st + (d.st === 'lost' && d.why ? ': ' + d.why : '')); if (!d.ta) d.ta = Date.now(); if (!d.own) d.own = me.id;
+      if (d.st === 'won' || d.st === 'lost') d.cts = Date.now(); else delete d.cts; if (d.st !== 'lost') delete d.why;
+    }
+    const moved = was && (was.own || '') !== (d.own || ''); if (moved) ev(d, me.id, 'own', d.own || '');
+    await save('ld', d, was && was.u); if (!was) await db.log(me.n, 'завёл(а) заявку № ' + d.no); else if (was.st !== d.st) await db.log(me.n, `заявка № ${d.no}: ${STN[was.st]} → ${STN[d.st]}`);
+    if (d.own && d.own !== me.id && (moved || !was)) await notify(db, { t: 'Вам передали заявку № ' + d.no, b: [d.n, phf(d.ph)].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, d.own, 1);
+  }
+  async function setTk(d, was, x, id) {
+    fill('tk', d, x); if (!was) d.id = id || 't' + Date.now().toString(36) + rnd(3); d.t = d.t || 'other'; d.d = d.d || day();
+    if (!wide(me)) d.own = (was && was.own) || me.id; else if (!(await active(d.own))) d.own = me.id;
+    if (was && (was.d !== d.d || was.tm !== d.tm)) delete d.rem; if (d.done && !(was && was.done)) d.dts = Date.now(); if (!d.done) delete d.dts; await save('tk', d, was && was.u);
+    const l0 = d.ld && (await db.get('ld', d.ld)); if (l0 && sees(me, 'ld', l0, opt)) { // показ двигает заявку и остаётся в её истории
+      const l = { ...l0 }; if (!was) {
+        ev(l, me.id, d.t === 'show' ? 'show' : 'plan', (d.t === 'show' || !d.x ? '' : d.x + ', ') + dm(d)); if (!l.own) l.own = d.own;
+        if (d.t === 'show') { delete l.ask; if (d.ob) l.obs = [...new Set([...(l.obs || []), d.ob])]; if (l.st === 'new' || l.st === 'work') { l.st = 'show'; l.ta = l.ta || Date.now(); ev(l, me.id, 'st', 'show'); } }
+      } else if (d.done && !was.done) ev(l, me.id, 'did', (d.t === 'show' ? 'Показ' : d.x || 'Дело') + (d.res ? ': ' + d.res : '')); else if (d.t === 'show' && !d.done && (was.d !== d.d || was.tm !== d.tm)) ev(l, me.id, 'moved', dm(d));
+      if (l.h !== l0.h) await save('ld', l, l0.u);
+    }
+    if (!was && d.own !== me.id) await notify(db, { t: d.t === 'show' ? 'Вам назначен показ' : 'Вам назначено дело', b: [dm(d), d.x].filter(Boolean).join(', '), u: '#/calendar', g: d.id }, d.own, 1);
+  }
+  async function setSt(d, was, x) {
+    if (!boss(me) && !(was && was.id === me.id)) deny(); fill('st', d, x, boss(me) ? null : ['n', 'nk', 'pic']);
+    if (!was) { d.id = 's' + rnd(4); if (!('web' in x)) d.web = 1; } if (d.id === 'own') { delete d.off; delete d.all; delete d.chk; } if (!d.n) throw new Err('name'); if (!d.ph) throw new Err('phone');
+    if ((await db.all('st')).some((s) => s.id !== d.id && s.ph === d.ph)) throw new Err('dup');
+    await save('st', d, was && was.u); await touch(); await db.log(me.n, !was ? 'добавил(а) сотрудника ' + d.n : !!was.off !== !!d.off ? (d.off ? 'отключил(а) сотрудника ' : 'снова включил(а) сотрудника ') + d.n : 'изменил(а) карточку: ' + d.n);
+  }
+  async function drop(c, d, id) {
+    if (c === 'st') {
+      if (!boss(me) || id === 'own') deny(); for (const k of ['ob', 'ld', 'tk']) for (const y of await db.all(k)) if (y.own === id) await save(k, { ...y, own: 'own' }, y.u);
+      for (const y of await db.all('ps')) if (y.st === id) await db.del('ps', y.id); await db.kvDel('pw:' + id); await db.log(me.n, 'удалил(а) сотрудника ' + d.n); await touch();
+    } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
+    else if (c === 'ld') { if (!wide(me)) deny(); for (const y of await db.all('tk')) if (y.ld === id) { await db.del('tk', y.id); out.push(['tk', y.id, null]); } await db.log(me.n, 'удалил(а) заявку № ' + d.no); }
+    else if (!wide(me) && d.own !== me.id) deny();
+    await db.del(c, id); out.push([c, id, null]);
+  }
+  async function run(o) {
+    const c = o.c, id = S(o.id, 40), x = o.d && typeof o.d === 'object' ? o.d : {};
+    if (o.op === 'cfg') { if (!boss(me)) deny(); cfg = cleanCfg(x); await db.kvSet('cfg', JSON.stringify(cfg)); await touch(); return db.log(me.n, 'изменил(а) контакты сайта'); }
+    if (o.op === 'opt') { if (!boss(me)) deny(); if (['free', 'turn', 'boss'].includes(x.mode)) opt.mode = x.mode; if ('me' in x) opt.me = bit(x.me); if (x.steps) opt.steps = 1; await db.kvSet('opt', JSON.stringify(opt)); return touch(); }
+    if (!F[c] || (id && !IDR.test(id))) throw new Err('bad'); const was = id ? await db.get(c, id) : null; if (was && !sees(me, c, was, opt)) deny(); if (!was && o.op !== 'set') throw new Err('notfound', 404);
+    const d = was ? { ...was } : { ts: Date.now(), by: me.id };
+    if (o.op === 'set') return c === 'ob' ? setOb(d, was, x, o.ok) : c === 'ld' ? setLd(d, was, x, id) : c === 'tk' ? setTk(d, was, x, id) : setSt(d, was, x);
+    if (o.op === 'del') return drop(c, d, id); if (c !== 'ld') throw new Err('bad');
+    if (o.op === 'take') { if (d.own && d.own !== me.id) throw new Err('taken', 409); d.own = me.id; if (d.st === 'new') { d.st = 'work'; d.ta = d.ta || Date.now(); } ev(d, me.id, 'take'); await save('ld', d, was.u); return db.log(me.n, 'взял(а) заявку № ' + d.no); }
+    if (o.op === 'ev') { const k = one(['note', 'call', 'wa', 'sent'])(o.k) || 'note'; if (k !== 'note') { d.ta = d.ta || Date.now(); d.own = d.own || me.id; if (d.st === 'new') d.st = 'work'; } if (k === 'sent' && o.ob) d.obs = [...new Set([...(d.obs || []), S(o.ob, 12)])]; ev(d, me.id, k, o.x); return save('ld', d, was.u); }
+    throw new Err('bad');
+  }
+  for (const o of L) for (let i = 0; ; i++) { try { await run(o); break; } catch (e) { if (e.message !== 'late' || i > 2) throw e; } } // карточку успели поменять: читаем заново и повторяем
+  return { ok: 1, docs: out, ...(cfg ? { cfg } : {}), opt };
+}
+
+/* ---------- запросы ---------- */
+export async function handle(req, env, ctx, store) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', m = req.method, ip = req.headers.get('CF-Connecting-IP') || '0', Q = (k) => u.searchParams.get(k) || '', db = store || d1(env.DB);
+  try {
+    if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3), o = KEY.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
+    /* сайт */
+    if (p === '/data' && m === 'GET') return J(await site(db));
+    if (p === '/hit' && m === 'POST') { const b = await body(req, 300); if (HIT.includes(b.k) && !(await db.lim('h' + ip, 400, 36e5))) await db.hit(b.k, id_(b.a).slice(0, 12)); return J({ ok: 1 }); }
+    if (p === '/lead' && m === 'POST') { const b = await body(req, 8000); if (b.web) return J({ ok: 1, no: 0 }); if (!phone(b.ph)) throw new Err('phone'); if ((await db.lim('q' + ip, 15, 36e5)) || (await db.lim('qp' + phone(b.ph), 8, 36e5))) throw new Err('many', 429); return J(await newLead(db, env, ctx, b)); } // web: скрытое поле, его заполняют только роботы
+    /* вход */
+    if (p === '/setup' && m === 'POST') {
+      const b = await body(req, 2000), h = await db.kv('setup'); if (await db.lim('s' + ip, 10, 9e5)) throw new Err('many', 429); if (!h || !same(h, await sha(S(b.code, 80)))) throw new Err('code', 403); const me = (await db.get('st', 'own')) || { id: 'own', ts: Date.now(), web: 1 }; if (b.check) return J({ ok: 1, n: me.n || '', ph: me.ph || '' });
+      const ph = phone(b.ph), pw = String(b.pw || '').slice(0, 100); if (!ph) throw new Err('phone'); if (pw.length < 8) throw new Err('short'); if ((await db.all('st')).some((s) => s.id !== 'own' && s.ph === ph)) throw new Err('dup');
+      const pass = await mkPw(pw); await db.put('st', { ...me, n: S(b.n, 60) || me.n || 'Руководитель', ph, u: Date.now() }); await db.kvSet('pw:own', pass); await db.kvDel('setup'); await db.log(me.n || 'Руководитель', 'задал(а) пароль руководителя'); return J({ token: await token(db, 'own', pass) });
+    }
+    if (p === '/login' && m === 'POST') {
+      const b = await body(req, 2000), ph = phone(b.ph); if (!ph) throw new Err('phone'); if ((await db.lim('l' + ip, 20, 9e5)) || (await db.lim('lp' + ph, 8, 9e5))) throw new Err('many', 429);
+      const s = (await db.all('st')).find((x) => x.ph === ph), h = s && (await db.kv('pw:' + s.id)), ok = await okPw(h || 'x:' + '0'.repeat(64), String(b.pw || '').slice(0, 100)); if (!s || !h || !ok) throw new Err('wrong', 401); if (s.off) throw new Err('off', 403); await db.unlim('lp' + ph); return J({ token: await token(db, s.id, h) });
+    }
+    if (!p.startsWith('/crm')) throw new Err('notfound', 404);
+
+    /* CRM */
+    const me = await who(req, db);
+    if (p === '/crm/sync' && m === 'GET') {
+      const since = N(Q('since'), 1e15), now = Date.now(), opt = jp(await db.kv('opt'), {}), docs = [], rows = await db.since(since ? since - 2000 : 0);
+      rows.forEach(([c, id, d]) => { if (d && sees(me, c, d, opt)) docs.push([c, id, view(me, c, d)]); else if (since) docs.push([c, id, null]); });
+      if (!since || now - (me.last || 0) > 3e5) await db.put('st', { ...me, last: now, u: me.u }, me.u); const r = { now, me: { ...me, last: now }, docs, today: day(now) };
+      if (!since || +((await db.kv('cu')) || 0) > since - 2000) { r.cfg = jp(await db.kv('cfg')); r.opt = opt; } if (!since || Q('v')) r.views = await db.views(); return J(r);
+    }
+    if (p === '/crm/ops' && m === 'POST') { const b = await body(req); if (!Array.isArray(b.ops) || !b.ops.length || b.ops.length > 40) throw new Err('bad'); return J(await ops(db, env, me, b.ops)); }
+    if (p === '/crm/photo' && m === 'POST') { if (await db.lim('ph' + me.id, 900, 36e5)) throw new Err('many', 429); const a = await req.arrayBuffer(), v = new Uint8Array(a); if (!a.byteLength || a.byteLength > 6e6) throw new Err('file', 413); if (v[0] !== 0xff || v[1] !== 0xd8) throw new Err('jpeg'); const k = crypto.randomUUID() + '.jpg'; await env.PHOTOS.put(k, a, { httpMetadata: { contentType: 'image/jpeg' } }); return J({ key: k }); }
+    if (p === '/crm/password' && m === 'POST') { const b = await body(req, 2000), pw = String(b.pw || '').slice(0, 100); if (await db.lim('cp' + me.id, 8, 9e5)) throw new Err('many', 429); if (!(await okPw(await db.kv('pw:' + me.id), String(b.old || '').slice(0, 100)))) throw new Err('old'); if (pw.length < 8) throw new Err('short'); const h = await mkPw(pw); await db.kvSet('pw:' + me.id, h); return J({ ok: 1, token: await token(db, me.id, h) }); }
+    if (p === '/crm/login' && m === 'POST') { const b = await body(req, 500), ph = phone(b.ph); if (!ph) throw new Err('phone'); if (!(await okPw(await db.kv('pw:' + me.id), String(b.pw || '').slice(0, 100)))) throw new Err('old'); if ((await db.all('st')).some((s) => s.id !== me.id && s.ph === ph)) throw new Err('dup'); const d = { ...me, ph, u: Date.now() }; await db.put('st', d); await db.kvSet('cu', String(d.u)); return J({ ok: 1, me: d }); }
+    if (p === '/crm/access' && m === 'POST') { // новый пароль сотруднику: показываем один раз, в базе остаётся только хеш
+      if (!boss(me)) throw new Err('deny', 403); const b = await body(req, 500), s = await db.get('st', S(b.id, 40)); if (!s || s.id === 'own') throw new Err('notfound', 404); const A = 'abcdefghkmnpqrstuvwxyz23456789', pw = [...crypto.getRandomValues(new Uint8Array(9))].map((x) => A[x % A.length]).join(''); await db.kvSet('pw:' + s.id, await mkPw(pw)); await db.put('st', { ...s, acc: 1, u: Date.now() }); await db.unlim('lp' + s.ph); await db.log(me.n, 'выдал(а) пароль: ' + s.n); return J({ ok: 1, pw });
+    }
+    if (p === '/crm/push') {
+      if (m === 'GET') return J({ key: (await vapid(db)).pub }); const b = m === 'POST' ? await body(req, 3000) : { ep: Q('ep') }, id = 'p' + (await sha(S(b.ep, 600))).slice(0, 30); if (m === 'DELETE') { await db.del('ps', id); return J({ ok: 1 }); }
+      if (b.test) { const r = await Promise.all((await db.all('ps')).filter((x) => x.st === me.id).map((x) => pushOne(db, x, { t: 'Адал CRM', b: 'Уведомления включены. Новая заявка придёт так же.', u: '#/today', g: 'test' }).catch(() => 0))); return J({ ok: 1, n: r.filter((x) => x >= 200 && x < 300).length }); }
+      let e; try { e = new URL(b.ep); } catch (x) { throw new Err('bad'); } if (e.protocol !== 'https:' || !PHOST.test(e.hostname) || S(b.p, 120).length < 80 || S(b.a, 40).length < 16) throw new Err('bad'); await db.put('ps', { id, st: me.id, ep: S(b.ep, 600), p: S(b.p, 120), a: S(b.a, 40), ts: Date.now(), u: Date.now() }); return J({ ok: 1 });
+    }
+    if (p === '/crm/hits' && m === 'GET') { if (!wide(me)) throw new Err('deny', 403); return J({ hits: await db.hits(day(Date.now() - Math.min(400, N(Q('days'), 400) || 30) * 864e5)) }); }
+    if (p === '/crm/log' && m === 'GET') { if (!boss(me)) throw new Err('deny', 403); return J({ log: await db.logs(200) }); }
+    throw new Err('notfound', 404);
+  } catch (e) { if (e instanceof Err) return J({ error: e.message }, e.s); console.error(e && e.stack); return J({ error: 'server' }, 500); }
+}
+
+/* ---------- раз в 10 минут: напоминания ---------- */
+export async function tickle(env, store, now = Date.now()) {
+  const db = store || d1(env.DB), t = day(now), c = clock(now), soon = clock(now + 65 * 6e4), [tk, ld, ob] = [await db.all('tk'), await db.all('ld'), await db.all('ob')], lead = (id) => ld.find((x) => x.id === id), od = (id) => ob.find((x) => String(x.id) === String(id));
+  const line = (x) => [x.tm, x.t === 'show' ? 'показ' : x.t === 'call' ? 'позвонить' : x.x || 'дело', x.t === 'show' && x.ob ? oName(od(x.ob)) : '', (lead(x.ld) || {}).n || ''].filter(Boolean).join(', ');
+  for (const x of tk) if (!x.done && !x.rem && x.d === t && x.tm && x.tm >= c && x.tm <= soon && soon > c) { await db.put('tk', { ...x, rem: 1, u: Date.now() }, x.u); await notify(db, { t: x.t === 'show' ? 'Скоро показ' : 'Скоро дело', b: line(x), u: '#/calendar', g: x.id }, x.own || 'own', 1); }
+  if (c >= '09:00' && c < '21:00') for (const l of ld) if (l.st === 'new' && !l.ta && !l.rem && now - l.ts > 20 * 6e4 && now - l.ts < 864e5) { await db.put('ld', { ...l, rem: 1, u: Date.now() }, l.u); await notify(db, { t: 'Заявка ждёт ответа', b: [l.n, phf(l.ph), 'уже ' + Math.round((now - l.ts) / 6e4) + ' мин'].filter(Boolean).join('\n'), u: '#/lead/' + l.id, g: 'l' + l.no }, l.own); }
+  if (c >= '09:00' && c < '10:00' && (await db.kv('morning')) !== t) { // план на день каждому своё
+    await db.kvSet('morning', t); await db.sweep(); const nw = ld.filter((x) => x.st === 'new');
+    for (const s of (await db.all('st')).filter((x) => !x.off)) { const T = tk.filter((x) => !x.done && x.d <= t && x.own === s.id).sort((a, b) => (a.d + (a.tm || '')).localeCompare(b.d + (b.tm || ''))), L = nw.filter((x) => s.id === 'own' || s.all || !x.own || x.own === s.id); if (T.length || L.length) await notify(db, { t: 'План на сегодня', b: [L.length ? 'Новых заявок: ' + L.length : '', ...T.slice(0, 5).map(line)].filter(Boolean).join('\n'), u: '#/today', g: 'day' }, s.id, 1); }
+  }
+}
+export default { fetch: (req, env, ctx) => handle(req, env, ctx), scheduled: (e, env, ctx) => ctx.waitUntil(tickle(env)) };
