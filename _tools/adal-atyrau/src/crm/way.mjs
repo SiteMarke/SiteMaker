@@ -1,0 +1,41 @@
+// CRM: показы, задаток и сделка клиента в одном месте.
+import { A, $, ic, esc, NB, nf, all, wide, c, op, set, act, toast, sheet, ask, inp, area, sel, chips, sw, er, cash, dl, addD, cap, when, obj, oShort, who, onSite, team, nameOf } from './core.mjs';
+import { ACT, isLate, isShown, isOpen } from './parts.mjs';
+import { askBtn, PAY } from './deals.mjs';
+
+const sum = (n) => nf(n) + NB + '₸', byDate = (a, b) => (b.d + (b.tm || '')).localeCompare(a.d + (a.tm || ''));
+export const showsOf = (l, made) => all('tk').filter((t) => t.t === 'show' && (t.ld === l.id || (made && t.ob === String(made.id)))).sort(byDate);
+const saw = (l) => [...new Set([l.ob, ...(l.obs || []), ...all('tk').filter((t) => t.ld === l.id && t.ob).map((t) => t.ob)].filter(Boolean).map(String))].map(obj).filter(Boolean); // объекты, которые этот клиент смотрел
+const pickOb = (L, v) => sel('Объект', 'ob', [['', 'Не выбран'], ...[...L, ...all('ob').filter((o) => (onSite(o) || o.st === 'pause') && !L.includes(o)).sort((a, b) => b.ts - a.ts)].map((o) => [o.id, `${oShort(o)}, № ${o.id}`])], v || '');
+
+/* ---------- блок в карточке клиента ---------- */
+export function way(l, made) {
+  const S = showsOf(l, made), done = S.filter((t) => t.done), plan = S.filter((t) => !t.done).reverse(), closed = l.st === 'won' || l.st === 'lost', sell = l.t === 'sell' || l.t === 'lease', z = l.zd, rv = all('rv').find((r) => r.ld === l.id), other = (i, t) => (A.ld[i] ? `<a class="lk" href="#/lead/${i}">${esc(who(A.ld[i]))}</a>` : t);
+  const what = (t) => esc([t.ob && obj(t.ob) ? oShort(obj(t.ob)) : '', made && t.ld && A.ld[t.ld] ? who(A.ld[t.ld]) : ''].filter(Boolean).join(', ')), row = (t) => `<button type="button" data-a="task" data-id="${t.id}"><b>${esc(cap(when(t.d)))}${t.tm ? ' в ' + t.tm : ''}</b>${what(t) ? ', ' + what(t) : ''}<span${!t.done && isLate(t) ? ' class="lt"' : ''}>${t.done ? esc(t.res || 'Прошёл') : isLate(t) ? 'Отметьте, как прошёл' : 'Назначен'}</span></button>`;
+  const step = (k, i, t, on, h, b = '') => `<li class="w-${k}${on ? ' on' : ''}">${ic(i)}<div><h3>${t}</h3>${h}${b ? `<p class="bts">${b}</p>` : ''}</div></li>`, btn = (a, x, d = '', k = 'li') => `<button class="bt sm ${k}" type="button" data-a="${a}" data-id="${l.id}"${d}>${x}</button>`;
+  return `<section class="sc way"><header><h2>Показы, задаток, сделка</h2></header><ul>
+${step('show', 'cal', `Показы${done.filter(isShown).length ? ` <i>${done.filter(isShown).length}</i>` : ''}`, S.length, S.length ? `<div class="wsh">${plan.map(row).join('')}${done.slice(0, 6).map(row).join('')}</div>${done.length > 6 ? `<p class="sub">И ещё ${done.length - 6}</p>` : ''}` : `<p class="sub">${sell ? 'Квартиру пока не показывали.' : 'Показов ещё не было.'}</p>`, closed ? '' : sell ? '' : btn('showed', 'Отметить показ') + btn('plan', 'Назначить', ` data-t="show" data-ld="${l.id}" data-ob="${l.ob || ''}"`))}
+${step('dep', 'money', 'Задаток', z || l.st === 'dep', z ? `<p><b>${z.s ? sum(z.s) : 'Внесён'}</b>${z.d ? `, ${dl(z.d)}` : ''}${z.x ? `<span>${esc(z.x)}</span>` : ''}</p>` : `<p class="sub">${l.st === 'dep' ? 'Внесён, сумма не записана.' : closed ? 'Не записывали.' : 'Пока не вносил.'}</p>`, l.st === 'lost' ? '' : z || l.st === 'dep' ? btn('zad', z ? 'Изменить' : 'Записать сумму') : closed ? '' : btn('zad', 'Внёс задаток'))}
+${step('deal', 'key', 'Сделка', l.st === 'won', l.st === 'won' ? `<p class="note ok">${l.bl ? `Закрыли вместе с покупателем: ${other(l.bl, 'его ведёт коллега')}${l.dd ? `, ${dl(l.dd)}` : ''}.` : `Сделка${l.sum ? ' на ' + sum(l.sum) : ''}${l.com ? `, комиссия ${sum(l.com)}` : ''}${l.dd ? `, ${dl(l.dd)}` : ''}${l.pay ? `, ${PAY[l.pay].toLowerCase()}` : ''}.${l.sl ? ` Продавец: ${other(l.sl, 'заявка закрыта вместе')}.` : ''} <button class="lk" type="button" data-a="deal" data-id="${l.id}">Изменить</button>`}</p>${rv ? `<p><a class="lk" href="#/reviews">Отзыв: ${rv.s} из 5</a></p>` : ''}` : `<p class="sub">${l.st === 'lost' ? 'Не состоялась.' : 'Ещё не закрыта.'}</p>`, l.st === 'won' ? (rv ? '' : askBtn(l, 'bt sm wa', l.rq ? 'Напомнить про отзыв' : 'Попросить отзыв')) : l.st === 'lost' ? '' : btn('stage', ic('key') + 'Закрыть сделку', ' data-st="won"', 'sun'))}
+</ul></section>${closed ? '' : `<p class="dl1"><button class="lk mut" type="button" data-a="stage" data-id="${l.id}" data-st="lost">Клиент отказался</button></p>`}`;
+}
+
+/* ---------- показ уже прошёл ---------- */
+export function showed(x = {}) {
+  const l = x.ld && A.ld[x.ld], L = l ? saw(l) : [], C = l ? [] : all('ld').filter((y) => isOpen(y) && y.t !== 'sell' && y.t !== 'lease' && (wide() || y.own === A.me.id)).sort((a, b) => b.u - a.u);
+  sheet('Отметить показ', `<form class="fm" novalidate>${l ? '' : sel('Кому показали', 'ld', [['', 'Без клиента'], ...C.map((y) => [y.id, `${who(y)}, № ${y.no}`])], (C.find((y) => (y.obs || []).includes(x.ob)) || {}).id || '')}${x.ob && !l ? `<input type="hidden" name="ob" value="${x.ob}">` : pickOb(L, x.ob || (L[0] || {}).id)}<div class="tw t3">${inp('Когда', 'd', A.today, `type="date" max="${A.today}"`)}${inp('Время', 'tm', '', 'type="time" step="900"')}</div><fieldset><legend>Как прошёл</legend>${chips('r', ['Понравилось', 'Думает', 'Не подошло', 'Не пришёл'].map((y) => [y, y]), 'Понравилось')}</fieldset>${area('Что сказал клиент', 'x', '', 'rows="2" maxlength="500"')}${wide() ? sel('Кто показывал', 'own', team().map((s) => [s.id, nameOf(s.id)]), (l && l.own) || A.me.id) : ''}${sw('Напомнить позвонить завтра', 'next', 1)}${er}<button class="bt go" type="submit">Записать показ</button></form>`, {
+    submit: async (v) => { if (!v.d || v.d > A.today) throw new Error('Показ ещё не прошёл: поставьте его кнопкой «Назначить»'); const id = x.ld || v.ld || '', own = v.own || A.me.id, T = [{ op: 'set', c: 'tk', d: { t: 'show', d: v.d, tm: v.tm, ob: v.ob, ld: id, own, done: 1, res: [v.r, v.x].filter(Boolean).join('. ') } }]; if (v.next && id) T.push({ op: 'set', c: 'tk', d: { t: 'call', x: 'Позвонить после показа', d: addD(A.today, 1), ld: id, own } }); await op(...T); toast('Показ записан'); },
+  });
+}
+ACT.showed = (b) => showed(b.dataset.ob ? { ob: b.dataset.ob } : { ld: b.dataset.id });
+
+/* ---------- задаток ---------- */
+export function zadSheet(l) {
+  const z = l.zd || {}, L = saw(l), o0 = l.ob || (L[0] || {}).id || '', closed = l.st === 'won', free = (id) => { const o = id && obj(id); return o && o.st === 'on' && (wide() || o.own === A.me.id); };
+  sheet(l.zd ? 'Задаток' : 'Клиент внёс задаток', `<form class="fm" novalidate><div class="tw">${inp('Сумма, ₸', 'zs', z.s ? nf(z.s) : '', 'inputmode="decimal" data-cash="1" autocomplete="off" placeholder="Например, 200 000"')}${inp('Когда', 'zd', z.d || A.today, `type="date" max="${A.today}"`)}</div>${closed ? '' : pickOb(L, o0)}${closed ? '' : `<div data-if="dep">${sw('Показать на сайте отметку «Внесён задаток»', 'mark', 1, 'Другие увидят, что квартира уже почти продана')}</div>`}${inp('Комментарий', 'zx', z.x || '', 'maxlength="160" autocomplete="off" placeholder="Например: сделка до 20 января"')}${er}<button class="bt go" type="submit">Сохранить</button>${l.st === 'dep' ? '<p class="bts"><button class="bt li sm" type="button" data-v="back">Задаток вернули</button></p>' : ''}</form>`, {
+    open: (d) => { const f = $('form', d), upd = () => { const m = $('[data-if=dep]', d); if (m) m.hidden = !free(f.ob.value); }; f.addEventListener('change', upd); upd(); },
+    submit: async (v) => { const T = [{ op: 'set', c: 'ld', id: l.id, d: { ...(closed ? {} : { st: 'dep', ob: v.ob, ck: [...new Set([...(l.ck || []), 'dep'])] }), zd: { s: cash(v.zs, 1), d: v.zd, x: v.zx } } }]; if (v.mark && free(v.ob)) T.push({ op: 'set', c: 'ob', id: String(v.ob), d: { st: 'dep' } }); await op(...T); toast('Задаток записан'); },
+    pick: async (_, close) => { const o = l.ob && obj(l.ob), back = o && o.st === 'dep' && (wide() || o.own === A.me.id); if (!(await ask('Задаток вернули?', `Клиент снова на этапе «Показ»${back ? `, а ${esc(oShort(o))} на сайте без отметки о задатке` : ''}.`, 'Да, вернули'))) return; close(); act(() => op({ op: 'set', c: 'ld', id: l.id, d: { st: 'show', zd: '', ck: (l.ck || []).filter((k) => k !== 'dep') } }, ...(back ? [{ op: 'set', c: 'ob', id: String(o.id), d: { st: 'on' } }] : [])), 'Записали'); },
+  });
+}
+ACT.zad = (b) => { const l = A.ld[b.dataset.id]; if (l) zadSheet(l); };

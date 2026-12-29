@@ -55,7 +55,7 @@ const fmt = (k, v) => (k === 'com' ? (v >= 1e6 ? String(Math.round(v / 1e4) / 10
 export function facts(o, m) {
   const mine = (x) => o === 'all' || x.own === o, I = (t) => t && dayOf(t).slice(0, 7) === m, W = all('ld').filter((l) => isDeal(l) && mine(l) && I(l.cts)), C = new Set(); // звонок одному клиенту в один день считаем один раз
   all('ld').forEach((l) => (l.h || []).forEach((h) => { if (h.k === 'call' && I(h.t) && (o === 'all' || h.by === o)) C.add(l.id + dayOf(h.t)); })); all('tk').forEach((t) => { if (t.t === 'call' && t.done && I(t.dts) && mine(t)) C.add((t.ld || t.id) + dayOf(t.dts)); });
-  return { deals: W.length, com: W.reduce((s, l) => s + (l.com || 0), 0), shows: all('tk').filter((t) => isShown(t) && mine(t) && I(t.dts)).length, calls: C.size, leads: all('ld').filter((l) => mine(l) && I(l.ts)).length, obs: all('ob').filter((x) => mine(x) && x.st !== 'draft' && I(x.ts)).length };
+  return { deals: W.length, com: W.reduce((s, l) => s + (l.com || 0), 0), shows: all('tk').filter((t) => isShown(t) && mine(t) && t.d.slice(0, 7) === m).length, calls: C.size, leads: all('ld').filter((l) => mine(l) && I(l.ts)).length, obs: all('ob').filter((x) => mine(x) && x.st !== 'draft' && I(x.ts)).length };
 }
 function goals(o, m) {
   const g = A.gl[`${o}_${m}`], f = facts(o, m), now = m === A.today.slice(0, 7), t = Math.round((+A.today.slice(8) / lastD(m)) * 100), can = wide() || !g || g.by === A.me.id, nm = monN(m).toLowerCase(), L = GOALS.filter(([k]) => !g || g[k]);
