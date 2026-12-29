@@ -3,6 +3,7 @@ import { A, $, $$, ic, esc, NB, nf, dg, pl, all, boss, wide, man, team, nameOf, 
 import { ACT, TK, sec, empty, taskRow, isShown } from './parts.mjs';
 import { isDeal } from './deals.mjs';
 import { say } from './say.mjs';
+import { checks } from './actual.mjs';
 
 const F = { d: '', own: null, v: LS.get('plan', 'day') }, V = [['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']];
 const re = (b) => b.dispatchEvent(new CustomEvent('repaint', { bubbles: true })), own = () => (!wide() ? A.me.id : F.own === null || (F.own && !man(F.own)) ? A.me.id : F.own); // '' это все сотрудники
@@ -34,7 +35,7 @@ function late() {
 function day() {
   const d = F.d, o = own(), me = o === A.me.id, m = d.slice(0, 7), g = A.gl[`${o || 'all'}_${m}`];
   return `<div class="wkd" role="group" aria-label="День">${strip(d)}</div>
-<div class="two pld"><div class="col">${d === A.today ? late() : ''}<form class="qad" novalidate><input name="x" maxlength="300" autocomplete="off" enterkeyhint="done" aria-label="Новое дело" placeholder="${me || !o ? 'Что сделать?' : esc(`Дело для сотрудника: ${nameOf(o)}`)}"><button class="bt" type="submit" aria-label="Добавить дело">${ic('plus')}</button></form><p class="qat"><button class="bt sm li" type="button" data-a="plan" data-t="show" data-d="${d}" data-own="${o}">${ic('cal')}Показ</button><button class="bt sm li" type="button" data-a="plan" data-t="call" data-d="${d}" data-own="${o}">${ic('phone')}Звонок клиенту</button></p><div id="pl">${list(d)}</div></div>
+<div class="two pld"><div class="col">${d === A.today ? late() : ''}${d === A.today && me && checks(A.me.id).left ? `<p class="note acn">Актуализация: осталось проверить ${checks(A.me.id).left}. <a class="lk" href="#/actual">Открыть</a></p>` : ''}<form class="qad" novalidate><input name="x" maxlength="300" autocomplete="off" enterkeyhint="done" aria-label="Новое дело" placeholder="${me || !o ? 'Что сделать?' : esc(`Дело для сотрудника: ${nameOf(o)}`)}"><button class="bt" type="submit" aria-label="Добавить дело">${ic('plus')}</button></form><p class="qat"><button class="bt sm li" type="button" data-a="plan" data-t="show" data-d="${d}" data-own="${o}">${ic('cal')}Показ</button><button class="bt sm li" type="button" data-a="plan" data-t="call" data-d="${d}" data-own="${o}">${ic('phone')}Звонок клиенту</button></p><div id="pl">${list(d)}</div></div>
 <div class="col">${me ? `<section class="sc nts"><header><h2>Заметка дня</h2><span class="sub" data-ns role="status"></span></header><textarea class="dn" rows="6" maxlength="6000" aria-label="Заметка дня" placeholder="Мысли, договорённости, итоги дня">${esc(draft(d) ?? (A.nt[`${A.me.id}_${d}`] || {}).x ?? '')}</textarea><p class="hn">Сохраняется сама. Видите только вы.</p></section>` : ''}${g ? goals(o || 'all', m) : ''}</div></div>`;
 }
 

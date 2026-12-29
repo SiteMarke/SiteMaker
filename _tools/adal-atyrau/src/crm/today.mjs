@@ -1,9 +1,10 @@
 // CRM: первый экран. Что сделать прямо сейчас.
-import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, isLate as unsure, DEMO, nameOf, agoL } from './core.mjs';
+import { A, $, ic, esc, pl, all, boss, wide, c, LS, op, act, cap, dl, dow, DW, addD, hm, go, sheet, ask, who, when, oShort, obj, DEMO, nameOf, agoL } from './core.mjs';
 import { ACT, sec, empty, dbl, leadRow, taskRow, objRow, byTime, isLate, waits } from './parts.mjs';
 import { pushOn, canInstall, installed } from './device.mjs';
 import { offers, askList, askBtn } from './deals.mjs';
 import { rvNew, rvCard } from './reviews.mjs';
+import { weekly, due } from './actual.mjs';
 
 const OPEN = ['new', 'work', 'show', 'dep'];
 export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() || !l.own || l.own === A.me.id)).sort((a, b) => (b.re || b.ts) - (a.re || a.ts));
@@ -34,7 +35,7 @@ ACT.hidesteps = () => act(() => op({ op: 'opt', d: { steps: 1 } }));
 const doubles = () => { const seen = new Set(), L = []; all('ld').filter((l) => dbl(l).length && (boss() || l.own === A.me.id)).sort((a, b) => b.ts - a.ts).forEach((l) => { if (seen.has(l.id)) return; [l, ...dbl(l)].forEach((x) => seen.add(x.id)); L.push(l); }); return L; };
 export function today() {
   const nw = mineNew(), T = all('tk').filter((t) => !t.done && t.d <= A.today).sort(byTime), my = T.filter((t) => t.own === A.me.id), rest = boss() ? T.filter((t) => t.own !== A.me.id) : [], done = all('tk').filter((t) => t.done && t.own === A.me.id && t.dts && t.dts > Date.now() - 12 * 36e5 && t.d === A.today);
-  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], old = all('ob').filter((o) => unsure(o) && (boss() || o.own === A.me.id)), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), dd = doubles(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
+  const ask1 = all('ld').filter((l) => l.ask && l.ask.d >= A.today && OPEN.includes(l.st) && l.st !== 'new' && (boss() || l.own === A.me.id)), chk = wide() ? all('ob').filter((o) => o.st === 'check') : [], fresh = boss() ? all('ob').filter((o) => o.by && o.by !== A.me.id && o.st !== 'check' && Date.now() - o.ts < 7 * 864e5).sort((a, b) => b.ts - a.ts) : [], pe = due(), q = quiet(), of = offers(), rn = boss() ? rvNew() : [], aq = askList(), dd = doubles(), tm = all('tk').filter((t) => !t.done && t.own === A.me.id && t.d === addD(A.today, 1)).sort(byTime);
   const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   return {
     t: 'Сегодня',
@@ -44,6 +45,7 @@ export function today() {
 ${sec(nw.length ? `Новые заявки <i>${nw.length}</i>` : 'Новые заявки', nw.length ? nw.slice(0, 12).map((l) => leadRow(l, { pill: false })).join('') : empty('Новых заявок нет', 'Когда человек оставит заявку на сайте, она появится здесь.'), nw.length > 12 ? '<a class="lk" href="#/leads">Все</a>' : '')}
 ${ask1.length ? sec('Просят показ', ask1.map((l) => leadRow(l)).join('')) : ''}
 ${sec('План на сегодня', my.length || done.length ? my.map((t) => taskRow(t, { day: t.d !== A.today })).join('') + done.map((t) => taskRow(t, { day: false })).join('') : empty('На сегодня ничего не записано', '', `<button class="bt sm li" type="button" data-a="plan" data-d="${A.today}">Записать показ или звонок</button>`), '<a class="lk" href="#/calendar">Планер</a>')}
+${weekly()}
 ${tm.length ? sec('Завтра', tm.map((t) => taskRow(t, { day: false })).join('')) : ''}</div>
 <div class="col">${nw.length ? steps() : ''}
 ${rn.length ? sec(`Новые отзывы <i>${rn.length}</i>`, rn.slice(0, 3).map(rvCard).join(''), rn.length > 3 ? '<a class="lk" href="#/reviews">Все</a>' : '') : ''}
@@ -54,8 +56,6 @@ ${fresh.length ? sec(`Добавили сотрудники <i>${fresh.length}</
 ${rest.length ? sec('У сотрудников сегодня', rest.map((t) => taskRow(t, { day: t.d !== A.today })).join('')) : ''}
 ${q.length ? sec('Давно не связывались', `<p class="sub">Больше трёх дней тишины, и дальше ничего не запланировано.</p>` + q.slice(0, 6).map((l) => leadRow(l)).join(''), q.length > 6 ? `<a class="lk" href="#/leads">Ещё ${q.length - 6}</a>` : '') : ''}
 ${aq.length ? sec('Попросите отзыв', aq.slice(0, 4).map((l) => `<div class="mt1"><a href="#/lead/${l.id}"><b>${esc(who(l))}</b><small>Сделка закрыта ${agoL(l.cts)}</small></a>${askBtn(l)}</div>`).join('')) : ''}
-${old.length ? sec('Ещё продаётся?', `<p class="sub">Проверьте с хозяином: эти объявления не подтверждали три недели.</p>` + old.slice(0, 8).map((o) => `<div class="cf">${objRow(o, { pill: false })}<p><button class="bt sm" type="button" data-a="still" data-id="${o.id}">Да, продаётся</button><button class="bt sm li" type="button" data-a="offsite" data-id="${o.id}">Снять с сайта</button></p></div>`).join('')) : ''}</div></div>`,
+${pe.length ? sec('Пауза закончилась', pe.slice(0, 8).map((o) => `<div class="cf">${objRow(o, { pill: false, more: o.why ? esc(o.why) : '' })}<p><button class="bt sm" type="button" data-a="ostat" data-id="${o.id}" data-st="on">Вернуть на сайт</button><button class="bt sm li" type="button" data-a="away" data-id="${o.id}" data-st="pause">Продлить</button></p></div>`).join('')) : ''}</div></div>`,
   };
 }
-ACT.still = (b) => act(() => op({ op: 'set', c: 'ob', id: b.dataset.id, d: {}, ok: 1 }), 'Отметили');
-ACT.offsite = (b) => act(() => op({ op: 'set', c: 'ob', id: b.dataset.id, d: { st: 'off' } }), 'Сняли с сайта');
