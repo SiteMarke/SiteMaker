@@ -11,7 +11,7 @@ const css = async (f, n) => { const s = (await esbuild.transform(palCss() + '\n'
 const js = async (f, n, def = {}, fixed) => { const s = (await esbuild.build({ entryPoints: [f], bundle: true, minify: true, write: false, format: 'iife', target: ['es2020'], charset: 'utf8', legalComments: 'none', alias: { 'adal-server': SRV + '/adal-api.js' }, define: { ...DEF, ...def } })).outputFiles[0].text, p = fixed || `a/${n}-${h8(s)}.js`; fs.writeFileSync(`${OUT}/${p}`, s); return p; };
 const cssS = await css(['src/base.css', 'src/style.css'], 's'), J = { ru: await js('src/app.mjs', 'ru', { LANG: '"ru"' }), kz: await js('src/app.mjs', 'kz', { LANG: '"kz"' }) };
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${LOGO_DEFS}<g id="city">${G.city()}</g><path id="mid" d="${G.midPath()}"/></defs></svg>`;
-const boot = `<script>try{var g=function(k){return JSON.parse(localStorage.getItem('ad_'+k))},h=document.documentElement,t=g('th')||'light';h.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';if(g('big'))h.dataset.big='';var p=g('pal');if(p&&p!='navy')h.dataset.pal=p}catch(e){}</script>`;
+const boot = `<script>try{var g=function(k){return JSON.parse(localStorage.getItem('ad_'+k))},h=document.documentElement,t=g('th')||'light';h.dataset.theme=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';if(g('big'))h.dataset.big='';var p=g('pal');if(p&&p!='navy')h.dataset.pal=p;if(g('crm_token'))h.dataset.crm=''}catch(e){}</script>`;
 const S = { objs: OBJS, sold: [], team: STAFF.filter((x) => x.web), cfg: CFG }; let n = 0;
 function put(route, name, fn, x = {}) {
   for (const kz of [false, true]) {
