@@ -22,7 +22,7 @@ const tint = () => { const m = $('meta[name=theme-color]'); if (m) m.content = g
 function paint() {
   look();
   $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
-  if (page === 'home') put('feed', P.feed(c));
+  if (page === 'home') { put('het', P.hero(c)); put('feed', P.feed(c)); }
   if (page === 'kupit') { const f = $('[data-filter]'), v = f && Object.fromEntries(new FormData(f)), x = D.createElement('div'); x.innerHTML = P.buy(c).h; const n = $('[data-b=buy]', x), o = $('[data-b=buy]'); if (n && o && n.innerHTML !== o.innerHTML) o.replaceWith(n); if (v && $('[data-filter]')) Object.entries(v).forEach(([k, y]) => { const e = $('[data-filter]').elements[k]; if (e) e.value = y; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
   if (page === 'object') showOb(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); hearts(); loans();
 }

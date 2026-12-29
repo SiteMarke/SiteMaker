@@ -16,7 +16,7 @@ function steps() { // первые шаги руководителя
     [!o, NP.length > 1 ? 'Укажите цены' : 'Укажите цену', o ? (NP.length > 1 ? `${NP.length} ${pl(NP.length, 'объект', 'объекта', 'объектов')}` : oShort(o)) + ' на сайте с подписью «Цена по запросу»' : 'Цены указаны', o ? (NP.length > 1 ? 'noprice' : '#/edit/' + o.id) : '#/objects'],
     ...(dr ? [[0, 'Допишите черновик', `${oShort(dr)}: фото есть, описания нет`, '#/edit/' + dr.id]] : []),
     [all('st').length > 1, 'Добавьте сотрудников', 'У каждого будет свой вход', '#/team'],
-    [LS.get('sitecheck', 0), 'Проверьте сайт', 'Цвет, логотип, телефон, часы, Instagram', '#/site'],
+    [LS.get('sitecheck', 0), 'Проверьте сайт', 'Цвет, логотип, заголовок, телефон, часы', '#/site'],
   ], left = L.filter((x) => !x[0]).length;
   return sec('Первые шаги', `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`, `<button class="lk" type="button" data-a="hidesteps">${left ? 'Скрыть' : 'Готово'}</button>`, 'first');
 }
