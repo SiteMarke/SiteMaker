@@ -4,6 +4,7 @@ import { ACT, sec, empty, opill, objRow, leadRow, thumb, need, sendHref, sent, p
 import { makeAd } from '../core.mjs';
 import { logoFile } from '../logo.mjs';
 import { PALS } from '../palette.mjs';
+import { dealSheet } from './deals.mjs';
 
 const F = { q: '', st: '', own: '', kind: '' };
 export const hitO = (o, q) => { const s = q.toLowerCase().trim(); return !s || String(o.id) === s || [c.full(o), o.cx, c.dist(o), c.addr(o), o.pv && o.pv.on, o.pv && o.pv.op, o.price].some((x) => x && String(x).toLowerCase().includes(s)) || (s.replace(/\D/g, '').length > 3 && o.pv && String(o.pv.op || '').includes(s.replace(/\D/g, ''))); };
@@ -43,8 +44,7 @@ ${sec('Описание', `<p class="tx pre">${esc(c.tx(o) || 'Описания 
 export const missing = (o) => [!(o.ph || []).length && 'хотя бы одно фото', !(o.area || o.land) && (o.kind === 'land' ? 'площадь участка' : 'площадь'), !(o.dist || (o.addr && (o.addr.ru || o.addr.kk)) || o.cx) && 'район, адрес или ЖК'].filter(Boolean);
 export function ostat(o, st) {
   if (st === o.st) return; if (st === 'on' || st === 'dep') { const m = missing(o); if (m.length) { toast('Для сайта нужно: ' + m.join(', '), 1); return; } }
-  const lead = all('ld').filter((l) => ['work', 'show', 'dep'].includes(l.st) && (l.ob === String(o.id) || (l.obs || []).includes(String(o.id))));
-  if (st === 'sold') return void ask(o.deal === 'sale' ? 'Объект продан?' : 'Объект сдан?', `Он уйдёт из каталога в блок ${o.deal === 'sale' ? '«Продано»' : '«Сдано»'}: клиенты видят, что вы закрываете сделки.${lead.length ? ' Не забудьте отметить сделку в заявке клиента, тогда комиссия попадёт в отчёт.' : ''}`, o.deal === 'sale' ? 'Да, продан' : 'Да, сдан').then((y) => { if (y) act(() => set('ob', String(o.id), { st }), 'Отметили'); });
+  if (st === 'sold') return void dealSheet({ ob: String(o.id) });
   act(async () => { const r = await set('ob', String(o.id), { st }), d = r.docs.find((x) => x[0] === 'ob')[2]; toast(d.st === 'check' ? 'Отправили руководителю на проверку' : { on: 'Объект на сайте', dep: 'На сайте отметка «Внесён задаток»', off: 'Сняли с сайта', draft: 'Убрали в черновики' }[st]); });
 }
 ACT.ostat = (b) => ostat(A.ob[b.dataset.id], b.dataset.st);

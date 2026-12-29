@@ -10,11 +10,11 @@ import { req, pic, DEMO } from './net.mjs';
 
 const D = document, H = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)], page = H.dataset.page;
 const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('ad_' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ad_' + k, JSON.stringify(v)); } catch (e) { /* память закрыта: сайт работает и так */ } } };
-const S = { objs: OBJS, sold: [], team: DEMO ? [] : TEAM, cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: PRE, pst: PST, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
+const S = { objs: OBJS, sold: [], rv: [], team: DEMO ? [] : TEAM, cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: PRE, pst: PST, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
 const demoPic = {}; const img0 = c.img; c.img = (k) => (/^[0-9a-f-]{36}\.\w+$/.test(k) ? demoPic[k] || img0(k) : img0(k));
 
 /* ---------- живые данные из CRM ---------- */
-const take = (L) => { if (!L || !Array.isArray(L.objs)) return false; S.objs = L.objs; S.sold = L.sold || []; S.team = L.team || []; S.cfg = c.cfg = { ...CFG, ...(L.cfg || {}) }; return true; };
+const take = (L) => { if (!L || !Array.isArray(L.objs)) return false; S.objs = L.objs; S.sold = L.sold || []; S.team = L.team || []; S.rv = L.rv || []; S.cfg = c.cfg = { ...CFG, ...(L.cfg || {}) }; return true; };
 const setH = (e, h) => { if (!e) return; const x = D.createElement('template'); x.innerHTML = h; if (x.innerHTML !== e.innerHTML) e.replaceChildren(x.content); }, put = (n, h) => setH($(`[data-b="${n}"]`), h); // меняем только то, что правда изменилось: фото не мигают
 // цвета и логотип, которые руководитель выбрал в CRM
 function look() { const p = S.cfg.pal && S.cfg.pal !== 'navy' ? S.cfg.pal : ''; if (p) H.dataset.pal = p; else delete H.dataset.pal; LS.set('pal', p); tint(); $$('[data-lg]').forEach((e) => { const k = S.cfg.logo || ''; if ((e.dataset.k || '') !== k) { e.dataset.k = k; e.innerHTML = logo(c, e.dataset.lg === 'full'); } }); }
@@ -24,7 +24,7 @@ function paint() {
   $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1:not([data-m])').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
   if (page === 'home') { put('het', P.hero(c)); put('feed', P.feed(c)); }
   if (page === 'kupit') { const f = $('[data-filter]'), v = f && Object.fromEntries(new FormData(f)), x = D.createElement('div'); x.innerHTML = P.buy(c).h; const n = $('[data-b=buy]', x), o = $('[data-b=buy]'); if (n && o && n.innerHTML !== o.innerHTML) o.replaceWith(n); if (v && $('[data-filter]')) Object.entries(v).forEach(([k, y]) => { const e = $('[data-filter]').elements[k]; if (e) e.value = y; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-  if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); hearts(); loans();
+  if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); if (page === 'otzyv' && Q.get('a')) hello(); hearts(); loans();
 }
 async function pull() {
   const old = LS.get('live'); if (old && !DEMO && take(old)) paint();
@@ -59,7 +59,20 @@ const mask = (v) => { let d = dg(v); if (!d) return ''; if (d[0] === '8') d = '7
 function forms(r = D) { $$('.fm', r).forEach((f) => { if (f.on) return; f.on = 1; $$('input[type=range]', f).forEach((e) => { const go = () => { track(e); const o = $('[data-out=max]', f); if (o) o.textContent = +e.value >= +e.max ? t('любой', 'кез келген') : t(`до ${e.value} млн ₸`, `${e.value} млн ₸-ге дейін`); }; e.addEventListener('input', go); go(); }); f.addEventListener('change', (e) => { if (e.target.name === 'kind') { const x = $('[data-if=rooms]', f); if (x) x.hidden = e.target.value !== 'flat' && e.target.value !== 'house'; } }); }); }
 const REFS = [[/instagram/, 'insta'], [/tiktok/, 'tiktok'], [/2gis/, 'gis'], [/krisha/, 'krisha'], [/whatsapp|wa\.me/, 'wa']], refOf = () => { const r = LS.get('ref') || ''; return r; };
 if (!LS.get('ref')) { const r = REFS.find((x) => x[0].test(D.referrer + location.search)); if (r) LS.set('ref', r[1]); }
+// отзыв: по личной ссылке после сделки (?k=) узнаём клиента, по общей (?a=) сотрудника
+const Q = new URLSearchParams(location.search);
+async function hello() {
+  const h = $('[data-rvh]'), f = $('[data-form=review]'); if (!h) return; const say = (n, id) => { const a = id && c.agent({ own: id }); if (n) $('h1', h).textContent = t(`${n}, как всё прошло?`, `${n}, бәрі қалай өтті?`); if (a && !a.co && !$('.rva', h)) { const p = D.createElement('p'); p.className = 'rva'; p.textContent = t('Ваш специалист: ', 'Сіздің маманыңыз: ') + a.name; h.append(p); } };
+  if (Q.get('a')) say('', Q.get('a')); if (!Q.get('k')) return; try { const r = await req('/review?k=' + encodeURIComponent(Q.get('k'))); if (!r.ok) return; const d = await r.json(); say(d.n, d.a); if (d.n && !f.elements.n.value) f.elements.n.value = d.n; if (d.done) $('.hn', f).textContent = t('Вы уже оставляли отзыв. Новый заменит прежний.', 'Сіз пікір қалдырғансыз. Жаңасы бұрынғысын ауыстырады.'); } catch (e) { /* форма работает и без этого */ }
+}
+async function sendReview(f) {
+  const v = Object.fromEntries(new FormData(f)), er = $('.er', f), go = $('.go', f), fail = (x) => { er.textContent = x; er.hidden = false; go.disabled = false; go.textContent = t('Отправить отзыв', 'Пікір жіберу'); }; er.hidden = true; if (!v.s) return fail(t('Поставьте оценку: нажмите на звезду.', 'Баға қойыңыз: жұлдызшаны басыңыз.')); if (v.t.trim().length < 3) return fail(t('Напишите хотя бы пару слов.', 'Кемінде екі-үш сөз жазыңыз.'));
+  go.disabled = true; go.textContent = t('Отправляем…', 'Жіберілуде…'); try { const r = await req('/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: Q.get('k') || '', a: Q.get('a') || '', s: +v.s, t: v.t, n: v.n, web: v.web, lang: c.kz ? 'kk' : 'ru' }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }); if (!r.ok) return fail(r.status === 429 ? t('Слишком много отзывов подряд. Попробуйте через час.', 'Қатарынан тым көп пікір. Бір сағаттан кейін қайталаңыз.') : t('Не получилось отправить. Попробуйте ещё раз.', 'Жіберілмеді. Қайталап көріңіз.')); } catch (e) { return fail(t('Нет связи. Текст на месте, попробуйте ещё раз.', 'Байланыс жоқ. Мәтін сақталды, қайталап көріңіз.')); }
+  const g = S.cfg.gis ? S.cfg.gis.replace(/\/$/, '') + '/tab/reviews' : '', b = D.createElement('div'); b.className = 'dn'; b.tabIndex = -1; b.innerHTML = `<b>${t('Спасибо!', 'Рақмет!')}</b><p>${t('Отзыв у нас. Он появится на сайте, когда его посмотрит руководитель.', 'Пікіріңіз бізде. Басшы қарағаннан кейін сайтта шығады.')}</p>${g ? `<p>${t('Если удобно, оставьте такой же в 2ГИС: текст уже скопирован, его останется вставить.', 'Ыңғайлы болса, 2ГИС-ке де қалдырыңыз: мәтін көшірілді, тек қою ғана қалды.')}</p><a class="bt" href="${esc(g)}" target="_blank" rel="noopener" data-cp>${t('Открыть 2ГИС', '2ГИС ашу')}</a>` : ''}`;
+  f.replaceWith(b); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); const cp = $('[data-cp]', b); if (cp) cp.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(v.t).catch(() => {}); });
+}
 async function submit(f) {
+  if (f.dataset.form === 'review') return sendReview(f);
   const v = Object.fromEntries(new FormData(f)), k = f.dataset.form, er = $('.er', f), go = $('.go', f), ph = phone(v.ph), num = (x) => parseFloat(String(x || '').replace(',', '.')) || 0, fail = (x, e) => { er.textContent = x; er.hidden = false; if (e) e.focus(); };
   er.hidden = true; if (!ph || ph.length < 11) return fail(t('Проверьте номер: нужно 11 цифр, например +7 701 234 56 78.', 'Нөмірді тексеріңіз: 11 сан керек, мысалы +7 701 234 56 78.'), f.elements.ph);
   const b = { k, n: v.n, ph, lang: c.kz ? 'kk' : 'ru', web: v.web, ref: refOf() }; let say = '';
@@ -118,7 +131,7 @@ D.addEventListener('submit', (e) => { if (e.target.matches('.fm')) { e.preventDe
 D.addEventListener('input', (e) => { if (e.target.type === 'tel') { const x = e.target, end = x.selectionStart === x.value.length; if (end) x.value = mask(x.value); } if (e.target.closest('[data-filter]')) filter(); });
 D.addEventListener('focusin', (e) => { if (e.target.type === 'tel' && !e.target.value) e.target.value = '+7 '; }); D.addEventListener('focusout', (e) => { if (e.target.type === 'tel' && dg(e.target.value).length < 2) e.target.value = ''; });
 
-theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts();
+theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts(); if (page === 'otzyv') { hello(); $('.rts').addEventListener('change', (e) => { e.currentTarget.dataset.s = e.target.value; }); }
 if (page === 'kupit') { const f = $('[data-filter]'), u = new URLSearchParams(location.search); if (u.get('side') && !u.get('place')) u.set('place', 's:' + u.get('side')); if (f) u.forEach((v, k) => { const e = f.elements[k]; if (e) e.value = v; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
 if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
 $$('[data-status]').forEach((e) => { e.innerHTML = status(c); });

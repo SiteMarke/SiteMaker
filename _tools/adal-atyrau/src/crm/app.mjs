@@ -9,11 +9,13 @@ import { calendar } from './calendar.mjs';
 import { more, teamV, site, log, me, help, theme, MENU } from './more.mjs';
 import { report } from './report.mjs';
 import { mypage } from './mypage.mjs';
+import { deals } from './deals.mjs';
+import { reviews, rvNew } from './reviews.mjs';
 import { push, pushKeep } from './device.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more' };
-const NAV = [['today', 'today', 'Сегодня'], ['leads', 'inbox', 'Заявки'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Календарь'], ['more', 'more', 'Ещё']];
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more' };
+const NAV = [['today', 'today', 'Сегодня'], ['leads', 'user', 'Клиенты'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Календарь'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
 
@@ -27,8 +29,8 @@ function paint(force) {
   if (last && !same && last.startsWith('#/edit')) leaveEdit(); const foc = same && document.activeElement && v.contains(document.activeElement) ? document.activeElement : null;
   if (!force && foc && /^(INPUT|TEXTAREA|SELECT)$/.test(foc.tagName) && !['checkbox', 'radio', 'file'].includes(foc.type)) { dirty = true; return; } // человек печатает: обновим, когда закончит
   dirty = false; const y = scrollY, H = same ? $$('.kc,.gs', v).map((e) => [e.scrollLeft, e.scrollTop]) : null; cur = V[p.n](p.id, p.x); v.innerHTML = cur.h; v.className = cur.wide ? 'wide' : ''; $('.tp h1').textContent = cur.t; document.title = `${cur.t} | Адал CRM`; const b = $('.tp .bk'); b.hidden = !cur.back; if (cur.back) b.href = cur.back; document.body.classList.toggle('ed1', !!cur.edit); $('.tpa').innerHTML = cur.act || ''; $('[data-a=find]', root).hidden = !!cur.edit;
-  const n = UP[p.n] || p.n, cnt = { leads: mineNew().length, calendar: all('tk').filter((t) => t.own === A.me.id && isLate(t)).length, objects: wide() ? all('ob').filter((o) => o.st === 'check').length : 0 };
-  $('#sdm').innerHTML = MENU().filter((x) => x[0] !== 'me').map(([k, i, t]) => `<a href="#/${k}" data-n="${k}">${ic(i)}<span>${t}</span></a>`).join(''); $('.sdu').innerHTML = `<b>${esc(A.me.n)}</b><small>${esc(A.me.t || '')}</small>`;
+  const n = UP[p.n] || p.n, cnt = { leads: mineNew().length, calendar: all('tk').filter((t) => t.own === A.me.id && isLate(t)).length, objects: wide() ? all('ob').filter((o) => o.st === 'check').length : 0, reviews: boss() ? rvNew().length : 0 }; cnt.more = innerWidth < 960 ? cnt.reviews : 0;
+  $('#sdm').innerHTML = MENU().filter((x) => x[0] !== 'me').map(([k, i, t]) => `<a href="#/${k}" data-n="${k}">${ic(i)}<span>${t}</span><i></i></a>`).join(''); $('.sdu').innerHTML = `<b>${esc([A.me.n, A.me.f].filter(Boolean).join(' '))}</b><small>${esc(A.me.t || '')}</small>`;
   $$('[data-n]', root).forEach((a) => { const k = a.dataset.n; if (a.tagName !== 'A') return; const on = k === n || k === p.n; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); const i = $('i', a); if (i) i.textContent = cnt[k] || ''; });
   if (cur.init) cur.init(v); if (H) $$('.kc,.gs', v).forEach((e, i) => { if (H[i]) { e.scrollLeft = H[i][0]; e.scrollTop = H[i][1]; } }); if (same) scrollTo(0, y); else { scrollTo(0, 0); if (last) v.focus({ preventScroll: true }); } last = location.hash;
   if (navigator.setAppBadge) (cnt.leads ? navigator.setAppBadge(cnt.leads) : navigator.clearAppBadge()).catch(() => {});
