@@ -10,7 +10,9 @@ export const packText = (l, ids, k) => {
 };
 // один объект отправляем обычной ссылкой на него, несколько одной ссылкой на подборку
 export const packHref = (l, ids, k) => (l && ids.length === 1 ? sendHref(l, ids) : l ? waTo(l.ph, packText(l, ids, k)) : `https://wa.me/?text=${encodeURIComponent(packText(null, ids, k).replace(/\u00a0/g, ' '))}`);
-export const packSave = (l, ids, k) => (l && ids.length === 1 ? sent(l, ids) : act(() => set('pk', k, { ld: l ? l.id : '', obs: ids.map(String), lang: l && l.lang === 'kk' ? 'kk' : 'ru' }), l ? 'Подборка записана клиенту' : '')), newCode = code;
+export const newCode = code, packSave = (l, ids, k) => (l && ids.length === 1 ? sent(l, ids) : act(() => save(l, ids, k), l ? 'Подборка записана клиенту' : ''));
+// сервер отстал на выпуск и подборок ещё не знает: пишем в историю по одному объекту, ссылка у клиента всё равно открывается
+const save = (l, ids, k) => set('pk', k, { ld: l ? l.id : '', obs: ids.map(String), lang: l && l.lang === 'kk' ? 'kk' : 'ru' }).catch((e) => { if (e.code !== 'bad') throw e; if (l) sent(l, ids); });
 const lastSent = (l, o) => { const e = l && (l.h || []).filter((h) => (h.k === 'sent' && String(h.x || '').startsWith(oShort(o))) || (h.k === 'pack' && String(h.x || '').includes(`№ ${o.id}`))).pop(), p = l && all('pk').filter((y) => y.ld === l.id && y.obs.includes(String(o.id))).sort((a, b) => b.ts - a.ts)[0]; return p ? p.ts : e ? e.t : 0; };
 
 /* ---------- собрать подборку ---------- */
@@ -24,7 +26,7 @@ export function packSheet(x = {}) {
       box.addEventListener('change', (e) => { const v = e.target.value; ids = e.target.checked ? [...ids, v] : ids.filter((y) => y !== v); if (ids.length > 20) { ids.pop(); e.target.checked = false; toast('В подборку входит до 20 объектов', 1); } upd(); }); $('[type=search]', d).addEventListener('input', (e) => { f.q = e.target.value; re(); }); const s = $('[name=ld]', d); if (s) s.addEventListener('change', () => { l = A.ld[s.value] || null; if (l) { f.deal = l.t === 'rent' ? 'rent' : 'sale'; $$('[data-v^="d:"]', d).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === 'd:' + f.deal)); } re(); });
       go1.addEventListener('click', () => { if (!ids.length) { toast('Отметьте хотя бы один объект', 1); return; } const L = [...ids], w = l; setTimeout(() => { packSave(w, L, k); close(); }, 60); }); d.pf = (v) => { const [t, y] = v.split(':'); f[t === 'd' ? 'deal' : 'rooms'] = y; $$(`[data-v^="${t}:"]`, d).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); re(); }; re();
     },
-    pick: (v, close, b) => { if (v !== 'copy') return b.closest('dialog').pf(v); if (!ids.length) return; copy(url(ids, k, l && l.lang === 'kk'), 'Ссылка на подборку скопирована'); if (l && ids.length === 1) sent(l, ids); act(() => set('pk', k, { ld: l && ids.length > 1 ? l.id : '', obs: ids })); close(); },
+    pick: (v, close, b) => { if (v !== 'copy') return b.closest('dialog').pf(v); if (!ids.length) return; copy(url(ids, k, l && l.lang === 'kk'), 'Ссылка на подборку скопирована'); if (l && ids.length === 1) sent(l, ids); act(() => save(l && ids.length > 1 ? l : null, ids, k)); close(); },
   });
 }
 ACT.pack = (b) => packSheet({ ...(b.dataset.ld ? { ld: b.dataset.ld } : {}), ...(b.dataset.ob ? { ids: [b.dataset.ob] } : {}) });

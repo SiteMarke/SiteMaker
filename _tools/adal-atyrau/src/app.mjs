@@ -122,14 +122,14 @@ function film(o, i) {
 
 /* ---------- подборка от сотрудника ---------- */
 // номера объектов есть в ссылке, а имя, сотрудник и прежние ответы приходят с сервера
-const PK = { ids: (Q.get('o') || '').split('-').filter((x) => /^\d{1,9}$/.test(x)).slice(0, 20), k: /^[0-9a-f]{10}$/.test(Q.get('k') || '') ? Q.get('k') : '', n: '', a: '', like: new Set(), no: new Set() };
-const packIn = (d) => { if (d.obs && d.obs.length) PK.ids = d.obs; PK.n = d.n || ''; PK.a = d.a || ''; PK.like = new Set(d.like); PK.no = new Set(d.no); showPack(); };
+const PK = { ids: (Q.get('o') || '').split('-').filter((x) => /^\d{1,9}$/.test(x)).slice(0, 20), k: /^[0-9a-f]{10}$/.test(Q.get('k') || '') ? Q.get('k') : '', n: '', a: '', like: new Set(), no: new Set(), on: 0 }; // on: сервер знает эту подборку
+const packIn = (d) => { PK.on = 1; if (d.obs && d.obs.length) PK.ids = d.obs; PK.n = d.n || ''; PK.a = d.a || ''; PK.like = new Set(d.like); PK.no = new Set(d.no); showPack(); };
 function showPack() {
   const m = $('[data-pack]'); if (!m) return; const L = PK.ids.map((i) => S.objs.find((o) => String(o.id) === i && onSite(o))).filter(Boolean), y = $$('.pkg', m).map((g) => g.scrollLeft), h = P.pack(c, { n: PK.n, a: c.agent({ own: PK.a }), L, gone: PK.ids.length - L.length, like: PK.like, no: PK.no }); if (!L.length && !showPack.live) return; const x = mk(h); if (x.innerHTML === m.innerHTML) return; m.innerHTML = h; $$('.pkg', m).forEach((g, i) => { g.scrollLeft = y[i] || 0; });
 }
 async function packLoad() { showPack(); if (PK.k) try { const r = await req(`/pick?k=${PK.k}${'crm' in H.dataset ? '&me=1' : ''}`); if (r.ok) packIn(await r.json()); } catch (e) { /* подборка видна и без сервера */ } }
 function react(b) {
-  const id = b.closest('[data-id]').dataset.id, v = +b.dataset.rx, was = PK.like.has(id) ? 1 : PK.no.has(id) ? 2 : 0, now = was === v ? 0 : v; PK.like.delete(id); PK.no.delete(id); if (now === 1) PK.like.add(id); if (now === 2) PK.no.add(id); showPack(); const e = $(`[data-pack] [data-id="${id}"] [data-rx="${v}"]`); if (e) e.focus({ preventScroll: true }); if (now === 1) toast(PK.k ? t('Передали специалисту', 'Маманға жеттіздік') : t('Отметили', 'Белгіледік'));
+  const id = b.closest('[data-id]').dataset.id, v = +b.dataset.rx, was = PK.like.has(id) ? 1 : PK.no.has(id) ? 2 : 0, now = was === v ? 0 : v; PK.like.delete(id); PK.no.delete(id); if (now === 1) PK.like.add(id); if (now === 2) PK.no.add(id); showPack(); const e = $(`[data-pack] [data-id="${id}"] [data-rx="${v}"]`); if (e) e.focus({ preventScroll: true }); if (now === 1) toast(PK.on ? t('Передали специалисту', 'Маманға жеттіздік') : t('Отметили', 'Белгіледік'));
   if (PK.k) req('/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: PK.k, o: id, v: now }), keepalive: true }).catch(() => {});
 }
 
