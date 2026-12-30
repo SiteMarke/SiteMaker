@@ -5,6 +5,7 @@ import { pushOn, canInstall, installed } from './device.mjs';
 import { offers, askList, askBtn } from './deals.mjs';
 import { rvNew, rvCard } from './reviews.mjs';
 import { weekly, late, due } from './actual.mjs';
+import { moneyLine } from './money.mjs';
 import { liked } from './pick.mjs';
 
 const OPEN = ['new', 'work', 'show', 'dep'];
@@ -40,7 +41,7 @@ export function today() {
   const h = +hm().slice(0, 2), hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   return {
     t: 'Сегодня',
-    h: `<div class="hi"><div><p>${cap(DW[0][dow(A.today) - 1])}, ${dl(A.today)}</p><h2>${hi}, ${esc(A.me.n)}</h2></div><div class="qa"><button type="button" data-a="newlead" data-t="buy">${ic('user')}Покупатель</button><a href="#/edit/new">${ic('build')}Объект</a><button type="button" data-a="plan" data-d="${A.today}">${ic('cal')}Показ</button><button type="button" data-a="dealnew">${ic('key')}Закрыть сделку</button><button type="button" data-a="pack">${ic('send')}Подборка</button></div></div>
+    h: `<div class="hi"><div><p>${cap(DW[0][dow(A.today) - 1])}, ${dl(A.today)}</p><h2>${hi}, ${esc(A.me.n)}</h2></div><div class="qa"><button type="button" data-a="newlead" data-t="buy">${ic('user')}Покупатель</button><a href="#/edit/new">${ic('build')}Объект</a><button type="button" data-a="plan" data-d="${A.today}">${ic('cal')}Показ</button><button type="button" data-a="dealnew">${ic('key')}Закрыть сделку</button><button type="button" data-a="pack">${ic('send')}Подборка</button></div></div>${moneyLine()}
 <div class="two">
 <div class="col">${late() ? weekly() : ''}${nw.length ? '' : steps()}
 ${sec(nw.length ? `Новые заявки <i>${nw.length}</i>` : 'Новые заявки', nw.length ? nw.slice(0, 12).map((l) => leadRow(l, { pill: false })).join('') : empty('Новых заявок нет', 'Когда человек оставит заявку на сайте, она появится здесь.'), nw.length > 12 ? '<a class="lk" href="#/leads">Все</a>' : '')}

@@ -4,6 +4,7 @@ import { A, $, $$, ic, esc, NB, nf, dc, pl, all, boss, wide, nameOf, team, c, RU
 import { ACT, sec, empty } from './parts.mjs';
 import { missing } from './objects.mjs';
 import { films, newVd, adopt, drop as dropVd } from './film.mjs';
+import { docBox, adoptDocs, dropDocs } from './docs.mjs';
 import { parseAd, COND, MAT, BATH, FURN, HEAT, UTIL, HAS, ROOMS, API, dg } from '../core.mjs';
 import { DIST, side, OFFICE } from '../geo.mjs';
 import { CityMap } from '../citymap.mjs';
@@ -40,6 +41,7 @@ ${nw ? `<fieldset class="pst"><legend>Есть готовый текст объ�
 <fieldset><legend>Описание</legend>${area('На русском', 'tx', (o.tx || {}).ru || '', 'rows="6" maxlength="5000" placeholder="Что хорошего в квартире и рядом с домом"')}<details class="dt"${(o.tx || {}).kk ? ' open' : ''}><summary>На казахском</summary>${area('Сипаттамасы', 'txk', (o.tx || {}).kk || '', 'rows="5" maxlength="5000"')}${inp('Мекенжайы', 'addrk', (o.addr || {}).kk || '', 'maxlength="160"')}<p class="hn">Если не заполнять, на казахской странице будет короткое описание из полей.</p></details></fieldset>
 <details class="dt"><summary>Состояние и удобства</summary><div class="tw"><div data-k="flat house room com dacha">${sel('Состояние', 'cond', L1(COND, o.cond), o.cond || '')}</div><div data-k="flat house room com dacha">${sel('Дом', 'mat', L1(MAT, o.mat), o.mat || '')}</div><div data-k="flat house">${sel('Санузел', 'bath', L1(BATH, o.bath), o.bath || '')}</div><div data-k="flat house room">${sel('Мебель', 'furn', L1(FURN, o.furn), o.furn || '')}</div><div data-k="flat house room com dacha">${sel('Отопление', 'heat', L1(HEAT, o.heat), o.heat || '')}</div><div data-k="flat house com">${inp('Потолки, м', 'ceil', num(o.ceil), 'inputmode="decimal"')}</div></div><span class="lb">Что есть</span>${chips('has', Object.entries(HAS).filter(([k]) => !KP.includes(k)).map(([k, x]) => [k, x[0]]), o.has || [], 1)}</details>
 <fieldset class="pv"><legend>${ic('lock')}Только для агентства</legend><p class="sub">Видите вы и тот, кто ведёт объект. На сайт это не попадает.</p><div class="tw">${inp('Хозяин', 'on', pv.on || '', 'maxlength="80"')}${inp('Телефон хозяина', 'op', pv.op ? phf(pv.op) : '', 'type="tel" inputmode="tel" data-ph')}${inp('Цена хозяина, ₸', 'net', pv.net || '', 'inputmode="decimal" data-cash')}${inp('Комиссия', 'com', pv.com || '', 'maxlength="80"')}</div>${inp('Где ключи', 'key', pv.key || '', 'maxlength="120"')}${area('Заметка', 'pn', pv.note || '', 'rows="2" maxlength="2000"')}${wide() && all('st').length > 1 ? sel('Кто ведёт объект', 'own', team().map((s) => [s.id, s.n]), o.own || A.me.id) : ''}</fieldset>
+<fieldset class="pv"><legend>${ic('lock')}Документы</legend><p class="sub">Договор с хозяином, техпаспорт. PDF или фото. На сайт не попадают.</p>${docBox('ob', E.id || 'new')}</fieldset>
 ${er}<div class="sv">${nw || ['draft', 'off', 'pause', 'check'].includes(o.st) ? `<button class="bt" type="submit" value="on">${A.me.chk && !wide() ? 'Отправить на проверку' : 'Выложить на сайт'}</button><button class="bt li" type="submit" value="${nw ? 'draft' : ''}">${nw ? 'В черновики' : 'Сохранить'}</button>` : '<button class="bt" type="submit" value="">Сохранить</button>'}</div></form>`,
     init,
   };
@@ -58,7 +60,7 @@ function init(el) {
   f.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }); f.addEventListener('drop', (e) => { const F = [...(e.dataTransfer.files || [])].filter((x) => /^image\//.test(x.type)); if (F.length) { e.preventDefault(); add(F); } });
   f.addEventListener('submit', (e) => { e.preventDefault(); save(e.submitter ? e.submitter.value : ''); });
 }
-ACT.eclear = () => { ask('Начать заново?', 'Всё, что вы ввели и не сохранили, пропадёт.', 'Начать заново').then((y) => { if (y) { const h = location.hash; if (!E.id) dropVd(); drop(); go(h); } }); };
+ACT.eclear = () => { ask('Начать заново?', 'Всё, что вы ввели и не сохранили, пропадёт.', 'Начать заново').then((y) => { if (y) { const h = location.hash; if (!E.id) { dropVd(); dropDocs(); } drop(); go(h); } }); };
 ACT.parse = () => {
   const t = $('#ad').value.trim(); if (!t) return toast('Сначала вставьте текст объявления', 1); read(); const o = parseAd(t), d = E.d, y = scrollY;
   Object.entries(o).forEach(([k, v]) => { if (k === 'tx' || k === 'addr') d[k] = { ...(d[k] || {}), ...v }; else if (k === 'has') d.has = [...new Set([...(d.has || []), ...v])]; else d[k] = v; }); put(); hooks.paint(1);
@@ -114,7 +116,7 @@ async function save(st) {
   const { id, ts, pts, cts, sat, old, u, by, rem, h, vd, ...x } = d; if (st) x.st = st; if (!E.id && newVd().length) x.vd = newVd(); // видео готового объекта сохраняется само, отдельно от формы
   const bt = $$('[type=submit]', f); bt.forEach((b) => { b.disabled = true; });
   try {
-    const r = await set('ob', E.id, x), o = r.docs.find((y) => y[0] === 'ob')[2], nw = !E.id, from = E.from; drop(); if (nw) adopt(o.id); if (from && A.ld[from]) op({ op: 'ev', c: 'ld', id: from, k: 'note', x: 'Завели объект № ' + o.id }).catch(() => {});
+    const r = await set('ob', E.id, x), o = r.docs.find((y) => y[0] === 'ob')[2], nw = !E.id, from = E.from; drop(); if (nw) { adopt(o.id); adoptDocs(o.id); } if (from && A.ld[from]) op({ op: 'ev', c: 'ld', id: from, k: 'note', x: 'Завели объект № ' + o.id }).catch(() => {});
     toast(o.st === 'check' ? 'Отправили руководителю на проверку' : st === 'on' ? 'Объект на сайте' : 'Сохранили'); go('#/object/' + o.id); if (st === 'on' && o.st === 'on') setTimeout(() => live(o), 450);
   } catch (e) { no(e.message); if (!e.code) console.error(e); bt.forEach((b) => { b.disabled = false; }); }
 }

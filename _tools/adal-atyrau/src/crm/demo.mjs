@@ -24,7 +24,7 @@ const store = {
 /* ---------- фото: в IndexedDB, а если она закрыта, то в памяти ---------- */
 const PH = new Map(); let idb = null; const db = () => idb || (idb = new Promise((ok) => { try { const r = indexedDB.open('adal-demo', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }));
 const tx = async (m, f) => { const d = await db(); if (!d) return null; return new Promise((ok) => { const r = f(d.transaction('p', m).objectStore('p')); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); };
-const PHOTOS = { async put(k, a) { const b = new Blob([a], { type: k.endsWith('png') ? 'image/png' : 'image/jpeg' }); PH.set(k, b); await tx('readwrite', (s) => s.put(b, k)); }, async get(k) { const b = PH.get(k) || (await tx('readonly', (s) => s.get(k))); return b ? { body: b } : null; }, async delete(k) { PH.delete(k); await tx('readwrite', (s) => s.delete(k)); } };
+const PHOTOS = { async put(k, a, o) { const b = new Blob([a], { type: ((o || {}).httpMetadata || {}).contentType || (k.endsWith('png') ? 'image/png' : 'image/jpeg') }); PH.set(k, b); await tx('readwrite', (s) => s.put(b, k)); }, async get(k) { const b = PH.get(k) || (await tx('readonly', (s) => s.get(k))); return b ? { body: b } : null; }, async delete(k) { PH.delete(k); await tx('readwrite', (s) => s.delete(k)); } };
 const URLS = {};
 
 window.AdalDemo = {

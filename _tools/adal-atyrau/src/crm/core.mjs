@@ -14,7 +14,7 @@ const I = {
 export const ic = (n) => (I[n] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>` : ic0(n));
 
 /* ---------- данные ---------- */
-export const A = { me: null, ob: {}, ld: {}, tk: {}, st: {}, rv: {}, nt: {}, gl: {}, pk: {}, cfg: { ...CFG }, opt: {}, views: [], now: 0, today: dayOf(), hold: false };
+export const A = { me: null, ob: {}, ld: {}, tk: {}, st: {}, rv: {}, nt: {}, gl: {}, pk: {}, dc: {}, cfg: { ...CFG }, opt: {}, views: [], now: 0, today: dayOf(), hold: false };
 export const all = (c) => Object.values(A[c]), boss = () => A.me && A.me.id === 'own', wide = () => boss() || !!(A.me && A.me.all);
 export const man = (id) => A.st[id] || null, full = (s) => [s.n, s.f].filter(Boolean).join(' '), nameOf = (id) => { const s = man(id); return id === 'site' ? 'Сайт' : s ? (s.f && all('st').some((y) => y.id !== id && y.n === s.n) ? full(s) : s.n) : id ? 'Бывший сотрудник' : 'Никто'; }, // тёзок различаем по фамилии
   team = () => all('st').filter((s) => !s.off).sort((a, b) => (a.id === 'own' ? -1 : b.id === 'own' ? 1 : a.ts - b.ts));
@@ -34,12 +34,12 @@ export async function api(path, o = {}) {
 }
 export const take = (docs) => (docs || []).forEach(([k, id, d]) => { if (!A[k]) return; if (d) A[k][id] = d; else delete A[k][id]; if (d && A.me && k === 'st' && id === A.me.id) A.me = { ...A.me, ...d }; });
 // последний вид CRM лежит в телефоне: открывается сразу, даже если связь плохая, а потом догружает свежее
-const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
+const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'dc', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
 const stash = () => { if (DEMO) return; clearTimeout(kt); kt = setTimeout(() => { if (!A.me || !TK) return; try { localStorage.setItem('ad_crm_cache', JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, A[k]])))); } catch (e) { LS.del('cache'); } }, 1200); };
-export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.pk = A.pk || {}; A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
+export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st) return false; Object.assign(A, x); A.pk = A.pk || {}; A.dc = A.dc || {}; A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
 let busy = null; export async function sync(full) {
   if (busy) return busy; busy = (async () => {
-    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
+    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'dc'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
     const fresh = since ? (r.docs || []).filter((x) => x[0] === 'ld' && x[2] && x[2].st === 'new' && !was.has(x[1])) : []; return { ch: (r.docs || []).length > 0 || !!r.cfg || nd, fresh };
   })(); try { return await busy; } finally { busy = null; }
 }
