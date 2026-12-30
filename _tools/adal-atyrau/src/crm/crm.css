@@ -114,3 +114,6 @@ html{scroll-padding-top:74px}h1,h2,h3{text-wrap:pretty}h3{font-size:1em}
 .dm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;padding:9px 20px;background:var(--nv);color:#E3EBF7;font-size:.900em;line-height:1.35}.dm .sg{background:rgba(255,255,255,.14)}.dm .sg button{padding:6px 11px;color:#E3EBF7}.dm .sg [aria-pressed=true]{background:var(--ac);color:var(--nv);box-shadow:none}.dm .lk{color:#fff;font-weight:400}@media(min-width:960px){.dm{padding:9px 40px}}
 .vh{position:absolute!important}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 .bld{display:grid;gap:14px;margin-top:4px}
+
+/* партнёры */.prt .lk0{flex:1;min-width:0;display:grid;gap:2px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;line-height:1.35;cursor:pointer}.prt .lk0 b{font-weight:600}.prt .lk0 small{color:var(--ink2);font-size:.88em}.prt>.bt{min-width:46px;padding:0 12px}
+.nar~.x,#lst{margin-top:6px}

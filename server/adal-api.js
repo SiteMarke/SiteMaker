@@ -38,7 +38,7 @@ const PKC = /^[0-9a-f]{10}$/, VPART = 6e6, VMAX = 1.5e8, VALL = 5e9; // виде
 const F = {
   ob: { deal: one(DEAL), kind: one(KIND), rooms: num(50, 1), area: num(1e6, 1), kit: num(1e4, 1), land: num(1e6, 2), floor: num(200), floors: num(200), year: num(2100), price: num(1e12), cx: str(80), addr: two(160), dist: (v) => (CODE.test(v || '') ? v : ''), side: one(['eu', 'as']), at: (v) => (Array.isArray(v) && N(v[0], 9999) && N(v[1], 9999) ? [N(v[0], 9999), N(v[1], 9999)] : ''),
     cond: str(60), mat: str(40), ceil: num(20, 2), bath: str(40), furn: str(40), heat: str(40), has: (v) => list(v, 24, (x) => (CODE.test(x || '') ? x : '')), mort: bit, barg: bit, swap: bit, hot: bit, gar: num(1e9), util: str(40), perm: str(160), title: str(120), titlek: str(120), tx: two(5000), vid: url,
-    ph: (v) => list(v, 40, (p) => (p && PIC.test(p.b || '') ? { b: p.b, t: PIC.test(p.t || '') ? p.t : p.b, w: N(p.w, 9999), h: N(p.h, 9999), ...(CODE.test(p.l || '') ? { l: p.l } : {}) } : null)), vd: (v) => list(v, 3, (p) => (p && VKEY.test(p.b || '') && PIC.test(p.t || '') ? { b: p.b, t: p.t, s: N(p.s, 3600), w: N(p.w, 9999), h: N(p.h, 9999), z: N(p.z, VMAX) } : null)), st: one(OST), why: str(160), till: dt, own: id_, pv: obj({ on: str(80), op: tel, net: num(1e12), com: str(80), key: str(120), note: str(2000) }) },
+    ph: (v) => list(v, 40, (p) => (p && PIC.test(p.b || '') ? { b: p.b, t: PIC.test(p.t || '') ? p.t : p.b, w: N(p.w, 9999), h: N(p.h, 9999), ...(CODE.test(p.l || '') ? { l: p.l } : {}) } : null)), vd: (v) => list(v, 3, (p) => (p && VKEY.test(p.b || '') && PIC.test(p.t || '') ? { b: p.b, t: p.t, s: N(p.s, 3600), w: N(p.w, 9999), h: N(p.h, 9999), z: N(p.z, VMAX) } : null)), st: one(OST), why: str(160), till: dt, own: id_, ld: id_, opn: one(['st', 'co']), pv: obj({ on: str(80), op: tel, net: num(1e12), com: str(80), key: str(120), note: str(2000) }) },
   ld: { n: str(80), ph: tel, ph2: tel, lang: one(['ru', 'kk']), t: one(TYPE), ob: id_, src: one(SRC), own: id_, st: one(STG), why: str(160), note: str(2000), sum: num(1e12), com: num(1e12), pay: one(PAYS), dd: dt, ck: (v) => list(v, 8, one(CK)), zd: obj({ s: num(1e12), d: dt, x: str(160) }), pc: num(100, 1), my: num(1e12), pd: dt, hot: bit, nb: id_, ask: obj({ d: dt, tm: (v) => (TRE.test(v || '') ? v : '') }), obs: (v) => list(v, 60, id_),
     want: obj({ t: one(['buy', 'rent']), day: bit, kind: (v) => list(v, 6, one(KIND)), rooms: (v) => list(v, 6, (x) => N(x, 9, 1)), min: num(1e12), max: num(1e12), area: num(1e5), side: one(['eu', 'as']), dist: (v) => list(v, 20, (x) => (CODE.test(x || '') ? x : '')), pay: one(PAYS), x: str(600) }) },
   tk: { t: one(TSK), x: str(300), d: dt, tm: (v) => (TRE.test(v || '') ? v : ''), ld: id_, ob: id_, own: id_, done: bit, res: str(600), hot: bit, rep: one(REP) }, // rep: повторяется каждый день, по будням, каждую неделю или месяц
@@ -50,6 +50,7 @@ const F = {
     sv: (v) => list(v, 12, (x) => { const n = two(90)(x && x.n), p = two(50)(x && x.p); return n ? { n, ...(p ? { p } : {}) } : null; }), rev: (v) => revs(v) },
   dc: { n: str(120) }, // PDF к объекту, клиенту, уроку или общий для всех (all): сам файл приходит через /crm/doc, здесь только название
   // застройщик-партнёр и его жилой комплекс: на сайте это раздел «Новостройки». fl: самое дешёвое по числу комнат, площадь и цена «от»
+  pr: { n: str(80), k: one(['bank', 'ag', 'doc', 'val', 'fix', 'oth']), pn: str(80), ph: phone, com: str(300), note: str(2000) }, // партнёры: только для сотрудников
   pt: { n: str(80), nk: str(80), tx: two(600), pic: (v) => (KEY.test(v || '') ? v : ''), st: one(['on', 'off']) },
   // pm и gr: разрешение на привлечение денег дольщиков и договор о гарантии, uk уполномоченная компания. Без них строящийся дом рекламировать нельзя (закон № 486-V, статья 23)
   nb: { n: str(80), pt: id_, uk: str(120), pm: obj({ n: str(60), d: dt }), gr: obj({ n: str(60), d: dt }), addr: two(160), q: num(4), y: num(2100), done: bit, inst: bit, mort: bit, cnt: num(9999), tx: two(5000), terms: two(600), st: one(['draft', 'on', 'off']), own: id_,
@@ -130,8 +131,8 @@ async function pushOne(db, sub, msg) {
   if (r.status === 404 || r.status === 410) await db.del('ps', sub.id); return r.status;
 }
 async function tg(env, text) { if (!env.TG_TOKEN || !env.TG_CHAT) return; try { await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: env.TG_CHAT, text: text.slice(0, 3500), disable_web_page_preview: true }) }); } catch (e) { /* бот молчит: заявка всё равно в CRM */ } }
-// кому: ответственному и руководителю, ничьи заявки видят все
-async function notify(db, msg, own, only) { try { const [subs, st] = [await db.all('ps'), await db.all('st')], to = new Set(st.filter((x) => !x.off && (only ? x.id === own : x.id === 'own' || !own || x.id === own || x.all)).map((x) => x.id)); return await Promise.all(subs.filter((x) => to.has(x.st)).slice(0, 40).map((x) => pushOne(db, x, msg).catch(() => 0))); } catch (e) { return []; } }
+// кому: ответственному и руководителю
+async function notify(db, msg, own, only) { try { const [subs, st] = [await db.all('ps'), await db.all('st')], to = new Set(st.filter((x) => !x.off && (only ? x.id === own : x.id === 'own' || x.id === own || x.all)).map((x) => x.id)); return await Promise.all(subs.filter((x) => to.has(x.st)).slice(0, 40).map((x) => pushOne(db, x, msg).catch(() => 0))); } catch (e) { return []; } }
 
 /* ---------- заявка с сайта ---------- */
 const KN = { flat: 'квартира', house: 'дом', room: 'комната', land: 'участок', com: 'помещение', dacha: 'дача' };
@@ -158,7 +159,7 @@ const canIn = async (db, s) => s.id === 'own' || !!(await db.kv('pw:' + s.id)); 
 const inTurn = async (db, opt) => { const L = []; for (const x of (await db.all('st')).sort((a, b) => a.ts - b.ts)) if (!x.off && (x.id !== 'own' || opt.me) && (await canIn(db, x))) L.push(x); return L; };
 async function nextOwner(db, o, to, nx) { // to: клиент пишет с личной страницы сотрудника
   if (to) return (await canIn(db, to)) ? to.id : 'own'; if (o && o.own) { const s = await db.get('st', o.own); if (s && !s.off) return (await canIn(db, s)) ? s.id : 'own'; }
-  const opt = jp(await db.kv('opt'), {}); if (opt.mode === 'boss') return 'own'; if (opt.mode !== 'turn') return '';
+  const opt = jp(await db.kv('opt'), {}); if (opt.mode !== 'turn') return 'own'; // без очереди заявку получает руководитель и сам передаёт её
   const L = await inTurn(db, opt); if (!L.length) return 'own'; const i = (await db.inc('turn', 0)) % L.length; return (L.find((x) => x.id === nx) || L[i]).id; // nx: кому сайт уже открыл WhatsApp
 }
 async function newLead(db, env, ctx, b) {
@@ -176,7 +177,7 @@ async function newLead(db, env, ctx, b) {
 }
 
 /* ---------- что видит сайт ---------- */
-const PUB = ({ pv, u, h, by, rem, why, till, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'title', 'titlek', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
+const PUB = ({ pv, u, h, by, rem, why, till, ld, opn, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'title', 'titlek', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
 async function site(db) {
   const opt = jp(await db.kv('opt'), {}), T = opt.mode === 'turn' ? await inTurn(db, opt) : [], tn = T.length ? await db.kv('turn') : null, nx = T.length ? T[(tn == null ? 0 : +tn + 1) % T.length].id : ''; // чья очередь: ему сайт и откроет WhatsApp
   const [obs, st, cfg, rv, nb, pt] = await Promise.all([db.all('ob'), db.all('st'), db.kv('cfg'), db.all('rv'), db.all('nb'), db.all('pt')]), on = (x) => x.st === 'on', bare = ({ u, by, ts, st: s, ...x }) => x; obs.sort((a, b) => (b.pts || b.ts) - (a.pts || a.ts));
@@ -188,7 +189,8 @@ const DUE = 14, days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86
 
 /* ---------- CRM: права ---------- */
 const boss = (me) => me.id === 'own', wide = (me) => boss(me) || !!me.all;
-const sees = (me, c, d, opt) => c === 'nt' ? d.own === me.id : c === 'ob' || c === 'st' || c === 'nb' || c === 'pt' || (c === 'ls' && d.st === 'on') || (c === 'dc' && (d.ls || d.all)) || wide(me) || d.own === me.id || d.by === me.id || (c === 'ld' && !d.own && d.st === 'new' && opt.mode !== 'boss');
+// объекты и заявки сотрудник видит только свои, руководитель и тот, кто «видит всё», видят все
+const sees = (me, c, d, opt) => c === 'nt' ? d.own === me.id : c === 'ob' || c === 'ld' ? wide(me) || d.own === me.id : c === 'pr' || c === 'st' || c === 'nb' || c === 'pt' || (c === 'ls' && d.st === 'on') || (c === 'dc' && (d.ls || d.all)) || wide(me) || d.own === me.id || d.by === me.id;
 const view = (me, c, d) => { if (c === 'ob' && d.pv && !wide(me) && d.own !== me.id) { const { pv, ...o } = d; return o; } if (c === 'st' && !boss(me) && d.id !== me.id) { const { id, n, f, ph, t, off, ts, pic, web } = d; return { id, n, f, ph, t, off, ts, pic, web }; } if (c === 'ld' && !boss(me) && d.own !== me.id && (d.my || d.pc)) { const { my, pc, pd, ...l } = d; return l; } return d; }; // чужую долю видит только руководитель
 const keys = (o) => { const s = new Set(); [...((o && o.ph) || []), ...((o && o.vd) || [])].forEach((p) => [p.b, p.t].forEach((k) => { if (KEY.test(k || '') || VKEY.test(k || '')) s.add(k); })); return s; };
 const space = async (db) => (await db.all('ob')).reduce((n, o) => n + (o.vd || []).reduce((m, p) => m + (p.z || 0), 0), 0); // сколько места занимают видео
@@ -210,6 +212,8 @@ async function ops(db, env, me, L) {
 
   async function setOb(d, was, x, ok, say) {
     if (was && !wide(me) && was.own !== me.id) deny(); fill('ob', d, x);
+    // объект заводят по заявке: opn говорит, кто её открыл, сотрудник (st) или сама компания (co)
+    if (!wide(me)) { if (was && was.opn) d.opn = was.opn; else delete d.opn; if (was && was.ld) d.ld = was.ld; } const l0 = d.ld && (!was || was.ld !== d.ld) ? await db.get('ld', d.ld) : null; if (d.ld && (!was || was.ld !== d.ld) && !(l0 && side(l0.t) === 's' && sees(me, 'ld', l0, opt))) delete d.ld; if (!was && !d.opn) d.opn = d.ld ? (l0.src === 'site' || !l0.by || l0.by === 'own' ? 'co' : 'st') : boss(me) ? 'co' : 'st';
     const fresh = []; if ('vd' in x) { const had = (was && was.vd) || [], L = []; for (const p of d.vd || []) { const o = had.find((y) => y.b === p.b), k = !o && (await db.kv('vd:' + p.b)); if (o) L.push(o); else if (k) { L.push({ ...p, z: +k.split(':')[0] }); fresh.push(p.b); } } if (L.length) d.vd = L; else delete d.vd; } // берём только видео, которое пришло через /crm/video
     if ((d.st === 'on' || d.st === 'dep') && (d.deal || 'sale') === 'sale' && d.year > +day().slice(0, 4) && !d.perm) throw new Err('operm'); // дом ещё строится: без номера разрешения такую рекламу закон запрещает
     if (!was) d.id = await db.inc('seq:ob', 1); d.kind = d.kind || 'flat'; d.deal = d.deal || 'sale'; d.st = d.st || 'draft';
@@ -317,6 +321,7 @@ async function ops(db, env, me, L) {
   async function setPt(d, was, x) {
     if (!wide(me)) deny(); fill('pt', d, x); if (!d.n) throw new Err('pname'); if (!was) d.id = 'z' + Date.now().toString(36) + rnd(2); d.st = d.st || 'on'; await save('pt', d, was && was.u); if (was && was.pic && was.pic !== d.pic) await env.PHOTOS.delete(was.pic); await db.log(me.n, (was ? 'изменил(а) застройщика: ' : 'добавил(а) застройщика: ') + d.n);
   }
+  async function setPr(d, was, x) { if (!wide(me)) deny(); fill('pr', d, x); if (!d.n) throw new Err('prname'); d.k = d.k || 'oth'; if (!was) d.id = 'p' + Date.now().toString(36) + rnd(2); await save('pr', d, was && was.u); await db.log(me.n, (was ? 'изменил(а) партнёра: ' : 'добавил(а) партнёра: ') + d.n); }
   // уроки: пишет руководитель или тот, кто «видит всё». Прошёл сотрудник весь курс: руководителю приходит уведомление
   async function setLs(d, was, x, quiet) {
     if (!wide(me)) deny(); fill('ls', d, x); if (!d.n) throw new Err('lname'); d.cr = d.cr || 'Уроки'; if (!was) d.id = 'u' + Date.now().toString(36) + rnd(3); d.st = d.st || 'on'; if (!d.no) d.no = Math.max(0, ...(await db.all('ls')).filter((y) => y.cr === d.cr && y.id !== d.id).map((y) => y.no || 0)) + 1; await save('ls', d, was && was.u); if (was) { const keep = keys(d); for (const k of keys(was)) if (!keep.has(k)) await env.PHOTOS.delete(k); }
@@ -348,6 +353,7 @@ async function ops(db, env, me, L) {
     } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await undoc('ob', id, 'ld'); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
     else if (c === 'nb') { if (!wide(me)) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await db.log(me.n, 'удалил(а) новостройку: ' + zName(d)); }
     else if (c === 'pt') { if (!wide(me)) deny(); if ((await db.all('nb')).some((y) => y.pt === id)) throw new Err('used', 409); if (d.pic) await env.PHOTOS.delete(d.pic); await db.log(me.n, 'удалил(а) застройщика: ' + d.n); }
+    else if (c === 'pr') { if (!wide(me)) deny(); await db.log(me.n, 'удалил(а) партнёра: ' + d.n); }
     else if (c === 'ls') { if (!wide(me)) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await undoc('ls', id); for (const y of await db.all('lp')) if (y.ls === id) { await db.del('lp', y.id); out.push(['lp', y.id, null]); } await db.log(me.n, 'удалил(а) урок: ' + d.n); }
     else if (c === 'dc') { if (!wide(me) && !(d.by === me.id && Date.now() - d.ts < 864e5)) deny(); await env.PHOTOS.delete(d.k); await db.log(me.n, 'удалил(а) документ: ' + d.n); } // сотрудник удаляет только своё и в первые сутки: загрузил не то
     else if (c === 'rv') { if (!boss(me) && !(d.man && d.by === me.id && d.st === 'new')) deny(); await db.log(me.n, 'удалил(а) отзыв: ' + (d.n || 'без имени')); }
@@ -358,10 +364,10 @@ async function ops(db, env, me, L) {
   async function run(o) {
     const c = o.c, id = S(o.id, 40), x = o.d && typeof o.d === 'object' ? o.d : {};
     if (o.op === 'cfg') { if (!boss(me)) deny(); const old = jp(await db.kv('cfg'), {}); cfg = cleanCfg(x); await db.kvSet('cfg', JSON.stringify(cfg)); if (KEY.test(old.logo || '') && old.logo !== cfg.logo) await env.PHOTOS.delete(old.logo); await touch(); return db.log(me.n, (old.pal || 'navy') !== (cfg.pal || 'navy') ? 'поменял(а) цвет сайта' : (old.logo || '') !== (cfg.logo || '') ? 'поменял(а) логотип' : 'изменил(а) контакты сайта'); }
-    if (o.op === 'opt') { if (!boss(me)) deny(); if (['free', 'turn', 'boss'].includes(x.mode)) opt.mode = x.mode; if ('me' in x) opt.me = bit(x.me); if (x.steps) opt.steps = 1; await db.kvSet('opt', JSON.stringify(opt)); return touch(); }
+    if (o.op === 'opt') { if (!boss(me)) deny(); if (['turn', 'boss'].includes(x.mode)) opt.mode = x.mode; if ('me' in x) opt.me = bit(x.me); if (x.steps) opt.steps = 1; await db.kvSet('opt', JSON.stringify(opt)); return touch(); }
     if (!F[c] || (id && !IDR.test(id))) throw new Err('bad'); if (c === 'nt' || c === 'gl' || c === 'lp') { if (o.op !== 'set') throw new Err('bad'); return c === 'nt' ? setNt(x) : c === 'lp' ? setLp(x) : setGl(x); } if (o.op === 'deal') return deal(o, x, id); const was = id ? await db.get(c, id) : null; if (was && !sees(me, c, was, opt)) deny(); if (!was && o.op !== 'set') throw new Err('notfound', 404);
     const d = was ? { ...was } : { ts: Date.now(), by: me.id };
-    if (o.op === 'set') return c === 'ob' ? setOb(d, was, x, o.ok, o.x) : c === 'ld' ? setLd(d, was, x, id, o.dup) : c === 'tk' ? setTk(d, was, x, id) : c === 'rv' ? setRv(d, was, x) : c === 'pk' ? setPk(d, was, x, id) : c === 'dc' ? setDc(d, was, x) : c === 'nb' ? setNb(d, was, x) : c === 'pt' ? setPt(d, was, x) : c === 'ls' ? setLs(d, was, x, o.quiet) : setSt(d, was, x);
+    if (o.op === 'set') return c === 'ob' ? setOb(d, was, x, o.ok, o.x) : c === 'ld' ? setLd(d, was, x, id, o.dup) : c === 'tk' ? setTk(d, was, x, id) : c === 'rv' ? setRv(d, was, x) : c === 'pk' ? setPk(d, was, x, id) : c === 'dc' ? setDc(d, was, x) : c === 'nb' ? setNb(d, was, x) : c === 'pt' ? setPt(d, was, x) : c === 'pr' ? setPr(d, was, x) : c === 'ls' ? setLs(d, was, x, o.quiet) : setSt(d, was, x);
     if (o.op === 'del') return drop(c, d, id); if (c === 'ob' && (o.op === 'ev' || o.op === 'unev')) return note(o, d, was); if (c !== 'ld') throw new Err('bad'); if (o.op === 'join') return join(d, x);
     if (o.op === 'take') { if (d.own && d.own !== me.id) throw new Err('taken', 409); d.own = me.id; if (d.st === 'new') { d.st = 'work'; d.ta = d.ta || Date.now(); } ev(d, me.id, 'take'); await save('ld', d, was.u); if (d.tw) await pair(d); return db.log(me.n, 'взял(а) заявку № ' + d.no); }
     if (o.op === 'ev') { const k = one(['note', 'call', 'wa', 'sent', 'rvq'])(o.k) || 'note'; if (k === 'rvq') { d.rq = Date.now(); d.rk = d.rk || rnd(5); ev(d, me.id, 'rvq'); return save('ld', d, was.u); } if (k !== 'note') { d.ta = d.ta || Date.now(); d.own = d.own || me.id; if (d.st === 'new') d.st = 'work'; } if (k === 'sent' && o.ob) d.obs = [...new Set([...(d.obs || []), S(o.ob, 12)])]; ev(d, me.id, k, o.x); return save('ld', d, was.u); }
@@ -485,6 +491,12 @@ export async function tickle(env, store, now = Date.now()) {
     if (wd === 5 && sum.length > 1) await notify(db, { t: 'Актуализация по сотрудникам', b: sum.join('\n'), u: '#/actual', g: 'act2' }, 'own', 1);
   }
 }
-export default { fetch: (req, env, ctx) => handle(req, env, ctx), scheduled: (e, env, ctx) => ctx.waitUntil(tickle(env)) };
+// один раз правим слова в готовых уроках: раздел теперь называется «Заявки», и каждый видит только своё
+export async function words(db) {
+  if (await db.kv('m:zayavki')) return; const R = [['«Клиенты»', '«Заявки»'], ['«Клиентах»', '«Заявках»'], ['1. Нажмите «Беру», чтобы коллеги видели, что клиентом занимаетесь вы.', '1. Откройте её: в списке только ваши заявки, чужих вы не видите. Заявки без ответственного раздаёт руководитель.'], ['Нажать «Беру» и сразу ответить в WhatsApp', 'Открыть её и сразу ответить в WhatsApp'], ['Договоритесь с коллегой, кто его ведёт.', 'Напишите руководителю: он решит, кто ведёт клиента.'], ['Договориться с коллегой, кто его ведёт', 'Написать руководителю']];
+  for (const d of await db.all('ls')) { const a = JSON.stringify(d); let b = a; for (const [x, y] of R) b = b.split(JSON.stringify(x).slice(1, -1)).join(JSON.stringify(y).slice(1, -1)); if (b !== a) await db.put('ls', { ...JSON.parse(b), u: Date.now() }, d.u); }
+  await db.kvSet('m:zayavki', '1');
+}
+export default { fetch: (req, env, ctx) => handle(req, env, ctx), scheduled: (e, env, ctx) => ctx.waitUntil(tickle(env).then(() => words(d1(env.DB)))) };
 // прежняя версия привязала к серверу этот класс, без него Cloudflare не примет код. Больше ничего не делает
 export class Signer { fetch() { return new Response('', { status: 410 }); } alarm() {} }

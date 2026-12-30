@@ -14,14 +14,15 @@ import { reviews, rvNew } from './reviews.mjs';
 import { actual, checks } from './actual.mjs';
 import { money } from './money.mjs';
 import { newb, nbEdit } from './newb.mjs';
+import { partners } from './partners.mjs';
 import { learn, lesson, lsEdit, lsLeft } from './learn.mjs';
 import { push, pushKeep } from './device.mjs';
 import { stopAll, strip } from './film.mjs';
 import { files } from './docs.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, learn, lesson, lse: lsEdit, files }, UP = { files: 'more', lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
-const NAV = [['today', 'today', 'Сегодня'], ['leads', 'user', 'Клиенты'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Планер'], ['more', 'more', 'Ещё']];
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, partners, learn, lesson, lse: lsEdit, files }, UP = { files: 'more', lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', partners: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
+const NAV = [['today', 'today', 'Сегодня'], ['leads', 'inbox', 'Заявки'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Планер'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
 
@@ -61,7 +62,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => { const t = e.target; if (t.matches('[data-cash]')) { const v = cash(t.value, t.dataset.cash === '1'); t.value = v ? nf(v) : ''; const h = t.parentNode.querySelector('.ch1'); if (h) h.remove(); } });
 
 /* ---------- поиск по всей CRM ---------- */
-ACT.find = () => { const s = sheet('Найти', `<label class="sr1">${ic('find')}<input type="search" placeholder="Имя, телефон, ЖК, адрес" aria-label="Поиск" autofocus></label><div class="fnd"></div>`, { cls: 'tall', open: (d) => { const i = $('input', d), out = $('.fnd', d); i.focus(); i.addEventListener('input', () => { const q = i.value.trim(); if (q.length < 2) { out.innerHTML = ''; return; } const L = all('ld').filter((l) => hitL(l, q)).sort((a, b) => b.u - a.u).slice(0, 12), O = all('ob').filter((o) => hitO(o, q)).slice(0, 12); out.innerHTML = L.length + O.length ? `${L.length ? `<h3>Клиенты</h3>${L.map((l) => leadRow(l)).join('')}` : ''}${O.length ? `<h3>Объекты</h3>${O.map((o) => objRow(o)).join('')}` : ''}` : empty('Ничего не нашлось', 'Проверьте номер или попробуйте другое слово.'); }); out.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); go(a.getAttribute('href')); } }); } }); return s; };
+ACT.find = () => { const s = sheet('Найти', `<label class="sr1">${ic('find')}<input type="search" placeholder="Имя, телефон, ЖК, адрес" aria-label="Поиск" autofocus></label><div class="fnd"></div>`, { cls: 'tall', open: (d) => { const i = $('input', d), out = $('.fnd', d); i.focus(); i.addEventListener('input', () => { const q = i.value.trim(); if (q.length < 2) { out.innerHTML = ''; return; } const L = all('ld').filter((l) => hitL(l, q)).sort((a, b) => b.u - a.u).slice(0, 12), O = all('ob').filter((o) => hitO(o, q)).slice(0, 12); out.innerHTML = L.length + O.length ? `${L.length ? `<h3>Заявки</h3>${L.map((l) => leadRow(l)).join('')}` : ''}${O.length ? `<h3>Объекты</h3>${O.map((o) => objRow(o)).join('')}` : ''}` : empty('Ничего не нашлось', 'Проверьте номер или попробуйте другое слово.'); }); out.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); go(a.getAttribute('href')); } }); } }); return s; };
 
 /* ---------- вход ---------- */
 const gate = (h) => { A.me = null; cur = null; last = ''; document.body.className = 'out'; $$('dialog').forEach((d) => d.remove()); root.innerHTML = `<div class="gt"><svg class="city" viewBox="820 675 2207 1190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#city"/></svg><main><span class="lg">${LOGO}<small>CRM<br>агентства</small></span>${h}</main></div>`; document.title = 'Адал CRM'; };

@@ -1,0 +1,22 @@
+// CRM: партнёрства. Банки, агентства, оценщики, нотариусы: контакт и условия. Застройщики живут в «Новостройках» и показаны здесь же. На сайт раздел не попадает.
+import { A, ic, esc, all, wide, phf, phone, op, set, act, toast, sheet, ask, inp, area, chips, er, waTo } from './core.mjs';
+import { ACT, sec, empty } from './parts.mjs';
+
+export const PK = { bank: 'Банки и ипотека', ag: 'Агентства и риелторы', doc: 'Нотариусы и юристы', val: 'Оценка и страхование', fix: 'Ремонт и услуги', oth: 'Другие партнёры' }, P1 = { bank: 'Банк', ag: 'Агентство', doc: 'Нотариус, юрист', val: 'Оценка, страховка', fix: 'Ремонт, услуги', oth: 'Другое' };
+const row = (p, W) => `<article class="mt1 prt"><button type="button" class="lk0" data-a="partner" data-id="${p.id}"><b>${esc(p.n)}</b><small>${esc([p.pn, p.com].filter(Boolean).join('. ') || (W ? 'Допишите контакт и условия' : ''))}</small></button>${p.ph ? `<a class="bt sm li" href="tel:+${p.ph}" aria-label="Позвонить: ${esc(p.n)}">${ic('phone')}</a><a class="bt sm wa" target="_blank" rel="noopener" href="${waTo(p.ph, '')}" aria-label="WhatsApp: ${esc(p.n)}">${ic('wa')}</a>` : ''}</article>`;
+export function partners() {
+  const L = all('pr').sort((a, b) => a.n.localeCompare(b.n, 'ru')), D = all('pt').sort((a, b) => a.ts - b.ts), W = wide(), z = (p) => all('nb').filter((x) => x.pt === p.id).length;
+  return {
+    t: 'Партнёрства', back: '#/more', act: W ? `<button class="ib" type="button" data-a="partner" aria-label="Добавить партнёра">${ic('plus')}</button>` : '',
+    h: `<div class="nar">${L.length || D.length ? '' : empty('Партнёров пока нет', W ? 'Запишите банки, агентства, нотариусов и всех, с кем работаете: контакт, условия и ваш процент.' : 'Их добавляет руководитель.')}${W ? `<p class="bts"><button class="bt${L.length ? ' li' : ''}" type="button" data-a="partner">${ic('plus')}Партнёр</button><a class="bt li" href="#/nb">${ic('tower')}Застройщики и дома</a></p>` : ''}
+${Object.entries(PK).map(([k, t]) => { const G = L.filter((p) => (p.k || 'oth') === k); return G.length ? sec(`${t} <i>${G.length}</i>`, G.map((p) => row(p, W)).join('')) : ''; }).join('')}${D.length ? sec(`Застройщики <i>${D.length}</i>`, D.map((p) => `<article class="mt1 prt"><a href="#/nb"><b>${esc(p.n)}</b><small>${z(p) ? 'Домов: ' + z(p) : 'Домов пока нет'}</small></a></article>`).join('')) : ''}<p class="hn">Раздел видят только сотрудники, на сайт он не попадает.</p></div>`,
+  };
+}
+ACT.partner = (b) => {
+  const p = A.pr[b.dataset.id] || {}, W = wide();
+  if (!W) return void sheet(p.n, `<p class="sub">${P1[p.k || 'oth']}</p><dl class="kv">${[['Контакт', p.pn], ['Телефон', p.ph && phf(p.ph)], ['Условия', p.com], ['Заметка', p.note]].filter((x) => x[1]).map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>${p.ph ? `<p class="bts eq"><a class="bt" href="tel:+${p.ph}">${ic('phone')}Позвонить</a><a class="bt wa" target="_blank" rel="noopener" href="${waTo(p.ph, '')}">${ic('wa')}WhatsApp</a></p>` : ''}`);
+  sheet(p.id ? 'Партнёр' : 'Новый партнёр', `<form class="fm" novalidate>${inp('Название', 'n', p.n || '', 'maxlength="80" autofocus placeholder="Например, Отбасы банк"')}<fieldset><legend>Кто это</legend>${chips('k', Object.entries(P1), p.k || 'bank')}</fieldset><div class="tw">${inp('С кем говорить', 'pn', p.pn || '', 'maxlength="80"')}${inp('Телефон', 'ph', p.ph ? phf(p.ph) : '', 'type="tel" inputmode="tel" data-ph')}</div>${inp('Условия', 'com', p.com || '', 'maxlength="300" placeholder="Например, 1% с каждой сделки"')}${area('Заметка', 'note', p.note || '', 'rows="3" maxlength="2000"')}<p class="hn">Застройщиков добавляйте в «Новостройках»: там же их дома и цены.</p>${er}<button class="bt go" type="submit">Сохранить</button>${p.id ? '<p class="bts"><button class="bt li red" type="button" data-v="del">Удалить партнёра</button></p>' : ''}</form>`, {
+    submit: async (v) => { if (!v.n.trim()) throw new Error('Укажите название'); if (v.ph.replace(/\D/g, '').length > 1 && !phone(v.ph)) throw new Error('Проверьте номер телефона'); await set('pr', p.id || '', { n: v.n, k: v.k, pn: v.pn, ph: v.ph.replace(/\D/g, '').length > 1 ? v.ph : '', com: v.com, note: v.note }); toast(p.id ? 'Сохранили' : 'Партнёр записан'); },
+    pick: async (v, close) => { if (v === 'del' && (await ask('Удалить партнёра?', `${esc(p.n)}. Вернуть нельзя.`, 'Удалить'))) { close(); act(() => op({ op: 'del', c: 'pr', id: p.id }), 'Удалили'); } },
+  });
+};
