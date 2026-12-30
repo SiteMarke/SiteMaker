@@ -13,11 +13,12 @@ import { deals } from './deals.mjs';
 import { reviews, rvNew } from './reviews.mjs';
 import { actual, checks } from './actual.mjs';
 import { money } from './money.mjs';
+import { newb, nbEdit } from './newb.mjs';
 import { push, pushKeep } from './device.mjs';
 import { stopAll, strip } from './film.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more' };
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb' };
 const NAV = [['today', 'today', 'Сегодня'], ['leads', 'user', 'Клиенты'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Планер'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
@@ -53,7 +54,7 @@ document.addEventListener('focusout', () => { if (dirty) setTimeout(() => { if (
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && ACT[b.dataset.a]) ACT[b.dataset.a](b, e); });
 document.addEventListener('input', (e) => {
   const t = e.target; if (t.matches('[data-ph]')) { if (e.inputType && e.inputType.startsWith('delete')) return; t.value = mask(t.value); }
-  if (t.matches('[data-cash]')) { let h = t.parentNode.querySelector('.ch1'); if (!h) { h = document.createElement('small'); h.className = 'ch1'; t.after(h); } const v = cash(t.value, t.dataset.cash === '1'); h.textContent = v ? nf(v) + NB + '₸' : ''; }
+  if (t.matches('[data-cash]')) { let h = t.parentNode.querySelector('.ch1'); if (!h) { h = document.createElement('small'); h.className = 'ch1'; t.after(h); } const v = cash(t.value, t.dataset.cash === '1'); h.textContent = v && t.value.replace(/\D/g, '') !== String(v) ? nf(v) + NB + '₸' : ''; }
 });
 document.addEventListener('change', (e) => { const t = e.target; if (t.matches('[data-cash]')) { const v = cash(t.value, t.dataset.cash === '1'); t.value = v ? nf(v) : ''; const h = t.parentNode.querySelector('.ch1'); if (h) h.remove(); } });
 
