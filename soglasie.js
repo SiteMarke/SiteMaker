@@ -28,7 +28,7 @@
   }
   // где форма и какая кнопка её отправляет
   var LOG = '[type=password],[autocomplete=username],[name=login],[name=pw]';
-  function box(i) { if (i.matches('[autocomplete=username]') || i.closest('[data-nosgl]')) return null; var f = i.closest('form'), n; if (f && f.querySelector(LOG)) return null; if (f && send(f)) return f; for (n = i.parentElement; n && n !== D.body; n = n.parentElement) if (send(n, 1)) return n; for (n = i.parentElement; n && n !== D.body; n = n.parentElement) if (send(n)) return n; return null; }
+  function box(i) { if (i.matches('[autocomplete=username]') || i.closest('[data-nosgl]')) return null; var f = i.closest('form'), n; if (f && f.querySelector(LOG)) return null; if (f && send(f, 1)) return f; for (n = i.parentElement; n && n !== D.body; n = n.parentElement) if (send(n, 1)) return n; if (f && send(f)) return f; for (n = i.parentElement; n && n !== D.body; n = n.parentElement) if (send(n)) return n; return null; }
   var GO = /отправ|заказ|оформ|запис|брон|whatsapp|получ|рассч|перезвон|жібер|тапсырыс|жазыл/i; // кнопок отправки бывает две: на сайт и в WhatsApp
   function send(x, only) {
     var L = [].filter.call(x.querySelectorAll(BT), function (b) { return !b.closest('.sgl') && !b.hidden; }), s = L.filter(function (b) { return b.type === 'submit' && (b.tagName === 'INPUT' || b.hasAttribute('type') || x.tagName === 'FORM'); }); if (s.length && !(only && !GO.test(s[s.length - 1].textContent + (s[s.length - 1].value || '')))) return s[s.length - 1];
