@@ -149,6 +149,17 @@ function react(b) {
   if (PK.k) req('/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: PK.k, o: id, v: now }), keepalive: true }).catch(() => {});
 }
 
+/* ---------- подпись договора: ключ в ссылке, подписывают в eGov Mobile, страница ждёт ---------- */
+const SG = { k: /^[0-9a-f]{12}-[0-9a-f]{16}$/.test(Q.get('k') || '') ? Q.get('k') : '', d: null, qr: '', busy: 0, tm: 0, n: 0 };
+function signShow(msg) { const e = $('[data-sign]'); if (!e) return; const h = msg ? `<h1>${t('Подпись договора', 'Шартқа қол қою')}</h1><p class="ld">${msg}</p><p class="ftb" style="margin-top:22px"><a class="bt wa" target="_blank" rel="noopener" href="${c.wa(c.hi)}">${ic('wa')}${t('Написать нам', 'Бізге жазу')}</a></p>` : P.signView(c, SG.d, { qr: SG.qr, busy: SG.busy, ph: matchMedia('(pointer:coarse)').matches }), x = h.replace(/\/d\/[^"]+/g, ''); if (e.x !== x) { e.x = x; e.innerHTML = h; } }
+async function signLoad(o) {
+  clearTimeout(SG.tm); if (!SG.k) return signShow(t('Ссылка неполная. Откройте её ещё раз из сообщения, которое мы прислали.', 'Сілтеме толық емес. Біз жіберген хабарламадан қайта ашыңыз.'));
+  try { const r = await req('/sign' + (o ? '' : `?k=${SG.k}${SG.qr ? '' : '&q=1'}`), o || {}), d = await r.json(); if (r.status === 404) return signShow(t('Этот договор уже убрали или ссылка с ошибкой. Напишите нам, пришлём новую.', 'Бұл шарт алынып тасталған немесе сілтемеде қате бар. Бізге жазыңыз, жаңасын жібереміз.')); if (!r.ok) { if (o) toast(d.say || (r.status === 429 ? t('Слишком много попыток. Подождите немного.', 'Әрекет тым көп. Сәл күте тұрыңыз.') : t('Сервис подписи не отвечает. Попробуйте через минуту.', 'Қол қою сервисі жауап бермейді. Бір минуттан кейін көріңіз.'))); } else { SG.d = d; if (d.op && d.op.qr) SG.qr = d.op.qr; if (!d.op) SG.qr = ''; } SG.busy = 0; if (SG.d) signShow(); } catch (e) { SG.busy = 0; if (!SG.d) return signShow(t('Нет связи. Проверьте интернет и обновите страницу.', 'Байланыс жоқ. Интернетті тексеріп, бетті жаңартыңыз.')); signShow(); }
+  const d = SG.d; if (!d || d.st === 'off' || (d.st === 'done' && (d.card || ++SG.n > 20))) return; const go = d.op && !['no', 'er'].includes(d.op.st); if (go || d.st === 'done' || d[d.side]) SG.tm = setTimeout(signLoad, go ? 2500 : d.st === 'done' ? 4000 : 20000);
+}
+const signGo = () => { SG.busy = 1; SG.qr = ''; signShow(); signLoad({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: SG.k }) }); };
+if (page === 'podpis') { D.addEventListener('visibilitychange', () => { if (!D.hidden && SG.d) signLoad(); }); D.addEventListener('click', (e) => { if (e.target.closest('[data-sgo]')) signGo(); }); }
+
 /* ---------- карта ---------- */
 let M, sideF = '', dealF = /^(sale|rent)$/.test(Q.get('deal') || '') ? Q.get('deal') : '';
 function pinsOn() {
@@ -178,6 +189,6 @@ D.addEventListener('focusin', (e) => { if (e.target.type === 'tel' && !e.target.
 
 theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts(); if (page === 'otzyv') { hello(); $('.rts').addEventListener('change', (e) => { e.currentTarget.dataset.s = e.target.value; }); }
 if (page === 'kupit' || page === 'arenda') { const f = $('[data-filter]'), u = new URLSearchParams(location.search); if (u.get('side') && !u.get('place')) u.set('place', 's:' + u.get('side')); if (f) u.forEach((v, k) => { const e = f.elements[k]; if (e) e.value = v; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-if (page === 'podborka') packLoad(); if (page === 'otzyvy' && rvId) put('rvs', P.rvList(c, rvId)); if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
+if (page === 'podpis') signLoad(); if (page === 'podborka') packLoad(); if (page === 'otzyvy' && rvId) put('rvs', P.rvList(c, rvId)); if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
 $$('[data-status]').forEach((e) => { e.innerHTML = status(c); });
 pull(); if (!sessionStorage.getItem('ad_v')) { try { sessionStorage.setItem('ad_v', '1'); } catch (e) { /* приватный режим */ } hit('visit'); } if (page === 'object' && obId()) hit('ob', obId()); if (page === 'novostroyki' && nbId()) hit('nb', nbId()); if ((page === 'person' || page === 'komanda') && manId()) hit('st', manId());
