@@ -340,7 +340,7 @@ async function ops(db, env, me, L) {
   }
   async function setSt(d, was, x) {
     if (!boss(me) && !(was && was.id === me.id)) deny(); fill('st', d, x, boss(me) ? null : MYPAGE);
-    if (!was) { d.id = 's' + rnd(4); if (!('web' in x)) d.web = 1; } if (d.id === 'own') { delete d.off; delete d.all; delete d.chk; } if (!d.n) throw new Err('name'); if (!d.ph) throw new Err('phone');
+    if (!was) { d.id = 's' + rnd(4); if (!('web' in x)) d.web = 1; } if (d.id === 'own') { delete d.off; delete d.all; delete d.chk; } if (was && !!was.all !== !!d.all) d.rt = Date.now(); if (!d.n) throw new Err('name'); if (!d.ph) throw new Err('phone');
     if ((await db.all('st')).some((s) => s.id !== d.id && s.ph === d.ph)) throw new Err('dup');
     await save('st', d, was && was.u); if (was) for (const k of ['pic', 'pb']) if (KEY.test(was[k] || '') && was[k] !== d[k]) await env.PHOTOS.delete(was[k]);
     await touch(); const say = !was ? 'добавил(а) сотрудника ' + d.n : !!was.off !== !!d.off ? (d.off ? 'отключил(а) сотрудника ' : 'снова включил(а) сотрудника ') + d.n : ['ab', 'sv', 'rev', 'insta', 'pb'].some((k) => k in x) ? (was.id === me.id ? 'обновил(а) свою страницу' : 'обновил(а) страницу: ' + d.n) : 'изменил(а) карточку: ' + d.n, last = (await db.logs(1))[0]; if (!last || last.who !== me.n || last.x !== say || Date.now() - last.ts > 36e5) await db.log(me.n, say); // десять правок страницы подряд это одна строка журнала
@@ -386,10 +386,14 @@ async function film(req, env, k, m) {
 }
 
 /* ---------- запросы ---------- */
+const CUT = Date.parse('2026-12-30T21:20:00Z'); // с этого часа каждый сотрудник видит только своё
+let once = false; // один раз снимаем со всех сотрудников «видит всё»: руководитель попросил, чтобы каждый видел только своё. Вернуть можно в карточке сотрудника
+export async function own1(db) { if (once) return; if (!(await db.kv('m:own1'))) { for (const s of await db.all('st')) if (s.id !== 'own' && s.all) { const { all, ...d } = s; await db.put('st', { ...d, rt: Date.now(), u: Date.now() }, s.u); await db.log('CRM', 'сняла «Видит всё»: ' + s.n); } await db.kvSet('m:own1', '1'); } once = true; }
 export async function handle(req, env, ctx, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', m = req.method, ip0 = req.headers.get('CF-Connecting-IP') || '0', Q = (k) => u.searchParams.get(k) || '', db = store || d1(env.DB); let ip1; const ipk = async () => ip1 || (ip1 = (await mac(await secret(db), day() + ip0)).slice(0, 20)); // от спама бережёт отпечаток IP: сам адрес не записываем, завтра отпечаток будет другим
   try {
+    if (p.startsWith('/crm')) await own1(db);
     if (p.startsWith('/p/') && VKEY.test(p.slice(3)) && (m === 'GET' || m === 'HEAD')) return film(req, env, p.slice(3), m);
     if (p.startsWith('/p/') && m === 'GET') { const k = p.slice(3), o = KEY.test(k) ? await env.PHOTOS.get(k) : null; return o ? new Response(o.body, { headers: { ...CORS, 'Content-Type': k.endsWith('png') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } }) : new Response('not found', { status: 404, headers: CORS }); }
     if (p.startsWith('/d/') && m === 'GET') { // документ по короткой ссылке из CRM: живёт десять минут, подделать или подобрать нельзя
@@ -432,7 +436,7 @@ export async function handle(req, env, ctx, store) {
     /* CRM */
     const me = await who(req, db);
     if (p === '/crm/sync' && m === 'GET') {
-      const since = N(Q('since'), 1e15), now = Date.now(), opt = jp(await db.kv('opt'), {}), docs = [], rows = await db.since(since ? since - 2000 : 0);
+      const since = N(Q('since'), 1e15), now = Date.now(), opt = jp(await db.kv('opt'), {}), docs = [], old = since && since < Math.max(CUT, me.rt || 0), rows = await db.since(since && !old ? since - 2000 : 0); // права поменялись: открытая страница получает всё заново, чужое с неё исчезает
       rows.forEach(([c, id, d]) => { if (d && sees(me, c, d, opt)) docs.push([c, id, view(me, c, d)]); else if (since) docs.push([c, id, null]); });
       if (!since || now - (me.last || 0) > 3e5) await db.put('st', { ...me, last: now, u: me.u }, me.u); const r = { now, me: { ...me, last: now }, docs, today: day(now) };
       if (!since || +((await db.kv('cu')) || 0) > since - 2000) { r.cfg = jp(await db.kv('cfg')); r.opt = opt; } if (!since || Q('v')) r.views = await db.views(); return J(r);
