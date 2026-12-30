@@ -19,7 +19,7 @@ const store = {
   async lim() { return false; }, async unlim() {}, async sweep() {},
   async hit(k, a) { const b = base(), d = dayOf(), x = b.hits.find((h) => h.d === d && h.k === k && h.a === (a || '')); if (x) x.n++; else b.hits.push({ d, k, a: a || '', n: 1 }); save(); }, async hits(from) { return base().hits.filter((h) => h.d >= from); },
   async views() { const o = {}; base().hits.forEach((h) => { if (h.a) { const k = h.k + '|' + h.a; o[k] = (o[k] || 0) + h.n; } }); return Object.entries(o).map(([k, n]) => ({ k: k.split('|')[0], a: k.split('|')[1], n })); },
-  async log(who, x) { const b = base(); b.log.unshift({ ts: Date.now(), who, x }); b.log.length = Math.min(300, b.log.length); save(); }, async logs(n) { return base().log.slice(0, n); }, async unlog(f) { base().log.forEach((r) => { r.x = f(r.x); }); save(); },
+  async log(who, x) { const b = base(); b.log.unshift({ ts: Date.now(), who, x }); b.log.length = Math.min(300, b.log.length); save(); }, async logs(n) { return base().log.slice(0, n); },
 };
 
 /* ---------- фото: в IndexedDB, а если она закрыта, то в памяти ---------- */

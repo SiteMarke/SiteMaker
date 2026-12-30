@@ -6,12 +6,11 @@ const mine = (o) => wide() || o.own === A.me.id, re = (b) => b.dispatchEvent(new
 
 /* ---------- лента объекта: комментарии, проверки, цена, где стоит ---------- */
 const HX = {
-  cs: (x) => `Согласие хозяина на обработку данных: ${esc(x || 'получено')}`, csq: () => 'Попросили согласие хозяина', cs0: () => 'Удалили данные хозяина по его просьбе', sgn: (x) => esc(x),
   made: () => 'Добавили объект', note: (x) => esc(x), ok: (x) => `Проверили: актуален${x ? '. ' + esc(x) : ''}`, own: (x) => `Передали: ${esc(nameOf(x))}`,
   st: (x, o) => { const [, k, w] = x.match(/^(\w*):?\s*([^]*)$/); return `${{ draft: 'Убрали в черновики', check: 'Отправили на проверку', on: 'Выложили на сайт', dep: 'Внесён задаток', sold: isRent(o) ? 'Сдано' : 'Продано', pause: 'Поставили на паузу', off: 'Убрали в архив' }[k] || esc(k)}${w ? (k === 'pause' && w.startsWith('до ') ? ' ' : '. ') + esc(w) : ''}`; },
   price: (x) => { const [a, b] = x.split('>').map(Number); return !a ? `Поставили цену ${nf(b)}${NB}₸` : !b ? 'Убрали цену' : `Цена: было ${nf(a)}, стало ${nf(b)}${NB}₸`; },
-  doc: (x) => { const [k, ...w] = x.split(': '); return `${DTN[k] || 'Документ'}: ${esc(w.join(': '))}`; },
-}, HI = { cs: 'check', csq: 'wa', cs0: 'trash', sgn: 'sign', doc: 'doc', made: 'plus', note: 'note', ok: 'check', own: 'people', st: 'r', price: 'money' };
+  doc: (x) => 'Приложили файл: ' + esc(docX(x)),
+}, HI = { doc: 'doc', made: 'plus', note: 'note', ok: 'check', own: 'people', st: 'r', price: 'money' };
 const line = (o, h) => `<li class="h-${h.k}">${ic(HI[h.k] || 'note')}<div><p>${(HX[h.k] || esc)(h.x || '', o)}</p><small>${esc(nameOf(h.by))}, ${stamp(h.t)}${h.k === 'note' && (h.by === A.me.id || boss()) ? ` <button class="lk" type="button" data-a="cmdel" data-id="${o.id}" data-t="${h.t}">Удалить</button>` : ''}</small></div></li>`;
 export const notes = (o) => (o.h || []).filter((h) => h.x && (h.k === 'note' || h.k === 'ok')), lastNote = (o) => { const h = notes(o).pop(); return h ? `«${esc(h.x.length > 140 ? h.x.slice(0, 140) + '…' : h.x)}», ${esc(h.by === A.me.id ? 'вы' : nameOf(h.by))}` : ''; };
 export function feed(o) {
@@ -57,7 +56,7 @@ export function weekly() { // блок для экрана «Сегодня»: �
 }
 export function actual(id) {
   const who1 = wide() && id && man(id) ? id : A.me.id, me = who1 === A.me.id, q = checks(who1), L = wide() && me ? crew1() : [], D = all('ob').filter((o) => o.own === who1 && o.st === 'draft' && Date.now() - o.ts > 3 * 864e5);
-  const row = (o) => `<article class="act1">${objRow(o, { pill: o.st !== 'on' })}<p class="sub">Проверяли ${stamp(o.cts || o.pts || o.ts)}${lastNote(o) ? `. ${lastNote(o)}` : ''}</p>${mine(o) ? `${okForm(o)}<p class="acts">${o.pv && o.pv.op ? `<a class="lk" href="tel:+${o.pv.op}">Позвонить хозяину${o.pv.on ? `: ${esc(o.pv.on)}` : ''}</a>` : ''}<button class="lk" type="button" data-a="chob" data-id="${o.id}">Что-то изменилось</button></p>` : ''}</article>`;
+  const row = (o) => `<article class="act1">${objRow(o, { pill: o.st !== 'on' })}<p class="sub">Проверяли ${stamp(o.cts || o.pts || o.ts)}${lastNote(o) ? `. ${lastNote(o)}` : ''}</p>${mine(o) ? `${okForm(o)}<p class="acts">${o.pv && String(o.pv.op || '').length > 9 ? `<a class="lk" href="tel:+${o.pv.op}">Позвонить хозяину${o.pv.on ? `: ${esc(o.pv.on)}` : ''}</a>` : ''}<button class="lk" type="button" data-a="chob" data-id="${o.id}">Что-то изменилось</button></p>` : ''}</article>`;
   return {
     t: me ? 'Актуализация' : nameOf(who1), back: me ? '#/objects' : '#/actual',
     h: `<div class="two"><div class="col"><div class="act0"><p class="sub">Раз в две недели каждый объект проверяют заново: звонят хозяину и отмечают, что ещё продаётся и цена та же. Не проверили вовремя, объект становится красным.</p>${q.all ? `<p class="big${q.late ? ' lt' : ''}">${q.late ? `Просрочено ${q.late} из ${q.all}` : q.soon ? `Проверить ${q.soon} из ${q.all}` : 'Всё проверено'}</p>${bar(q)}` : ''}</div>${L.length ? sec('Сотрудники', crewUl(L)) : ''}

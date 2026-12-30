@@ -17,10 +17,10 @@ import { newb, nbEdit } from './newb.mjs';
 import { learn, lesson, lsEdit, lsLeft } from './learn.mjs';
 import { push, pushKeep } from './device.mjs';
 import { stopAll, strip } from './film.mjs';
-import { lawV, paperV, staffCs } from './law.mjs';
+import { files } from './docs.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, learn, lesson, lse: lsEdit, law: lawV, paper: paperV }, UP = { law: 'more', paper: 'law',  lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, learn, lesson, lse: lsEdit, files }, UP = { files: 'more', lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
 const NAV = [['today', 'today', 'Сегодня'], ['leads', 'user', 'Клиенты'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Планер'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
@@ -46,7 +46,7 @@ hooks.paint = paint; hooks.full = () => sync(1).then(() => paint(1)).catch(() =>
 /* ---------- обновление: раз в 25 секунд, при возвращении на страницу и по уведомлению ---------- */
 let timer = 0; const net = (bad) => { const e = $('.net'); if (e) e.hidden = !bad; };
 async function pull() {
-  clearTimeout(timer); if (A.me && !document.hidden) { try { const r = await sync(); net(0); if (r.fresh.length) { const l = A.ld[r.fresh[0][1]]; if (!DEMO || l.src === 'site') { toast(`Новая заявка: ${who(l)}`); if (navigator.vibrate) navigator.vibrate(120); } } if (r.ch) paint(); } catch (e) { if (e.code === 'net') net(1); } } timer = setTimeout(pull, 25000);
+  clearTimeout(timer); if (A.me && !document.hidden) { try { const r = await sync(); net(0); if (r.fresh.length) { const l = A.ld[r.fresh[0][1]]; if (!DEMO || l.src === 'site') { toast(`Новая заявка: ${l.n ? who(l) : about(l)}`); if (navigator.vibrate) navigator.vibrate(120); } } if (r.ch) paint(); } catch (e) { if (e.code === 'net') net(1); } } timer = setTimeout(pull, 25000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); addEventListener('online', pull); if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', pull); if (DEMO) addEventListener('storage', (e) => { if (e.key === 'ad_demo') pull(); });
 addEventListener('hashchange', () => { if (A.me) paint(1); else start(); }); document.addEventListener('repaint', () => paint(1));
@@ -83,7 +83,7 @@ hooks.out = () => { wipe(); if (!A.me) return; setToken(''); login('Войдит
 async function enter() {
   const had = thaw(), home = () => { if (!/^#\/\w/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/today'); }; if (had) { home(); paint(1); } else root.innerHTML = '<p class="boot">Открываем CRM…</p>';
   try { await sync(1); net(0); } catch (e) { if (e.code === 'auth') { wipe(); setToken(''); return login(); } if (had) { net(1); timer = setTimeout(pull, 8000); return; } gate(`<h1>Нет связи</h1><p class="ld">${esc(e.message)}</p><p class="bts"><button class="bt" type="button" data-a="again">Попробовать ещё раз</button></p>${helpL}`); return; }
-  home(); if (had) paint(); else paint(1); pull(); pushKeep(); setTimeout(staffCs, 1200);
+  home(); if (had) paint(); else paint(1); pull(); pushKeep();
 }
 ACT.again = () => enter();
 ACT.dmas = async (b) => { setToken(await window.AdalDemo.as(b.dataset.k)); location.hash = '#/today'; await enter(); };
