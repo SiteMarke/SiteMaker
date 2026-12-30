@@ -1,17 +1,6 @@
 {
-"demo/tandem-almaty": ["DgzUsuxgAfn","DgzUYVcAtnM","DgzTdS8AYox","Dd6rplTAcb-","Dcf2URIg5r_","DaW2LRiobrR","DVIwLZ5iAfc","DTSUrxsCEnw","DSScAuiCD4h","DSSbIOVgYzx"],
-"demo/altyn-shanyraq-astana": ["DaP83jiACVW","DcMPaedRV7y","DcwLYNqOMyt","DgukX7XubyR","DfhFb-jxwBE","DfZiQD0xesa","DeZtH9Gx-jH","DeGSlgjCNDb","Dd1eFW5oDkY"],
-"demo/my-estate-astana": ["DgNMqJBP6WB","DfXhy1DR-ak","DdZV_cCMtVC","Dcl8bgcMiKq","DcT47bNMxDA","DcB3G6Ks8GR","DakfI41s_wV","DaTOVuiMkvw"],
-"demo/shanyrag-group-astana": ["DhhlySIukhC","DhXhGdlOQuA","DhXgraFuM6U","Dgov08at-rZ","DgovxiVO3aH","DgPUasMttkl","DgPS-VJtXSY","DgMvOE8tFd3","Dfme2RvtOTd","Dfl2nsQt5i1"],
-"demo/vremya-ipoteki-pavlodar": ["DNaPyBps-69","DdVjy5GjC_K","DbILbK2jDiv","Dhc6i-BT5KH","DhF20SEpU6g","Dg7ruk3iOIa","DgpXPAECC9V","Dgow6PVIxUs","DgZ60WwI3IP","DgZ3uLfIcQS","DgKYkyaIbp9","DgJxTweocq3"],
-"demo/baspana-go-astana": ["DcBR4PTsog9","DgXA1egCqyO","DgScUrgiHfu","DfZsoUOiOJn","DfM9w8xNYOD","DfCkdoQioWG","De1mdnRiN5t","DdLsfV8sJr9"],
-"demo/ipoteka-qazaqstan-almaty": ["DgiChbuOgrv","DgdOVgTO81Y","Df26mWNCGXk","Df2MWbaCYZB","DfqIXU_iVmE","DfYP9RwoMmc","DZzuwXMoMbh","DZm3npQogNn"],
-"demo/samgau-almaty": ["DbPtT1BKN64","DbiPVhkIQuZ","Dgu3m7zOm5F","Dhi7xfmv2tV","Dhiyyp8BVPi","Dhfu9qVIkgj","DhfUQ9voal5","Dhe2GtpiiDI","Dha3Od7RMLC","DhYmw_xI-Hc"],
-"demo/expert-credit-almaty": ["DUDg16Mimrv","DhiCCI8KAUD","DhfcU1hK2Ze","DhUwv0rK6sN","DhSl5XwK9d0","DhFSNFZorKZ","DhDZYe4I-F0","DhCqMa0KoXZ"],
-"demo/bayterek-group-atyrau": ["DhfBHiVOI46","DhZ2geWO6KP","DhVZfpYuhRQ","DhSuWJSOjUi","DhNySPtOzPU","DhDynuTt9GA","DhCgzotuR-x","DhADaYcOqh3","Dg6gvxZFhfj","Dgze6XwO0LU"],
-"demo/ozuiym-group-almaty": ["DgsL3oRodoF","DgmjMRcRa4I","DfUI81oiFm-","Dhi2itsIGrW","DhiWin4Ipjb","DhiEDdcI7KK","DhfnBqWI5Hl","Dhfc3IYIESq","DhacsFUoPKh","DhaDzZrCKWm"],
-"demo/shymqala-baspana-shymkent": ["DZkmTSHtylb","DhN9IBqg3mG","Dg6-2svtK_Q","Df9-tM0AFpk","Dfw-yKTgPes","DetHs-Lt3YA","DecNLEJgyCN","Dd3mdNRgHmQ"],
-"demo/gs-home-aktau": ["DhR5eEUIUU8","DhIkqOWhQxC","DgMGO2YIDZT","DfPEswBIPV-","DcqjRNuDDV2","DclmiQhCAxE","Dcgl9qdiOyH","DcbOBcyiKNw"],
-"demo/qarzhy-astana": ["DewuSahoJAM","DeuIhYSIPv0","DetNVjwI6yp","DeqxWcVIOcW","DakQ7nRojI2","DZIVIa4IBFX","DOgfNxtDFsf","DN29qA3UIU2"],
-"demo/total-cost-oskemen": ["Dc0ttxKuUzC","DbXkt7HOVoQ","DVgexB3AoGI","DPmn1DoAkhx","DNUfXJ6KbLP","C-90dd2qq-1","C94ha4lqiVz","C94bSOIqcly","B75r79wnDW-"]
+"demo/tumar-shymkent": ["Dg7xyIyIwrs","DhcrzPtKYXU","DhZ19TRygu4","DhZzJaXSShY","DhU2pdoSQAI","DhNaJQXC6qb","DhFLY4aoZb5","DhExNPRo1Yz"],
+"demo/oz-uyim-shymkent": ["DTcoHzcjcDU","DIT0lTjNGtr","DL-BeObCtSc","DhZqggAtDDj","DhVffk4Nzsw","DhTV1HLtGJv","DhSuYUttiy-","DhNVkAHN9qD","DhIKC6iAs2k"],
+"demo/kerege-aktobe": ["DRhnAxpCDZS","Dc_rdouITRl","DZ0FLq2CESS","DhiZ-rSiEWX","Dhf32cgIJWe","DhViTwyIlxY","DhS6o3Aorgd","Dg-b_-9CA3d","Dg70CGFiPFU"],
+"demo/dom-buhgaltera-taraz": ["Dgsgr4lstee","DfmX6VBoao4","Dd1M6YnIv7i","DhiEclcA9He","DhdbXY3uU0y","DhcTvLVAoFf","DhYVc59gk5M"]
 }
