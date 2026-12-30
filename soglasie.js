@@ -55,7 +55,7 @@
   var stamp = function () { var z = new Date(at + 5 * 36e5).toISOString(); return z.slice(8, 10) + '.' + z.slice(5, 7) + '.' + z.slice(0, 4) + ' ' + z.slice(11, 16); };
   function mark(o, lv) { if (!o || typeof o !== 'object' || Array.isArray(o)) return false; var K = Object.keys(o), has = K.some(function (k) { return PH.test(k) && /\d{3}.*\d{3}/.test(String(o[k])); }), hit = false; if (has) { o.consent = { t: at, v: V }; var c = CM.find(function (k) { return typeof o[k] === 'string'; }); if (c) o[c] = (o[c] ? o[c] + '\n' : '') + '[Согласие на обработку данных: ' + stamp() + ', редакция ' + V + ']'; return true; } if (lv < 2) K.forEach(function (k) { if (mark(o[k], lv + 1)) hit = true; }); return hit; }
   // эти сайты отправляют заявку сразу на сервер в Казахстане
-  var KZ = /^https:\/\/(avangard|alina|assem|tanvek|imarket)-api\.tamerlankajrolla2\.workers\.dev\/(lead|order)$/;
+  var KZ = /^https:\/\/(avangard|alina|assem|tanvek|imarket|asyl|bekkozha|tvzona|ll|zk)-api\.tamerlankajrolla2\.workers\.dev\/(lead|order)$/;
   function kz(u) { var m = typeof u === 'string' && u.match(KZ); return m ? 'https://zayavki.sitemakerkz.com/lead.php/' + m[1] + '-api' : u; }
   if (F) window.fetch = function (u, o) { try { if (ok && o && /^post$/i.test(o.method || '') && typeof o.body === 'string' && o.body[0] === '{') { var j = JSON.parse(o.body); if (mark(j, 0)) { o = Object.assign({}, o, { body: JSON.stringify(j) }); u = kz(u); } } } catch (e) { /* отправляем как есть */ } return F.call(this, u, o); };
   var N = navigator, BC = N.sendBeacon && N.sendBeacon.bind(N); if (BC) N.sendBeacon = function (u, b) { // часть сайтов отправляет заявку так, пока открывается WhatsApp
