@@ -350,7 +350,7 @@ async function ops(db, env, me, L) {
     if (c === 'st') {
       if (!boss(me) || id === 'own') deny(); for (const k of ['ob', 'ld', 'tk', 'dc', 'nb']) for (const y of await db.all(k)) if (y.own === id) await save(k, { ...y, own: 'own' }, y.u); for (const k of ['nt', 'gl', 'lp']) for (const y of await db.all(k)) if (y.own === id) await db.del(k, y.id);
       for (const y of await db.all('ps')) if (y.st === id) await db.del('ps', y.id); for (const k of [d.pic, d.pb]) if (KEY.test(k || '')) await env.PHOTOS.delete(k); await db.kvDel('pw:' + id); await db.kvDel('inv:' + id); await db.log(me.n, 'удалил(а) сотрудника ' + d.n); await touch();
-    } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await undoc('ob', id, 'ld'); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
+    } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await undoc('ob', id, 'ld'); await save('dl', { id: 'x' + id, ob: id, n: oName(d), own: d.own || 'own', by: me.id, ts: Date.now(), ...(d.price ? { price: d.price } : {}) }); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
     else if (c === 'nb') { if (!wide(me)) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await db.log(me.n, 'удалил(а) новостройку: ' + zName(d)); }
     else if (c === 'pt') { if (!wide(me)) deny(); if ((await db.all('nb')).some((y) => y.pt === id)) throw new Err('used', 409); if (d.pic) await env.PHOTOS.delete(d.pic); await db.log(me.n, 'удалил(а) застройщика: ' + d.n); }
     else if (c === 'pr') { if (!wide(me)) deny(); await db.log(me.n, 'удалил(а) партнёра: ' + d.n); }
