@@ -39,10 +39,15 @@ export const take = (docs) => (docs || []).forEach(([k, id, d]) => { if (!A[k]) 
 const KEEP = ['me', 'ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'dc', 'nb', 'pt', 'pr', 'dl', 'ls', 'lp', 'cfg', 'opt', 'views', 'now', 'today']; let kt = 0;
 const stash = () => { if (DEMO) return; clearTimeout(kt); kt = setTimeout(() => { if (!A.me || !TK) return; try { localStorage.setItem('ad_crm_cache', JSON.stringify({ ver: 3, ...Object.fromEntries(KEEP.map((k) => [k, A[k]])) })); } catch (e) { LS.del('cache'); } }, 1200); };
 export const thaw = () => { const x = DEMO ? null : LS.get('cache'); if (!x || !x.me || !x.st || x.ver !== 3) return false; Object.assign(A, x); A.pk = A.pk || {}; A.dc = A.dc || {}; A.nb = A.nb || {}; A.pt = A.pt || {}; A.pr = A.pr || {}; A.dl = A.dl || {}; A.ls = A.ls || {}; A.lp = A.lp || {}; A.today = dayOf(); look(); return true; }, wipe = () => { clearTimeout(kt); LS.del('cache'); };
+// общая база сотрудника: чужие объекты берём из открытых данных сайта, там нет ни хозяина, ни комментариев
+let pubAt = 0, pubL = null; async function pubs(full) {
+  if (wide()) return false; if (full || !pubL || Date.now() - pubAt > 12e4) { try { pubL = (await api('/data')).objs || []; pubAt = Date.now(); } catch (e) { if (!pubL) return false; } }
+  const on = new Set(pubL.map((o) => String(o.id))); let ch = false; for (const o of pubL) { const w = A.ob[o.id]; if (o.own === A.me.id || (w && !w.pub)) continue; if (!w || JSON.stringify({ ...o, pub: 1 }) !== JSON.stringify(w)) { A.ob[o.id] = { ...o, pub: 1 }; ch = true; } } for (const [k, w] of Object.entries(A.ob)) if (w.pub && (!on.has(k) || w.own === A.me.id)) { delete A.ob[k]; ch = true; } return ch;
+}
 let busy = null; export async function sync(full) {
   if (busy) return busy; busy = (async () => {
-    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'dc', 'nb', 'pt', 'pr', 'dl', 'ls', 'lp'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
-    const fresh = since ? (r.docs || []).filter((x) => x[0] === 'ld' && x[2] && x[2].st === 'new' && !was.has(x[1])) : []; return { ch: (r.docs || []).length > 0 || !!r.cfg || nd, fresh };
+    const since = full ? 0 : A.now, r = await api(`/crm/sync${since ? '?since=' + since : ''}`); await pics((r.docs || []).map((x) => x[2])); if (!since) { ['ob', 'ld', 'tk', 'st', 'rv', 'nt', 'gl', 'pk', 'dc', 'nb', 'pt', 'pr', 'dl', 'ls', 'lp'].forEach((k) => { A[k] = {}; }); } A.me = r.me; const was = new Set(Object.keys(A.ld)); take(r.docs); const pb = await pubs(!since); stash(); A.now = r.now; const nd = A.today !== r.today; A.today = r.today; if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; if (r.views) A.views = r.views;
+    const fresh = since ? (r.docs || []).filter((x) => x[0] === 'ld' && x[2] && x[2].st === 'new' && !was.has(x[1])) : []; return { ch: pb || (r.docs || []).length > 0 || !!r.cfg || nd, fresh };
   })(); try { return await busy; } finally { busy = null; }
 }
 export async function op(...L) { const r = await api('/crm/ops', { json: { ops: L } }); await pics((r.docs || []).map((x) => x[2])); take(r.docs); if (r.cfg) await newCfg(r.cfg); if (r.opt) A.opt = r.opt; stash(); return r; }
