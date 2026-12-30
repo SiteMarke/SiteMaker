@@ -6,12 +6,12 @@ const mine = (o) => wide() || o.own === A.me.id, re = (b) => b.dispatchEvent(new
 
 /* ---------- лента объекта: комментарии, проверки, цена, где стоит ---------- */
 const HX = {
-  sgn: (x) => esc(x),
+  cs: (x) => `Согласие хозяина на обработку данных: ${esc(x || 'получено')}`, csq: () => 'Попросили согласие хозяина', cs0: () => 'Удалили данные хозяина по его просьбе', sgn: (x) => esc(x),
   made: () => 'Добавили объект', note: (x) => esc(x), ok: (x) => `Проверили: актуален${x ? '. ' + esc(x) : ''}`, own: (x) => `Передали: ${esc(nameOf(x))}`,
   st: (x, o) => { const [, k, w] = x.match(/^(\w*):?\s*([^]*)$/); return `${{ draft: 'Убрали в черновики', check: 'Отправили на проверку', on: 'Выложили на сайт', dep: 'Внесён задаток', sold: isRent(o) ? 'Сдано' : 'Продано', pause: 'Поставили на паузу', off: 'Убрали в архив' }[k] || esc(k)}${w ? (k === 'pause' && w.startsWith('до ') ? ' ' : '. ') + esc(w) : ''}`; },
   price: (x) => { const [a, b] = x.split('>').map(Number); return !a ? `Поставили цену ${nf(b)}${NB}₸` : !b ? 'Убрали цену' : `Цена: было ${nf(a)}, стало ${nf(b)}${NB}₸`; },
   doc: (x) => { const [k, ...w] = x.split(': '); return `${DTN[k] || 'Документ'}: ${esc(w.join(': '))}`; },
-}, HI = { sgn: 'sign', doc: 'doc', made: 'plus', note: 'note', ok: 'check', own: 'people', st: 'r', price: 'money' };
+}, HI = { cs: 'check', csq: 'wa', cs0: 'trash', sgn: 'sign', doc: 'doc', made: 'plus', note: 'note', ok: 'check', own: 'people', st: 'r', price: 'money' };
 const line = (o, h) => `<li class="h-${h.k}">${ic(HI[h.k] || 'note')}<div><p>${(HX[h.k] || esc)(h.x || '', o)}</p><small>${esc(nameOf(h.by))}, ${stamp(h.t)}${h.k === 'note' && (h.by === A.me.id || boss()) ? ` <button class="lk" type="button" data-a="cmdel" data-id="${o.id}" data-t="${h.t}">Удалить</button>` : ''}</small></div></li>`;
 export const notes = (o) => (o.h || []).filter((h) => h.x && (h.k === 'note' || h.k === 'ok')), lastNote = (o) => { const h = notes(o).pop(); return h ? `«${esc(h.x.length > 140 ? h.x.slice(0, 140) + '…' : h.x)}», ${esc(h.by === A.me.id ? 'вы' : nameOf(h.by))}` : ''; };
 export function feed(o) {

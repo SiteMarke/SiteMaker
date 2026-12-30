@@ -17,9 +17,10 @@ import { newb, nbEdit } from './newb.mjs';
 import { learn, lesson, lsEdit, lsLeft } from './learn.mjs';
 import { push, pushKeep } from './device.mjs';
 import { stopAll, strip } from './film.mjs';
+import { lawV, paperV, staffCs } from './law.mjs';
 
 const HOME = '../' + (document.documentElement.dataset.ix || ''); // общий сайт
-const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, learn, lesson, lse: lsEdit }, UP = { lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
+const root = $('#app'), V = { today, leads, lead, objects, object, edit, calendar: planner, more, team: teamV, report: () => (wide() ? report() : more()), site, log: () => (boss() ? log() : more()), me, help, push, page: mypage, deals, reviews, actual, money, nb: newb, nbe: nbEdit, learn, lesson, lse: lsEdit, law: lawV, paper: paperV }, UP = { law: 'more', paper: 'law',  lead: 'leads', object: 'objects', edit: 'objects', team: 'more', report: 'more', site: 'more', log: 'more', me: 'more', help: 'more', push: 'more', page: 'more', deals: 'more', reviews: 'more', actual: 'more', money: 'more', nb: 'more', nbe: 'nb', learn: 'more', lesson: 'learn', lse: 'learn' };
 const NAV = [['today', 'today', 'Сегодня'], ['leads', 'user', 'Клиенты'], ['objects', 'build', 'Объекты'], ['calendar', 'cal', 'Планер'], ['more', 'more', 'Ещё']];
 const at = () => { const [n, id = '', x = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { n: V[n] ? n : 'today', id, x }; };
 let cur = null, last = '', dirty = false;
@@ -82,7 +83,7 @@ hooks.out = () => { wipe(); if (!A.me) return; setToken(''); login('Войдит
 async function enter() {
   const had = thaw(), home = () => { if (!/^#\/\w/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/today'); }; if (had) { home(); paint(1); } else root.innerHTML = '<p class="boot">Открываем CRM…</p>';
   try { await sync(1); net(0); } catch (e) { if (e.code === 'auth') { wipe(); setToken(''); return login(); } if (had) { net(1); timer = setTimeout(pull, 8000); return; } gate(`<h1>Нет связи</h1><p class="ld">${esc(e.message)}</p><p class="bts"><button class="bt" type="button" data-a="again">Попробовать ещё раз</button></p>${helpL}`); return; }
-  home(); if (had) paint(); else paint(1); pull(); pushKeep();
+  home(); if (had) paint(); else paint(1); pull(); pushKeep(); setTimeout(staffCs, 1200);
 }
 ACT.again = () => enter();
 ACT.dmas = async (b) => { setToken(await window.AdalDemo.as(b.dataset.k)); location.hash = '#/today'; await enter(); };
