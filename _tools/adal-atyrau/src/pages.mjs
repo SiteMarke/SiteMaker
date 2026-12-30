@@ -4,7 +4,7 @@ import { onSite, isRent, HERO, dayOf } from './core.mjs';
 import { OFFICE, toLL } from './geo.mjs';
 import { hasNb, nbHome } from './newb.mjs';
 export * from './newb.mjs';
-export { signPage, signView } from './sign.mjs';
+export { signPage, signView, signErr } from './sign.mjs';
 
 export const NAV = (c) => [['kupit/', c.t('Купить', 'Сатып алу')], ['arenda/', c.t('Аренда', 'Жалға алу')], ['prodat/', c.t('Продать', 'Сату')], ['ipoteka/', c.t('Ипотека', 'Ипотека')], ['kontakty/', c.t('Контакты', 'Байланыс')]];
 export const live = (c) => c.S.objs.filter(onSite), lot = (c, rent) => live(c).filter((o) => isRent(o) === !!rent); // lot: только продажа или только аренда
