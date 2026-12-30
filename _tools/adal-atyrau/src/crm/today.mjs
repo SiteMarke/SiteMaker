@@ -7,6 +7,7 @@ import { rvNew, rvCard } from './reviews.mjs';
 import { weekly, late, due } from './actual.mjs';
 import { moneyLine } from './money.mjs';
 import { liked } from './pick.mjs';
+import { lsLeft, lsAll } from './learn.mjs';
 
 const OPEN = ['new', 'work', 'show', 'dep'];
 export const mineNew = () => all('ld').filter((l) => l.st === 'new' && (boss() || !l.own || l.own === A.me.id)).sort((a, b) => (b.re || b.ts) - (a.re || a.ts));
@@ -15,7 +16,7 @@ export const quiet = () => { const plan = new Set(all('tk').filter((t) => !t.don
 
 const stepUl = (L) => `<ul class="stp">${L.map(([ok, t, x, to]) => `<li${ok ? ' class="ok"' : ''}>${ic('check')}<${to[0] === '#' ? `a href="${to}"` : `button type="button" data-a="${to}"`}><b>${t}</b><span>${esc(x)}</span></${to[0] === '#' ? 'a' : 'button'}></li>`).join('')}</ul>`;
 function mySteps() { // первые шаги сотрудника
-  if (LS.get('steps_' + A.me.id)) return ''; const s = A.me, L = [...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install'], [pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]), ...(s.web ? [[s.pb || s.pic, 'Загрузите своё фото', 'Оно встанет на вашу страницу на сайте', '#/page'], [s.ab, 'Напишите пару слов о себе', 'Чтобы клиент понимал, с кем будет говорить', '#/page']] : []), [all('ob').some((o) => o.own === s.id), 'Добавьте свой первый объект', 'Вставьте текст объявления, поля заполнятся сами', '#/edit/new']], left = L.filter((x) => !x[0]).length;
+  if (LS.get('steps_' + A.me.id)) return ''; const s = A.me, L = [...(DEMO ? [] : [[installed(), 'Поставьте CRM на экран телефона', 'Будет открываться как приложение', 'install'], [pushOn(), 'Включите уведомления', 'Новая заявка придёт сразу на телефон', '#/push']]), ...(s.web ? [[s.pb || s.pic, 'Загрузите своё фото', 'Оно встанет на вашу страницу на сайте', '#/page'], [s.ab, 'Напишите пару слов о себе', 'Чтобы клиент понимал, с кем будет говорить', '#/page']] : []), ...(lsAll() ? [[!lsLeft(), 'Пройдите обучение', `${lsAll()} ${pl(lsAll(), 'короткий урок', 'коротких урока', 'коротких уроков')}, на каждый пара минут`, '#/learn']] : []), [all('ob').some((o) => o.own === s.id), 'Добавьте свой первый объект', 'Вставьте текст объявления, поля заполнятся сами', '#/edit/new']], left = L.filter((x) => !x[0]).length;
   return left ? sec('Первые шаги', stepUl(L), '<button class="lk" type="button" data-a="hidemy">Скрыть</button>', 'first') : '';
 }
 ACT.hidemy = (b) => { LS.set('steps_' + A.me.id, 1); b.dispatchEvent(new CustomEvent('repaint', { bubbles: true })); };

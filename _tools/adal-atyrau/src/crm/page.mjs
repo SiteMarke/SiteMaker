@@ -1,5 +1,6 @@
 // Сборка страницы CRM: crm/index.html, значок для экрана телефона, служба уведомлений
 import fs from 'node:fs';
+import { COURSE } from './course.mjs';
 export async function crm({ OUT, css, js, IX, boot, sprite, demo }) {
   fs.mkdirSync(OUT + '/crm', { recursive: true }); const C = await css(['src/base.css', 'src/crm/crm.css'], 'c'), F = demo ? '' : await js('src/crm/video.js', 'v', {}, '', '/* Mediabunny, MPL-2.0: https://github.com/Vanilagy/mediabunny */'), J = await js('src/crm/app.mjs', 'c', { VJS: JSON.stringify(F) }); if (demo) await js('src/crm/demo.mjs', 'demo', {}, 'a/demo.js');
   fs.writeFileSync(OUT + '/crm/index.html', `<!DOCTYPE html>
@@ -23,6 +24,7 @@ ${demo ? '<script src="../a/demo.js"></script>\n' : ''}<script src="../${J}"></s
 </html>
 `);
   if (demo) return;
+  const no = {}; fs.writeFileSync(OUT + '/crm/learn.json', JSON.stringify(COURSE.map((l) => ({ ...l, no: (no[l.cr] = (no[l.cr] || 0) + 1), st: 'on' })))); // готовые уроки
   fs.writeFileSync(OUT + '/crm/crm.webmanifest', JSON.stringify({ id: './', name: 'Адал CRM', short_name: 'Адал CRM', lang: 'ru', start_url: './', scope: './', display: 'standalone', background_color: '#ffffff', theme_color: '#012350', icons: [{ src: '../icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '../icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '../icon-mask.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
   fs.copyFileSync('src/crm/sw.js', OUT + '/crm/sw.js');
 }
