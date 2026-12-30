@@ -1,11 +1,12 @@
 /* ===== Заявки хранятся в Казахстане (Hoster.kz). Модуль один для всех сайтов. ===== */
 const KZ_URL = "https://zayavki.sitemakerkz.com/db.php";
+const KZ_T = "kz_st_" + KZ_SITE.replace(/\W/g, "_"); // база бывает общая на несколько сайтов
 const kzHex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const kzSha = async (t) => kzHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 let kzS = null, kzAt = 0;
 async function kzState(db, fresh) {
   if (!fresh && kzS && Date.now() - kzAt < (kzS.on === "1" ? 60000 : 10000)) return kzS;
-  try { const { results } = await db.prepare("SELECT k,v FROM kz_state").all(); kzS = Object.fromEntries(results.map((r) => [r.k, r.v])); }
+  try { const { results } = await db.prepare("SELECT k,v FROM " + KZ_T).all(); kzS = Object.fromEntries(results.map((r) => [r.k, r.v])); }
   catch (e) { if (!/no such table/i.test(String(e))) throw e; kzS = {}; }
   kzAt = Date.now(); return kzS;
 }
@@ -51,11 +52,11 @@ async function kzRoute(req, db) {
   if (p === "/__kz/move") { // перенос: безопасно повторять, ничего не удаляет
     let st = await kzState(db, true);
     if (!st.key) {
-      await db.prepare("CREATE TABLE IF NOT EXISTS kz_state (k TEXT PRIMARY KEY, v TEXT)").run();
-      await db.prepare("INSERT OR IGNORE INTO kz_state(k,v) VALUES('key',?)").bind(kzHex(crypto.getRandomValues(new Uint8Array(32)))).run(); st = await kzState(db, true);
+      await db.prepare("CREATE TABLE IF NOT EXISTS " + KZ_T + " (k TEXT PRIMARY KEY, v TEXT)").run();
+      await db.prepare("INSERT OR IGNORE INTO " + KZ_T + "(k,v) VALUES('key',?)").bind(kzHex(crypto.getRandomValues(new Uint8Array(32)))).run(); st = await kzState(db, true);
     }
     if (st.on === "1" && st.done === "1") return kzJ({ ok: true, already: true });
-    if (st.reg !== "1") { await kzSend("", { reg: st.key }); await db.prepare("INSERT OR REPLACE INTO kz_state(k,v) VALUES('reg','1')").run(); }
+    if (st.reg !== "1") { await kzSend("", { reg: st.key }); await db.prepare("INSERT OR REPLACE INTO " + KZ_T + "(k,v) VALUES('reg','1')").run(); }
     const { results: ms } = await db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type DESC").all();
     const tabs = ms.filter((m) => m.type === "table" && KZ_TABLES.test(m.name)); const rep = {};
     if (!tabs.length) return kzJ({ ok: false, error: "нет таблиц" }, 500);
@@ -78,11 +79,11 @@ async function kzRoute(req, db) {
       const S = (x) => x.replace(/^CREATE (UNIQUE )?(TABLE|INDEX) (?!IF NOT)/i, "CREATE $1$2 IF NOT EXISTS ");
       await kzRun(st.key, ms.filter((m) => KZ_TABLES.test(m.tbl_name) && /^(table|index)$/.test(m.type)).map((m) => ({ s: S(m.sql), a: [] })));
       if (!(await copy())) return kzJ({ ok: false, error: "не совпало", rep }, 500);
-      await db.prepare("INSERT OR REPLACE INTO kz_state(k,v) VALUES('on','1')").run(); await kzState(db, true);
+      await db.prepare("INSERT OR REPLACE INTO " + KZ_T + "(k,v) VALUES('on','1')").run(); await kzState(db, true);
       return kzJ({ ok: true, step: 1, rep });
     }
     // второй проход через минуту: то, что успело прийти в старую базу во время переключения
-    await copy(); await db.prepare("INSERT OR REPLACE INTO kz_state(k,v) VALUES('done','1')").run(); await kzState(db, true);
+    await copy(); await db.prepare("INSERT OR REPLACE INTO " + KZ_T + "(k,v) VALUES('done','1')").run(); await kzState(db, true);
     return kzJ({ ok: true, step: 2, rep });
   }
   return null;
