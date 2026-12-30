@@ -59,7 +59,7 @@
   function kz(u) { var m = typeof u === 'string' && u.match(KZ); return m ? 'https://zayavki.sitemakerkz.com/lead.php/' + m[1] + '-api' : u; }
   if (F) window.fetch = function (u, o) { try { if (ok && o && /^post$/i.test(o.method || '') && typeof o.body === 'string' && o.body[0] === '{') { var j = JSON.parse(o.body); if (mark(j, 0)) { o = Object.assign({}, o, { body: JSON.stringify(j) }); u = kz(u); } } } catch (e) { /* отправляем как есть */ } return F.call(this, u, o); };
   var N = navigator, BC = N.sendBeacon && N.sendBeacon.bind(N); if (BC) N.sendBeacon = function (u, b) { // часть сайтов отправляет заявку так, пока открывается WhatsApp
-    if (!ok || !(typeof b === 'string' || b instanceof Blob)) return BC(u, b); var go = function (s) { try { var j = s[0] === '{' && JSON.parse(s); if (j && mark(j, 0)) { F.call(window, u, { method: 'POST', body: JSON.stringify(j), keepalive: true }).catch(function () {}); return; } } catch (e) { /* отправляем как есть */ } BC(u, b); };
+    if (!ok || !(typeof b === 'string' || b instanceof Blob)) return BC(u, b); var go = function (s) { try { var j = s[0] === '{' && JSON.parse(s); if (j && mark(j, 0)) { F.call(window, kz(u), { method: 'POST', body: JSON.stringify(j), keepalive: true }).catch(function () {}); return; } } catch (e) { /* отправляем как есть */ } BC(u, b); };
     if (typeof b === 'string') go(b); else b.text().then(go, function () { BC(u, b); }); return true;
   };
   all(); var tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(all, 60); }).observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang'] });
