@@ -43,7 +43,8 @@ const F = {
   st: { n: str(60), nk: str(60), f: str(60), ph: phone, t: str(60), tk: str(60), off: bit, all: bit, chk: bit, web: bit, cen: bit, pic: (v) => (PIC.test(v || '') ? v : ''), pb: (v) => (PIC.test(v || '') ? v : ''), ab: two(1500), insta: (v) => nick(v),
     sv: (v) => list(v, 12, (x) => { const n = two(90)(x && x.n), p = two(50)(x && x.p); return n ? { n, ...(p ? { p } : {}) } : null; }), rev: (v) => revs(v) },
   pk: { ld: id_, obs: (v) => list(v, 20, id_), lang: one(['ru', 'kk']) }, // подборка: несколько объектов одному клиенту по одной ссылке, id это код в ссылке
-  rv: { st: one(['new', 'on', 'off']), own: id_ }, // отзыв клиента: текст и оценку не правим, только показываем или скрываем
+  // отзыв клиента по ссылке: текст и оценку не правим, только показываем или скрываем. Перенесённый руками (man) можно исправить; old: оставлен, когда сотрудник работал в другом агентстве
+  rv: { st: one(['new', 'on', 'off']), own: id_, n: str(60), t: str(1500), s: (v) => Math.round(N(v, 5)), d: (v) => (dt(v) && v <= day() ? v : ''), src: one(['gis', 'google', 'insta', 'wa', 'other']), old: bit, lang: one(['ru', 'kk']) },
 };
 const MYPAGE = ['n', 'nk', 'f', 'pic', 'pb', 'ab', 'insta', 'sv', 'rev']; // что сотрудник меняет в своей карточке сам, остальное только руководитель
 const revs = (v) => list(v, 30, (r) => (r && S(r.t, 900) ? { n: S(r.n, 60), d: dt(r.d), t: S(r.t, 900), s: S(r.s, 30) } : null));
@@ -149,7 +150,7 @@ async function newLead(db, env, ctx, b) {
 const PUB = ({ pv, u, h, by, rem, why, till, ...o }) => o, LESS = ['id', 'st', 'kind', 'deal', 'title', 'titlek', 'rooms', 'area', 'floor', 'floors', 'cx', 'dist', 'side', 'at', 'sat'];
 async function site(db) {
   const [obs, st, cfg, rv] = await Promise.all([db.all('ob'), db.all('st'), db.kv('cfg'), db.all('rv')]); obs.sort((a, b) => (b.pts || b.ts) - (a.pts || a.ts));
-  return { objs: obs.filter((o) => o.st === 'on' || o.st === 'dep').slice(0, 1500).map(PUB), sold: obs.filter((o) => o.st === 'sold' && o.sat).sort((a, b) => b.sat - a.sat).slice(0, 12).map((o) => { const r = {}; LESS.forEach((k) => { if (o[k] != null) r[k] = o[k]; }); if ((o.ph || [])[0]) r.ph = [o.ph[0]]; return r; }), team: st.filter((x) => x.web && !x.off).sort((a, b) => a.ts - b.ts).map((x) => ({ id: x.id, n: x.n, nk: x.nk, f: x.f, t: x.t, tk: x.tk, ph: x.cen ? undefined : x.ph, pic: x.pic, pb: x.pb, ab: x.ab, insta: x.insta, sv: x.sv, rev: x.rev })), rv: rv.filter((x) => x.st === 'on').sort((a, b) => b.ts - a.ts).slice(0, 100).map(({ id, n, t, s, d, own }) => ({ id, n, t, s, d, own })), cfg: jp(cfg) };
+  return { objs: obs.filter((o) => o.st === 'on' || o.st === 'dep').slice(0, 1500).map(PUB), sold: obs.filter((o) => o.st === 'sold' && o.sat).sort((a, b) => b.sat - a.sat).slice(0, 12).map((o) => { const r = {}; LESS.forEach((k) => { if (o[k] != null) r[k] = o[k]; }); if ((o.ph || [])[0]) r.ph = [o.ph[0]]; return r; }), team: st.filter((x) => x.web && !x.off).sort((a, b) => a.ts - b.ts).map((x) => ({ id: x.id, n: x.n, nk: x.nk, f: x.f, t: x.t, tk: x.tk, ph: x.cen ? undefined : x.ph, pic: x.pic, pb: x.pb, ab: x.ab, insta: x.insta, sv: x.sv, rev: x.rev })), rv: rv.filter((x) => x.st === 'on').sort((a, b) => String(b.d || '').localeCompare(a.d || '') || b.ts - a.ts).slice(0, 200).map(({ id, n, t, s, d, own, src, old, lang }) => ({ id, n, t, s, d, own, src, old, lang })), cfg: jp(cfg) };
 }
 
 /* ---------- актуализация: раз в две недели каждый объект проверяют заново ---------- */
@@ -246,7 +247,13 @@ async function ops(db, env, me, L) {
     for (const c of ['tk', 'rv']) for (const y of await db.all(c)) if (y.ld === z.id) await patch(c, y.id, (w) => { w.ld = q.id; if (c === 'tk' && !w.done) w.own = q.own; }); for (const y of await db.all('pk')) if (y.ld === z.id) await patch('pk', y.id, (w) => { w.ld = q.id; }); await db.del('ld', z.id); out.push(['ld', z.id, null]); await pair(z, false); await pair(q);
     await db.log(me.n, `объединил(а) заявки № ${q.no} и № ${z.no}`); for (const s of uniq([d.own, z.own])) if (s !== me.id) await notify(db, { t: 'Заявки объединили', b: [`${q.n || phf(q.ph)}, № ${q.no}`, s === q.own ? 'Клиента ведёте вы' : 'Клиента ведёт ' + ((await db.get('st', q.own)) || {}).n].join('\n'), u: s === q.own ? '#/lead/' + q.id : '#/leads', g: 'l' + q.no }, s, 1);
   }
-  async function setRv(d, was, x) { if (!boss(me) || !was) deny(); fill('rv', d, x); await save('rv', d, was.u); if (was.st !== d.st) await db.log(me.n, (d.st === 'on' ? 'показал(а) на сайте отзыв: ' : 'скрыл(а) отзыв: ') + (d.n || 'без имени')); }
+  async function setRv(d, was, x) {
+    if (!was) { // перенесли отзыв из 2ГИС или WhatsApp: руководитель ставит сразу на сайт, сотрудник добавляет про себя и ждёт проверки
+      fill('rv', d, x); if (!d.t || d.t.length < 3) throw new Err('text'); if (!d.s) throw new Err('stars'); d.id = 'm' + Date.now().toString(36) + rnd(3); d.man = 1; d.d = d.d || day(); d.lang = d.lang || (/[әғқңөұүһі]/i.test(d.t) ? 'kk' : 'ru'); if (boss(me)) { d.st = d.st || 'on'; if (d.own && !(await active(d.own))) delete d.own; } else { d.own = me.id; d.st = 'new'; }
+      await save('rv', d); await db.log(me.n, 'добавил(а) отзыв: ' + (d.n || 'без имени')); if (!boss(me)) await notify(db, { t: 'Отзыв ждёт проверки', b: me.n + ' добавил(а) отзыв: ' + d.t.slice(0, 160), u: '#/reviews', g: d.id }, 'own', 1); return;
+    }
+    if (!boss(me)) deny(); fill('rv', d, x, was.man ? null : ['st', 'own']); if (!d.t || !d.s) throw new Err('bad'); await save('rv', d, was.u); if (was.st !== d.st) await db.log(me.n, (d.st === 'on' ? 'показал(а) на сайте отзыв: ' : 'скрыл(а) отзыв: ') + (d.n || 'без имени'));
+  }
   async function setTk(d, was, x, id) {
     fill('tk', d, x); if (!was) d.id = id || 't' + Date.now().toString(36) + rnd(3); d.t = d.t || 'other'; d.d = d.d || day();
     if (!wide(me)) d.own = (was && was.own) || me.id; else if (!(await active(d.own))) d.own = me.id;
@@ -284,7 +291,7 @@ async function ops(db, env, me, L) {
       if (!boss(me) || id === 'own') deny(); for (const k of ['ob', 'ld', 'tk']) for (const y of await db.all(k)) if (y.own === id) await save(k, { ...y, own: 'own' }, y.u); for (const k of ['nt', 'gl']) for (const y of await db.all(k)) if (y.own === id) await db.del(k, y.id);
       for (const y of await db.all('ps')) if (y.st === id) await db.del('ps', y.id); for (const k of [d.pic, d.pb]) if (KEY.test(k || '')) await env.PHOTOS.delete(k); await db.kvDel('pw:' + id); await db.kvDel('inv:' + id); await db.log(me.n, 'удалил(а) сотрудника ' + d.n); await touch();
     } else if (c === 'ob') { if (!wide(me) && !(d.own === me.id && d.st === 'draft')) deny(); for (const k of keys(d)) await env.PHOTOS.delete(k); await db.log(me.n, 'удалил(а) объект: ' + oName(d)); }
-    else if (c === 'rv') { if (!boss(me)) deny(); await db.log(me.n, 'удалил(а) отзыв: ' + (d.n || 'без имени')); }
+    else if (c === 'rv') { if (!boss(me) && !(d.man && d.by === me.id && d.st === 'new')) deny(); await db.log(me.n, 'удалил(а) отзыв: ' + (d.n || 'без имени')); }
     else if (c === 'ld') { if (!wide(me)) deny(); for (const y of await db.all('tk')) if (y.ld === id) { await db.del('tk', y.id); out.push(['tk', y.id, null]); } if (d.tw) await pair(d, false); await db.log(me.n, 'удалил(а) заявку № ' + d.no); }
     else if (!wide(me) && d.own !== me.id) deny();
     await db.del(c, id); out.push([c, id, null]);

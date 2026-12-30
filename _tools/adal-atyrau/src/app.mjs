@@ -21,7 +21,7 @@ function look() { const p = S.cfg.pal && S.cfg.pal !== 'navy' ? S.cfg.pal : ''; 
 const tint = () => { const m = $('meta[name=theme-color]'); if (m) m.content = getComputedStyle(H).getPropertyValue('--page').trim() || m.content; };
 function paint() {
   look();
-  $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1:not([data-m])').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c));
+  $$('[data-phone]').forEach((e) => { e.textContent = P.fPhone(c); }); $$('[data-phone],[data-tel]').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; }); $$('[data-waq]').forEach((e) => { e.href = c.wa(e.dataset.waq || c.hi); }); $$('.cl1:not([data-m])').forEach((e) => { e.href = 'tel:+' + S.cfg.phone; $('span', e).textContent = P.fPhone(c); }); put('fcat', P.fCat(c)); put('faddr', P.fAddr(c)); put('place', P.place(c, page === 'kontakty')); put('team', P.team(c)); put('review', P.review(c)); if (page === 'otzyvy') put('rvs', P.rvList(c, rvId));
   if (page === 'home') { put('het', P.hero(c)); put('feed', P.feed(c)); } $$('.fm').forEach(mode);
   if (page === 'kupit' || page === 'arenda') { const f = $('[data-filter]'), v = f && Object.fromEntries(new FormData(f)), x = D.createElement('div'); x.innerHTML = (page === 'arenda' ? P.rent : P.buy)(c).h; const h1 = $('h1', x), h0 = $('.pg h1'); if (h1 && h0) h0.textContent = h1.textContent; const n = $('[data-b=buy]', x), o = $('[data-b=buy]'); if (n && o && n.innerHTML !== o.innerHTML) o.replaceWith(n); put('sold', P.soldRow(c, page === 'arenda')); if (v && $('[data-filter]')) Object.entries(v).forEach(([k, y]) => { const e = $('[data-filter]').elements[k]; if (e) e.value = y; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
   if (page === 'object') showOb(); if (page === 'person' || page === 'komanda') showMan(); if (page === 'izbrannoe') showFavs(); if (page === 'karta') pinsOn(); if (page === 'podborka') showPack(); if (page === 'otzyv' && Q.get('a')) hello(); hearts(); loans();
@@ -120,6 +120,14 @@ function film(o, i) {
   $('.ib', d).onclick = () => d.close(); d.addEventListener('close', () => { x.pause(); x.removeAttribute('src'); x.load(); d.remove(); });
 }
 
+/* ---------- отзывы: лента, «Подробнее», выбор специалиста ---------- */
+let rvId = Q.get('a') || '';
+function rvClick(e) {
+  let b = e.target.closest('[data-more]'); if (b) { const q = b.previousElementSibling, on = q.classList.toggle('cut'); b.textContent = on ? t('Подробнее', 'Толығырақ') : t('Свернуть', 'Жию'); b.setAttribute('aria-expanded', String(!on)); return true; }
+  if ((b = e.target.closest('[data-rvs]'))) { const L = $('.rvl', b.closest('.rv')), k = $('.rvk', L); L.scrollBy({ left: +b.dataset.rvs * (k.offsetWidth + 18) * Math.max(1, Math.floor(L.clientWidth / (k.offsetWidth + 18))), behavior: 'smooth' }); return true; }
+  if ((b = e.target.closest('[data-rvf]'))) { rvId = b.dataset.rvf; put('rvs', P.rvList(c, rvId)); history.replaceState(null, '', location.pathname + (rvId ? '?a=' + rvId : '')); const x = $(`[data-rvf="${rvId}"]`); if (x) x.focus({ preventScroll: true }); return true; }
+  return false;
+}
 /* ---------- подборка от сотрудника ---------- */
 // номера объектов есть в ссылке, а имя, сотрудник и прежние ответы приходят с сервера
 const PK = { ids: (Q.get('o') || '').split('-').filter((x) => /^\d{1,9}$/.test(x)).slice(0, 20), k: /^[0-9a-f]{10}$/.test(Q.get('k') || '') ? Q.get('k') : '', n: '', a: '', like: new Set(), no: new Set(), on: 0 }; // on: сервер знает эту подборку
@@ -147,7 +155,7 @@ function pinsOn() {
 
 /* ---------- общий слушатель ---------- */
 D.addEventListener('click', (e) => {
-  const q = (s) => e.target.closest(s); let b;
+  if (rvClick(e)) return; const q = (s) => e.target.closest(s); let b;
   if ((b = q('[data-hit]'))) hit(b.dataset.hit, b.dataset.o);
   if (q('[data-menu]')) { const m = $('#menu'); m.showModal(); return; } if (q('[data-close]')) { q('dialog').close(); return; } if (e.target.id === 'menu') { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left) e.target.close(); } if (q('#menu nav a')) $('#menu').close();
   if ((b = q('[data-th]'))) return theme(b.dataset.th); if ((b = q('button[data-big]'))) return big(!('big' in H.dataset));
@@ -162,6 +170,6 @@ D.addEventListener('focusin', (e) => { if (e.target.type === 'tel' && !e.target.
 
 theme(LS.get('th', 'light')); big(LS.get('big', false)); forms(); hearts(); if (page === 'otzyv') { hello(); $('.rts').addEventListener('change', (e) => { e.currentTarget.dataset.s = e.target.value; }); }
 if (page === 'kupit' || page === 'arenda') { const f = $('[data-filter]'), u = new URLSearchParams(location.search); if (u.get('side') && !u.get('place')) u.set('place', 's:' + u.get('side')); if (f) u.forEach((v, k) => { const e = f.elements[k]; if (e) e.value = v; if (e && e.tagName === 'SELECT' && e.selectedIndex < 0) e.value = ''; }); filter(); }
-if (page === 'podborka') packLoad(); if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
+if (page === 'podborka') packLoad(); if (page === 'otzyvy' && rvId) put('rvs', P.rvList(c, rvId)); if (page === 'karta') pinsOn(); if (page === 'izbrannoe') showFavs(); if (page === 'object' && H.dataset.id) hearts(); loans();
 $$('[data-status]').forEach((e) => { e.innerHTML = status(c); });
 pull(); if (!sessionStorage.getItem('ad_v')) { try { sessionStorage.setItem('ad_v', '1'); } catch (e) { /* приватный режим */ } hit('visit'); } if (page === 'object' && obId()) hit('ob', obId()); if ((page === 'person' || page === 'komanda') && manId()) hit('st', manId());
