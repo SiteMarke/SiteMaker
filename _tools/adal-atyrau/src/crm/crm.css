@@ -118,3 +118,4 @@ html{scroll-padding-top:74px}h1,h2,h3{text-wrap:pretty}h3{font-size:1em}
 /* партнёры */.prt .lk0{flex:1;min-width:0;display:grid;gap:2px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;line-height:1.35;cursor:pointer}.prt .lk0 b{font-weight:600}.prt .lk0 small{color:var(--ink2);font-size:.88em}.prt>.bt{min-width:46px;padding:0 12px}
 .nar~.x,#lst{margin-top:6px}
 .sts small+small{margin-top:-2px}.mt1>span{flex:1;min-width:0;display:grid;line-height:1.35}.mt1>span b{font-weight:600}.mt1>span small{color:var(--ink2);font-size:.88em}
+.sc2{margin:14px 0 12px}.sc2 button{flex:1}

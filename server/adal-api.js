@@ -189,9 +189,9 @@ const DUE = 14, days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86
 
 /* ---------- CRM: права ---------- */
 const boss = (me) => me.id === 'own', wide = (me) => boss(me) || !!me.all;
-// объекты и заявки сотрудник видит только свои, руководитель и тот, кто «видит всё», видят все
-const sees = (me, c, d, opt) => c === 'nt' ? d.own === me.id : c === 'ob' || c === 'ld' ? wide(me) || d.own === me.id : c === 'pr' || c === 'st' || c === 'nb' || c === 'pt' || (c === 'ls' && d.st === 'on') || (c === 'dc' && (d.ls || d.all)) || wide(me) || d.own === me.id || d.by === me.id;
-const view = (me, c, d) => { if (c === 'ob' && d.pv && !wide(me) && d.own !== me.id) { const { pv, ...o } = d; return o; } if (c === 'st' && !boss(me) && d.id !== me.id) { const { id, n, f, ph, t, off, ts, pic, web } = d; return { id, n, f, ph, t, off, ts, pic, web }; } if (c === 'ld' && !boss(me) && d.own !== me.id && (d.my || d.pc)) { const { my, pc, pd, ...l } = d; return l; } return d; }; // чужую долю видит только руководитель
+// заявки сотрудник видит только свои. Объекты: свои целиком, чужие только те, что на сайте, без хозяина и истории и без права менять. Руководитель и тот, кто «видит всё», видят всё
+const sees = (me, c, d, opt) => c === 'nt' ? d.own === me.id : c === 'ob' || c === 'ld' ? wide(me) || d.own === me.id || (c === 'ob' && (d.st === 'on' || d.st === 'dep')) : c === 'pr' || c === 'st' || c === 'nb' || c === 'pt' || (c === 'ls' && d.st === 'on') || (c === 'dc' && (d.ls || d.all)) || wide(me) || d.own === me.id || d.by === me.id;
+const view = (me, c, d) => { if (c === 'ob' && !wide(me) && d.own !== me.id) { const { pv, h, by, ld, opn, why, till, rem, ...o } = d; return o; } if (c === 'st' && !boss(me) && d.id !== me.id) { const { id, n, f, ph, t, off, ts, pic, web } = d; return { id, n, f, ph, t, off, ts, pic, web }; } if (c === 'ld' && !boss(me) && d.own !== me.id && (d.my || d.pc)) { const { my, pc, pd, ...l } = d; return l; } return d; }; // чужую долю видит только руководитель
 const keys = (o) => { const s = new Set(); [...((o && o.ph) || []), ...((o && o.vd) || [])].forEach((p) => [p.b, p.t].forEach((k) => { if (KEY.test(k || '') || VKEY.test(k || '')) s.add(k); })); return s; };
 const space = async (db) => (await db.all('ob')).reduce((n, o) => n + (o.vd || []).reduce((m, p) => m + (p.z || 0), 0), 0); // сколько места занимают видео
 
@@ -231,8 +231,9 @@ async function ops(db, env, me, L) {
     if (d.st === 'check' && !(was && was.st === 'check')) await notify(db, { t: 'Объект ждёт проверки', b: me.n + ': ' + nm, u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1);
     else if (!was && !boss(me)) await notify(db, { t: 'Новый объект', b: me.n + ' добавил(а): ' + nm + (up(d) ? '. Уже на сайте' : '. Пока черновик'), u: '#/object/' + d.id, g: 'o' + d.id }, 'own', 1); // руководитель видит всё, что добавляют сотрудники
   }
-  // комментарий к объекту: пишут и видят все сотрудники, на сайт не попадает
+  // комментарий к объекту: пишут и видят руководитель и тот, кто ведёт, на сайт не попадает
   async function note(o, d, was) {
+    if (!wide(me) && was.own !== me.id) deny();
     if (o.op === 'unev') { const e = (d.h || []).find((y) => y.t === N(o.t, 1e15) && y.k === 'note'); if (!e) throw new Err('notfound', 404); if (!boss(me) && e.by !== me.id) deny(); d.h = d.h.filter((y) => y !== e); return save('ob', d, was.u); }
     const x = S(o.x, 800); if (!x) throw new Err('bad'); ev(d, me.id, 'note', x); d.h = d.h.slice(-120); await save('ob', d, was.u); if (d.own && d.own !== me.id) await notify(db, { t: 'Комментарий к объекту № ' + d.id, b: me.n + ': ' + x.slice(0, 200), u: '#/object/' + d.id, g: 'c' + d.id }, d.own, 1);
   }
@@ -272,8 +273,9 @@ async function ops(db, env, me, L) {
     if (!id && tel(x.ph)) { const q = (await db.all('ld')).find((l) => OPEN.includes(l.st) && twin(l, { id: '', n: S(x.n, 80), ph: tel(x.ph), t: x.t || 'buy' })); if (q && sees(me, 'ld', q, opt)) id = q.id; else if (q) await patch('ld', q.id, (z) => ev(z, me.id, 'note', 'С этим клиентом закрыл(а) сделку ' + me.n)); } // покупатель уже есть в базе: вторую карточку не заводим
     const was = id ? await db.get('ld', id) : null, y = { st: 'won' }; if (id && !was) throw new Err('notfound', 404); if (was && !sees(me, 'ld', was, opt)) deny(); for (const k of ['n', 'ph', 'ob', 'sum', 'com', 'pay', 'dd', 'own', 'src', 't']) if (k in x) y[k] = x[k];
     const d = was ? { ...was } : { ts: Date.now(), by: me.id }; if (was && !was.own) d.own = me.id; await setLd(d, was, y, id); const b = d.ob ? await db.get('ob', d.ob) : null, nm = oName(b), nf = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
-    if (b && o.sold && b.st !== 'sold') { await patch('ob', String(b.id), (q) => { q.st = 'sold'; q.sat = Date.now(); delete q.why; delete q.till; ev(q, me.id, 'st', 'sold: '); }); if (b.own && b.own !== me.id && b.own !== 'own') await notify(db, { t: b.deal === 'sale' ? 'Ваш объект продан' : 'Ваш объект сдан', b: me.n + ' закрыл(а) сделку: ' + nm, u: '#/object/' + b.id, g: 'o' + b.id }, b.own, 1); }
-    const op = b && b.pv && b.pv.op, L = side(d.t) === 's' ? [] : (await db.all('ld')).filter((l) => l.id !== d.id && OPEN.includes(l.st) && side(l.t) === 's'), s = x.sl === '-' ? null : id_(x.sl) ? L.find((l) => l.id === x.sl && sees(me, 'ld', l, opt)) : L.find((l) => sameP(op, l.ph, b && b.pv && b.pv.on, l.n) || (b && l.ob === String(b.id))); // продавца выбрали в окне или нашли по телефону хозяина
+    const my = b && (wide(me) || b.own === me.id); if (b && !my && b.own && b.st !== 'sold') await notify(db, { t: 'По вашему объекту закрыли сделку', b: me.n + ': ' + nm + '. Проверьте и отметьте, что он продан', u: '#/object/' + b.id, g: 'o' + b.id }, b.own); // чужой объект сотрудник не меняет, снимет с сайта тот, кто ведёт
+    if (my && o.sold && b.st !== 'sold') { await patch('ob', String(b.id), (q) => { q.st = 'sold'; q.sat = Date.now(); delete q.why; delete q.till; ev(q, me.id, 'st', 'sold: '); }); if (b.own && b.own !== me.id && b.own !== 'own') await notify(db, { t: b.deal === 'sale' ? 'Ваш объект продан' : 'Ваш объект сдан', b: me.n + ' закрыл(а) сделку: ' + nm, u: '#/object/' + b.id, g: 'o' + b.id }, b.own, 1); }
+    const op = b && b.pv && b.pv.op, L = side(d.t) === 's' ? [] : (await db.all('ld')).filter((l) => l.id !== d.id && OPEN.includes(l.st) && side(l.t) === 's'), s = x.sl === '-' ? null : id_(x.sl) ? L.find((l) => l.id === x.sl && sees(me, 'ld', l, opt)) : !my ? null : L.find((l) => sameP(op, l.ph, b && b.pv && b.pv.on, l.n) || (b && l.ob === String(b.id))); // продавца выбрали в окне или нашли по телефону хозяина
     if (s) { const z1 = await patch('ld', s.id, (z) => { z.st = 'won'; z.dd = d.dd; z.cts = d.cts; if (d.ob) z.ob = d.ob; z.own = z.own || (b && b.own) || d.own; z.bl = d.id; z.rk = z.rk || rnd(5); ev(z, me.id, 'st', 'won'); }); await patch('ld', d.id, (z) => { z.sl = s.id; }); if (z1.tw) await pair(z1, false); }
     await db.log(me.n, 'закрыл(а) сделку: ' + [nameC(d), nm, d.sum ? nf(d.sum) : ''].filter(Boolean).join(', ')); if (!boss(me)) await notify(db, { t: 'Сделка закрыта', b: [me.n + (nm ? ': ' + nm : ''), [d.sum ? nf(d.sum) : '', d.com ? 'комиссия ' + nf(d.com) : ''].filter(Boolean).join(', ')].filter(Boolean).join('\n'), u: '#/lead/' + d.id, g: 'l' + d.no }, 'own', 1);
   }
@@ -386,7 +388,7 @@ async function film(req, env, k, m) {
 }
 
 /* ---------- запросы ---------- */
-const CUT = Date.parse('2026-12-30T21:20:00Z'); // с этого часа каждый сотрудник видит только своё
+const CUT = Date.parse('2026-12-30T22:20:00Z'); // с этого часа каждый сотрудник видит только своё
 let once = false; // один раз снимаем со всех сотрудников «видит всё»: руководитель попросил, чтобы каждый видел только своё. Вернуть можно в карточке сотрудника
 export async function own1(db) { if (once) return; if (!(await db.kv('m:own1'))) { for (const s of await db.all('st')) if (s.id !== 'own' && s.all) { const { all, ...d } = s; await db.put('st', { ...d, rt: Date.now(), u: Date.now() }, s.u); await db.log('CRM', 'сняла «Видит всё»: ' + s.n); } await db.kvSet('m:own1', '1'); } once = true; }
 export async function handle(req, env, ctx, store) {
