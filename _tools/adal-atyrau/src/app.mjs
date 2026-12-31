@@ -10,7 +10,7 @@ import { req, pic, DEMO } from './net.mjs';
 
 const D = document, H = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)], page = H.dataset.page;
 const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('ad_' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ad_' + k, JSON.stringify(v)); } catch (e) { /* память закрыта: сайт работает и так */ } } };
-const S = { objs: OBJS, sold: [], rv: [], team: DEMO ? [] : TEAM, cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: PRE, pst: PST, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
+const S = { objs: OBJS, sold: [], rv: [], team: DEMO ? [] : TEAM, cfg: CFG }, c = ctx(LANG === 'kz', H.dataset.base, H.dataset.home, S, { pre: location.hostname === 'adal-atyrau.com' ? '*' : PRE, pst: PST, ix: IX, site: SITE, api: DEMO ? '' : API }), t = c.t;
 const demoPic = {}; const img0 = c.img; c.img = (k) => (/^[0-9a-f-]{36}\.\w+$/.test(k) ? demoPic[k] || img0(k) : img0(k));
 
 /* ---------- живые данные из CRM ---------- */

@@ -16,14 +16,15 @@ export const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"
 /* ---------- окружение страницы: язык, адреса, данные ---------- */
 export function ctx(kz, base, home, S, o = {}) {
   const c = { ...lang(kz), base, home, S, pre: o.pre || [], pst: o.pst || [], ix: o.ix || '' }, t = c.t;
-  c.to = (r) => home + r + (c.ix && (r === '' || r.endsWith('/')) ? c.ix : ''); c.url = (x) => (c.pre.includes(+x.id) ? c.to(`o/${x.id}/`) : c.to('o/') + '?id=' + x.id);
+  const own = (x) => c.pre === '*' || c.pre.includes(+x.id); // на своём домене короткий адрес есть у каждого объекта
+  c.to = (r) => home + r + (c.ix && (r === '' || r.endsWith('/')) ? c.ix : ''); c.url = (x) => (own(x) ? c.to(`o/${x.id}/`) : c.to('o/') + '?id=' + x.id);
   c.img = (k) => (/^(https?:|data:|blob:)/.test(k) ? k : /^g\//.test(k) ? base + k : (o.api || '') + '/p/' + k);
   c.cfg = S.cfg; c.co = t('Центр недвижимости «Адал»', '«Адал» жылжымайтын мүлік орталығы');
   // кто отвечает по объекту: сотрудник, которого показывают на сайте, иначе сам центр
   c.agent = (x) => { const a = x && (S.team || []).find((s) => s.id === x.own); if (!a) return { co: 1, name: c.co, first: c.co, post: '', ph: S.cfg.phone, wa: S.cfg.wa || S.cfg.phone }; const n1 = (kz && a.nk) || a.n; return { ...a, first: n1, name: [n1, a.f].filter(Boolean).join(' '), post: (kz && a.tk) || a.t || t('Риелтор', 'Риелтор'), ph: a.ph || S.cfg.phone, wa: a.id !== 'own' && a.ph ? a.ph : S.cfg.wa || S.cfg.phone }; };
   c.man = (id) => (c.pst.includes(id) ? c.to(id + '/') : c.to('komanda/') + '?id=' + id); // личная страница сотрудника
   c.wa = (txt, n) => `https://wa.me/${dg(n || S.cfg.wa || S.cfg.phone)}?text=${encodeURIComponent(txt)}`;
-  c.hi = t('Здравствуйте!', 'Сәлеметсіз бе!'); c.abs = (r) => o.site + (kz ? 'kz/' : '') + r; c.link = (x) => o.site + (kz ? 'kz/' : '') + (c.pre.includes(+x.id) ? `o/${x.id}/` : `o/?id=${x.id}`);
+  c.hi = t('Здравствуйте!', 'Сәлеметсіз бе!'); c.abs = (r) => o.site + (kz ? 'kz/' : '') + r; c.link = (x) => o.site + (kz ? 'kz/' : '') + (own(x) ? `o/${x.id}/` : `o/?id=${x.id}`);
   c.ask = (x, q) => c.wa(`${c.hi} ${q || t('Интересует', 'Мына нысан қызықтырады:')} ${q ? '\n' : ''}${c.full(x)}, ${c.area(x) || c.land(x)}${x.price ? ', ' + c.price(x) : ''}\n${c.link(x)}`.replace(/\u00a0/g, ' '), c.agent(x).wa);
   return c;
 }
