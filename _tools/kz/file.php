@@ -6,7 +6,7 @@ function out(array $o, int $s = 200): never { http_response_code($s); header('Co
 $site = $_SERVER['HTTP_X_SITE'] ?? ''; $W = require __DIR__.'/sites.php'; if (!isset($W[$site])) out(['error'=>'Не найдено'], 404);
 $dir = getenv('ZAYAVKI_DATA') ?: dirname(__DIR__).'/zayavki-data'; $kf = "$dir/$site.key";
 if (!is_file($kf) || !hash_equals(trim((string)file_get_contents($kf)), hash('sha256', (string)($_SERVER['HTTP_X_KEY'] ?? '')))) out(['error'=>'Нет доступа'], 401);
-$k = (string)($_GET['k'] ?? ''); if (!preg_match('/^doc\/[0-9a-f-]{36}\.(pdf|jpg|png|docx?|xlsx?)$/D', $k)) out(['error'=>'Неверное имя'], 400);
+$k = (string)($_GET['k'] ?? ''); if (!preg_match('/^doc\/([0-9a-f-]{36}\.(pdf|jpg|png|docx?|xlsx?)|sg-[0-9a-f]{12}-[a-z0-9]\.p7s)$/D', $k)) out(['error'=>'Неверное имя'], 400);
 $fd = "$dir/f-$site"; $f = $fd.'/'.substr($k, 4); $m = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($m === 'PUT') {
   if (!is_dir($fd) && !mkdir($fd, 0700, true) && !is_dir($fd)) out(['error'=>'Нет папки'], 500);
