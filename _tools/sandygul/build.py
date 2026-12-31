@@ -3,7 +3,7 @@
 Тексты парами _('рус','қаз'). Условия программ: PROG. Города и отзывы: CITY. Открыть для Google: INDEX=True. Свой домен: SITE."""
 import json, os, re, sys, html, urllib.parse as up
 OUT = sys.argv[1] if len(sys.argv) > 1 else '../../sandygul'
-SITE = 'https://sitemakerkz.com/sandygul/'; INDEX = False; VER = '1'
+SITE = 'https://sitemakerkz.com/sandygul/'; INDEX = False; VER = '2'
 WA = '77089246965'; TEL = '+77089246965'; TELT = '+7 708 924 69 65'; IG = 'https://www.instagram.com/sandygul_ipoteka/'; GIS = 'https://2gis.kz/astana/firm/70000001096875065'
 MAP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.json')))
 LG = 'ru'
