@@ -5,8 +5,10 @@ import { docSec, docsOf, docList } from './docs.mjs';
 import { shots } from './shots.mjs';
 
 const GO = { '#/edit/new': 'Добавить объект', '#/objects': 'Открыть объекты', '#/leads': 'Открыть клиентов', '#/calendar': 'Открыть планер', '#/deals': 'Открыть сделки', '#/money': 'Открыть комиссию', '#/actual': 'Открыть актуализацию', '#/nb': 'Открыть новостройки', '#/page': 'Открыть мою страницу', '#/me': 'Открыть профиль' };
+// урок «Сделка» добавили в базу, когда у сотрудников был раздел «Моя комиссия»; теперь его нет
+const NOCOM = (l) => (!l || !/Моя комиссия/.test(l.x + JSON.stringify(l.qz || [])) ? l : { ...l, n: l.n === 'Сделка и ваша комиссия' ? 'Как закрыть сделку' : l.n, go: l.go === '#/money' ? '#/deals' : l.go, x: String(l.x || '').split('\n\n').filter((p) => !/Моя комиссия/.test(p)).join('\n\n'), qz: (l.qz || []).map((q) => (/Моя комиссия/.test(q.a.join()) ? { ...q, q: 'Где посмотреть закрытые сделки?', a: ['«Ещё», «Сделки»', '«Планер»', '«Объекты»'] } : q)) });
 const les = (n) => `${n} ${pl(n, 'урок', 'урока', 'уроков')}`, lp = (own, id) => A.lp[own + '_' + id], on = () => all('ls').filter((l) => l.st === 'on');
-const courses = () => { const M = new Map(); all('ls').filter((l) => wide() || l.st === 'on').sort((a, b) => a.ts - b.ts).forEach((l) => M.set(l.cr, [...(M.get(l.cr) || []), l])); return [...M].map(([cr, L]) => [cr, L.sort((a, b) => (a.no || 0) - (b.no || 0) || a.ts - b.ts)]); };
+const courses = () => { const M = new Map(); all('ls').filter((l) => wide() || l.st === 'on').map(NOCOM).sort((a, b) => a.ts - b.ts).forEach((l) => M.set(l.cr, [...(M.get(l.cr) || []), l])); return [...M].map(([cr, L]) => [cr, L.sort((a, b) => (a.no || 0) - (b.no || 0) || a.ts - b.ts)]); };
 export const lsLeft = () => on().filter((l) => !lp(A.me.id, l.id)).length, lsAll = () => on().length;
 const bar = (n, of) => `<span class="pbr" role="img" aria-label="${n} из ${of}"><i style="width:${of ? Math.round((n / of) * 100) : 0}%"></i></span>`;
 
@@ -38,8 +40,8 @@ const hash = (s) => [...s].reduce((h, x) => ((h * 31 + x.charCodeAt(0)) >>> 0), 
 
 const T = {}; // первая попытка: сколько ответов верно
 export function lesson(id) {
-  const l = A.ls[id]; if (!l) return { t: 'Урок', back: '#/learn', h: empty('Урока нет', 'Его удалили или спрятали.', '<a class="bt sm" href="#/learn">Все уроки</a>') };
-  const L = (courses().find(([cr]) => cr === l.cr) || [0, [l]])[1], i = L.indexOf(l), flat = courses().flatMap((x) => x[1]), nx = flat.slice(flat.indexOf(l) + 1).find((y) => !lp(A.me.id, y.id)) || L[i + 1], p = lp(A.me.id, id), Q = l.qz || [], files = docsOf('ls', id);
+  const l = NOCOM(A.ls[id]); if (!l) return { t: 'Урок', back: '#/learn', h: empty('Урока нет', 'Его удалили или спрятали.', '<a class="bt sm" href="#/learn">Все уроки</a>') };
+  const L = (courses().find(([cr]) => cr === l.cr) || [0, [l]])[1], i = L.findIndex((y) => y.id === l.id), flat = courses().flatMap((x) => x[1]), nx = flat.slice(flat.findIndex((y) => y.id === l.id) + 1).find((y) => !lp(A.me.id, y.id)) || L[i + 1], p = lp(A.me.id, id), Q = l.qz || [], files = docsOf('ls', id);
   return {
     t: 'Урок', back: '#/learn', act: wide() ? `<a class="ib" href="#/lse/${l.id}" aria-label="Изменить урок">${ic('edit')}</a>` : '',
     h: `<article class="nar les"><p class="sub">${esc(l.cr)}, урок ${i + 1} из ${L.length}${l.st === 'draft' ? '. Черновик' : ''}</p><h2>${esc(l.n)}</h2>${film(l.vid)}<div class="lsx">${md(l.x)}</div>${(l.ph || []).length ? `<div class="lsp">${l.ph.map((x) => `<img src="${esc(c.img(x.b))}" alt="" width="${x.w}" height="${x.h}" loading="lazy">`).join('')}</div>` : ''}${l.go ? `<p class="bts"><a class="bt li" href="${esc(l.go)}">${GO[l.go] || 'Открыть'}</a></p>` : ''}

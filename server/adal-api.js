@@ -262,7 +262,6 @@ async function ops(db, env, me, L) {
     if (was && JSON.stringify(was.zd || '') !== JSON.stringify(d.zd || '')) ev(d, me.id, 'zd', d.zd ? [d.zd.s ? String(d.zd.s).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' : '', d.zd.d ? d.zd.d.slice(8) + '.' + d.zd.d.slice(5, 7) : '', d.ob ? oName(await db.get('ob', d.ob)) : '', d.zd.x].filter(Boolean).join(', ') : ''); // задаток: сумма, день, объект
     const moved = was && (was.own || '') !== (d.own || ''); if (moved) ev(d, me.id, 'own', d.own || '');
     if (moved) for (const y of await db.all('dc')) if (y.ld === d.id && d.own) await patch('dc', y.id, (w) => { w.own = d.own; }); // документы идут за тем, кто ведёт
-    if (d.pd && !(was && was.pd) && d.own && d.own !== me.id) await notify(db, { t: 'Комиссия выплачена', b: [d.my ? String(d.my).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' : '', d.ob ? oName(await db.get('ob', d.ob)) : d.n].filter(Boolean).join('\n'), u: '#/money', g: 'pd' + d.id }, d.own, 1);
     await save('ld', d, was && was.u); if (!was) await db.log(me.n, 'завёл(а) заявку № ' + d.no); else if (was.st !== d.st) await db.log(me.n, `заявка № ${d.no}: ${STN[was.st]} → ${STN[d.st]}`);
     if (d.own && d.own !== me.id && (moved || !was)) await notify(db, { t: 'Вам передали заявку № ' + d.no, b: [d.n, phs(d.ph)].filter(Boolean).join('\n') || nameC(d), u: '#/lead/' + d.id, g: 'l' + d.no }, d.own, 1);
     if (OPEN.includes(d.st) ? !was || was.ph !== d.ph || was.ph2 !== d.ph2 || was.t !== d.t || !OPEN.includes(was.st) || (d.tw && moved) : d.tw) await pair(d);
