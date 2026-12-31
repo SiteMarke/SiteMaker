@@ -1,0 +1,9 @@
+const topo=require('topojson-client'),geo=require('d3-geo'),simp=require('topojson-simplify');
+let w=require('world-atlas/countries-10m.json'); w=simp.presimplify(w); w=simp.simplify(w,0.0012);
+const kz=topo.feature(w,w.objects.countries).features.find(f=>f.id==='398');
+const C={astana:['Астана','Астана',51.169,71.449],oskemen:['Усть-Каменогорск','Өскемен',49.948,82.628],pavlodar:['Павлодар','Павлодар',52.287,76.967],kyzylorda:['Кызылорда','Қызылорда',44.848,65.499],taldykorgan:['Талдыкорган','Талдықорған',45.018,78.373],semey:['Семей','Семей',50.411,80.227],almaty:['Алматы','Алматы',43.238,76.945],karaganda:['Караганда','Қарағанды',49.806,73.085],shymkent:['Шымкент','Шымкент',42.341,69.590],aktobe:['Актобе','Ақтөбе',50.283,57.167],atyrau:['Атырау','Атырау',47.094,51.923],aktau:['Актау','Ақтау',43.653,51.197],kostanay:['Костанай','Қостанай',53.214,63.624],petropavl:['Петропавловск','Петропавл',54.866,69.150],kokshetau:['Кокшетау','Көкшетау',53.284,69.396],oral:['Уральск','Орал',51.233,51.367],taraz:['Тараз','Тараз',42.900,71.378],turkistan:['Туркестан','Түркістан',43.297,68.271],zhezkazgan:['Жезказган','Жезқазған',47.783,67.714],ekibastuz:['Экибастуз','Екібастұз',51.723,75.322]};
+const P=geo.geoConicConformal().rotate([-67.5,0]).center([0,48]).parallels([43,53]).fitExtent([[14,14],[986,560]],kz);
+const path=geo.geoPath(P).digits(1); const d=path(kz), b=path.bounds(kz); const R=6371,rad=Math.PI/180,A=C.astana;
+const dist=(a,b)=>{const x=Math.sin((b[2]-a[2])*rad/2)**2+Math.cos(a[2]*rad)*Math.cos(b[2]*rad)*Math.sin((b[3]-a[3])*rad/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(x))/10)*10};
+const out={d,vb:[0,0,1000,Math.ceil(b[1][1]+14)],c:{}}; for(const k in C){const [x,y]=P([C[k][3],C[k][2]]); out.c[k]={ru:C[k][0],kz:C[k][1],x:+x.toFixed(1),y:+y.toFixed(1),km:dist(C[k],A)}}
+require('fs').writeFileSync('map.json',JSON.stringify(out)); console.log(d.length,out.vb,b); for(const k in out.c) console.log(k,JSON.stringify(out.c[k]));
