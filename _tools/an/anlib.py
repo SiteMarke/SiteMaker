@@ -45,7 +45,7 @@ def t(ru, kz): return dict(ru=ru, kz=kz)
 def rgb(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def mix(a, b, k): return '#%02X%02X%02X' % tuple(max(0, min(255, round(x + (y - x) * k))) for x, y in zip(rgb(a), rgb(b)))
 def ftel(d): d = re.sub(r'\D', '', d); return f"+7 {d[1:4]} {d[4:7]} {d[7:9]} {d[9:11]}"
-def kz_hours(h): return h.replace("Пн–Пт", "Дс–Жм").replace("Пн–Сб", "Дс–Сб").replace('Ежедневно', 'Күн сайын').replace('Круглосуточно', 'Тәулік бойы').replace('с 10:00', '10:00-ден')
+def kz_hours(h): return h.replace("Пн–Пт", "Дс–Жм").replace("Пн–Сб", "Дс–Сб").replace('Ежедневно', 'Күн сайын').replace('Круглосуточно', 'Тәулік бойы').replace('с 10:00', '10:00-ден').replace('по записи', 'жазылу бойынша')
 
 
 def ig_ts(code):
