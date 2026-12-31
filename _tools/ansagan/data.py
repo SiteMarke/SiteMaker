@@ -75,5 +75,5 @@ PH = {
  'new-city-72': ('ph/DeRcuXZIfQ1_1.webp', (0, 0, 640, 600)), 'dom-v-centre': ('ph/Da7mShaR1Fm_2.webp', (0, 0, 640, 760)),
  'dom-munayshy': ('p2/DZSs3A6RSZ0_1.webp', (0, 262, 640, 1138)), 'zhilgorodok': ('p2/DZjz931x_az_1.webp', (0, 325, 640, 1136)),
  'zhk-gurev': ('p2/DZM_WwERmET_1.webp', (0, 330, 640, 806)), 'zhk-arman-88': ('ph/DUh3QdUEUEd_1.webp', (0, 221, 540, 825)),
- 'hero': ('p2/DbQPedIxaWi_1.webp', (0, 0, 1440, 1225)), 'komnata': ('ph/DcSkJh3Rke3_1.webp', (0, 60, 1410, 1400)), 'ansagan': ('p2/DcBPJsVRruf_2.webp', (40, 330, 640, 1080)),
+ 'hero': ('p2/DbQPedIxaWi_1.webp', (0, 0, 1440, 1225)), 'komnata': ('ph/DcSkJh3Rke3_1.webp', (0, 60, 1410, 1400)),
 }
