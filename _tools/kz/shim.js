@@ -46,9 +46,10 @@ function kzDb(db) {
     } };
 }
 const kzJ = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-async function kzRoute(req, db) {
+async function kzRoute(req, db, env) {
   const p = new URL(req.url).pathname; if (!p.startsWith("/__kz/") || req.method !== "POST") return null;
   if (p === "/__kz/check") { const { h } = await req.json().catch(() => ({})); const st = await kzState(db, true); return kzJ({ mine: !!st.key && h === await kzSha(st.key) }); }
+  if (p === "/__kz/docs" && typeof kzDocs === "function") return kzJ(await kzDocs(env.PHOTOS, db));
   if (p === "/__kz/move") { // перенос: безопасно повторять, ничего не удаляет
     let st = await kzState(db, true);
     if (!st.key) {
@@ -90,6 +91,6 @@ async function kzRoute(req, db) {
 }
 export default {
   ...kzApp,
-  async fetch(req, env, ctx) { const db = env.DB; if (db) { const r = await kzRoute(req, db).catch((e) => kzJ({ ok: false, error: String(e && e.message || e).slice(0, 300) }, 500)); if (r) return r; } return kzApp.fetch(req, db ? new Proxy(env, { get: (t, k) => k === "DB" ? kzDb(db) : t[k] }) : env, ctx); },
-  ...(kzApp.scheduled ? { async scheduled(e, env, ctx) { return kzApp.scheduled(e, env.DB ? new Proxy(env, { get: (t, k) => k === "DB" ? kzDb(env.DB) : t[k] }) : env, ctx); } } : {}),
+  async fetch(req, env, ctx) { const db = env.DB; if (db) { const r = await kzRoute(req, db, env).catch((e) => kzJ({ ok: false, error: String(e && e.message || e).slice(0, 300) }, 500)); if (r) return r; } return kzApp.fetch(req, db ? new Proxy(env, { get: (t, k) => k === "DB" ? kzDb(db) : k === "PHOTOS" && typeof kzFiles === "function" ? kzFiles(t[k], db) : t[k] }) : env, ctx); },
+  ...(kzApp.scheduled ? { async scheduled(e, env, ctx) { return kzApp.scheduled(e, env.DB ? new Proxy(env, { get: (t, k) => k === "DB" ? kzDb(env.DB) : k === "PHOTOS" && typeof kzFiles === "function" ? kzFiles(t[k], env.DB) : t[k] }) : env, ctx); } } : {}),
 };
