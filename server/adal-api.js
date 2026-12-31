@@ -125,7 +125,7 @@ export async function seal(sub, text) {
 }
 const PHOST = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 async function pushOne(db, sub, msg) {
-  const v = await vapid(db), u = new URL(sub.ep), h = b64(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64(enc.encode(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://sitemakerkz.com/adal-atyrau/' })));
+  const v = await vapid(db), u = new URL(sub.ep), h = b64(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64(enc.encode(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://adal-atyrau.com/' })));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), enc.encode(h));
   const r = await fetch(sub.ep, { method: 'POST', headers: { Authorization: `vapid t=${h}.${b64(sig)}, k=${v.pub}`, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await seal(sub, JSON.stringify(msg)) });
   if (r.status === 404 || r.status === 410) await db.del('ps', sub.id); return r.status;
@@ -388,7 +388,7 @@ async function film(req, env, k, m) {
 }
 
 /* ---------- запросы ---------- */
-const CUT = Date.parse('2026-12-30T22:20:00Z'); // с этого часа каждый сотрудник видит только своё
+const CUT = Date.parse('2026-12-31T06:15:00Z'); // с этого часа каждый сотрудник видит только своё
 let once = false; // один раз снимаем со всех сотрудников «видит всё»: руководитель попросил, чтобы каждый видел только своё. Вернуть можно в карточке сотрудника
 export async function own1(db) { if (once) return; if (!(await db.kv('m:own1'))) { for (const s of await db.all('st')) if (s.id !== 'own' && s.all) { const { all, ...d } = s; await db.put('st', { ...d, rt: Date.now(), u: Date.now() }, s.u); await db.log('CRM', 'сняла «Видит всё»: ' + s.n); } await db.kvSet('m:own1', '1'); } once = true; }
 export async function handle(req, env, ctx, store) {

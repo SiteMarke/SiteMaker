@@ -3,7 +3,9 @@ import { DIST, distBy } from './geo.mjs';
 
 /* global ADAL_API */ // адрес сервера подставляет сборка: рабочий, проверочный или «demo» (всё живёт в браузере)
 export const API = (typeof ADAL_API !== 'undefined' && ADAL_API) || 'https://adal-api.tamerlankajrolla2.workers.dev';
-export const SITE = 'https://sitemakerkz.com/adal-atyrau/';
+export const SITE = 'https://adal-atyrau.com/';
+// старый адрес sitemakerkz.com/adal-atyrau/ открывает ту же страницу на новом домене, вместе с параметрами и #
+export const MOVE = "/(^|\\.)sitemakerkz\\.com$/.test(location.hostname)", MOVE_TO = "'https://adal-atyrau.com'+(location.pathname.replace(/^\\/adal-atyrau/,'')||'/')+location.search+location.hash";
 export const SM = { phone: '8 747 612 84 11', wa: '77476128411', url: 'https://sitemakerkz.com/' }; // кто сделал сайт
 
 // Контакты, пока их не поменяли в CRM. Источник: карточка «Адал» в 2ГИС, 29.12.2026

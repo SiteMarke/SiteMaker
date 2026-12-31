@@ -17,7 +17,7 @@ export const pushOn = () => pushCan() && Notification.permission === 'granted' &
 const reg = async () => { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; };
 export async function pushStart() {
   if (!pushCan()) throw new Error(IOS ? 'Сначала поставьте CRM на экран телефона: на iPhone уведомления работают только так' : 'Этот браузер не умеет показывать уведомления. Откройте CRM в Chrome');
-  const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error('Телефон не разрешил уведомления. Включите их в настройках браузера для sitemakerkz.com');
+  const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error('Телефон не разрешил уведомления. Включите их в настройках браузера для adal-atyrau.com');
   const r = await reg(), { key } = await api('/crm/push'), k = unb(key); let s = await r.pushManager.getSubscription(); if (s && s.options.applicationServerKey && b64(s.options.applicationServerKey) !== key) { await s.unsubscribe(); s = null; }
   s = s || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k })); await api('/crm/push', { json: { ep: s.endpoint, p: b64(s.getKey('p256dh')), a: b64(s.getKey('auth')) } }); LS.set('push', 1);
 }

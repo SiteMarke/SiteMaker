@@ -1,13 +1,13 @@
 // Сборка страницы CRM: crm/index.html, значок для экрана телефона, служба уведомлений
 import fs from 'node:fs';
-import { COURSE } from './course.mjs';
+import { COURSE } from './course.mjs'; import { MOVE, MOVE_TO } from '../core.mjs';
 export async function crm({ OUT, css, js, IX, boot, sprite, demo }) {
   fs.mkdirSync(OUT + '/crm', { recursive: true }); const C = await css(['src/base.css', 'src/crm/crm.css'], 'c'), F = demo ? '' : await js('src/crm/video.js', 'v', {}, '', '/* Mediabunny, MPL-2.0: https://github.com/Vanilagy/mediabunny */'), J = await js('src/crm/app.mjs', 'c', { VJS: JSON.stringify(F) }); if (demo) await js('src/crm/demo.mjs', 'demo', {}, 'a/demo.js');
   fs.writeFileSync(OUT + '/crm/index.html', `<!DOCTYPE html>
 <html lang="ru" data-base="../" data-ix="${IX}"${demo ? ' data-demo="1"' : ''} data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, ${demo ? '' : 'viewport-fit=cover, '}interactive-widget=resizes-content">
+${demo ? '' : `<script>if(${MOVE}){var go=function(){location.replace(${MOVE_TO})};setTimeout(go,1500);try{navigator.serviceWorker.getRegistrations().then(function(L){return Promise.all(L.filter(function(r){return /\\/adal-atyrau\\/crm\\//.test(r.scope)}).map(function(r){return r.unregister()}))}).then(go,go)}catch(e){go()}}</script>\n`}<meta name="viewport" content="width=device-width, initial-scale=1, ${demo ? '' : 'viewport-fit=cover, '}interactive-widget=resizes-content">
 <title>Адал CRM</title>
 <meta name="robots" content="noindex, nofollow"><meta name="google" content="notranslate"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#012350"><meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Адал CRM">

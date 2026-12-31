@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adal-atyrau.com/sitemap.xml
