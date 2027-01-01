@@ -7,6 +7,7 @@ import { way, zadSheet } from './way.mjs';
 import { docSec, docX } from './docs.mjs';
 import { row as nbRow } from './newb.mjs';
 import { packHref, packSave, packs, newCode } from './pick.mjs';
+import { loanOf } from './loan.mjs';
 
 const F = { q: '', st: 'open', own: '', t: '' }, OPEN = ['new', 'work', 'show', 'dep'];
 const dig = (s) => String(s || '').replace(/\D/g, '');
@@ -68,7 +69,7 @@ ${l.st === 'dep' || (l.st === 'won' && (l.ck || []).length) ? sec(`Шаги сд
 ${sec('История', `<form class="nt" data-note="${l.id}"><textarea name="x" rows="1" placeholder="О чём договорились" maxlength="1500" aria-label="Заметка"></textarea><button class="bt sm" type="submit">Записать</button></form><ol class="hs">${[...(l.h || [])].reverse().slice(0, 80).map((h) => `<li class="h-${h.k}">${ic(HI[h.k] || 'note')}<div><p>${(HX[h.k] || esc)(h.x || '')}</p><small>${h.by === 'site' ? '' : esc(nameOf(h.by)) + ', '}${stamp(h.t)}</small></div></li>`).join('')}</ol>`, '', 'hist')}
 </div><div class="col">
 ${sell ? sec(l.t === 'sell' ? 'Что продаёт' : 'Что сдаёт', `<p class="tx">${esc(l.note || 'Подробностей пока нет.')}</p>${made ? objRow(made) : `<p class="bts"><a class="bt sm" href="#/edit/new/${l.id}">Занести объект по заявке</a></p>`}`) : sec('Что нужно', `<p class="tx">${w ? esc(cap(w)) : l.note ? esc(l.note) : 'Запрос не записан.'}</p>${w && l.note ? `<p class="tx">${esc(l.note)}</p>` : ''}`, `<button class="lk" type="button" data-a="want" data-id="${l.id}">${w ? 'Изменить' : 'Записать'}</button>`)}
-${l.nb && A.nb[l.nb] ? sec('Новостройка', nbRow(A.nb[l.nb])) : ''}${O.length ? sec(sell ? 'Связанные объекты' : 'Смотрит', O.map((o) => objRow(o)).join('')) : ''}
+${loanOf(l)}${l.nb && A.nb[l.nb] ? sec('Новостройка', nbRow(A.nb[l.nb])) : ''}${O.length ? sec(sell ? 'Связанные объекты' : 'Смотрит', O.map((o) => objRow(o)).join('')) : ''}
 ${M.length && !closed ? sec(`Подходят из базы <i>${M.length}</i>`, `<p class="sub">Отметьте несколько, клиент получит их одной ссылкой.</p><form data-send="${l.id}">${M.slice(0, 12).map((o, i) => `<label class="ps"><input type="checkbox" name="o" value="${o.id}"${i < 3 ? ' checked' : ''}>${thumb(o)}<span class="orm"><b>${o.price ? c.price(o) : 'Цена не указана'}</b><span>${esc(c.full(o))}</span><small>${esc([...c.facts(o), c.dist(o)].filter(Boolean).join(', '))}</small></span></label>`).join('')}<p class="bts"><a class="bt wa" target="_blank" rel="noopener" data-go>${ic('wa')}Отправить выбранные</a></p></form>`) : ''}
 ${!sell && (!closed || packs(l)) ? sec('Подборка', `${packs(l) || `<p class="sub">${M.length ? 'Нужны другие квартиры? Соберите подборку сами.' : 'Отметьте несколько квартир, и клиент получит их в WhatsApp одной ссылкой.'}</p>`}${closed ? '' : `<p class="bts"><button class="bt sm li" type="button" data-a="pack" data-ld="${l.id}">${ic('send')}Собрать подборку</button></p>`}`) : ''}
 ${mine ? docSec('ld', l.id, { ob: l.ob || '' }) : ''}
