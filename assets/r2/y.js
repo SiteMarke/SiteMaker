@@ -187,6 +187,37 @@ window.R2Y = (K) => {
     kinds: (o) => sec('y-kin', `${hd(o)}<div class="ykn">${o.s.map((c) => { const n = c.f ? count(c.f) : 0; const u = c.wa ? go(L(c.wa)) : '#/search' + buildQ({ deal: 'sale', ...(c.f || {}) }); return `<a href="${esc(u)}"${c.wa ? ' target="_blank" rel="noopener"' : ''}>${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}<div><b>${L(c.t)}</b><span>${n ? nf(n) + ' ' + (kz() ? 'нысан' : K.plural(n, ['объект', 'объекта', 'объектов'])) : L(c.p)}</span></div></a>`; }).join('')}</div>`, o),
     fin: (o) => `<section class="ys y-fin">${art(o.art || { land: 'steppe' })}<div class="wrap"><h2>${L(o.t)}</h2><p>${L(o.p)}</p><div class="yb">${btn(o.b1, 'ya lg')}${btn(o.b2, 'yo lg')}</div></div></section>`,
   };
+
+  /* ---------- четвёртая волна: строгие экраны на настоящих фото (skin pro) ---------- */
+  const zimg = (src, pos, cls = '') => `<img class="${cls}" src="${esc(src)}" alt="" decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>`;
+  const zt = (h, r = 1) => `<div class="zt">${h.k ? `<span class="zk">${esc(L(h.k))}</span>` : ''}<h1>${t('hero_t')}</h1><p>${t('hero_p')}</p><div class="yb">${btn(h.b1, 'za lg')}${btn(h.b2, 'zo lg')}</div>${r && !h.norate ? rate() : ''}</div>`;
+  const zinfo = (h) => (h.info ? `<dl class="zinfo">${h.info.map(([a, b]) => `<div><dt>${esc(L(a))}</dt><dd>${esc(L(b))}</dd></div>`).join('')}</dl>` : '');
+  Object.assign(H, {
+    /* фото на весь экран, текст снизу */
+    zfull: (h) => `<section class="yh z-full">${zimg(h.img, h.pos, 'zbg')}<div class="wrap">${zt(h)}${zinfo(h)}</div></section>`,
+    /* текст слева, фото до края экрана справа */
+    zside: (h) => `<section class="yh z-side${h.dark ? ' dk' : ''}${h.flip ? ' flip' : ''}"><div class="zl">${zt(h)}${zinfo(h)}</div><figure>${zimg(h.img, h.pos)}${h.cap ? `<figcaption>${esc(L(h.cap))}</figcaption>` : ''}</figure></section>`,
+    /* крупный заголовок, под ним широкое фото */
+    zwide: (h) => `<section class="yh z-wide"><div class="wrap">${zt(h)}<figure>${zimg(h.img, h.pos)}</figure>${zinfo(h)}</div></section>`,
+    /* заголовок и сетка из трёх фото */
+    ztrio: (h) => `<section class="yh z-trio"><div class="wrap">${zt(h)}<div class="zg3">${h.s.map((c) => { const o = obj(c.ob), T = o ? 'a' : 'div'; return `<${T}${o ? ` href="#/a/${o.id}"` : ''}>${zimg(c.img, c.pos)}${o ? `<span><b>${priceS(o)}</b><small>${esc(ttl(o))}</small></span>` : ''}</${T}>`; }).join('')}</div></div></section>`,
+  });
+  Object.assign(B, {
+    /* строка крупных цифр */
+    zfacts: (o) => `<section class="z-facts"><div class="wrap"><dl>${o.s.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${L(b)}</dd></div>`).join('')}</dl></div></section>`,
+    /* услуги: заголовок и фото слева, список справа */
+    zserv: (o) => `<section class="ys z-serv${o.dark ? ' dk' : ''}"><div class="wrap"><div class="zsl"><h2>${L(o.t)}</h2>${o.p ? `<p>${L(o.p)}</p>` : ''}${o.img ? zimg(o.img, o.pos) : ''}</div><div class="zsr">${o.s.map((c) => `<a href="${esc(c.wa ? go(L(c.wa)) : c.h || '#/')}"${c.wa ? ' target="_blank" rel="noopener"' : ''}><b>${L(c.t)}</b><span>${L(c.p)}</span>${ic('r')}</a>`).join('')}</div></div></section>`,
+    /* галерея настоящих фото */
+    zgal: (o) => `<section class="ys z-gal${o.dark ? ' dk' : ''}"><div class="wrap"><header><h2>${L(o.t)}</h2>${o.p ? `<p>${L(o.p)}</p>` : ''}</header><div class="zgr n${o.s.length}">${o.s.map((c) => `<figure>${zimg(c.img, c.pos)}${c.t ? `<figcaption>${L(c.t)}</figcaption>` : ''}</figure>`).join('')}</div></div></section>`,
+    /* рассказ о компании с большим фото */
+    zabout: (o) => `<section class="ys z-about${o.rev ? ' rev' : ''}${o.dark ? ' dk' : ''}"><div class="wrap"><figure>${zimg(o.img, o.pos)}</figure><div><h2>${L(o.t)}</h2><p>${L(o.p)}</p>${o.li ? `<ul>${o.li.map((x) => `<li>${L(x)}</li>`).join('')}</ul>` : ''}<div class="yb">${btn(o.b, 'za lg')}</div></div></div></section>`,
+    /* отзывы */
+    zrev: (o) => `<section class="ys z-rev${o.dark ? ' dk' : ''}"><div class="wrap"><header><h2>${L(o.t)}</h2>${C().rating ? `<a href="${esc(C().gis)}/tab/reviews" target="_blank" rel="noopener"><b>${esc(C().rating)}</b><span>${nf(C().reviews_n)} ${marks(C().reviews_n)}</span></a>` : ''}</header><div class="zrv n${o.s.length}">${o.s.map(([q, d]) => `<figure><i>★★★★★</i><blockquote>${L(q)}</blockquote><figcaption>${L(d)}, 2ГИС</figcaption></figure>`).join('')}</div></div></section>`,
+    /* порядок работы */
+    zproc: (o) => `<section class="ys z-proc${o.dark ? ' dk' : ''}"><div class="wrap"><h2>${L(o.t)}</h2><ol>${o.s.map(([a, b], i) => `<li><i>${i + 1}</i><b>${L(a)}</b><p>${L(b)}</p></li>`).join('')}</ol></div></section>`,
+    /* финальный призыв на фото */
+    zcta: (o) => `<section class="z-cta">${o.img ? zimg(o.img, o.pos, 'zbg') : ''}<div class="wrap"><h2>${L(o.t)}</h2><p>${L(o.p)}</p><div class="yb">${btn(o.b1, 'za lg')}${btn(o.b2, 'zo lg')}</div></div></section>`,
+  });
   function after(root) {
     after3(root);
     $$('[data-yask]', root).forEach((F) => F.addEventListener('submit', (e) => {
