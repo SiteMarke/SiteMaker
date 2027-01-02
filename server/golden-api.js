@@ -263,7 +263,7 @@ async function admin(req, e, url, seg, m) {
     const id = INT(a1), r = id && (await q(e, 'SELECT * FROM gh_leads WHERE id=?', id).first()); if (!r) throw new Err('Клиент не найден', 404); if (!can(u, 'all_objects') && r.agent !== u.id) throw new Err('Нет доступа', 403);
     const k = await q(e, 'SELECT data FROM gh_leads_crm WHERE id=?', id).first(), was = JSON.parse((k && k.data) || '{}'), b = await body(req, 60000); if (u.role === 'agent' && b.deal) b.deal.pc = (was.deal || {}).pc;
     const x = cleanCrm(b, was), h = JSON.parse(r.hist || '[]'); crmSay(x, was).forEach((t) => { const l = h[h.length - 1]; if (/^Документы: /.test(t) && l && /^Документы: /.test(l.x || '') && l.w === u.name && Date.now() - l.t < 36e5) h.pop(); h.push({ t: Date.now(), w: u.name, x: t, a: 1 }); }); r.hist = JSON.stringify(h.slice(-200)); r.up = Date.now();
-    await e.DB.batch([q(e, 'INSERT INTO gh_leads_crm(id,data,up) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,up=excluded.up', id, JSON.stringify(x), Date.now()), q(e, 'UPDATE gh_leads SET hist=?,up=? WHERE id=?', r.hist, r.up, id)]);
+    await e.DB.batch([q(e, 'INSERT OR REPLACE INTO gh_leads_crm(id,data,up) VALUES(?,?,?)', id, JSON.stringify(x), Date.now()), q(e, 'UPDATE gh_leads SET hist=?,up=? WHERE id=?', r.hist, r.up, id)]);
     return J({ crm: x, lead: lrow(r) });
   }
   if (sec === 'task') {
