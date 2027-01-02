@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const API = window.GH_API || ''; /* адрес сервера админки; пока пусто — заявки уходят в WhatsApp, объекты берутся из data.js */
+const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? window.GH_API_LOCAL : '') || 'https://golden-api.tamerlankajrolla2.workers.dev'; /* сервер кабинета; если он молчит, объекты берутся из data.js, а заявки уходят в WhatsApp */
 const SM = { wa: '77476128411', phone: '8 747 612 84 11' };
 const PAGE = 20;
 
@@ -35,7 +35,13 @@ const telHref = (p) => 'tel:+' + waNum(p);
 const waHref = (p, text) => 'https://wa.me/' + waNum(p) + (text ? '?text=' + encodeURIComponent(text) : '');
 const plural = (n, f) => { n = Math.abs(n) % 100; const n1 = n % 10; if (n > 10 && n < 20) return f[2]; if (n1 > 1 && n1 < 5) return f[1]; if (n1 === 1) return f[0]; return f[2]; };
 const nObj = (n) => (S.lang === 'kz' ? n + ' нысан' : n + ' ' + plural(n, ['объект', 'объекта', 'объектов']));
-const CASES = window.GH_CASES || [];
+const nViews = (n) => n + ' ' + (S.lang === 'kz' ? t('views') : plural(n, ['просмотр', 'просмотра', 'просмотров']));
+const cases = () => (Array.isArray(C().cases) && C().cases.length ? C().cases : window.GH_CASES || []);
+/* примерный платёж: условия расчёта меняются в кабинете */
+const calc = () => ({ r: 16.5, d: 20, y: 20, ...(C().calc || {}) });
+const payOf = (price, d) => { const k = calc(); return annuity(price * (1 - (d == null ? k.d : d) / 100), k.y, k.r); };
+const canPay = (o) => o.deal !== 'rent' && o.status !== 'sold' && o.price && (o.kind === 'flat' || o.kind === 'house');
+const round = (n, k) => Math.round(n / k) * k;
 const MON = { ru: ['янв.', 'фев.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сен.', 'окт.', 'ноя.', 'дек.'], kz: ['қаң.', 'ақп.', 'нау.', 'сәу.', 'мам.', 'мау.', 'шіл.', 'там.', 'қыр.', 'қаз.', 'қар.', 'жел.'] };
 const rel = (ts) => { if (!ts) return ''; const d = new Date(ts), n = new Date(); const d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); if (ts >= d0) return t('today'); if (ts >= d0 - 864e5) return t('yesterday'); return d.getDate() + ' ' + MON[S.lang === 'kz' ? 'kz' : 'ru'][d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : ''); };
 const photoURL = (k) => (/\//.test(k) ? k : API + '/p/' + k);
@@ -103,6 +109,7 @@ const igEmbed = (u) => { const m = String(u || '').match(/instagram\.com\/(reel|
 const cityName = (c) => t(c === 'aksu' ? 'aksu' : 'pavlodar');
 const kzAddr = (s) => (S.lang === 'kz' ? String(s || '').replace(/(\S+)\s*мкр/g, '$1 ш/а').replace(/дом\s+(\S+)/g, '$1-үй') : s);
 /* send a request from the site to the CRM (admin → «Заявки») */
+const hit = (k, a) => { try { fetch(API + '/hit', { method: 'POST', body: JSON.stringify({ k, a: a || '' }), keepalive: true }).catch(() => {}); } catch (e) {} };
 async function sendLead(type, name, phone, data, obj) {
   if (!API) return false;
   try {
@@ -168,7 +175,7 @@ function card(o) {
   return `<article class="card"><a href="#/a/${o.id}">${phBlock(o)}</a>
   <a class="cb" href="#/a/${o.id}">
     <div class="price">${priceTxt(o)}${isDown(o) ? `<s>${nf(o.price_old)}</s>` : ''}</div>
-    ${p ? `<div class="ppm">${nf(p)} ${t('per_m2')}</div>` : ''}
+    ${canPay(o) ? `<div class="mpay">${t('pm', { p: money(round(payOf(o.price), 1000)) })}</div>` : p ? `<div class="ppm">${nf(p)} ${t('per_m2')}</div>` : ''}
     <div class="ttl">${esc(otitle(o))}</div>
     <div class="addr">${ic('pin')}<span>${esc(oaddr(o))}</span></div>
     <div class="meta"><span>${ic('clock')}${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views}</span>` : ''}</div>
@@ -193,7 +200,7 @@ function rowCard(o) {
     <div class="addr">${ic('pin')}<span>${esc(oaddr(o))}</span></div>
     ${snip ? `<div class="snip">${esc(snip)}</div>` : ''}
     ${tags.length ? `<div class="tags">${tags.slice(0, 5).join('')}</div>` : ''}
-    <div class="bot"><div class="ag-mini">${ava(m)}<div><b>${esc(m.name)}</b><br>${rel(o.created)}${o.views ? ' · ' + o.views + ' ' + t('views') : ''}</div></div>
+    <div class="bot"><div class="ag-mini">${ava(m)}<div><b>${esc(m.name)}</b><br>${rel(o.created)}${o.views ? ' · ' + nViews(o.views) : ''}</div></div>
     <div class="acts"><a class="btn sm gh" href="${telHref(m.phone || C().phone)}" aria-label="${t('call')}">${ic('phone')}</a><a class="btn sm wa" href="${waHref(m.wa || m.phone || C().phone, msg)}" target="_blank" rel="noopener">${ic('wa')}<span class="hide-s">${t('wa')}</span></a></div></div>
   </div></article>`;
 }
@@ -260,7 +267,7 @@ async function load() {
   const cached = LS('gh_cache', null);
   if (cached && cached.items) { applyData(cached); render(); }
   try {
-    const r = await fetch(API + '/objects', { cache: 'no-cache' });
+    const r = await fetch(API + '/objects', { cache: 'no-cache', signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     LSset('gh_cache', d);
@@ -321,6 +328,7 @@ function setMeta(title, desc) {
 }
 
 /* ---------------- HOME ---------------- */
+const HP = { v: 200000, d: 20 };
 let HS = { kind: 'flat', rooms: [], pmax: '', d: '', city: '' };
 const tru = (k) => (window.GH_T.ru[k] || k);
 const dsortK = (a, b) => (parseInt(a, 10) || 999) - (parseInt(b, 10) || 999) || String(a).localeCompare(String(b), 'ru');
@@ -336,7 +344,7 @@ function vHome() {
   const cities = [...new Set(it.map((o) => o.city || 'pavlodar'))];
   const hot = sortL(it.filter((o) => o.hot || o.featured || o.urgent), 'new').slice(0, 10);
   const down = sortL(it.filter(isDown), 'new').slice(0, 10);
-  const fresh = sortL(it, 'new').slice(0, 8);
+  const fresh = sortL(it, 'new').slice(0, 9);
   const tiles = [
     ['t_r1', { kind: 'flat', rooms: '1' }, 'bld'], ['t_r2', { kind: 'flat', rooms: '2' }, 'bld'], ['t_r3', { kind: 'flat', rooms: '3' }, 'bld'], ['t_r4', { kind: 'flat', rooms: '4' }, 'bld'],
     ['t_house', { kind: 'house' }, 'house'], ['t_big', { amin: '100' }, 'grid'], ['with_video', { vid: '1' }, 'play'], ['b_down', { dn: '1' }, 'down'], ['t_com', { kind: 'commercial' }, 'store'],
@@ -344,15 +352,14 @@ function vHome() {
   const hc = homeCount();
   const kindOpts = kinds.map((k) => `<option value="${k}" ${HS.kind === k ? 'selected' : ''}>${t('k_' + k)}</option>`).join('');
   return `
-  <section class="gh"><div class="gh-ph" aria-hidden="true"></div><div class="wrap gh-g">
-    <div class="gh-t"><a class="gh-r" href="${esc(C().gis)}" target="_blank" rel="noopener"><b>★ ${esc(C().rating)}</b>${t('revs_n', { n: C().reviews_n })}</a>
-      <h1>${t('hero_t')}</h1><p>${t('hero_p')}</p>
-      <div class="gh-n"><a href="#/stories"><b>${CASES.length}</b>${t('cs_n0')}</a><a href="#/stories"><b>${CASES.filter((c) => c.a).length}</b>${t('cs_n1')}</a><a href="#/stories"><b>${CASES.filter((c) => c.b).length}</b>${t('cs_n2')}</a></div></div>
-    <form class="qk" id="qk" novalidate><h2>${t('qk_t')}</h2><p>${t('qk_p')}</p>
-      <div class="qk-o">${[1, 2, 3, 4, 5, 6].map((i) => `<button type="button" data-q="${i}" aria-pressed="false">${ic(['pct', 'shield', 'down', 'doc', 'search', 'tag'][i - 1])}<span>${t('qk' + i)}</span></button>`).join('')}</div>
-      <div class="qk-r"><input class="inp" name="n" autocomplete="name" placeholder="${t('f_name')}" aria-label="${t('f_name')}"><select class="inp" name="c" aria-label="${t('city')}"><option value="Павлодар">${t('pavlodar')}</option><option value="Аксу">${t('aksu')}</option><option value="Другой город">${S.lang === 'kz' ? 'Басқа қала' : 'Другой город'}</option></select></div>
-      <button class="btn wa lg blk" type="submit">${ic('wa')}${t('write_wa')}</button></form>
-  </div></section>
+  <section class="top1"><div class="gh-ph" aria-hidden="true"></div><div class="wrap gh-g">
+    <div class="gh-t"><h1>${t('hero_t')}</h1><p>${t('hero_p')}</p>
+      <div class="gh-b"><a class="btn gold lg" href="#/ipoteka">${t('cta_mort')}</a><a class="gh-r" href="${esc(C().gis)}" target="_blank" rel="noopener"><b>${esc(C().rating)}</b><span>${t('revs_n', { n: C().reviews_n })}</span></a></div></div>
+    <form class="pay" id="pay"><label for="pyS">${t('py_q')}</label><output id="pyV" for="pyS"></output>
+      <input type="range" id="pyS" min="80000" max="600000" step="5000" value="${HP.v}">
+      <div class="py-d" role="group" aria-label="${t('py_d')}"><span>${t('py_d')}</span>${[0, 10, 20, 30].map((d) => `<button type="button" data-pd="${d}" aria-pressed="${HP.d === d}">${d ? d + '%' : t('py_0')}</button>`).join('')}</div>
+      <p class="py-r" id="pyR"></p><a class="btn pr lg blk" id="pyG" href="#/search"></a><small>${t('py_n', { r: num(calc().r), y: calc().y })}</small></form>
+  </div><div class="wrap"><div class="py-l" id="pyL" aria-live="polite"></div></div></section>
   ${hot.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('hot_t')}</h2><p>${t('hot_p')}</p></div><a class="more" href="#/search?hot=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${hot.map(card).join('')}</div></div></section>` : ''}
   ${down.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('down_t')}</h2><p>${t('down_p')}</p></div><a class="more" href="#/search?dn=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${down.map(card).join('')}</div></div></section>` : ''}
   ${dualBlock()}
@@ -369,9 +376,9 @@ function vHome() {
       <div class="slinks"><a href="#/search">${ic('filter')}${t('adv_search')}</a>${hasMap() ? `<a href="#/search?view=map">${ic('map')}${t('on_map')}</a>` : ''}<a href="#" data-pick>${ic('spark')}${t('ask_pick')}</a></div>
     </div>
 </div>
-    <div class="grid">${fresh.map(card).join('')}</div>
+    <div class="grid g3">${fresh.slice(0, 9).map(card).join('')}</div>
     <div class="more-btn"><a class="btn ln lg" href="#/search">${t('all_listings')} · ${it.length}</a></div></div></section>
-  ${casesBlock(6)}
+  ${casesBlock(7)}
   <section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('mb_t')}</h2><p>${t('mb_p')}</p></div></div><div class="two mort-two"><div class="box" style="margin-top:0"><h2>${t('mort_calc')}</h2>${mortWidget(20000000)}</div>${apForm()}</div>
     <h3 class="how">${t('how_h')}</h3><ol class="msteps row4">${[1, 2, 3, 4].map((i) => `<li><b>${t('ms' + i)}</b><span>${t('ms' + i + 'p')}</span></li>`).join('')}</ol></div></section>
   ${revBlock()}
@@ -381,39 +388,51 @@ function vHome() {
   ${contBlock()}`;
 }
 const MONF = { ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'], kz: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'] };
-const caseCity = (c) => (c.city === 'a' ? 'Астана' : 'Павлодар');
-function caseCard(c) {
-  const d = new Date(c.ts), tg = [c.a && t('cs_a'), c.b && t('cs_b')].filter(Boolean);
-  return `<a class="cs" href="https://www.instagram.com/p/${c.code}/" target="_blank" rel="noopener"><small>${MONF[S.lang === 'kz' ? 'kz' : 'ru'][d.getMonth()]} ${d.getFullYear()}</small><b>${t('cs_flat', { r: c.rooms })}</b><span>${caseCity(c)}</span><div>${(tg.length ? tg : [t('cs_c')]).map((x) => `<i>${ic('check')}${x}</i>`).join('')}</div><em>${ic('ig')}${t('cs_open')}</em></a>`;
-}
+const caseCity = (c) => (c.city === 'a' ? 'Астана' : t(c.city === 'x' ? 'aksu' : 'pavlodar'));
+const caseRow = (c) => { const d = new Date(c.ts + 5 * 36e5), tg = [c.a && t('cs_a'), c.b && t('cs_b')].filter(Boolean), g = c.code ? 'a' : 'div'; return `<li><${g} ${c.code ? `href="https://www.instagram.com/p/${esc(c.code)}/" target="_blank" rel="noopener" title="${t('cs_open')}"` : ''}><time>${MONF[S.lang === 'kz' ? 'kz' : 'ru'][d.getUTCMonth()]} ${d.getUTCFullYear()}</time><b>${t('cs_flat', { r: c.rooms })}<small>${caseCity(c)}</small></b><span>${(tg.length ? tg : [t('cs_c')]).join('<br>')}</span></${g}></li>`; };
 function casesBlock(n) {
-  const best = CASES.slice().sort((x, y) => (y.a + y.b) - (x.a + x.b) || y.ts - x.ts);
-  return `<section class="sec csb${n ? '' : ' all'}"><div class="wrap"><div class="sec-h"><div><h2>${t('cs_t')}</h2><p>${t('cs_p')}</p></div>${n ? `<a class="more" href="#/stories">${t('cs_all')}${ic('r')}</a>` : ''}</div>
-  <div class="csg">${(n ? best.slice(0, n) : CASES).map(caseCard).join('')}</div>
-  <div class="csf"><p>${t('cs_note')}</p><a class="btn wa lg" href="${waHref(C().wa, t('cs_ask_wa'))}" target="_blank" rel="noopener">${ic('wa')}${t('cs_ask')}</a></div></div></section>`;
+  const all = cases().slice().sort((x, y) => y.ts - x.ts), a = all.filter((c) => c.a).length, b = all.filter((c) => c.b).length; if (!all.length) return '';
+  return `<section class="tale${n ? '' : ' all'}"><div class="wrap tl-g"><div class="tl-h"><i aria-hidden="true">${LOGO}</i><h2>${t('cs_t')}</h2><p>${t('cs_s', { n: all.length, a, b })}</p><a class="btn gold lg" href="${waHref(C().wa, t('cs_ask_wa'))}" target="_blank" rel="noopener">${t('cs_ask')}</a><small>${t('cs_note')}</small></div>
+  <div><ol>${(n ? all.slice(0, n) : all).map(caseRow).join('')}</ol>${n && all.length > n ? `<a class="tl-m" href="#/stories">${t('cs_all')}${ic('r')}</a>` : ''}</div></div></section>`;
 }
 function vStories() {
   setMeta(t('cs_t') + ' — Golden Home', t('cs_p'));
   return `<div class="wrap pg" style="padding-bottom:0"><div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><span>${t('nav_st')}</span></div></div>${casesBlock(0)}${revBlock()}`;
 }
+const SVC = [['mort', 'sv1'], ['mort', 'sv2'], ['ref', 'sv3'], ['cred', 'sv4'], ['pick', 'sv5'], ['sell', 'sv6']];
 function dualBlock() {
-  return `<section class="sec du"><div class="wrap du-g">
-  <a class="du-c a" href="#/ipoteka"><i>${ic('pct')}</i><h2>${t('du1')}</h2><p>${t('du1p')}</p><span>${t('du1b')}${ic('r')}</span></a>
-  <a class="du-c b" href="#/search"><i>${ic('key')}</i><h2>${t('du2')}</h2><p>${t('du2p')}</p><span>${t('du2b')}${ic('r')}</span></a>
-  <div class="du-o"><img src="img/office.webp" alt="${t('du3')}" loading="lazy" width="1080" height="1100"><div><h2>${t('du3')}</h2><p>${t('du3p')}</p><a class="btn gold" href="${waHref(C().wa, t('du3w'))}" target="_blank" rel="noopener">${ic('wa')}${t('du3b')}</a></div></div>
-  </div></section>`;
+  return `<section class="sec sv"><div class="wrap sv-g"><figure><img src="img/office.webp" alt="${t('du3')}" loading="lazy" width="1080" height="1100"><figcaption><b>${t('du3')}</b><span>${t('du3p')}</span><a class="btn gold" href="${waHref(C().wa, t('du3w'))}" target="_blank" rel="noopener">${t('du3b')}</a></figcaption></figure>
+  <div><h2>${t('sv_t')}</h2><ul>${SVC.map(([k, i], n) => `<li>${k === 'sell' ? `<a href="#/sell">` : `<button type="button" data-ask="${n}">`}<b>${t(i)}</b><span>${t(i + 'p')}</span>${ic('r')}${k === 'sell' ? '</a>' : '</button>'}</li>`).join('')}</ul></div></div></section>`;
 }
-function bindQuick() {
-  const F = $('#qk'); if (!F) return;
-  F.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); });
+/* короткая заявка: имя и телефон, дальше перезвонит специалист */
+function askSheet(n) {
+  const [type, i] = SVC[n], wa = type === 'pick' ? C().wa2 : C().wa;
+  const s = sheet(t(i), `<form class="form" id="askF" novalidate><p class="note" style="margin-top:0">${t('ask_p')}</p><div><label>${t('f_name')}</label><input class="inp" name="n" autocomplete="name" required></div><div><label>${t('f_phone')}</label><input class="inp" name="p" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel" required></div><input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button class="btn pr lg blk" type="submit">${t('ask_b')}</button></form>`);
+  const F = $('#askF', s.el);
   F.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = $$('[data-q].on', F).map((b) => +b.dataset.q);
-    if (!q.length) return toast(t('qk_need'));
-    const name = F.n.value.trim(), est = q.every((x) => x > 4);
-    const L = [t('qk_wa'), (S.lang === 'kz' ? 'Керегі: ' : 'Нужно: ') + q.map((x) => t('qk' + x)).join(', '), t('city') + ': ' + (F.c.value === 'Павлодар' ? t('pavlodar') : F.c.value === 'Аксу' ? t('aksu') : F.c.value), name ? t('f_name') + ': ' + name : ''].filter(Boolean);
-    window.open(waHref(est ? C().wa2 : C().wa, L.join('\n')), '_blank');
+    e.preventDefault(); if (F.website.value) return;
+    if (!F.n.value.trim()) { F.n.focus(); return toast(S.lang === 'kz' ? 'Атыңызды жазыңыз' : 'Укажите имя'); } if (!telOk(F.p.value)) { F.p.focus(); return toast(t('need_phone')); }
+    const b = $('button[type=submit]', F); b.disabled = true;
+    if (await sendLead(type, F.n.value.trim(), F.p.value.trim(), { 'Нужно': tru(i), 'Язык сайта': S.lang === 'kz' ? 'казахский' : 'русский' })) return leadDone(F);
+    b.disabled = false; window.open(waHref(wa, [t('qk_wa'), t(i), t('f_name') + ': ' + F.n.value.trim(), t('f_phone') + ': ' + F.p.value.trim()].join('\n')), '_blank');
   });
+}
+/* первый экран: платёж в месяц → на какую квартиру хватит */
+function bindPay() {
+  const F = $('#pay'); if (!F) return; const r = $('#pyS');
+  const list = S.items.filter(canPay).sort((a, b) => b.price - a.price); let last = '';
+  const upd = () => {
+    const k = calc(); HP.v = +r.value; const n = k.y * 12, q = k.r / 1200, loan = q ? HP.v * (1 - Math.pow(1 + q, -n)) / q : HP.v * n, max = loan / (1 - HP.d / 100);
+    r.style.setProperty('--f', ((HP.v - r.min) / (r.max - r.min)) * 100 + '%'); r.setAttribute('aria-valuetext', money(HP.v));
+    const L = list.filter((o) => o.price <= max), top = L.slice(0, 4);
+    $('#pyV').textContent = money(HP.v); $('#pyR').innerHTML = t('py_r', { p: '<b>' + money(round(max, 100000)) + '</b>' });
+    const g = $('#pyG'); g.textContent = L.length ? t('show_n', { n: nObj(L.length) }) : t('py_all'); g.href = L.length ? '#/search?pmax=' + Math.floor(max) + '&sort=exp' : '#/search';
+    const key = top.map((o) => o.id).join() + HP.d; if (key === last) return; last = key;
+    $('#pyL').innerHTML = top.length ? top.map((o) => `<a class="pc1" href="#/a/${o.id}">${o.photos && o.photos[0] ? `<img src="${esc(photoURL(o.photos[0].t || o.photos[0].b))}" alt="" width="280" height="200">` : ''}<span><b>${t('pm', { p: money(round(payOf(o.price, HP.d), 1000)) })}</b><em>${esc(otitle(o))}</em><small>${money(o.price)}</small></span></a>`).join('') : `<p class="py-e">${t('py_e')}</p>`;
+  };
+  r.addEventListener('input', upd);
+  F.addEventListener('click', (e) => { const b = e.target.closest('[data-pd]'); if (!b) return; HP.d = +b.dataset.pd; $$('[data-pd]', F).forEach((x) => x.setAttribute('aria-pressed', x === b)); upd(); });
+  F.addEventListener('submit', (e) => e.preventDefault()); upd();
 }
 
 function mortBand() {
@@ -458,7 +477,7 @@ function whyBlock() {
   const c = C();
   const svc = [['s_mort', 's_mort_p', 'pct', '#/ipoteka'], ['s_appr', 's_appr_p', 'shield', '#/ipoteka'], ['s_buy', 's_buy_p', 'bld', '#/search'], ['s_sell', 's_sell_p', 'tag', '#/sell'], ['s_ref', 's_ref_p', 'down', '#/ipoteka'], ['s_cred', 's_cred_p', 'doc', '#/ipoteka']];
   return `<section class="sec band"><div class="wrap why"><div><h2>${t('why_t')}</h2><p class="lead">${t('why_p')}</p>
-    <div class="stats"><div class="stat"><b>${esc(c.rating)} ★</b><span>${t('st_rating')}</span></div><div class="stat"><b>${S.items.length}</b><span>${t('st_objs')}</span></div><div class="stat"><b>${CASES.length}</b><span>${t('st_cases')}</span></div></div></div>
+    <div class="stats"><div class="stat"><b>${esc(c.rating)} ★</b><span>${t('st_rating')}</span></div><div class="stat"><b>${S.items.length}</b><span>${t('st_objs')}</span></div><div class="stat"><b>${cases().length}</b><span>${t('st_cases')}</span></div></div></div>
     <div class="svc">${svc.map(([a, b, i, h]) => `<a href="${h}"><i>${ic(i)}</i><div><b>${t(a)}</b><span>${t(b)}</span></div></a>`).join('')}</div></div></section>`;
 }
 function pledgeBlock() {
@@ -473,10 +492,10 @@ function teamBlock(title = true) {
   const cnts = countBy(S.items, (o) => o.agent);
   return `<section class="sec"><div class="wrap">${title ? `<div class="sec-h"><div><h2>${t('team_t')}</h2><p>${t('team_p')}</p></div></div>` : ''}<div class="team">${team().map((m) => `<div class="mem">${ava(m)}<b>${esc(m.name)}</b><span>${esc(S.lang === 'kz' && m.role_kz ? m.role_kz : m.role || '')}</span>
     <div class="mb"><a href="${telHref(m.phone || C().phone)}" aria-label="${t('call')}">${ic('phone')}</a><a class="w" href="${waHref(m.wa || m.phone || C().wa || C().phone, S.lang === 'kz' ? 'Сәлеметсіз бе!' : 'Здравствуйте!')}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic('wa')}</a>${m.insta ? `<a href="https://instagram.com/${esc(m.insta)}" target="_blank" rel="noopener" aria-label="Instagram">${ic('ig')}</a>` : ''}</div>
-    ${cnts[m.id] ? `<a class="cnt" href="#/agent/${esc(m.id)}">${nObj(cnts[m.id])}</a>` : ''}</div>`).join('')}</div></div></section>`;
+    ${cnts[m.id] ? `<a class="cnt" href="${m.id === 'estate' || (m.site && m.site.off) ? '#/agent/' + esc(m.id) : 'agent.html?a=' + esc(m.id)}">${nObj(cnts[m.id])}</a>` : ''}</div>`).join('')}</div></div></section>`;
 }
 function revBlock() {
-  const c = C(), rv = c.reviews || [];
+  const c = C(), rv = (c.reviews || []).slice(0, route().parts[0] === 'stories' ? 60 : 5);
   if (!rv.length) return '';
   return `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('revs_t')}</h2></div></div>
   <div class="rating"><b>${esc(c.rating)}</b><div><div class="st">★★★★★</div><span>${t('revs_n', { n: c.reviews_n })}</span></div><a class="btn ln sm" href="${esc(c.gis)}" target="_blank" rel="noopener">${t('revs_all')}</a></div>
@@ -708,7 +727,7 @@ function vDetail(id) {
   const descr = (o.descr || '').trim();
   return `<div class="wrap page-d">
   <div class="crumbs"><a href="#/">${t('home')}</a><i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind })}">${esc(sTitle({ deal: o.deal, kind: o.kind }))}</a>${o.district ? `<i>/</i><a href="#/search${buildQ({ deal: o.deal, kind: o.kind, d: o.district })}">${esc(kzAddr(o.district))}</a>` : ''}</div>
-  <div class="dh"><h1>${esc(ttl)}</h1><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${o.views} ${t('views')}</span>` : ''}</div></div>
+  <div class="dh"><h1>${esc(ttl)}</h1><div class="sub"><span>${ic('pin')}${esc(oaddr(o))}</span><span>${t('no')} ${o.id}</span><span>${ic('clock')}${t('published')} ${rel(o.created)}</span>${o.views ? `<span>${ic('eye')}${nViews(o.views)}</span>` : ''}</div></div>
   <div class="dlay"><div>
     <div class="gal"><div class="gmain" id="gmain">${ph.length ? `<img id="gimg" src="${esc(photoURL(ph[0].b))}" alt="${esc(ttl)}">${ph.length > 1 ? `<button class="garr l" data-g="-1" aria-label="prev">${ic('l')}</button><button class="garr r" data-g="1" aria-label="next">${ic('r')}</button>` : ''}<span class="gcnt" id="gcnt">1 / ${ph.length}</span>` : `<div class="nophoto big bs${hashCode('n' + o.id) % 4}"><svg class="roof" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 26 32 4l28 22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(o.kind === 'flat' && o.rooms ? (S.lang === 'kz' ? o.rooms + ' бөлмелі пәтер' : o.rooms + '-комнатная квартира') : otitle(o).split(' · ')[0])}</b><span>${o.area ? num(o.area) + ' м²' : ''}${o.floor ? ' · ' + (o.floors ? t('fl', { f: o.floor, t: o.floors }) : t('fl1', { f: o.floor })) : ''}</span>${o.video ? (isIG(o.video) ? `<button class="btn wh lg" id="vidB">${ic('play')}${t('watch_video')}</button>` : `<a class="btn wh lg" href="${esc(o.video)}" target="_blank" rel="noopener">${ic('play')}${t('watch_video')}</a>`) : `<small>${t('photos_soon')}</small>`}</div>`}</div>
       ${ph.length > 1 ? `<div class="gthumbs" id="gth">${ph.map((x, i) => `<button data-gi="${i}" class="${i ? '' : 'on'}"><img src="${esc(photoURL(x.t || x.b))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
@@ -796,9 +815,9 @@ function mortWidget(price, full = false) {
   return `<div class="mort" data-mort>
   <div>
     <div class="mrow"><label>${t('m_price')}<b data-o="p"></b></label><input type="range" data-m="p" min="3000000" max="${Math.max(150000000, p)}" step="100000" value="${p}"></div>
-    <div class="mrow"><label>${t('m_down')}<b data-o="d"></b></label><input type="range" data-m="d" min="0" max="90" step="1" value="20"></div>
-    <div class="mrow"><label>${t('m_term')}<b data-o="y"></b></label><input type="range" data-m="y" min="1" max="25" step="1" value="20"></div>
-    <div class="mrow"><label>${t('m_rate')}<b data-o="r"></b></label><input type="range" data-m="r" min="2" max="25" step="0.1" value="16.5"></div>
+    <div class="mrow"><label>${t('m_down')}<b data-o="d"></b></label><input type="range" data-m="d" min="0" max="90" step="1" value="${calc().d}"></div>
+    <div class="mrow"><label>${t('m_term')}<b data-o="y"></b></label><input type="range" data-m="y" min="1" max="25" step="1" value="${calc().y}"></div>
+    <div class="mrow"><label>${t('m_rate')}<b data-o="r"></b></label><input type="range" data-m="r" min="2" max="25" step="0.1" value="${calc().r}"></div>
     ${full ? `<div class="mrow"><label>${t('m_type')}</label><div class="seg"><button data-mt="a" class="on">${t('m_ann')}</button><button data-mt="d">${t('m_diff')}</button></div></div>` : ''}
   </div>
   <div class="mres"><small data-o="lbl">${t('m_pay')}</small><div class="big" data-o="pay"></div>
@@ -1013,10 +1032,11 @@ function bindHome() {
   const hcSel = $('#hC'); if (hcSel) hcSel.addEventListener('change', (e) => { HS.city = e.target.value; HS.d = ''; render(); });
   $$('[data-hr]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.hr; const i = HS.rooms.indexOf(v); if (i >= 0) HS.rooms.splice(i, 1); else HS.rooms.push(v); b.classList.toggle('on'); upd(); }));
   $('#hP').addEventListener('input', (e) => { const d = digits(e.target.value); HS.pmax = d; e.target.value = d ? nf(+d) : ''; upd(); });
-  bindQuick();
+  bindPay();
 }
 
 /* ---------------- global clicks ---------------- */
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="https://wa.me/"],a[href^="tel:"]'); if (a && !a.href.includes(SM.wa)) { const o = route().parts[0] === 'a' && S.items.find((x) => x.id === +route().parts[1]); hit(a.href.startsWith('tel:') ? 'call' : 'wa', o ? o.agent : ''); } }, true);
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-fav],[data-fav2]');
   if (f) {
@@ -1030,6 +1050,8 @@ document.addEventListener('click', (e) => {
     if (route().parts[0] === 'fav') render();
     return;
   }
+  const ak = e.target.closest('[data-ask]'); if (ak) { askSheet(+ak.dataset.ask); return; }
+  const lg = e.target.closest('[data-hl]'); if (lg) { S.lang = S.lang === 'kz' ? 'ru' : 'kz'; LSset('gh_lang', S.lang); shell(); render(); return; }
   if (e.target.closest('[data-settings]')) { e.preventDefault(); settingsSheet(); return; }
   if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); return; }
   if (e.target.closest('[data-pick]')) { e.preventDefault(); pickSheet(); return; }
@@ -1046,6 +1068,7 @@ function shell() {
     <div class="hdr-r">
       <a class="hphone" href="${telHref(c.phone)}">${esc(c.phone)}<small>${esc(S.lang === 'kz' && c.hours_kz ? c.hours_kz : c.hours)}</small></a>
       <a class="ib" href="#/fav" data-nav="fav" aria-label="${t('nav_fav')}">${ic('heart')}<span class="cnt favcnt" hidden></span></a>
+      <button class="hl" data-hl lang="${S.lang === 'kz' ? 'ru' : 'kk'}">${S.lang === 'kz' ? 'Рус' : 'Қаз'}</button>
       <button class="ib" data-settings aria-label="${t('settings')}">${ic('gear')}</button>
       <a class="btn pr" href="#/ipoteka">${t('cta_mort')}</a>
     </div></div>`;
@@ -1055,12 +1078,13 @@ function shell() {
     <div><h4>${t('f_cat')}</h4><ul><li><a href="#/search?kind=flat&rooms=1">${t('t_r1')}</a></li><li><a href="#/search?kind=flat&rooms=2">${t('t_r2')}</a></li><li><a href="#/search?kind=flat&rooms=3">${t('t_r3')}</a></li><li><a href="#/search?kind=flat&rooms=4">${t('t_r4')}</a></li></ul></div>
     <div><h4>${t('f_srv')}</h4><ul><li><a href="#/ipoteka">${t('s_mort')}</a></li><li><a href="#/sell">${t('s_sell')}</a></li><li><a href="#/stories">${t('nav_st')}</a></li><li><a href="#/agency">${t('nav_agency')}</a></li></ul></div>
     <div><h4>${t('f_cont')}</h4><ul><li><a href="${telHref(c.phone)}">${esc(c.phone)}</a> · ${t('nav_mort').toLowerCase()}</li><li><a href="${telHref(c.phone2)}">${esc(c.phone2)}</a> · ${t('ph_est2')}</li><li><a href="https://instagram.com/${esc(c.insta)}" target="_blank" rel="noopener">@${esc(c.insta)}</a></li>${offices().map((f) => `<li>${esc(S.lang === 'kz' && f.city_kz ? f.city_kz : f.city)}: ${esc(S.lang === 'kz' && f.address_kz ? f.address_kz : f.address)}</li>`).join('')}</ul></div>
-  </div><div class="fbot"><span>© ${new Date().getFullYear()} Golden Home · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
+  </div><div class="fbot"><span>© ${new Date().getFullYear()} Golden Home · ${t('agency')}</span><span><button data-settings style="color:var(--pr-t);font-weight:600">${t('settings')}</button> · <a href="${waHref(SM.wa, 'Здравствуйте! Хочу похожий сайт для бизнеса')}" target="_blank" rel="noopener">${t('promo_t')} ${SM.phone}</a> · <a href="admin.html">${t('staff')}</a> · ${t('made_by')} <a href="https://sitemakerkz.com/" target="_blank" rel="noopener">SiteMaker</a></span></div></div>`;
   hdrState(route().parts[0] || '');
 }
 
 /* ---------------- start ---------------- */
 document.documentElement.dataset.theme = S.theme;
+try { if (!sessionStorage.getItem('gh_v')) { sessionStorage.setItem('gh_v', 1); hit('visit'); } } catch (e) {}
 shell();
 render();
 load().then(() => shell());

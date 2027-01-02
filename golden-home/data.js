@@ -84,6 +84,52 @@ window.GH_DEF={
 window.GH_DATA={
 "items": [
 {
+"id": 133,
+"status": "active",
+"deal": "sale",
+"kind": "flat",
+"city": "pavlodar",
+"agent": "estate",
+"created": 1798534800000,
+"ig": "https://www.instagram.com/p/DhiDmSqJcZC/",
+"rooms": 1,
+"area": 46.2,
+"area_kitchen": 12.2,
+"floor": 1,
+"floors": 9,
+"year": 2010,
+"price": 18500000,
+"address": "ул. Малайсары Батыра, 37А",
+"mortgage": true,
+"material": "кирпич",
+"furniture": "частично",
+"balcony": "лоджия",
+"condition": "свежий ремонт",
+"descr": "Просторная квартира улучшенной планировки со свежим ремонтом. Натяжные потолки, полы залиты, широкие дверные проёмы, есть гардеробная. Лоджия застеклена и утеплена, у подъезда пандус.\n\nОстаются кухонный гарнитур без техники, стол и стулья, диван в зале, шторы, водонагреватель.",
+"photos": [
+{
+"b": "img/o/DhiDmSqJcZC/1.webp",
+"t": "img/o/DhiDmSqJcZC/1-s.webp"
+},
+{
+"b": "img/o/DhiDmSqJcZC/2.webp",
+"t": "img/o/DhiDmSqJcZC/2-s.webp"
+},
+{
+"b": "img/o/DhiDmSqJcZC/3.webp",
+"t": "img/o/DhiDmSqJcZC/3-s.webp"
+},
+{
+"b": "img/o/DhiDmSqJcZC/4.webp",
+"t": "img/o/DhiDmSqJcZC/4-s.webp"
+},
+{
+"b": "img/o/DhiDmSqJcZC/5.webp",
+"t": "img/o/DhiDmSqJcZC/5-s.webp"
+}
+]
+},
+{
 "id": 101,
 "status": "active",
 "deal": "sale",
