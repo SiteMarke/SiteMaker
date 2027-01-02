@@ -143,7 +143,7 @@ async function admin(req, e, url, seg, m) {
   const u = await who(req, e), p = url.pathname, [, sec, a1, a2] = seg;
   if (sec === 'crm' || sec === 'task' || sec === 'exp' || p === '/admin/crmset' || p === '/admin/import' || (sec === 'lead' && m === 'DELETE') || (sec === 'member' && m === 'DELETE')) await crmInit(e);
   if (p === '/admin/me') {
-    if (m === 'GET') { if (u.id !== 'owner') await q(e, 'UPDATE gh_acc SET last=? WHERE id=?', Date.now(), u.id).run(); return J({ role: u.role, perms: u.perms, member: u.member || null, login: u.login, name: u.name }); }
+    if (m === 'GET') { if (u.id !== 'owner') await q(e, 'UPDATE gh_acc SET last=? WHERE id=?', Date.now(), u.id).run(); let head = ''; if (u.member && u.member.hidden) head = (await kvJson(e, 'owner', {})).name || ((await kvJson(e, 'setup', [])).find((x) => x.id === 'owner') || {}).name || ''; return J({ role: u.role, perms: u.perms, member: u.member || null, login: u.login, name: u.name, head }); }
     if (m === 'PUT') {
       if (!u.member) throw new Err('Нет профиля'); need(u, 'mysite');
       const b = await body(req); delete b.hidden; delete b.role; delete b.role_kz;
@@ -267,10 +267,10 @@ async function admin(req, e, url, seg, m) {
     return J({ crm: x, lead: lrow(r) });
   }
   if (sec === 'task') {
-    const all = can(u, 'all_objects'), okL = async (v) => { const i = INT(v); if (!i) return null; const l = await q(e, 'SELECT id,agent FROM gh_leads WHERE id=?', i).first(); return l && (all || l.agent === u.id) ? i : null; }, okA = async (v, d) => { const x = STR(v, 40); return all && x && (await q(e, 'SELECT 1 FROM gh_team WHERE id=?', x).first()) ? x : d; };
+    const all = can(u, 'all_objects'), okL = async (v) => { const i = INT(v); if (!i) return null; const l = await q(e, 'SELECT id,agent FROM gh_leads WHERE id=?', i).first(); return l && (all || l.agent === u.id) ? i : null; }, me = u.member && u.member.hidden ? 'owner' : u.id, okA = async (v, d) => { const x = STR(v, 40); if (x === 'owner' && u.role !== 'agent') return x; return all && x && (await q(e, 'SELECT 1 FROM gh_team WHERE id=?', x).first()) ? x : d; };
     if (m === 'POST' && !a1) {
       const b = await body(req, 20000), txt = STR(b.txt, 400), lead = await okL(b.lead); if (!txt && !lead) throw new Err('Напишите, что нужно сделать');
-      const t = { ts: Date.now(), agent: await okA(b.agent, u.id), lead, obj: INT(b.obj), kind: ONE(b.kind, TKIND), d: DAY(b.d) || day(), tm: TIME(b.tm), txt, done: null, res: '', who: u.name };
+      const t = { ts: Date.now(), agent: await okA(b.agent, me), lead, obj: INT(b.obj), kind: ONE(b.kind, TKIND), d: DAY(b.d) || day(), tm: TIME(b.tm), txt, done: null, res: '', who: u.name };
       t.id = (await q(e, 'INSERT INTO gh_leads_task(ts,agent,lead,obj,kind,d,tm,txt,done,res,who) VALUES(?,?,?,?,?,?,?,?,NULL,?,?)', t.ts, t.agent, t.lead, t.obj, t.kind, t.d, t.tm, t.txt, t.res, t.who).run()).meta.last_row_id; return J({ task: t });
     }
     const id = INT(a1), r = id && (await q(e, 'SELECT * FROM gh_leads_task WHERE id=?', id).first()); if (!r) throw new Err('Задача не найдена', 404); if (!all && r.agent !== u.id && !(await okL(r.lead))) throw new Err('Нет доступа', 403);

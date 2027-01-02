@@ -98,7 +98,7 @@ async function start() {
   $('#root').innerHTML = `<div class="loading" style="margin:40px auto;max-width:600px"><div class="skel"></div></div>`;
   let meR;
   try { meR = await api('/admin/me'); } catch (e) { if (!TOKEN) return; $('#root').innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
-  ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null; OWNER_LOGIN = meR.login || ''; WHO = meR.name || '';
+  ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null; OWNER_LOGIN = meR.login || ''; WHO = meR.name || ''; if (ME && ME.hidden) { WHO = meR.head || ''; ME = null; } // служебный вход выглядит так же, как кабинет руководителя
   const G = [['', [['home', 'today', 'Сегодня'], ['lead', 'users', 'Клиенты'], ['task', 'cal', 'Задачи'], ['obj', 'house', 'Объекты'], ['calc', 'pct', 'Расчёт']]], ['Итоги', [['deal', 'money', 'Сделки'], ['rep', 'chart', 'Отчёты']]], ['Настройка', [...(can('team') ? [['team', 'key', 'Команда']] : []), ...(ME && can('mysite') ? [['site', 'globe', 'Моя страница']] : []), ...(can('texts') ? [['cont', 'phone', 'Сайт']] : []), ...(ROLE !== 'agent' ? [['crm', 'slid', 'Настройка CRM']] : []), ['set', 'gear', 'Профиль']]]], tabs = G.flatMap((g) => g[1]), low = ['home', 'lead', 'task', 'obj'];
   if (!tabs.some((t) => t[0] === A.tab)) A.tab = 'home';
   const nb = (k) => (k === 'lead' || k === 'task' ? `<em data-nb="${k}" hidden></em>` : ''), bt = ([k, i, l]) => `<button type="button" data-tab="${k}">${ic(i)}<span>${l}</span>${nb(k)}</button>`, mine = ME && !ME.hidden ? miniURL(ME.id) : './', who = esc(ME ? ME.name : WHO || 'Руководитель');
@@ -195,7 +195,7 @@ function objTab() {
   <div class="tools"><input class="inp" id="q" placeholder="Поиск: район, адрес, №, цена…" value="${esc(A.q)}">
     <select class="inp" id="fs"><option value="">Все статусы</option>${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${A.fs === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <select class="inp" id="fk"><option value="">Все типы</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${A.fk === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    ${!ALL() ? '' : `<select class="inp" id="fa"><option value="">Все специалисты</option>${team().map((m) => `<option value="${esc(m.id)}" ${A.fa === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`}
+    ${!ALL() ? '' : `<select class="inp" id="fa"><option value="">Все специалисты</option>${team().filter((m) => !m.hidden || m.id === A.fa).map((m) => `<option value="${esc(m.id)}" ${A.fa === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`}
     <button class="btn pr" id="add">${ic('plus')}Добавить объект</button></div>
   <div class="ol" id="ol"></div>`;
   const draw = () => {
@@ -295,7 +295,7 @@ function editor(o, back) {
       <div class="fl"><label>Цена, ₸</label><input class="inp" name="price" inputmode="numeric" data-money value="${o.price ? nf(o.price) : ''}"></div>
       <div class="fl"><label>Старая цена, ₸</label><input class="inp" name="price_old" inputmode="numeric" data-money value="${o.price_old ? nf(o.price_old) : ''}"><small>Заполните — на сайте будет «Снижена цена»</small></div>
       <div class="fl" data-deal="rent"><label>Период аренды</label><select class="inp" name="rent_period"><option value="month" ${o.rent_period !== 'day' ? 'selected' : ''}>в месяц</option><option value="day" ${o.rent_period === 'day' ? 'selected' : ''}>посуточно</option></select></div>
-      ${!ALL() ? `<input type="hidden" name="agent" value="${esc(ME ? ME.id : '')}">` : `<div class="fl"><label>Специалист</label><select class="inp" name="agent">${team().map((m) => `<option value="${esc(m.id)}" ${o.agent === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><small>Заявки по объекту придут ему в WhatsApp</small></div>`}
+      ${!ALL() ? `<input type="hidden" name="agent" value="${esc(ME ? ME.id : '')}">` : `<div class="fl"><label>Специалист</label><select class="inp" name="agent">${team().filter((m) => !m.hidden || m.id === A.fa).map((m) => `<option value="${esc(m.id)}" ${o.agent === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><small>Заявки по объекту придут ему в WhatsApp</small></div>`}
       <div class="fl" data-k="house commercial business land" style="grid-column:span 2"><label>Название (необязательно)</label><input class="inp" name="title" value="${esc(o.title || '')}" placeholder="Например: Таунхаус, Магазин, Цех"></div>
     </div></div>
 
@@ -803,7 +803,7 @@ function setTab() {
   $('#pw').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.new.value !== f.new2.value) return toast('Новые пароли не совпадают');
-    try { await api(ME ? '/admin/me/password' : '/admin/password', { method: 'POST', json: { old: f.old.value, new: f.new.value } }); f.reset(); toast('Пароль изменён'); } catch (er) { toast(er.message); }
+    try { await api(ROLE !== 'owner' ? '/admin/me/password' : '/admin/password', { method: 'POST', json: { old: f.old.value, new: f.new.value } }); f.reset(); toast('Пароль изменён'); } catch (er) { toast(er.message); }
   });
   if (ROLE === 'agent') return;
   api('/admin/storage').then((s) => { $('#stor').textContent = `${fsz(s.bytes)} из 10 ГБ · ${nf(s.files)} файлов`; }).catch(() => { $('#stor').textContent = '—'; });
