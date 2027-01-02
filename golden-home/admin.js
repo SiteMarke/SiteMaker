@@ -7,7 +7,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const digits = (s) => String(s || '').replace(/\D/g, '');
-const photoURL = (k) => (/^(g|img)\//.test(k || '') ? './' + k : API + '/p/' + k);
+const photoURL = (k) => (/^blob:/.test(k || '') ? k : /^(g|img)\//.test(k || '') ? './' + k : API + '/p/' + k);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
 let TOKEN = LS.get('gh_admin');
 let ROLE = 'owner', PERMS = [], ME = null, OWNER_LOGIN = '', WHO = ''; // ROLE: owner (руководитель) | admin | agent; ME — сотрудник, если вошёл в кабинет
@@ -38,6 +38,8 @@ let toastT;
 const toast = (m) => { $$('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600); };
 
 const DEMO = location.hash === '#demo' && !!window.GHDEMO;
+if (DEMO) window.GHDEMO.api = API;
+if (DEMO && window.CabPhoto) CabPhoto.send = async (u, b, h, on) => { if (on) on(b.size || 0); return { key: URL.createObjectURL(b) }; }; // пробный кабинет: фото остаются в браузере
 async function api(path, opt = {}) {
   if (DEMO) return window.GHDEMO(path, opt);
   const h = { ...(opt.headers || {}) };
@@ -235,22 +237,28 @@ function objTab() {
 
 /* ---------------- расчёт ипотеки для клиента ---------------- */
 function calcTab() {
-  const c = (A.C && A.C.calc) || { r: 16.5, d: 20, y: 20 }, S = A.calc || (A.calc = { p: 20000000, d: c.d, y: c.y, r: c.r, ph: '' });
-  $('#main').innerHTML = `<div class="sec-h ch"><div><h2>Расчёт для клиента</h2><p>Посчитайте платёж при клиенте и отправьте ему итог в WhatsApp.</p></div></div>
-    <form class="calc" id="cf"><div class="sec2"><div class="g g2 m1"><div class="fl"><label>Стоимость жилья, ₸</label><input class="inp" name="p" inputmode="numeric" value="${nf(S.p)}"></div><div class="fl"><label>Первый взнос, %</label><input class="inp" name="d" inputmode="decimal" value="${num(S.d)}"></div><div class="fl"><label>Срок, лет</label><input class="inp" name="y" inputmode="numeric" value="${S.y}"></div><div class="fl"><label>Ставка, % годовых</label><input class="inp" name="r" inputmode="decimal" value="${num(S.r)}"></div><div class="fl" style="grid-column:1/-1"><label>Телефон клиента, если сразу отправляете</label><input class="inp" name="ph" type="tel" inputmode="tel" value="${esc(S.ph)}" placeholder="+7 7__ ___ __ __"></div></div>
+  const c = (A.C && A.C.calc) || { r: 16.5, d: 20, y: 20 }, sg = [c.r, c.d, c.y].join(), old = (() => { try { const o = JSON.parse(LS.get('gh_calc') || 'null'); return o && o.sg === sg && o.p > 0 ? o : null; } catch (e) { return null; } })(), S = A.calc || (A.calc = { p: 20000000, d: c.d, y: c.y, r: c.r, ...(old ? { p: old.p, d: old.d, y: old.y, r: old.r } : {}), ph: '', lead: null }); // последние цифры остаются, даже если страницу закрыли
+  $('#main').innerHTML = `<div class="sec-h ch"><div><h2>Расчёт для клиента</h2><p>Посчитайте платёж при клиенте, сохраните расчёт в его карточку и отправьте в WhatsApp.</p></div></div>
+    <form class="calc" id="cf"><div class="sec2"><div class="g g2 m1"><div class="fl"><label>Стоимость жилья, ₸</label><input class="inp" name="p" inputmode="numeric" value="${nf(S.p)}"></div><div class="fl"><label>Первый взнос, %</label><input class="inp" name="d" inputmode="decimal" value="${num(S.d)}"></div><div class="fl"><label>Срок, лет</label><input class="inp" name="y" inputmode="numeric" value="${S.y}"></div><div class="fl"><label>Ставка, % годовых</label><input class="inp" name="r" inputmode="decimal" value="${num(S.r)}"></div><div class="fl"><label>Клиент</label><select class="inp" name="lead"></select></div><div class="fl"><label>Телефон для WhatsApp</label><input class="inp" name="ph" type="tel" inputmode="tel" value="${esc(S.ph)}" placeholder="+7 7__ ___ __ __"></div></div>
       <div class="fl" style="margin-top:12px"><label>Подставить цену объекта</label><select class="inp" id="cO"><option value="">Выберите объект</option>${A.items.filter((o) => o.price && (o.status === 'active' || o.status === 'deposit') && o.deal !== 'rent').map((o) => `<option value="${o.price}">${esc(otitle(o))}, ${nf(o.price)} ₸</option>`).join('')}</select></div></div>
-    <div class="cres"><small>Платёж в месяц</small><b id="cP"></b><dl id="cD"></dl><a class="btn y lg" id="cW" target="_blank" rel="noopener">Отправить в WhatsApp</a><button type="button" class="btn gl2" id="cC">${ic('copy')}Скопировать текст</button></div></form><div id="cmp"></div>`;
-  let cmp = null; const F = $('#cf'), N = (v) => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0; let txt = '';
+    <div class="cres"><small>Платёж в месяц</small><b id="cP"></b><dl id="cD"></dl><button type="button" class="btn y lg" id="cS">${ic('check')}<span>Сохранить клиенту</span></button><a class="btn gl2" id="cW" target="_blank" rel="noopener">Отправить в WhatsApp</a><button type="button" class="btn gl2" id="cC">${ic('copy')}Скопировать текст</button></div></form>${can('texts') ? `<div class="sec2 cst"><p><b>Эти ставка, взнос и срок подходят для сайта?</b><small></small></p><button type="button" class="btn gh" id="cT">Поставить на сайт</button></div>` : ''}<div id="cmp"></div>`;
+  let cmp = null, pay0 = 0; const F = $('#cf'), N = (v) => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0; let txt = '';
   const upd = () => {
     S.p = N(F.p.value); S.d = Math.min(95, Math.max(0, N(F.d.value))); S.y = Math.min(35, Math.max(1, N(F.y.value) || 1)); S.r = Math.max(0, N(F.r.value)); S.ph = F.ph.value;
     const dn = S.p * S.d / 100, L = S.p - dn, n = S.y * 12, r = S.r / 1200, pay = r ? (L * r) / (1 - Math.pow(1 + r, -n)) : L / n, m = (x) => nf(x || 0) + ' ₸';
+    pay0 = pay; const k = A.C.calc || c; LS.set('gh_calc', JSON.stringify({ sg: [k.r, k.d, k.y].join(), p: S.p, d: S.d, y: S.y, r: S.r })); if ($('.cst')) { $('.cst small').textContent = `Сейчас сайт считает: ставка ${num(k.r)}%, взнос ${num(k.d)}%, срок ${k.y} лет`; $('#cT').disabled = k.r === S.r && k.d === S.d && k.y === S.y; }
     $('#cP').textContent = m(pay); $('#cD').innerHTML = [['Первый взнос', m(dn)], ['Сумма кредита', m(L)], ['Переплата', m(Math.max(0, pay * n - L))]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     txt = `Golden Home, расчёт ипотеки\nСтоимость жилья: ${m(S.p)}\nПервый взнос: ${m(dn)} (${num(S.d)}%)\nСрок: ${S.y} лет, ставка ${num(S.r)}%\nПлатёж в месяц: примерно ${m(pay)}\nРасчёт предварительный, точные условия назовёт банк.`;
     $('#cW').href = 'https://wa.me/' + (digits(S.ph).length >= 10 ? waNum(S.ph) : '') + '?text=' + encodeURIComponent(txt); if (cmp) cmp();
   };
   F.addEventListener('input', (e) => { if (e.target.name === 'p') { const v = digits(e.target.value); e.target.value = v ? nf(+v) : ''; } upd(); });
   $('#cO').addEventListener('change', (e) => { if (e.target.value) { F.p.value = nf(+e.target.value); upd(); } });
-  $('#cC').addEventListener('click', async () => { await copyTxt(txt); }); F.addEventListener('submit', (e) => e.preventDefault()); upd(); cmp = CRM.compare($('#cmp'), S, (v) => { F.r.value = num(v.r); F.y.value = v.y; upd(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#cC').addEventListener('click', async () => { await copyTxt(txt); }); F.addEventListener('submit', (e) => e.preventDefault());
+  const ls = () => { const L = (A.L || []).filter((x) => x.st !== 'lost'), o = L.some((x) => x.id === S.lead) ? S.lead : (S.lead = null); F.lead.innerHTML = '<option value="">Не выбран</option>' + L.map((x) => `<option value="${x.id}"${x.id === o ? ' selected' : ''}>${esc(x.name || x.phone || 'Без имени')}</option>`).join(''); $('#cS span').textContent = S.lead ? 'Сохранить клиенту' : 'Сохранить расчёт'; }; ls(); if (!A.L) CRM.load().then(() => $('#cf') === F && ls()).catch(() => {});
+  F.lead.addEventListener('change', () => { S.lead = +F.lead.value || null; const x = (A.L || []).find((y) => y.id === S.lead); if (x && x.phone) F.ph.value = x.phone; upd(); ls(); });
+  $('#cS').addEventListener('click', async (e) => { const b = e.currentTarget, rec = { t: Date.now(), p: Math.round(S.p), d: S.d, y: S.y, r: S.r, m: Math.round(pay0) }; if (!S.p) { toast('Впишите стоимость жилья'); return; } b.disabled = true; try { const x = await CRM.saveCalc(S.lead, rec, S.ph); if (x) { S.lead = x.id; if (x.phone && !S.ph) F.ph.value = S.ph = x.phone; ls(); } } finally { b.disabled = false; } });
+  if ($('#cT')) $('#cT').addEventListener('click', async (e) => { const b = e.currentTarget; if (!confirm(`Поставить на сайт: ставка ${num(S.r)}%, взнос ${num(S.d)}%, срок ${S.y} лет? Платежи у всех квартир пересчитаются.`)) return; b.disabled = true; const was = A.C.calc; A.C.calc = { r: S.r, d: S.d, y: S.y }; try { await saveContent('Готово, сайт считает по новым условиям'); } catch (er) { A.C.calc = was; toast(er.message); } upd(); });
+  upd(); cmp = CRM.compare($('#cmp'), S, (v) => { F.r.value = num(v.r); F.y.value = v.y; upd(); scrollTo({ top: 0, behavior: 'smooth' }); });
 }
 
 /* ---------------- object editor ---------------- */
@@ -496,13 +504,13 @@ function editor(o, back) {
       const keep = new Set(b.photos.flatMap((p) => [p.b, p.t]));
       (o.photos || []).flatMap((p) => [p.b, p.t]).concat(uploaded).forEach((k) => { if (k && !keep.has(k)) delKey(k); });
       uploaded.length = 0;
-      toast(r.status === 'pending' ? 'Сохранено — объект появится на сайте после проверки руководителем' : 'Сохранено — уже на сайте'); dirty = false; close(true);
+      toast(r.status === 'pending' ? 'Сохранено, объект появится на сайте после проверки руководителем' : DEMO ? 'Сохранено. В пробном кабинете сайт не меняется' : 'Сохранено, уже на сайте'); dirty = false; close(true);
       await reloadObjs(); if (A.tab === 'obj') objTab(); else if (A.tab === 'home') tab();
     } catch (er) { toast(er.message); } finally { btn.disabled = false; }
   }
 }
 
-async function saveContent(msg) { await api('/admin/content', { method: 'POST', json: A.C }); toast(msg || 'Сохранено — уже на сайте'); }
+async function saveContent(msg) { await api('/admin/content', { method: 'POST', json: A.C }); toast(DEMO ? 'Сохранено. В пробном кабинете сайт не меняется' : msg || 'Сохранено, уже на сайте'); }
 /* ---------------- сотрудники ---------------- */
 const PERM = [['objects', 'Добавлять и менять свои объекты'], ['publish', 'Публиковать объекты сразу, без проверки'], ['mysite', 'Наполнять свою страницу'], ['all_objects', 'Менять объекты всех сотрудников'], ['stats_all', 'Видеть статистику всего агентства'], ['texts', 'Менять тексты и контакты сайта'], ['team', 'Добавлять сотрудников и выдавать кабинеты']];
 const DEFP = ['objects', 'publish', 'mysite'];

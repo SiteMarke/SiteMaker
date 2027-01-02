@@ -118,6 +118,7 @@ function cleanCrm(b, was) {
   if (b.bank) o.bank = arrOf(b.bank, 20).map((r) => lean({ b: STR(r.b, 60), p: STR(r.p, 80), st: ONE(r.st, BST), s: INT(r.s, 1e11), r: NUM(r.r, 100), y: INT(r.y, 40), d: DAY(r.d), ok: INT(r.ok, 1e11), till: DAY(r.till), x: STR(r.x, 400) })).filter((r) => r.b);
   if (b.docs) o.docs = arrOf(b.docs, 40).map((r) => ({ n: STR(r.n, 120), ok: r.ok ? 1 : 0 })).filter((r) => r.n);
   if (b.deal) { const v = objOf(b.deal); o.deal = lean({ sum: INT(v.sum, 1e11), com: INT(v.com, 1e10), d: DAY(v.d), pay: STR(v.pay, 20), pc: v.pc === 0 || v.pc === '0' ? 0 : NUM(v.pc, 100), x: STR(v.x, 400) }); o.deal.pays = arrOf(v.pays, 40).map((r) => ({ d: DAY(r.d) || day(), s: INT(r.s, 1e10) || 0 })).filter((r) => r.s > 0); }
+  if (b.calcs) o.calcs = arrOf(b.calcs, 30).map((r) => ({ t: INT(r.t, 1e14) || Date.now(), p: INT(r.p, 1e11) || 0, d: Math.max(0, Math.min(95, +r.d || 0)), y: INT(r.y, 40) || 20, r: Math.max(0, Math.min(100, +r.r || 0)), m: INT(r.m, 1e10) || 0 })).filter((r) => r.p > 0);
   if ('why' in b) { o.why = STR(b.why, 120); if (!o.why) delete o.why; }
   if (b.fit) o.fit = (Array.isArray(b.fit) ? b.fit : []).map((x) => INT(x)).filter(Boolean).slice(-60);
   return o;
@@ -127,6 +128,7 @@ function crmSay(n, w) { // что изменилось, пишем в истор
   (n.bank || []).forEach((r) => { const p = old.get(key(r)); if (!p || p.st !== r.st) out.push(r.b + (r.p ? ', ' + r.p : '') + ': ' + BSTN[r.st] + (r.st === 'ok' && r.ok ? ' ' + sp(r.ok) + ' ₸' : '')); });
   const d = (x) => (x.docs || []).filter((r) => r.ok).length, D = (n.docs || []).length; if (D && d(n) !== d(w)) out.push('Документы: собрано ' + d(n) + ' из ' + D);
   const P = (x) => ((x.deal || {}).pays || []).reduce((a, r) => a + r.s, 0), a = n.deal || {}, c = w.deal || {}; if (a.com && a.com !== c.com) out.push('Комиссия ' + sp(a.com) + ' ₸' + (a.sum ? ', сумма сделки ' + sp(a.sum) + ' ₸' : '')); if (P(n) > P(w)) out.push('Оплата ' + sp(P(n) - P(w)) + ' ₸');
+  if ((n.calcs || []).length > (w.calcs || []).length) { const c = n.calcs[0]; out.push('Расчёт: жильё ' + sp(c.p) + ' ₸, взнос ' + c.d + '%, срок ' + c.y + ' лет, ставка ' + String(c.r).replace('.', ',') + '%. Платёж ' + sp(c.m) + ' ₸ в месяц'); }
   if (n.why && n.why !== w.why) out.push('Причина отказа: ' + n.why);
   const f = (n.fit || []).filter((x) => !(w.fit || []).includes(x)); if (f.length) out.push('Отправили варианты: ' + f.map((x) => '№ ' + x).join(', '));
   return out;
