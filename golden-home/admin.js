@@ -29,6 +29,7 @@ const P = {
   check: '<path d="M20 6 9 17l-5-5"/>', star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>', globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>', bank: '<path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3l9 5H3z"/>', money: '<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v5M18 10v5"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>', today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>', slid: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>', cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 };
 const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
@@ -36,7 +37,9 @@ const LOGO = '<span class="lg"><svg viewBox="0 0 100 100" aria-hidden="true" fil
 let toastT;
 const toast = (m) => { $$('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600); };
 
+const DEMO = location.hash === '#demo' && !!window.GHDEMO;
 async function api(path, opt = {}) {
+  if (DEMO) return window.GHDEMO(path, opt);
   const h = { ...(opt.headers || {}) };
   if (TOKEN) h.Authorization = 'Bearer ' + TOKEN;
   if (opt.json !== undefined) { h['Content-Type'] = 'application/json'; opt.body = JSON.stringify(opt.json); }
@@ -46,7 +49,7 @@ async function api(path, opt = {}) {
   if (!r.ok) throw new Error(d.error || ('Ошибка ' + r.status));
   return d;
 }
-function logout() { TOKEN = null; ME = null; ROLE = 'owner'; PERMS = []; LS.del('gh_admin'); $$('.ed,.mdl').forEach((x) => x.remove()); document.body.style.overflow = ''; loginView(); }
+function logout() { if (DEMO) { location.href = './'; return; } CRM.stop(); A.L = null; TOKEN = null; ME = null; ROLE = 'owner'; PERMS = []; LS.del('gh_admin'); $$('.ed,.mdl').forEach((x) => x.remove()); document.body.style.overflow = ''; loginView(); }
 
 /* ---------------- state ---------------- */
 const A = { items: [], C: null, tab: 'home', q: '', fs: '', fk: '', fa: '', days: 7, team: [], acc: {} };
@@ -69,8 +72,8 @@ function otitle(o) {
 const lbox = (h) => { $('#root').innerHTML = `<div class="login"><div class="lside" aria-hidden="true">${LOGO}<b>Golden Home</b><span>Ипотека и недвижимость</span></div><div class="lform">${h}</div></div>`; };
 function loginView() {
   lbox(`<form id="lf"><h1>Вход в кабинет</h1><div class="fl"><label for="lfl">Телефон</label><input class="inp" id="lfl" type="tel" name="l" placeholder="+7 7__ ___ __ __" autocomplete="username" inputmode="tel" required></div><div class="fl"><label for="lfp">Пароль</label><input class="inp" id="lfp" type="password" name="p" autocomplete="current-password" required></div>
-    <div class="err" id="le" role="alert"></div><button class="btn pr lg blk" type="submit">Войти</button><small class="lh">Пароль сотруднику выдаёт руководитель.</small></form>`);
-  const F = $('#lf');
+    <div class="err" id="le" role="alert"></div><button class="btn pr lg blk" type="submit">Войти</button><small class="lh">Пароль сотруднику выдаёт руководитель.</small><a class="btn gh" href="#demo" id="tryd">Посмотреть пробный кабинет</a></form>`);
+  const F = $('#lf'); $('#tryd').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#demo'; location.reload(); });
   F.addEventListener('submit', async (e) => {
     e.preventDefault(); const b = $('button[type=submit]', F); b.disabled = true; $('#le').textContent = '';
     try { const d = await api('/login', { method: 'POST', json: { login: F.l.value, password: F.p.value } }); TOKEN = d.token; LS.set('gh_admin', TOKEN); start(); }
@@ -96,17 +99,14 @@ async function start() {
   let meR;
   try { meR = await api('/admin/me'); } catch (e) { if (!TOKEN) return; $('#root').innerHTML = `<div class="empty" style="margin:40px auto;max-width:520px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; return; }
   ROLE = meR.role || 'agent'; PERMS = meR.perms || []; ME = meR.member || null; OWNER_LOGIN = meR.login || ''; WHO = meR.name || '';
-  const tabs = [['home', 'chart', 'Обзор'], ['lead', 'users', 'Клиенты'], ['obj', 'house', 'Объекты'], ['calc', 'pct', 'Расчёт']];
-  if (can('team')) tabs.push(['team', 'key', 'Команда']);
-  if (ME && can('mysite')) tabs.push(['site', 'globe', 'Моя страница']);
-  if (can('texts')) tabs.push(['cont', 'phone', 'Сайт']);
-  tabs.push(['set', 'gear', 'Профиль']);
+  const G = [['', [['home', 'today', 'Сегодня'], ['lead', 'users', 'Клиенты'], ['task', 'cal', 'Задачи'], ['obj', 'house', 'Объекты'], ['calc', 'pct', 'Расчёт']]], ['Итоги', [['deal', 'money', 'Сделки'], ['rep', 'chart', 'Отчёты']]], ['Настройка', [...(can('team') ? [['team', 'key', 'Команда']] : []), ...(ME && can('mysite') ? [['site', 'globe', 'Моя страница']] : []), ...(can('texts') ? [['cont', 'phone', 'Сайт']] : []), ...(ROLE !== 'agent' ? [['crm', 'slid', 'Настройка CRM']] : []), ['set', 'gear', 'Профиль']]]], tabs = G.flatMap((g) => g[1]), low = ['home', 'lead', 'task', 'obj'];
   if (!tabs.some((t) => t[0] === A.tab)) A.tab = 'home';
-  $('#root').innerHTML = `<header class="ah"><div class="wrap"><a class="logo" href="./" target="_blank">${LOGO}<span><b>Golden Home</b><small>${esc(ME ? ME.name : WHO || 'Руководитель')}</small></span></a>
-    <nav class="atabs" style="--n:${tabs.length}">${tabs.map(([k, i, l]) => `<button data-tab="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
-    <div class="r"><a class="btn gh sm" href="${ME ? esc(miniURL(ME.id)) : './'}" target="_blank">${ic('ext')}<span>${ME ? 'Мой сайт' : 'Сайт'}</span></a><button class="btn gh sm" id="lo">${ic('logout')}<span>Выйти</span></button></div></div></header>
-    <main class="wrap" id="main" style="padding-top:6px;padding-bottom:40px"><div class="loading" style="margin-top:20px"><div class="skel"></div></div></main>`;
-  $('#lo').addEventListener('click', logout);
+  const nb = (k) => (k === 'lead' || k === 'task' ? `<em data-nb="${k}" hidden></em>` : ''), bt = ([k, i, l]) => `<button type="button" data-tab="${k}">${ic(i)}<span>${l}</span>${nb(k)}</button>`, mine = ME && !ME.hidden ? miniURL(ME.id) : './', who = esc(ME ? ME.name : WHO || 'Руководитель');
+  $('#root').innerHTML = `${DEMO ? '<div class="dmb"><span>Пробный кабинет, клиенты выдуманы</span><button type="button" id="dmr">Начать заново</button></div>' : ''}<div class="app"><aside class="side"><a class="logo" href="./" target="_blank">${LOGO}<span><b>Golden Home</b><small>${who}</small></span></a><nav aria-label="Разделы">${G.map(([t, L]) => (t ? `<p>${t}</p>` : '') + L.map(bt).join('')).join('')}</nav><div class="sft"><a class="btn gh sm" href="${esc(mine)}" target="_blank">${ic('ext')}${mine === './' ? 'Открыть сайт' : 'Открыть мою страницу'}</a><button class="btn gh sm" data-out>${ic('logout')}${DEMO ? 'Закрыть' : 'Выйти'}</button></div></aside>
+    <div class="appc"><header class="mtop"><a class="logo" href="./" target="_blank">${LOGO}<span><b>Golden Home</b><small>${who}</small></span></a></header><main class="wrap" id="main"><div class="loading" style="margin-top:20px"><div class="skel"></div></div></main></div>
+    <nav class="mbar" aria-label="Разделы">${tabs.filter((t) => low.includes(t[0])).map(bt).join('')}<button type="button" data-rest>${ic('dots')}<span>Ещё</span></button></nav></div>`;
+  $$('[data-out]').forEach((b) => b.addEventListener('click', logout)); if ($('#dmr')) $('#dmr').addEventListener('click', () => { LS.del('gh_demo'); location.reload(); });
+  $('[data-rest]').addEventListener('click', () => { const m = modal(`<div class="rest">${tabs.filter((t) => !low.includes(t[0])).map(([k, i, l]) => `<button type="button" data-k="${k}" class="${A.tab === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('')}<a href="${esc(mine)}" target="_blank">${ic('ext')}<span>${mine === './' ? 'Открыть сайт' : 'Открыть мою страницу'}</span></a><button type="button" data-k="out">${ic('logout')}<span>${DEMO ? 'Закрыть' : 'Выйти'}</span></button></div>`); $$('[data-k]', m.box).forEach((b) => b.addEventListener('click', () => { m.close(); if (b.dataset.k === 'out') logout(); else { A.tab = b.dataset.k; tab(); } })); });
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { A.tab = b.dataset.tab; tab(); }));
   try {
     const [o, c] = await Promise.all([api('/admin/objects'), api('/admin/content')]);
@@ -115,12 +115,12 @@ async function start() {
     ['team', 'reviews'].forEach((k) => { if (!Array.isArray(A.C[k]) || !A.C[k].length) A.C[k] = JSON.parse(JSON.stringify(DEF[k])); });
     let back = null; try { back = JSON.parse(LS.get(OPENK) || 'null'); } catch (e) {} LS.del(OPENK);
     if (back && back.u === (ME ? ME.id : 'owner') && Date.now() - back.ts < 18e5) { const it = back.id ? A.items.find((x) => x.id === back.id) : newObj(); if (it) { A.tab = 'obj'; tab(); return editor(JSON.parse(JSON.stringify(it)), back); } }
-    tab();
+    tab(); CRM.startPoll(); CRM.load().catch(() => {});
   } catch (e) { $('#main').innerHTML = `<div class="empty" style="margin-top:20px"><b>${esc(e.message)}</b><button class="btn pr" onclick="location.reload()">Обновить</button></div>`; }
 }
 function tab() {
-  $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === A.tab));
-  ({ home: homeTab, obj: objTab, lead: () => leadTab(), calc: calcTab, team: teamTab, site: siteTab, cont: contTab, set: setTab })[A.tab]();
+  $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === A.tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); if ($('[data-rest]')) $('[data-rest]').classList.toggle('on', !$('.mbar [data-tab].on'));
+  ({ obj: objTab, calc: calcTab, team: teamTab, site: siteTab, cont: contTab, set: setTab, ...CRM.tabs })[A.tab]();
   window.scrollTo(0, 0);
 }
 async function reloadObjs() { const o = await api('/admin/objects'); A.items = o.items || []; }
@@ -150,37 +150,15 @@ function bindCharts(root) {
     });
   });
 }
-async function homeTab() {
-  const days = A.days || 7;
-  const pend = A.items.filter((o) => o.status === 'pending');
-  const statsAll = can('stats_all');
-  $('#main').innerHTML = `<div class="hello"><div><b>${(ME || (WHO && WHO !== 'Руководитель')) ? 'Здравствуйте, ' + esc(String(ME ? ME.name : WHO).split(' ')[0]) + '!' : 'Здравствуйте!'}</b><span>${ME ? 'Ваши клиенты, объекты и посещения вашей страницы.' : 'Клиенты, объекты и посещения сайта на одном экране.'}</span></div>
-    ${ME && !ALL() ? `<details><summary>Как добавить объект</summary><ol><li>Откройте «Мои объекты» → «Добавить объект».</li><li>Выберите тип, цену и район.</li><li>Загрузите фото квартиры (без надписей), можно несколько сразу. Первое станет обложкой.</li><li>Вставьте ссылку на видео из Instagram: «…» → «Копировать ссылку».</li><li>Нажмите «Сохранить»${can('publish') ? ' — объект сразу на сайте' : ' — объект появится на сайте после проверки руководителем'}.</li></ol></details>` : ''}
-    <div class="qa"><button class="btn y" data-q="cl">${ic('plus')}Добавить клиента</button><button class="btn gl2" data-q="add">${ic('house')}Добавить объект</button>${can('team') ? `<button class="btn gl2" data-q="emp">${ic('users')}Новый сотрудник</button>` : ''}${ME && can('mysite') ? `<button class="btn gl2" data-q="site">${ic('globe')}Моя страница</button>` : ''}<a class="btn gl2" href="./" target="_blank">${ic('ext')}Открыть сайт</a></div></div>
-    ${pend.length && ALL() && can('publish') ? `<div class="sec2 pendb"><h3>${ic('clock')}На проверке · ${pend.length}</h3><div class="ol">${pend.slice(0, 6).map((o) => `<div class="oi sm" data-id="${o.id}"><div class="th">${o.photos && o.photos[0] ? `<img src="${esc(photoURL(o.photos[0].t || o.photos[0].b))}" alt="">` : ic('house')}</div><div><b>${o.price ? nf(o.price) + ' ₸' : 'Цена не указана'}</b><div class="t">${esc(otitle(o))}</div><div class="s">№ ${o.id} · ${esc(o.district || '')} · ${esc((team().find((m) => m.id === o.agent) || {}).name || '—')}</div></div><div class="acts"><button class="btn sm pr" data-ap="${o.id}">${ic('check')}Одобрить</button><button class="btn sm gh" data-ed="${o.id}">${ic('edit')}Открыть</button></div></div>`).join('')}</div></div>` : ''}
-    <div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? 'on' : ''}">${d} дней</button>`).join('')}</div></div>
-    <div id="st"><div class="loading"><div class="skel"></div></div></div>`;
-  $$('[data-q]').forEach((b) => b.addEventListener('click', () => {
-    const q = b.dataset.q;
-    if (q === 'add') { A.tab = 'obj'; tab(); setTimeout(() => $('#add') && $('#add').click(), 50); }
-    if (q === 'cl') leadForm();
-    if (q === 'emp') { A.tab = 'team'; tab(); setTimeout(() => memberModal(null), 80); }
-    if (q === 'site') { A.tab = 'site'; tab(); }
-  }));
-  $$('[data-days]').forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.days; homeTab(); }));
-  $$('[data-ap]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await api('/admin/object/' + b.dataset.ap + '/approve', { method: 'POST' }); toast('Одобрено — объект на сайте'); await reloadObjs(); homeTab(); } catch (er) { toast(er.message); b.disabled = false; } }));
-  $$('[data-ed]').forEach((b) => b.addEventListener('click', () => { const o = A.items.find((x) => x.id === +b.dataset.ed); if (o) editor(JSON.parse(JSON.stringify(o))); }));
+async function siteStats(R) {
+  const days = A.days || 7, statsAll = can('stats_all');
+  R.innerHTML = `<div class="per"><span>Период:</span><div class="seg">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? 'on' : ''}">${d} дней</button>`).join('')}</div></div><div id="st"><div class="loading"><div class="skel"></div></div></div>`;
+  $$('[data-days]', R).forEach((b) => b.addEventListener('click', () => { A.days = +b.dataset.days; siteStats(R); }));
   let s, lg = null, stor = null;
   try {
     [s, lg, stor] = await Promise.all([api('/admin/stats?days=' + days), (ROLE !== 'agent' || statsAll) ? api('/admin/log').catch(() => null) : null, ROLE !== 'agent' ? api('/admin/storage').catch(() => null) : null]);
   } catch (er) { $('#st').innerHTML = `<div class="empty"><b>${esc(er.message)}</b></div>`; return; }
-  if (A.tab !== 'home') return;
-  const SG = s.stages || {}, cl = s.calls || [];
-  $('#st').insertAdjacentHTML('beforebegin', `<div class="hm"><div class="sec2"><h3>Воронка</h3><div class="fun">${OPENS.concat('done').map((k) => `<button type="button" data-go="${k}" class="s-${k}${k === 'new' && SG.new ? ' hot' : ''}"><b>${SG[k] || 0}</b><span>${STG[k]}</span></button>`).join('')}</div></div>
-    <div class="sec2"><h3>Связаться сегодня</h3>${cl.length ? `<div class="cll">${cl.slice(0, 8).map((x) => `<button type="button" data-lc="${x.id}"><span><b>${esc(x.name || x.phone || 'Без имени')}</b><small>${LT[x.type] || ''}, ${STG[x.st].toLowerCase()}</small></span><em class="${nxCls(x.nx)}">${nxTxt(x.nx)}</em></button>`).join('')}</div>` : '<p class="mut" style="margin:0">На сегодня звонков нет. Поставьте клиенту дату, и он появится здесь.</p>'}</div></div>`);
-  $$('[data-go]').forEach((b) => b.addEventListener('click', () => { A.lg = b.dataset.go; A.tab = 'lead'; tab(); }));
-  $$('[data-lc]').forEach((b) => b.addEventListener('click', () => { A.tab = 'lead'; $$('[data-tab]').forEach((y) => y.classList.toggle('on', y.dataset.tab === 'lead')); leadTab(+b.dataset.lc); }));
-
+  if (!$('#st')) return;
   const sum = (k) => s.days.reduce((a, r) => a + (r[k] || 0), 0);
   const visits = ME && !statsAll ? sum('agent') : sum('visit');
   const kp = [
@@ -255,104 +233,24 @@ function objTab() {
   });
 }
 
-/* ---------------- заявки с сайта ---------------- */
-
-/* ---------------- клиенты: воронка ---------------- */
-const LT = { mort: 'Ипотека', ref: 'Рефинансирование', cred: 'Кредит', pick: 'Покупка', sell: 'Продажа', view: 'Показ квартиры', ask: 'Консультация' };
-const STG = { new: 'Новые', work: 'В работе', docs: 'Сбор документов', bank: 'На рассмотрении', ok: 'Одобрено', done: 'Сделка', lost: 'Отказ' };
-const SRC = { site: 'Сайт', call: 'Звонок', wa: 'WhatsApp', insta: 'Instagram', office: 'Пришёл в офис', ref: 'По рекомендации', other: 'Другое' };
-const OPENS = ['new', 'work', 'docs', 'bank', 'ok'];
-const today = (o = 0) => new Date(Date.now() + 5 * 36e5 + o * 864e5).toISOString().slice(0, 10);
-const nxTxt = (d) => (!d ? '' : d === today() ? 'сегодня' : d === today(1) ? 'завтра' : d < today() ? 'просрочено, ' + fmtD(d) : fmtD(d));
-const nxCls = (d) => (!d ? '' : d < today() ? 'late' : d === today() ? 'now' : '');
-const keyLine = (x) => { const d = x.data || {}, o = x.obj && A.items.find((y) => y.id === x.obj); return o ? otitle(o) + (o.price ? ', ' + nf(o.price) + ' ₸' : '') : [d['Стоимость жилья'], d['Бюджет'], d['Платёж в месяц'] && 'до ' + d['Платёж в месяц'] + ' в месяц', d['Цена'], d['Доход'], d['Нужно'], d['Что продаёт'], d['Город']].filter(Boolean).slice(0, 2).join(', '); };
-const nameOf = (id) => (team().find((m) => m.id === id) || {}).name || '';
-async function leadTab(openId) {
-  $('#main').innerHTML = `<div class="loading" style="margin-top:20px"><div class="skel"></div></div>`;
-  try { A.L = (await api('/admin/leads')).items; } catch (er) { $('#main').innerHTML = `<div class="empty" style="margin-top:20px"><b>${esc(er.message)}</b></div>`; return; }
-  if (A.tab !== 'lead') return;
-  drawLeads(); const x = openId && A.L.find((y) => y.id === openId); if (x) leadCard(x);
-}
-function drawLeads() {
-  const L = A.L, q = (A.lq || '').toLowerCase(), qd = digits(q), sg = A.lg || 'new';
-  const hit = (x) => (!q || (x.name || '').toLowerCase().includes(q) || (qd.length > 2 && digits(x.phone).includes(qd)) || keyLine(x).toLowerCase().includes(q)) && (!A.lt || x.type === A.lt) && (!A.la || x.agent === A.la);
-  const F = L.filter(hit), by = (k) => F.filter((x) => x.st === k).sort((a, b) => (a.nx || '9') < (b.nx || '9') ? -1 : (a.nx || '9') > (b.nx || '9') ? 1 : b.ts - a.ts);
-  const c1 = (x) => `<button type="button" class="kc" draggable="true" data-id="${x.id}"><span class="kt"><i class="lt t-${x.type}">${LT[x.type] || 'Заявка'}</i><small>${fdt(x.ts)}</small></span><b>${esc(x.name || 'Без имени')}</b>${keyLine(x) ? `<span class="kk">${esc(keyLine(x))}</span>` : ''}<span class="kb">${x.nx ? `<em class="${nxCls(x.nx)}">${ic('clock')}${nxTxt(x.nx)}</em>` : ''}${ALL() && x.agent ? `<small>${esc(nameOf(x.agent))}</small>` : ''}</span></button>`;
-  const col = (k) => { const l = by(k); return `<section class="kcol${sg === k ? ' on' : ''} s-${k}" data-st="${k}"><h3>${STG[k]}<span>${l.length}</span></h3><div class="kl">${l.map(c1).join('') || `<p class="ke">${q || A.lt || A.la ? 'Ничего не найдено' : k === 'new' ? 'Заявки с сайта появятся здесь' : 'Пусто'}</p>`}</div></section>`; };
-  $('#main').innerHTML = `<div class="sec-h" style="margin-top:18px"><div><h2>Клиенты</h2><p>${ALL() ? 'Заявки с сайта приходят сюда сами. Тех, кто позвонил или пришёл в офис, добавьте кнопкой.' : 'Клиенты, которых ведёте вы.'}</p></div><button class="btn pr" id="ladd">${ic('plus')}Добавить клиента</button></div>
-    <div class="tools"><input class="inp" id="lq" type="search" placeholder="Имя, телефон, адрес…" value="${esc(A.lq || '')}"><select class="inp" id="lt"><option value="">Все обращения</option>${Object.entries(LT).map(([k, v]) => `<option value="${k}" ${A.lt === k ? 'selected' : ''}>${v}</option>`).join('')}</select>${ALL() && team().length > 1 ? `<select class="inp" id="la"><option value="">Все сотрудники</option>${team().map((m) => `<option value="${esc(m.id)}" ${A.la === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</div>
-    <div class="ktabs" role="tablist">${Object.keys(STG).map((k) => `<button role="tab" aria-selected="${sg === k}" data-sg="${k}" class="${sg === k ? 'on' : ''}">${STG[k]}<span>${by(k).length}</span></button>`).join('')}</div>
-    <div class="kan">${Object.keys(STG).map(col).join('')}</div>`;
-  $('#ladd').addEventListener('click', () => leadForm());
-  const lq = $('#lq'); lq.addEventListener('input', () => { A.lq = lq.value; clearTimeout(lq._t); lq._t = setTimeout(() => { const p = lq.selectionStart; drawLeads(); const n = $('#lq'); n.focus(); n.setSelectionRange(p, p); }, 250); });
-  $('#lt').addEventListener('change', (e) => { A.lt = e.target.value; drawLeads(); }); if ($('#la')) $('#la').addEventListener('change', (e) => { A.la = e.target.value; drawLeads(); });
-  $$('[data-sg]').forEach((b) => b.addEventListener('click', () => { A.lg = b.dataset.sg; $$('[data-sg]').forEach((y) => { y.classList.toggle('on', y === b); y.setAttribute('aria-selected', y === b); }); $$('.kcol').forEach((y) => y.classList.toggle('on', y.dataset.st === A.lg)); }));
-  $$('.kc').forEach((b) => { b.addEventListener('click', () => leadCard(A.L.find((x) => x.id === +b.dataset.id))); b.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', b.dataset.id); b.classList.add('drag'); }); b.addEventListener('dragend', () => b.classList.remove('drag')); });
-  $$('.kcol').forEach((c) => { c.addEventListener('dragover', (e) => { e.preventDefault(); c.classList.add('over'); }); c.addEventListener('dragleave', () => c.classList.remove('over')); c.addEventListener('drop', async (e) => { e.preventDefault(); c.classList.remove('over'); const x = A.L.find((y) => y.id === +e.dataTransfer.getData('text/plain')); if (x && x.st !== c.dataset.st) { await putLead(x, { st: c.dataset.st }); drawLeads(); } }); });
-}
-async function putLead(x, j) { try { Object.assign(x, await api('/admin/lead/' + x.id, { method: 'PUT', json: j })); toast('Сохранено'); return true; } catch (er) { toast(er.message); return false; } }
-function leadCard(x) {
-  if (!x) return;
-  const o = x.obj && A.items.find((y) => y.id === x.obj), hello = 'Здравствуйте' + (x.name ? ', ' + x.name.split(' ')[0] : '') + '! Это Golden Home.' + (x.src === 'site' ? ' Вы оставляли заявку на сайте.' : '');
-  const m = modal('', 'wide');
-  const draw = () => {
-    m.box.innerHTML = `<div class="lh1"><div><i class="lt t-${x.type}">${LT[x.type] || 'Заявка'}</i><h3>${esc(x.name || 'Без имени')}</h3><small>${SRC[x.src] || 'Сайт'}, ${fdt(x.ts)}</small></div><button class="btn gh sm" data-close aria-label="Закрыть">${ic('x')}</button></div>
-      ${digits(x.phone).length >= 10 ? `<div class="ld2"><a class="btn wa" href="https://wa.me/${waNum(x.phone)}?text=${encodeURIComponent(hello)}" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn gh" href="tel:+${waNum(x.phone)}">${ic('phone')}${esc(x.phone)}</a></div>` : ''}
-      <div class="g g2 m1"><div class="fl"><label for="lcS">Этап</label><select class="inp" id="lcS">${Object.entries(STG).map(([k, t]) => `<option value="${k}" ${x.st === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="fl"><label for="lcN">Когда связаться</label><input class="inp" type="date" id="lcN" value="${esc(x.nx || '')}"><span class="qd">${[['Сегодня', 0], ['Завтра', 1], ['Через неделю', 7]].map(([t, d]) => `<button type="button" data-nx="${today(d)}">${t}</button>`).join('')}${x.nx ? '<button type="button" data-nx="">Убрать</button>' : ''}</span></div>
-      ${ALL() ? `<div class="fl"><label for="lcA">Кто ведёт</label><select class="inp" id="lcA"><option value="">Не назначен</option>${team().map((t) => `<option value="${esc(t.id)}" ${x.agent === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}</div>
-      ${Object.keys(x.data).length ? `<dl class="ldl">${Object.entries(x.data).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${o ? `<a class="lo" href="./#/a/${o.id}" target="_blank">${o.photos && o.photos[0] ? `<img src="${esc(photoURL(o.photos[0].t || o.photos[0].b))}" alt="">` : ic('house')}<span>№ ${o.id}. ${esc(otitle(o))}</span></a>` : ''}
-      <form class="lsay" id="lcF"><textarea class="inp" name="t" rows="2" placeholder="О чём договорились? Что принести, какой банк, какая сумма" aria-label="Заметка"></textarea><button class="btn pr" type="submit">Записать</button></form>
-      <div class="lhist">${(x.hist || []).slice().reverse().map((h) => `<div><small>${fdt(h.t)}${h.w ? ', ' + esc(h.w) : ''}</small><p>${h.s ? 'Этап: ' + esc(STG[h.s] || h.s) : esc(h.x)}</p></div>`).join('') || '<p class="mut">Записей пока нет.</p>'}</div>
-      <div class="lft"><button class="btn sm gh" data-e>${ic('edit')}Изменить данные</button>${ALL() ? `<button class="btn sm gh" data-d>${ic('trash')}Удалить</button>` : ''}</div>`;
-    const sv = async (j) => { if (await putLead(x, j)) draw(); };
-    $('[data-close]', m.box).addEventListener('click', m.close);
-    $('#lcS').addEventListener('change', (e) => sv({ st: e.target.value })); $('#lcN').addEventListener('change', (e) => sv({ nx: e.target.value }));
-    $$('[data-nx]', m.box).forEach((b) => b.addEventListener('click', () => sv({ nx: b.dataset.nx })));
-    if ($('#lcA')) $('#lcA').addEventListener('change', (e) => sv({ agent: e.target.value }));
-    $('#lcF').addEventListener('submit', (e) => { e.preventDefault(); const t = e.target.t.value.trim(); if (t) sv({ say: t }); });
-    $('[data-e]', m.box).addEventListener('click', () => { m.close(); leadForm(x); });
-    if ($('[data-d]', m.box)) $('[data-d]', m.box).addEventListener('click', async () => { if (!confirm('Удалить клиента и все записи? Вернуть их будет нельзя.')) return; try { await api('/admin/lead/' + x.id, { method: 'DELETE' }); A.L = A.L.filter((y) => y !== x); m.close(); } catch (er) { toast(er.message); } });
-  };
-  m.onclose = () => { if (A.tab === 'lead') drawLeads(); else if (A.tab === 'home') homeTab(); };
-  draw();
-}
-function leadForm(x) {
-  const ed = !!x; x = x || { type: 'mort', src: 'call', data: {}, agent: ME ? ME.id : '' };
-  const KN = ['Стоимость жилья', 'Первый взнос', 'Доход', 'Банк', 'Город'], more = Object.entries(x.data).filter(([k]) => !KN.includes(k));
-  const m = modal(`<div class="lh1"><h3>${ed ? 'Данные клиента' : 'Новый клиент'}</h3><button class="btn gh sm" data-close aria-label="Закрыть">${ic('x')}</button></div><form class="g" id="lfm">
-    <div class="g g2 m1"><div class="fl"><label>Имя</label><input class="inp" name="name" value="${esc(x.name || '')}" autocomplete="off"></div><div class="fl"><label>Телефон</label><input class="inp" name="phone" type="tel" inputmode="tel" value="${esc(x.phone || '')}" placeholder="+7 7__ ___ __ __" autocomplete="off"></div>
-    <div class="fl"><label>Что нужно</label><select class="inp" name="type">${Object.entries(LT).map(([k, v]) => `<option value="${k}" ${x.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-    ${ed ? '' : `<div class="fl"><label>Откуда узнали</label><select class="inp" name="src">${Object.entries(SRC).filter(([k]) => k !== 'site').map(([k, v]) => `<option value="${k}" ${x.src === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`}
-    ${KN.map((k) => `<div class="fl"><label>${k}</label><input class="inp" data-k="${k}" value="${esc(x.data[k] || '')}"></div>`).join('')}
-    ${ed ? '' : `<div class="fl"><label>Когда связаться</label><input class="inp" type="date" name="nx"></div>${ALL() ? `<div class="fl"><label>Кто ведёт</label><select class="inp" name="agent"><option value="">Не назначен</option>${team().map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>` : ''}`}</div>
-    ${ed ? '' : '<div class="fl"><label>Заметка</label><textarea class="inp" name="note" rows="3"></textarea></div>'}<button class="btn pr lg" type="submit">${ed ? 'Сохранить' : 'Добавить клиента'}</button></form>`, 'wide');
-  $('#lfm').addEventListener('submit', async (e) => {
-    e.preventDefault(); const f = e.target, j = { data: Object.fromEntries(more) }; ['name', 'phone', 'type', 'src', 'nx', 'agent', 'note'].forEach((k) => { if (f[k]) j[k] = f[k].value.trim(); }); $$('[data-k]', f).forEach((i) => { if (i.value.trim()) j.data[i.dataset.k] = i.value.trim(); });
-    const b = $('button[type=submit]', f); b.disabled = true;
-    try { if (ed) { Object.assign(x, await api('/admin/lead/' + x.id, { method: 'PUT', json: j })); toast('Сохранено'); m.close(); leadCard(x); } else { await api('/admin/lead', { method: 'POST', json: j }); toast('Клиент добавлен'); m.close(); A.tab = 'lead'; A.lg = 'new'; tab(); } } catch (er) { toast(er.message); b.disabled = false; }
-  });
-}
-
 /* ---------------- расчёт ипотеки для клиента ---------------- */
 function calcTab() {
   const c = (A.C && A.C.calc) || { r: 16.5, d: 20, y: 20 }, S = A.calc || (A.calc = { p: 20000000, d: c.d, y: c.y, r: c.r, ph: '' });
-  $('#main').innerHTML = `<div class="sec-h" style="margin-top:18px"><div><h2>Расчёт для клиента</h2><p>Посчитайте платёж при клиенте и отправьте ему итог в WhatsApp.</p></div></div>
+  $('#main').innerHTML = `<div class="sec-h ch"><div><h2>Расчёт для клиента</h2><p>Посчитайте платёж при клиенте и отправьте ему итог в WhatsApp.</p></div></div>
     <form class="calc" id="cf"><div class="sec2"><div class="g g2 m1"><div class="fl"><label>Стоимость жилья, ₸</label><input class="inp" name="p" inputmode="numeric" value="${nf(S.p)}"></div><div class="fl"><label>Первый взнос, %</label><input class="inp" name="d" inputmode="decimal" value="${num(S.d)}"></div><div class="fl"><label>Срок, лет</label><input class="inp" name="y" inputmode="numeric" value="${S.y}"></div><div class="fl"><label>Ставка, % годовых</label><input class="inp" name="r" inputmode="decimal" value="${num(S.r)}"></div><div class="fl" style="grid-column:1/-1"><label>Телефон клиента, если сразу отправляете</label><input class="inp" name="ph" type="tel" inputmode="tel" value="${esc(S.ph)}" placeholder="+7 7__ ___ __ __"></div></div>
       <div class="fl" style="margin-top:12px"><label>Подставить цену объекта</label><select class="inp" id="cO"><option value="">Выберите объект</option>${A.items.filter((o) => o.price && (o.status === 'active' || o.status === 'deposit') && o.deal !== 'rent').map((o) => `<option value="${o.price}">${esc(otitle(o))}, ${nf(o.price)} ₸</option>`).join('')}</select></div></div>
-    <div class="cres"><small>Платёж в месяц</small><b id="cP"></b><dl id="cD"></dl><a class="btn y lg" id="cW" target="_blank" rel="noopener">Отправить в WhatsApp</a><button type="button" class="btn gl2" id="cC">${ic('copy')}Скопировать текст</button></div></form>`;
-  const F = $('#cf'), N = (v) => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0; let txt = '';
+    <div class="cres"><small>Платёж в месяц</small><b id="cP"></b><dl id="cD"></dl><a class="btn y lg" id="cW" target="_blank" rel="noopener">Отправить в WhatsApp</a><button type="button" class="btn gl2" id="cC">${ic('copy')}Скопировать текст</button></div></form><div id="cmp"></div>`;
+  let cmp = null; const F = $('#cf'), N = (v) => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0; let txt = '';
   const upd = () => {
     S.p = N(F.p.value); S.d = Math.min(95, Math.max(0, N(F.d.value))); S.y = Math.min(35, Math.max(1, N(F.y.value) || 1)); S.r = Math.max(0, N(F.r.value)); S.ph = F.ph.value;
     const dn = S.p * S.d / 100, L = S.p - dn, n = S.y * 12, r = S.r / 1200, pay = r ? (L * r) / (1 - Math.pow(1 + r, -n)) : L / n, m = (x) => nf(x || 0) + ' ₸';
     $('#cP').textContent = m(pay); $('#cD').innerHTML = [['Первый взнос', m(dn)], ['Сумма кредита', m(L)], ['Переплата', m(Math.max(0, pay * n - L))]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     txt = `Golden Home, расчёт ипотеки\nСтоимость жилья: ${m(S.p)}\nПервый взнос: ${m(dn)} (${num(S.d)}%)\nСрок: ${S.y} лет, ставка ${num(S.r)}%\nПлатёж в месяц: примерно ${m(pay)}\nРасчёт предварительный, точные условия назовёт банк.`;
-    $('#cW').href = 'https://wa.me/' + (digits(S.ph).length >= 10 ? waNum(S.ph) : '') + '?text=' + encodeURIComponent(txt);
+    $('#cW').href = 'https://wa.me/' + (digits(S.ph).length >= 10 ? waNum(S.ph) : '') + '?text=' + encodeURIComponent(txt); if (cmp) cmp();
   };
   F.addEventListener('input', (e) => { if (e.target.name === 'p') { const v = digits(e.target.value); e.target.value = v ? nf(+v) : ''; } upd(); });
   $('#cO').addEventListener('change', (e) => { if (e.target.value) { F.p.value = nf(+e.target.value); upd(); } });
-  $('#cC').addEventListener('click', async () => { await copyTxt(txt); }); F.addEventListener('submit', (e) => e.preventDefault()); upd();
+  $('#cC').addEventListener('click', async () => { await copyTxt(txt); }); F.addEventListener('submit', (e) => e.preventDefault()); upd(); cmp = CRM.compare($('#cmp'), S, (v) => { F.r.value = num(v.r); F.y.value = v.y; upd(); scrollTo({ top: 0, behavior: 'smooth' }); });
 }
 
 /* ---------------- object editor ---------------- */
@@ -599,7 +497,7 @@ function editor(o, back) {
       (o.photos || []).flatMap((p) => [p.b, p.t]).concat(uploaded).forEach((k) => { if (k && !keep.has(k)) delKey(k); });
       uploaded.length = 0;
       toast(r.status === 'pending' ? 'Сохранено — объект появится на сайте после проверки руководителем' : 'Сохранено — уже на сайте'); dirty = false; close(true);
-      await reloadObjs(); if (A.tab === 'obj') objTab(); else if (A.tab === 'home') homeTab();
+      await reloadObjs(); if (A.tab === 'obj') objTab(); else if (A.tab === 'home') tab();
     } catch (er) { toast(er.message); } finally { btn.disabled = false; }
   }
 }
@@ -912,5 +810,6 @@ function setTab() {
   $('#clean').addEventListener('click', async () => { try { const r = await api('/admin/cleanup', { method: 'POST' }); toast('Удалено файлов: ' + r.deleted); setTab(); } catch (er) { toast(er.message); } });
 }
 
-{ const sc = /^#setup=([\w-]{16,80})$/.exec(location.hash); if (sc) setupView(sc[1]); else if (TOKEN) start(); else loginView(); }
+const CRM = window.GHCRM({ A, $, $$, esc, nf, digits, ic, api, toast, modal, team, can, ALL, photoURL, otitle, num, fmtD, fdt, waNum, copyTxt, avaH, BASE, editor, reloadObjs, siteStats, role: () => ROLE, me: () => ME, who: () => WHO, go: (k) => { A.tab = k; tab(); }, addObj: () => { A.tab = 'obj'; tab(); setTimeout(() => $('#add') && $('#add').click(), 50); } });
+{ const sc = /^#setup=([\w-]{16,80})$/.exec(location.hash); if (sc) setupView(sc[1]); else if (DEMO || TOKEN) start(); else loginView(); }
 })();

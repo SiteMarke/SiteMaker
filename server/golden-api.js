@@ -99,8 +99,49 @@ async function r2all(e) { const out = []; let cursor; do { const r = await e.PHO
 const body = async (req, max = 300000) => { const t = await req.text(); if (t.length > max) throw new Err('Слишком много данных', 413); try { return JSON.parse(t || '{}') || {}; } catch (x) { throw new Err('Неверный запрос'); } };
 const hitUp = (e, k, a) => q(e, 'INSERT INTO gh_hits(d,k,a,n) VALUES(?,?,?,1) ON CONFLICT(d,k,a) DO UPDATE SET n=n+1', day(), k, a || '');
 
+/* ---------- CRM: банки, документы, сделка клиента, задачи, расходы. Таблицы gh_leads_* лежат там же, где клиенты: в Казахстане ---------- */
+const TKIND = ['call', 'show', 'meet', 'bank', 'doc', 'other'], BST = ['plan', 'sent', 'wait', 'ok', 'no'], BSTN = { plan: 'готовим заявку', sent: 'подали', wait: 'на рассмотрении', ok: 'одобрено', no: 'отказ' };
+const TIME = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
+const sp = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+const objOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), arrOf = (v, n) => (Array.isArray(v) ? v.slice(0, n).filter((x) => x && typeof x === 'object') : []);
+const lean = (o) => { Object.keys(o).forEach((k) => { if (o[k] === null || o[k] === '' || o[k] === undefined) delete o[k]; }); return o; };
+let crmReady = false;
+async function crmInit(e) {
+  if (crmReady) return; if ((await kvGet(e, 'crm_v')) !== '1') {
+    await e.DB.batch(['CREATE TABLE IF NOT EXISTS gh_leads_crm (id INTEGER PRIMARY KEY, data TEXT, up INTEGER)', 'CREATE TABLE IF NOT EXISTS gh_leads_task (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, agent TEXT, lead INTEGER, obj INTEGER, kind TEXT, d TEXT, tm TEXT, txt TEXT, done INTEGER, res TEXT, who TEXT)', 'CREATE TABLE IF NOT EXISTS gh_leads_exp (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, d TEXT, cat TEXT, sum INTEGER, txt TEXT, who TEXT)'].map((x) => q(e, x)));
+    await kvSet(e, 'crm_v', '1');
+  } crmReady = true;
+}
+function cleanCrm(b, was) {
+  const o = { ...was };
+  if (b.q) { const v = objOf(b.q), x = {}; ['inc', 'inc2', 'co', 'cred', 'cost', 'down', 'otb'].forEach((k) => { x[k] = INT(v[k], 1e11); }); x.term = INT(v.term, 40); x.rooms = INT(v.rooms, 20); ['work', 'x', 'dist'].forEach((k) => { x[k] = STR(v[k], 400); }); ['mar', 'own', 'late', 'city', 'mk'].forEach((k) => { x[k] = STR(v[k], 20); }); o.q = lean(x); }
+  if (b.bank) o.bank = arrOf(b.bank, 20).map((r) => lean({ b: STR(r.b, 60), p: STR(r.p, 80), st: ONE(r.st, BST), s: INT(r.s, 1e11), r: NUM(r.r, 100), y: INT(r.y, 40), d: DAY(r.d), ok: INT(r.ok, 1e11), till: DAY(r.till), x: STR(r.x, 400) })).filter((r) => r.b);
+  if (b.docs) o.docs = arrOf(b.docs, 40).map((r) => ({ n: STR(r.n, 120), ok: r.ok ? 1 : 0 })).filter((r) => r.n);
+  if (b.deal) { const v = objOf(b.deal); o.deal = lean({ sum: INT(v.sum, 1e11), com: INT(v.com, 1e10), d: DAY(v.d), pay: STR(v.pay, 20), pc: v.pc === 0 || v.pc === '0' ? 0 : NUM(v.pc, 100), x: STR(v.x, 400) }); o.deal.pays = arrOf(v.pays, 40).map((r) => ({ d: DAY(r.d) || day(), s: INT(r.s, 1e10) || 0 })).filter((r) => r.s > 0); }
+  if ('why' in b) { o.why = STR(b.why, 120); if (!o.why) delete o.why; }
+  if (b.fit) o.fit = (Array.isArray(b.fit) ? b.fit : []).map((x) => INT(x)).filter(Boolean).slice(-60);
+  return o;
+}
+function crmSay(n, w) { // что изменилось, пишем в историю клиента сами
+  const out = [], key = (r) => r.b + '|' + (r.p || ''), old = new Map((w.bank || []).map((r) => [key(r), r]));
+  (n.bank || []).forEach((r) => { const p = old.get(key(r)); if (!p || p.st !== r.st) out.push(r.b + (r.p ? ', ' + r.p : '') + ': ' + BSTN[r.st] + (r.st === 'ok' && r.ok ? ' ' + sp(r.ok) + ' ₸' : '')); });
+  const d = (x) => (x.docs || []).filter((r) => r.ok).length, D = (n.docs || []).length; if (D && d(n) !== d(w)) out.push('Документы: собрано ' + d(n) + ' из ' + D);
+  const P = (x) => ((x.deal || {}).pays || []).reduce((a, r) => a + r.s, 0), a = n.deal || {}, c = w.deal || {}; if (a.com && a.com !== c.com) out.push('Комиссия ' + sp(a.com) + ' ₸' + (a.sum ? ', сумма сделки ' + sp(a.sum) + ' ₸' : '')); if (P(n) > P(w)) out.push('Оплата ' + sp(P(n) - P(w)) + ' ₸');
+  if (n.why && n.why !== w.why) out.push('Причина отказа: ' + n.why);
+  const f = (n.fit || []).filter((x) => !(w.fit || []).includes(x)); if (f.length) out.push('Отправили варианты: ' + f.map((x) => '№ ' + x).join(', '));
+  return out;
+}
+function cleanSet(b) {
+  const L = (v, n, c) => (Array.isArray(v) ? v.slice(0, n).map((r) => (Array.isArray(r) ? c.map((l, i) => STR(r[i], l)) : null)).filter((r) => r && r[0]) : undefined), N = (v, hi) => { const o = {}; Object.entries(objOf(v)).slice(0, 100).forEach(([k, x]) => { const y = NUM(x, hi); if (y != null && y > 0) o[STR(k, 40)] = y; }); return o; };
+  const o = { pc: N(b.pc, 100), plan: N(b.plan, 1e11), tpl: L(b.tpl, 30, [60, 1000, 1000]) };
+  if (b.dl) { o.dl = {}; Object.entries(objOf(b.dl)).slice(0, 10).forEach(([k, v]) => { o.dl[STR(k, 10)] = (Array.isArray(v) ? v : []).slice(0, 40).map((x) => STR(x, 120)).filter(Boolean); }); }
+  if (Array.isArray(b.progs)) o.progs = arrOf(b.progs, 120).map((r) => lean({ id: STR(r.id, 20), b: STR(r.b, 60), n: STR(r.n, 80), r: NUM(r.r, 100), r2: NUM(r.r2, 100), f: INT(r.f, 100), y: INT(r.y, 40), s: INT(r.s, 1e11), m: (Array.isArray(r.m) ? r.m : []).filter((x) => ['new', 'old', 'house'].includes(x)), w: STR(r.w, 120), x: STR(r.x, 600), g: STR(r.g, 40), sp: r.sp ? 1 : null, off: r.off ? 1 : null })).filter((r) => r.b && r.n);
+  return lean(o);
+}
+
 async function admin(req, e, url, seg, m) {
   const u = await who(req, e), p = url.pathname, [, sec, a1, a2] = seg;
+  if (sec === 'crm' || sec === 'task' || sec === 'exp' || p === '/admin/crmset' || p === '/admin/import' || (sec === 'lead' && m === 'DELETE') || (sec === 'member' && m === 'DELETE')) await crmInit(e);
   if (p === '/admin/me') {
     if (m === 'GET') { if (u.id !== 'owner') await q(e, 'UPDATE gh_acc SET last=? WHERE id=?', Date.now(), u.id).run(); return J({ role: u.role, perms: u.perms, member: u.member || null, login: u.login, name: u.name }); }
     if (m === 'PUT') {
@@ -190,7 +231,7 @@ async function admin(req, e, url, seg, m) {
     if (m === 'DELETE') {
       if (u.id === id) throw new Err('Нельзя удалить себя'); const rest = (await teamAll(e)).filter((x) => x.id !== id); if (!rest.length) throw new Err('Нужен хотя бы один сотрудник');
       const to = (rest.find((x) => x.id === url.searchParams.get('to')) || rest[0]).id;
-      await e.DB.batch([q(e, 'UPDATE gh_obj SET agent=? WHERE agent=?', to, id), q(e, 'UPDATE gh_leads SET agent=? WHERE agent=?', to, id), q(e, 'DELETE FROM gh_acc WHERE id=?', id), q(e, 'DELETE FROM gh_team WHERE id=?', id)]);
+      await e.DB.batch([q(e, 'UPDATE gh_obj SET agent=? WHERE agent=?', to, id), q(e, 'UPDATE gh_leads SET agent=? WHERE agent=?', to, id), q(e, 'UPDATE gh_leads_task SET agent=? WHERE agent=?', to, id), q(e, 'DELETE FROM gh_acc WHERE id=?', id), q(e, 'DELETE FROM gh_team WHERE id=?', id)]);
       await log(e, u, 'удалил(а) сотрудника ' + was.name); return J({ ok: true });
     }
   }
@@ -208,14 +249,57 @@ async function admin(req, e, url, seg, m) {
   }
   const lrow = (x) => ({ ...x, data: JSON.parse(x.data || '{}'), hist: JSON.parse(x.hist || '[]') });
   if (p === '/admin/leads' && m === 'GET') { const r = can(u, 'all_objects') ? await q(e, 'SELECT * FROM gh_leads ORDER BY id DESC LIMIT 1500').all() : await q(e, 'SELECT * FROM gh_leads WHERE agent=? ORDER BY id DESC LIMIT 1500', u.id).all(); return J({ items: r.results.map(lrow) }); }
+  const setFor = (x) => { if (u.role !== 'agent') return x; const o = { ...x }; ['pc', 'plan'].forEach((k) => { o[k] = (x[k] || {})[u.id] ? { [u.id]: x[k][u.id] } : {}; }); return o; };
+  if (p === '/admin/crm' && m === 'GET') {
+    const all = can(u, 'all_objects'), old = day(180), W = ' WHERE agent=?', A = all ? [] : [u.id], mineL = ' (SELECT id FROM gh_leads WHERE agent=?)';
+    const r = await e.DB.batch([
+      q(e, 'SELECT * FROM gh_leads' + (all ? '' : W) + ' ORDER BY id DESC LIMIT 2000', ...A), q(e, 'SELECT id,data FROM gh_leads_crm' + (all ? '' : ' WHERE id IN' + mineL) + ' ORDER BY id DESC LIMIT 2000', ...A),
+      q(e, "SELECT * FROM gh_leads_task WHERE (done IS NULL OR d>=? OR d='')" + (all ? '' : ' AND (agent=? OR lead IN' + mineL + ')') + ' ORDER BY id DESC LIMIT 3000', old, ...(all ? [] : [u.id, u.id])), ...(u.role !== 'agent' ? [q(e, 'SELECT * FROM gh_leads_exp ORDER BY d DESC,id DESC LIMIT 1500')] : [])]);
+    return J({ leads: r[0].results.map(lrow), crm: Object.fromEntries(r[1].results.map((x) => [x.id, JSON.parse(x.data || '{}')])), tasks: r[2].results, exp: r[3] ? r[3].results : [], set: setFor(await kvJson(e, 'crmset', {})) });
+  }
+  if (p === '/admin/ping' && m === 'GET') { const al = can(u, 'all_objects'), r = await q(e, "SELECT COUNT(*) n, MAX(id) last FROM gh_leads WHERE st='new'" + (al ? '' : ' AND agent=?'), ...(al ? [] : [u.id])).first(); return J({ n: r ? r.n : 0, last: (r && r.last) || 0 }); }
+  if (p === '/admin/crmset' && m === 'PUT') { boss(u); const x = { ...(await kvJson(e, 'crmset', {})), ...cleanSet(await body(req)) }; await kvSet(e, 'crmset', JSON.stringify(x)); await log(e, u, 'изменил(а) настройку CRM'); return J({ set: x }); }
+  if (sec === 'crm' && a1 && m === 'PUT') {
+    const id = INT(a1), r = id && (await q(e, 'SELECT * FROM gh_leads WHERE id=?', id).first()); if (!r) throw new Err('Клиент не найден', 404); if (!can(u, 'all_objects') && r.agent !== u.id) throw new Err('Нет доступа', 403);
+    const k = await q(e, 'SELECT data FROM gh_leads_crm WHERE id=?', id).first(), was = JSON.parse((k && k.data) || '{}'), b = await body(req, 60000); if (u.role === 'agent' && b.deal) b.deal.pc = (was.deal || {}).pc;
+    const x = cleanCrm(b, was), h = JSON.parse(r.hist || '[]'); crmSay(x, was).forEach((t) => { const l = h[h.length - 1]; if (/^Документы: /.test(t) && l && /^Документы: /.test(l.x || '') && l.w === u.name && Date.now() - l.t < 36e5) h.pop(); h.push({ t: Date.now(), w: u.name, x: t, a: 1 }); }); r.hist = JSON.stringify(h.slice(-200)); r.up = Date.now();
+    await e.DB.batch([q(e, 'INSERT INTO gh_leads_crm(id,data,up) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,up=excluded.up', id, JSON.stringify(x), Date.now()), q(e, 'UPDATE gh_leads SET hist=?,up=? WHERE id=?', r.hist, r.up, id)]);
+    return J({ crm: x, lead: lrow(r) });
+  }
+  if (sec === 'task') {
+    const all = can(u, 'all_objects'), okL = async (v) => { const i = INT(v); if (!i) return null; const l = await q(e, 'SELECT id,agent FROM gh_leads WHERE id=?', i).first(); return l && (all || l.agent === u.id) ? i : null; }, okA = async (v, d) => { const x = STR(v, 40); return all && x && (await q(e, 'SELECT 1 FROM gh_team WHERE id=?', x).first()) ? x : d; };
+    if (m === 'POST' && !a1) {
+      const b = await body(req, 20000), txt = STR(b.txt, 400), lead = await okL(b.lead); if (!txt && !lead) throw new Err('Напишите, что нужно сделать');
+      const t = { ts: Date.now(), agent: await okA(b.agent, u.id), lead, obj: INT(b.obj), kind: ONE(b.kind, TKIND), d: DAY(b.d) || day(), tm: TIME(b.tm), txt, done: null, res: '', who: u.name };
+      t.id = (await q(e, 'INSERT INTO gh_leads_task(ts,agent,lead,obj,kind,d,tm,txt,done,res,who) VALUES(?,?,?,?,?,?,?,?,NULL,?,?)', t.ts, t.agent, t.lead, t.obj, t.kind, t.d, t.tm, t.txt, t.res, t.who).run()).meta.last_row_id; return J({ task: t });
+    }
+    const id = INT(a1), r = id && (await q(e, 'SELECT * FROM gh_leads_task WHERE id=?', id).first()); if (!r) throw new Err('Задача не найдена', 404); if (!all && r.agent !== u.id && !(await okL(r.lead))) throw new Err('Нет доступа', 403);
+    if (m === 'DELETE') { await q(e, 'DELETE FROM gh_leads_task WHERE id=?', id).run(); return J({ ok: true }); }
+    if (m === 'PUT') {
+      const b = await body(req, 20000), x = { ...r }; if ('txt' in b) x.txt = STR(b.txt, 400); if ('kind' in b) x.kind = ONE(b.kind, TKIND); if ('d' in b) x.d = DAY(b.d) || r.d; if ('tm' in b) x.tm = TIME(b.tm); if ('agent' in b) x.agent = await okA(b.agent, r.agent); if ('obj' in b) x.obj = INT(b.obj); if ('lead' in b) x.lead = await okL(b.lead); if ('res' in b) x.res = STR(b.res, 600); if ('done' in b) x.done = b.done ? Date.now() : null;
+      await q(e, 'UPDATE gh_leads_task SET txt=?,kind=?,d=?,tm=?,agent=?,obj=?,lead=?,res=?,done=? WHERE id=?', x.txt, x.kind, x.d, x.tm, x.agent, x.obj, x.lead, x.res, x.done, id).run(); let lead = null;
+      if (b.done && !r.done && x.lead) { const l = await q(e, 'SELECT * FROM gh_leads WHERE id=?', x.lead).first(); if (l) { const h = JSON.parse(l.hist || '[]'), K = { call: 'Звонок', show: 'Показ', meet: 'Встреча', bank: 'Банк', doc: 'Документы', other: 'Задача' }; h.push({ t: Date.now(), w: u.name, x: 'Сделано. ' + K[x.kind] + (x.txt ? ': ' + x.txt : '') + (x.res ? '\n' + x.res : ''), a: 1 }); l.hist = JSON.stringify(h.slice(-200)); l.up = Date.now(); await q(e, 'UPDATE gh_leads SET hist=?,up=? WHERE id=?', l.hist, l.up, l.id).run(); lead = lrow(l); } }
+      return J({ task: x, lead });
+    }
+  }
+  if (sec === 'exp') {
+    boss(u);
+    if (m === 'POST') { const b = await body(req, 5000), n = INT(b.sum, 1e10); if (!n || n < 0) throw new Err('Укажите сумму'); const x = { ts: Date.now(), d: DAY(b.d) || day(), cat: STR(b.cat, 40) || 'Другое', sum: n, txt: STR(b.txt, 200), who: u.name }; x.id = (await q(e, 'INSERT INTO gh_leads_exp(ts,d,cat,sum,txt,who) VALUES(?,?,?,?,?,?)', x.ts, x.d, x.cat, x.sum, x.txt, x.who).run()).meta.last_row_id; return J({ exp: x }); }
+    if (m === 'DELETE') { await q(e, 'DELETE FROM gh_leads_exp WHERE id=?', INT(a1) || 0).run(); return J({ ok: true }); }
+  }
+  if (p === '/admin/import' && m === 'POST') {
+    need(u, 'all_objects'); const b = await body(req, 600000), seen = new Set((await q(e, 'SELECT phone FROM gh_leads').all()).results.map((r) => login10(r.phone)).filter(Boolean)), ops = []; let skip = 0;
+    for (const r of arrOf(b.rows, 1000)) { const name = STR(r.name, 80), phone = STR(r.phone, 30), t = login10(phone), note = STR(r.note, 1000); if ((!name && !t) || (t && seen.has(t))) { skip++; continue; } if (t) seen.add(t); ops.push(q(e, 'INSERT INTO gh_leads(ts,type,name,phone,data,obj,agent,st,note,nx,src,hist,up) VALUES(?,?,?,?,?,NULL,?,?,?,?,?,?,?)', Date.now(), ONE(b.type, LTYPE), name, phone, '{}', '', ONE(b.st, LST), '', '', 'other', JSON.stringify(note ? [{ t: Date.now(), w: u.name, x: note }] : []), Date.now())); }
+    for (let i = 0; i < ops.length; i += 90) await e.DB.batch(ops.slice(i, i + 90)); if (ops.length) await log(e, u, 'загрузил(а) клиентов списком: ' + ops.length); return J({ added: ops.length, skip });
+  }
   if (sec === 'lead') {
     const all = can(u, 'all_objects'), okAg = async (v, d) => { const x = STR(v, 40); return !x || (await q(e, 'SELECT 1 FROM gh_team WHERE id=?', x).first()) ? x : d; };
     const dataOf = (v) => { const d = {}; Object.entries(v && typeof v === 'object' ? v : {}).slice(0, 25).forEach(([k, w]) => { const x = STR(w, 600), n = STR(k, 60); if (x && n) d[n] = x; }); return d; };
     if (m === 'POST' && !a1) {
       const b = await body(req, 40000), phone = STR(b.phone, 30), name = STR(b.name, 80); if (!name && dg(phone).length < 10) throw new Err('Укажите имя или телефон');
       const h = STR(b.note, 1000) ? [{ t: Date.now(), w: u.name, x: STR(b.note, 1000) }] : [], ag = all ? await okAg(b.agent, '') : u.id;
-      await q(e, 'INSERT INTO gh_leads(ts,type,name,phone,data,obj,agent,st,note,nx,src,hist,up) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', Date.now(), ONE(b.type, LTYPE), name, phone, JSON.stringify(dataOf(b.data)), INT(b.obj), ag, ONE(b.st, LST), '', DAY(b.nx), ONE(b.src, LSRC), JSON.stringify(h), Date.now()).run();
-      await log(e, u, 'добавил(а) клиента'); return J({ ok: true });
+      const ins = await q(e, 'INSERT INTO gh_leads(ts,type,name,phone,data,obj,agent,st,note,nx,src,hist,up) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', Date.now(), ONE(b.type, LTYPE), name, phone, JSON.stringify(dataOf(b.data)), INT(b.obj), ag, ONE(b.st, LST), '', DAY(b.nx), ONE(b.src, LSRC), JSON.stringify(h), Date.now()).run();
+      await log(e, u, 'добавил(а) клиента'); return J({ ok: true, id: ins.meta.last_row_id });
     }
     const id = INT(a1), r = id && (await q(e, 'SELECT * FROM gh_leads WHERE id=?', id).first()); if (!r) throw new Err('Клиент не найден', 404); if (!all && r.agent !== u.id) throw new Err('Нет доступа', 403);
     if (m === 'PUT') {
@@ -227,7 +311,7 @@ async function admin(req, e, url, seg, m) {
       x.hist = JSON.stringify(h.slice(-200)); x.up = Date.now();
       await q(e, 'UPDATE gh_leads SET st=?,agent=?,nx=?,type=?,name=?,phone=?,data=?,hist=?,up=? WHERE id=?', x.st, x.agent, x.nx, x.type, x.name, x.phone, x.data, x.hist, x.up, id).run(); return J(lrow(x));
     }
-    if (m === 'DELETE') { need(u, 'all_objects'); await q(e, 'DELETE FROM gh_leads WHERE id=?', id).run(); await log(e, u, 'удалил(а) клиента № ' + id); return J({ ok: true }); }
+    if (m === 'DELETE') { need(u, 'all_objects'); await e.DB.batch([q(e, 'DELETE FROM gh_leads WHERE id=?', id), q(e, 'DELETE FROM gh_leads_crm WHERE id=?', id), q(e, 'DELETE FROM gh_leads_task WHERE lead=?', id)]); await log(e, u, 'удалил(а) клиента № ' + id); return J({ ok: true }); }
   }
   if (p === '/admin/stats' && m === 'GET') {
     const n = Math.max(1, Math.min(90, INT(url.searchParams.get('days')) || 7)), all = can(u, 'stats_all'), from = day(n - 1);
