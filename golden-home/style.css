@@ -646,6 +646,7 @@ h1,h2,.top1 h1,.price-serif{font-family:var(--hf);font-weight:600;letter-spacing
 .py-d{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.py-d span{flex:1 0 100%;font-size:14px;color:var(--mut)}
 .py-d button{flex:1 1 auto;height:42px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;font-size:14.5px;white-space:nowrap}.py-d button:hover{border-color:var(--mut2)}
 .py-d [aria-pressed=true]{background:#1B2A5E;border-color:#1B2A5E;color:#fff}
+.py-k{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:16px 0 0;font-size:16px}.py-k b{white-space:nowrap}.py-k a{color:#1B2A5E;font-weight:600;text-decoration:underline;text-underline-offset:3px}[data-theme=dark] .py-k a{color:inherit}
 .py-r{font-size:17px;margin:18px 0 14px}.py-r b{white-space:nowrap}
 .pay small{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:12px}
 .py-l{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-height:84px}

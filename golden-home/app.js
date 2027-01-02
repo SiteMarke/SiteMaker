@@ -39,6 +39,7 @@ const nViews = (n) => n + ' ' + (S.lang === 'kz' ? t('views') : plural(n, ['пр
 const cases = () => (Array.isArray(C().cases) && C().cases.length ? C().cases : window.GH_CASES || []);
 /* примерный платёж: условия расчёта меняются в кабинете */
 const calc = () => ({ r: 16.5, d: 20, y: 20, ...(C().calc || {}) });
+const yrs = (n) => n + ' ' + (S.lang === 'kz' ? 'жыл' : n % 10 === 1 && n % 100 !== 11 ? 'год' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'года' : 'лет');
 const payOf = (price, d) => { const k = calc(); return annuity(price * (1 - (d == null ? k.d : d) / 100), k.y, k.r); };
 const canPay = (o) => o.deal !== 'rent' && o.status !== 'sold' && o.price && (o.kind === 'flat' || o.kind === 'house');
 const round = (n, k) => Math.round(n / k) * k;
@@ -358,7 +359,8 @@ function vHome() {
     <form class="pay" id="pay"><label for="pyS">${t('py_q')}</label><output id="pyV" for="pyS"></output>
       <input type="range" id="pyS" min="80000" max="600000" step="5000" value="${HP.v}">
       <div class="py-d" role="group" aria-label="${t('py_d')}"><span>${t('py_d')}</span>${[0, 10, 20, 30].map((d) => `<button type="button" data-pd="${d}" aria-pressed="${HP.d === d}">${d ? d + '%' : t('py_0')}</button>`).join('')}</div>
-      <p class="py-r" id="pyR"></p><a class="btn pr lg blk" id="pyG" href="#/search"></a><small>${t('py_n', { r: num(calc().r), y: calc().y })}</small></form>
+      <p class="py-k"><span>${t('py_k', { r: num(calc().r), y: yrs(calc().y) })}</span><a href="#/ipoteka">${t('py_m')}</a></p>
+      <p class="py-r" id="pyR"></p><a class="btn pr lg blk" id="pyG" href="#/search"></a><small>${t('py_n')}</small></form>
   </div><div class="wrap"><div class="py-l" id="pyL" aria-live="polite"></div></div></section>
   ${hot.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('hot_t')}</h2><p>${t('hot_p')}</p></div><a class="more" href="#/search?hot=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${hot.map(card).join('')}</div></div></section>` : ''}
   ${down.length >= 3 ? `<section class="sec"><div class="wrap"><div class="sec-h"><div><h2>${t('down_t')}</h2><p>${t('down_p')}</p></div><a class="more" href="#/search?dn=1">${t('more')}${ic('r')}</a></div><div class="hscroll">${down.map(card).join('')}</div></div></section>` : ''}
@@ -721,7 +723,7 @@ function vDetail(id) {
   ].filter(([, v]) => v !== '' && v != null && v !== 0);
   const msg = t('wa_obj', { id: o.id, t: ttl, p: priceTxt(o), u: objURL(o) });
   const aPhone = m.phone || C().phone, aWa = m.wa || aPhone;
-  const mPay = o.deal === 'sale' && o.price ? annuity(o.price * 0.8, 20, 16.5) : 0;
+  const mPay = o.deal === 'sale' && o.price ? payOf(o.price) : 0;
   const sim = similar(o);
   const recent = S.recent.filter((x) => x !== id).map((x) => S.items.find((y) => y.id === x)).filter(Boolean).slice(0, 8);
   const descr = (o.descr || '').trim();
@@ -753,7 +755,7 @@ function vDetail(id) {
         <button class="btn ln blk" id="bookV">${ic('cal')}${t('book_view')}</button>
         ${o.deal === 'sale' && o.status !== 'sold' ? `<button class="btn gh blk" id="mortQ">${ic('pct')}${t('mort_q')}</button>` : ''}
       </div>
-      ${mPay ? `<div class="mini-mort"><div>${t('mort_from')}<br><b>${nf(mPay)} ${t('per_mo')}</b><br><small style="color:var(--mut)">${t('mort_hint')}</small></div><a href="#/ipoteka?p=${o.price}">${t('calc')} →</a></div>` : ''}
+      ${mPay ? `<div class="mini-mort"><div>${t('mort_from')}<br><b>${nf(mPay)} ${t('per_mo')}</b><br><small style="color:var(--mut)">${t('mort_hint', { d: calc().d, y: yrs(calc().y), r: num(calc().r) })}</small></div><a href="#/ipoteka?p=${o.price}">${t('calc')} →</a></div>` : ''}
       <div style="display:flex;gap:8px;margin-top:12px">${o.status !== 'sold' ? `<button class="btn gh sm" data-fav2="${o.id}" style="flex:1">${ic('heart')}<span>${S.fav.has(o.id) ? '✓ ' : ''}${t('nav_fav')}</span></button>` : ''}<button class="btn gh sm" id="shareB" style="flex:1">${ic('share')}${t('share')}</button></div>
     </div>
     <div class="safe">${ic('shield')}<span>${t('safe')}</span></div>
@@ -816,8 +818,8 @@ function mortWidget(price, full = false) {
   <div>
     <div class="mrow"><label>${t('m_price')}<b data-o="p"></b></label><input type="range" data-m="p" min="3000000" max="${Math.max(150000000, p)}" step="100000" value="${p}"></div>
     <div class="mrow"><label>${t('m_down')}<b data-o="d"></b></label><input type="range" data-m="d" min="0" max="90" step="1" value="${calc().d}"></div>
-    <div class="mrow"><label>${t('m_term')}<b data-o="y"></b></label><input type="range" data-m="y" min="1" max="25" step="1" value="${calc().y}"></div>
-    <div class="mrow"><label>${t('m_rate')}<b data-o="r"></b></label><input type="range" data-m="r" min="2" max="25" step="0.1" value="${calc().r}"></div>
+    <div class="mrow"><label>${t('m_term')}<b data-o="y"></b></label><input type="range" data-m="y" min="1" max="${Math.max(25, calc().y)}" step="1" value="${calc().y}"></div>
+    <div class="mrow"><label>${t('m_rate')}<b data-o="r"></b></label><input type="range" data-m="r" min="2" max="${Math.max(25, calc().r)}" step="0.1" value="${calc().r}"></div>
     ${full ? `<div class="mrow"><label>${t('m_type')}</label><div class="seg"><button data-mt="a" class="on">${t('m_ann')}</button><button data-mt="d">${t('m_diff')}</button></div></div>` : ''}
   </div>
   <div class="mres"><small data-o="lbl">${t('m_pay')}</small><div class="big" data-o="pay"></div>
@@ -836,7 +838,7 @@ function bindMort(root) {
       let pay, tot;
       if (type === 'a') { pay = annuity(L, y, r); tot = pay * n; }
       else { const base = L / n; pay = base + L * r / 1200; tot = 0; for (let i = 0; i < n; i++) tot += base + (L - base * i) * r / 1200; }
-      o('p').textContent = money(p); o('d').textContent = dp + '% · ' + money(down); o('y').textContent = y + ' ' + t('years'); o('r').textContent = String(r).replace('.', ',') + '%';
+      o('p').textContent = money(p); o('d').textContent = dp + '% · ' + money(down); o('y').textContent = yrs(y); o('r').textContent = String(r).replace('.', ',') + '%';
       o('lbl').textContent = type === 'a' ? t('m_pay') : t('m_first');
       o('pay').textContent = money(pay); o('loan').textContent = money(L); o('over').textContent = money(Math.max(0, tot - L)); o('tot').textContent = money(tot); o('inc').textContent = money(pay * 2);
       o('wa').href = waHref(C().wa || C().phone, t('wa_mort', { p: money(p), d: money(down), y }));
